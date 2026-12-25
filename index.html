@@ -83,7 +83,8 @@ img{max-width:100%}
  color:#fff;font-size:13.5px;font-weight:600;letter-spacing:.2px;overflow:hidden;
  padding-top:env(safe-area-inset-top)}
 .marquee-track{display:flex;width:max-content;animation:marquee-scroll 42s linear infinite;will-change:transform}
-.topbar:hover .marquee-track,.topbar:focus-within .marquee-track,.topbar:active .marquee-track{animation-play-state:paused}
+@media(hover:hover){.topbar:hover .marquee-track{animation-play-state:paused}}
+.topbar:has(.mq-link:focus-visible) .marquee-track{animation-play-state:paused}
 .marquee-group{display:flex;align-items:center;white-space:nowrap;padding:7px 0}
 .mq-link{color:#fff;text-decoration:none;background:none;border:0;font:inherit;font-weight:600;
  padding:2px 4px;cursor:pointer;white-space:nowrap}
@@ -894,11 +895,10 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  .footlogo{width:62px;height:62px;border-radius:16px}
  footer.site{margin-top:46px}
  .topbar{font-size:13px}
- .marquee-track{animation:none;width:auto}
- .marquee-group{white-space:normal;flex-wrap:wrap;justify-content:center;padding:7px 12px}
- .marquee-group[aria-hidden="true"]{display:none}
- .mq-link{white-space:normal;text-align:center}
- .mq-sep{display:none}
+ .marquee-track{display:flex;width:max-content;animation:marquee-scroll 30s linear infinite}
+ .marquee-group{display:flex;flex-wrap:nowrap;white-space:nowrap;padding:7px 0}
+ .mq-link{white-space:nowrap}
+ .mq-sep{display:inline}
  label.f{font-size:15px}}
 /* chhoto phone (<=380) */
 @media(max-width:380px){
