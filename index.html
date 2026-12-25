@@ -1325,6 +1325,27 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 @media(prefers-reduced-motion:reduce){
  .card,.bookhome button,.shopcard,.qlink,.qlogin,.footfollow .socialbtn,.hero .cta .btn{transition:none}
  .card.quick:hover,.grid .card:hover,.bookhome button:hover,.shopcard:hover,.hero .cta .btn:hover{transform:none}}
+/* mobile menu: 1 line-e 2-ta kore — 12-ta item-i jora jora
+   (যোগাযোগ + Login shesh line-e), Login ar full-width na */
+@media(max-width:1023px){
+ .menugrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .menugrid .navpill.loginbtn{grid-column:auto;justify-content:flex-start;min-height:60px}
+ .menugrid .navpill.loginbtn .nic{width:38px;height:38px;border-radius:12px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}}
+@media(max-width:360px){.menugrid .navpill.loginbtn .nic{width:34px;height:34px}}
+/* footer druto link-o mobile-e 1 line-e 2-ta kore (Login shoho);
+   PC/tablet-e ager motoi thaklo */
+@media(max-width:759px){
+ .footlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}
+ .footlinks .foothead{grid-column:1/-1;margin-bottom:7px!important}
+ .footlinks .qlinks,.footlinks .qlogins{display:contents}
+ .footlinks .qlogin{justify-content:flex-start;min-height:48px;padding:9px 12px}
+ .footlinks .qlogin .qic{width:31px;height:31px;border-radius:10px;flex:none;
+  display:grid;place-items:center;font-size:15.5px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}}
+@media(max-width:380px){.footlinks .qlogin .qic{width:32px;height:32px}}
+/* home page-e footer-e druto link nei — brand + follow 2 column-e */
+@media(min-width:1024px){.foot.footnolinks{grid-template-columns:1.15fr 1fr}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
 </style>
@@ -3027,6 +3048,7 @@ function renderChrome(){
   ["result","🏆","রেজাল্ট"],["login","🔐","Login"]];
  $("bottomNav").innerHTML=bn.map(function(n){
   return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
+ $("foot").className="wrap foot"+(view==="home"?" footnolinks":"");
  $("foot").innerHTML=
   '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
   '<h4>'+esc(s.name)+'</h4></div>'+
@@ -3039,7 +3061,7 @@ function renderChrome(){
    esc(String(s.phone).replace(/\D/g,""))+'">'+esc(s.phone)+"</a></li>"+
   '<li><span class="fcic" aria-hidden="true">✉️</span><a href="mailto:'+
    esc(s.email)+'">'+esc(s.email)+"</a></li></ul></div>"+
-  '<div class="footcol footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
+  (view==="home"?"":'<div class="footcol footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
   NAV.filter(function(n){return n[0]!=="login"}).map(function(n){
    if(n[0]==="selftest"){var su2=selfTestUrl(),
     sinner2='<span class="qic">'+NAV_ICONS.selftest+'</span>'+n[1]+'<span class="qchev">›</span>';
@@ -3049,7 +3071,7 @@ function renderChrome(){
   '</div><div class="qlogins">'+
   NAV.filter(function(n){return n[0]==="login"}).map(function(n){
    return '<button class="qlogin '+n[0]+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+"</button>"}).join("")+
-  "</div></div>"+
+  "</div></div>")+
   '<div class="footcol footfollow"><h4 class="foothead">🔗 আমাদের ফলো করো</h4>'+
   socialHtml("footsocialrow")+
   '<div class="footapp">'+installBtn("btn gold")+
