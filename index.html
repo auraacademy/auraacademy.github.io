@@ -54,7 +54,7 @@ if(window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0){
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Baloo+Da+2:wght@500;600;700;800&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Pacifico&family=Parisienne&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Baloo+Da+2:wght@500;600;700;800&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@1,600&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Kristi&family=Ms+Madi&family=Nanum+Brush+Script&family=Pacifico&family=Parisienne&family=Sacramento&family=Satisfy&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
  --bg:#edf1f4;--surface:#ffffff;--alt:#e2e9ee;--text:#14242f;--dim:#556672;
@@ -2080,8 +2080,8 @@ function bindEducationPickers(form){
    if(e.key==="Enter"){e.preventDefault();addCustom()}})})}
 /* ===== Principal / Teacher shakkhor =====
    Chhobi upload thakle chhobitai shakkhor; na thakle lekha naam
-   bechhe neowa style-e shakkhor hobe (mot 10-ta style: 1-ta Normal
-   + 9-ta Fancy hat-er lekha). Shakkhorer niche shudhu naam o podobi
+   bechhe neowa style-e shakkhor hobe (mot 15-ta style: 1-ta Normal
+   + 14-ta Fancy hat-er lekha). Shakkhorer niche shudhu naam o podobi
    (designation) dekhabe — certificate-er naam dekhabe na. Style
    shoho sob Settings DB-tei save hoy, tai online sync-eo jay, ar
    screen o PDF (canvas) du-jaygatei ek-i style boshe. */
@@ -2115,7 +2115,28 @@ var SIGN_STYLES=[
   weight:700,italic:false,rotate:-2,scale:1},
  {id:"parisienne",label:"10. Fancy — Parisienne",font:"Parisienne",
   family:"'Parisienne','Segoe Script','Hind Siliguri',cursive",
-  weight:400,italic:false,rotate:-3,scale:1.02}];
+  weight:400,italic:false,rotate:-3,scale:1.02},
+ /* Nicher 5-ta naam user-er chaowa (Signerica, Halimun, Just
+    Signature, Buffalo Signature, Black Pearl Serif) — egulo Google
+    Fonts-e nei, tai kachakachi free web font diye label-e chaowa
+    naam-i rakha hoyeche: Signerica=Ms Madi, Halimun=Nanum Brush
+    Script, Just Signature=Kristi, Buffalo Signature=Yellowtail,
+    Black Pearl Serif=Cormorant Garamond italic. */
+ {id:"signerica",label:"11. Fancy — Signerica",font:"Ms Madi",
+  family:"'Ms Madi','Segoe Script','Brush Script MT','Hind Siliguri',cursive",
+  weight:400,italic:false,rotate:-3,scale:1},
+ {id:"halimun",label:"12. Fancy — Halimun",font:"Nanum Brush Script",
+  family:"'Nanum Brush Script','Segoe Script','Hind Siliguri',cursive",
+  weight:400,italic:false,rotate:-2,scale:1.05},
+ {id:"just-signature",label:"13. Fancy — Just Signature",font:"Kristi",
+  family:"'Kristi','Segoe Script','Brush Script MT','Hind Siliguri',cursive",
+  weight:400,italic:false,rotate:-3,scale:1.3},
+ {id:"buffalo-signature",label:"14. Fancy — Buffalo Signature",font:"Yellowtail",
+  family:"'Yellowtail','Brush Script MT','Hind Siliguri',cursive",
+  weight:400,italic:false,rotate:-2,scale:0.82},
+ {id:"black-pearl-serif",label:"15. Fancy — Black Pearl Serif",font:"Cormorant Garamond",
+  family:"'Cormorant Garamond',Georgia,'Hind Siliguri',serif",
+  weight:600,italic:true,rotate:-1,scale:0.88}];
 function signStyleOf(v){
  if(v&&typeof v==="object"&&v.family)return v;
  return SIGN_STYLES.filter(function(st){return st.id===v})[0]||SIGN_STYLES[1]}
@@ -2131,7 +2152,8 @@ function signFontLoads(){
  if(!document.fonts||!document.fonts.load)return [];
  return ["principal","teacher"].map(function(key){
   var st=signData(key).style;
-  return document.fonts.load(st.weight+' 40px "'+st.font+'"')})}
+  return document.fonts.load((st.italic?"italic ":"")+
+   st.weight+' 40px "'+st.font+'"')})}
 function signData(key){var s=DB.settings||{};
  return{image:String(s[key+"SignImage"]||""),
   text:String(s[key+"SignText"]||"").trim(),
@@ -2321,7 +2343,7 @@ function signSettingsHtml(key,title,desPlaceholder,s){
   designationFieldHtml(key+"SignDesignation",s[key+"SignDesignation"])+'</div>'+
   educationPickerHtml(key+"SignEducation","শিক্ষাগত যোগ্যতা",s[key+"SignEducation"])+
   '<div class="row c2">'+
-  '<label class="f">স্বাক্ষরের Style — Normal / Fancy (মোট ১০টা)<select name="'+key+'SignStyle" data-sign-style>'+
+  '<label class="f">স্বাক্ষরের Style — Normal / Fancy (মোট ১৫টা)<select name="'+key+'SignStyle" data-sign-style>'+
    SIGN_STYLES.map(function(st){
     return '<option value="'+st.id+'"'+
      (signStyleOf(s[key+"SignStyle"]).id===st.id?" selected":"")+
@@ -4384,7 +4406,7 @@ function downloadDoc(type,stu){
  var html='<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">'+
   '<meta name="viewport" content="width=device-width, initial-scale=1">'+
   "<title>"+titles[type]+" — "+esc(stu.name)+"</title>"+
-  '<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Hind+Siliguri:wght@400;600;700&family=Pacifico&family=Parisienne&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet">'+
+  '<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@1,600&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Hind+Siliguri:wght@400;600;700&family=Kristi&family=Ms+Madi&family=Nanum+Brush+Script&family=Pacifico&family=Parisienne&family=Sacramento&family=Satisfy&family=Yellowtail&display=swap" rel="stylesheet">'+
   '<style>body{font-family:"Hind Siliguri",sans-serif;background:#eef3f8;margin:0;padding:26px 14px}</style></head><body>'+
   docFragment(type,stu)+"</body></html>";
  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
