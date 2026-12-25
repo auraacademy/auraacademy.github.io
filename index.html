@@ -87,8 +87,7 @@ img{max-width:100%}
 .topbar:has(.mq-link:focus-visible) .marquee-track{animation-play-state:paused}
 .marquee-group{display:flex;align-items:center;white-space:nowrap;padding:7px 0}
 .mq-link{color:#fff;text-decoration:none;background:none;border:0;font:inherit;font-weight:600;
- padding:2px 4px;cursor:pointer;white-space:nowrap}
-.mq-link:hover,.mq-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
+ padding:2px 4px;white-space:nowrap}
 .mq-admission{color:var(--gold);font-weight:800}
 .mq-sep{opacity:.75;padding:0 10px}
 @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -1730,11 +1729,11 @@ function marqueeHtml(s){
  var parts=text.split("•").map(function(x){return x.trim()}).filter(Boolean);
  var seg=parts.map(function(part){
   var em=part.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
-  if(em)return '<a class="mq-link" href="mailto:'+esc(em[0])+'">'+esc(part)+"</a>";
+  if(em)return '<span class="mq-link">'+esc(part)+"</span>";
   var digits=part.replace(/\D/g,"");
   if(digits.length>=6&&/[\d০-৯]/.test(part)&&part.indexOf("ভর্তি")===-1)
-   return '<a class="mq-link" href="tel:'+esc(digits)+'">'+esc(part)+"</a>";
-  return '<button type="button" class="mq-link mq-admission" data-go="admission">'+esc(part)+"</button>";
+   return '<span class="mq-link">'+esc(part)+"</span>";
+  return '<span class="mq-link mq-admission">'+esc(part)+"</span>";
  }).join('<span class="mq-sep" aria-hidden="true">•</span>');
  var group='<div class="marquee-group">'+seg+'<span class="mq-sep" aria-hidden="true">•</span></div>';
  var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidden="true"')
@@ -1817,15 +1816,6 @@ function vHome(){var s=DB.settings;
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
   '</ul></div></div></section>'+
  homeShopHtml()+
- '<section class="block"><h2 class="sec">দ্রুত সেবা</h2><p class="sub">যা দরকার, এক ক্লিকেই।</p><div class="grid quickgrid">'+
-  [["📝","ভর্তি আবেদন","ফর্ম পূরণ করলেই Tracking ID পাবেন।","admission","আবেদন করুন"],
-   ["🏆","রেজাল্ট","প্রকাশিত পরীক্ষার ফলাফল রোল দিয়ে দেখুন।","result","রেজাল্ট দেখুন"],
-   ["📢","নোটিশ বোর্ড","স্কুলের সব গুরুত্বপূর্ণ ঘোষণা।","notices","নোটিশ দেখুন"],
-   ["💳","ফি পরিশোধ","বিকাশ / নগদ / রকেট নম্বর এখানে।","payfee","নম্বর দেখুন"],
-   ["❓","সাধারণ জিজ্ঞাসা","ভর্তি ও ফি নিয়ে সাধারণ প্রশ্নের উত্তর।","faq","উত্তর দেখুন"],
-   ["🔐","Login","শিক্ষার্থী ও Admin — এক জায়গা থেকে লগইন করুন।","login","লগইন করুন"]].map(function(q){
-   return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
- '</div></section>'+
  '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
