@@ -80,8 +80,20 @@ img{max-width:100%}
 
 /* top strip + header */
 .topbar{background:linear-gradient(90deg,var(--navydeep),var(--navy) 55%,var(--accent2));
- color:#fff;text-align:center;font-size:13.5px;font-weight:600;letter-spacing:.2px;
- padding:7px 12px;padding-top:max(7px,env(safe-area-inset-top));overflow-wrap:anywhere}
+ color:#fff;font-size:13.5px;font-weight:600;letter-spacing:.2px;overflow:hidden;
+ padding-top:env(safe-area-inset-top)}
+.marquee-track{display:flex;width:max-content;animation:marquee-scroll 42s linear infinite;will-change:transform}
+.topbar:hover .marquee-track,.topbar:focus-within .marquee-track,.topbar:active .marquee-track{animation-play-state:paused}
+.marquee-group{display:flex;align-items:center;white-space:nowrap;padding:7px 0}
+.mq-link{color:#fff;text-decoration:none;background:none;border:0;font:inherit;font-weight:600;
+ padding:2px 4px;cursor:pointer;white-space:nowrap}
+.mq-link:hover,.mq-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.mq-admission{color:var(--gold);font-weight:800}
+.mq-sep{opacity:.75;padding:0 10px}
+@keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none;width:auto}
+ .marquee-group{white-space:normal;flex-wrap:wrap;justify-content:center;padding:7px 12px}
+ .marquee-group[aria-hidden="true"]{display:none}}
 header.site{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
  border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm)}
@@ -225,7 +237,7 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
 .hero::after{content:"";position:absolute;inset:0;
  background:linear-gradient(100deg,rgba(7,28,49,.93) 25%,rgba(10,63,86,.72) 62%,rgba(14,124,123,.45))}
-.hero .inner{position:relative;z-index:1;padding:52px 0 84px;max-width:700px}
+.hero .inner{position:relative;z-index:1;padding:52px 0;max-width:700px}
 .hero .badge{display:inline-flex;align-items:center;gap:7px;max-width:100%;line-height:1.45;background:rgba(255,255,255,.14);
  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;
  font-size:13.5px;font-weight:700;margin-bottom:16px}
@@ -237,7 +249,7 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
 .hero .cta .btn{min-height:52px;padding:12px 22px;font-size:16px}
 .hero .cta .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45)}
-@media(max-width:560px){.hero .inner{padding:38px 0 76px}
+@media(max-width:560px){.hero .inner{padding:38px 0 44px}
  .hero .cta .btn{flex:1 1 calc(50% - 5px);padding:12px 10px;font-size:15px;text-align:center}}
 
 /* stats */
@@ -488,7 +500,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 </style>
 </head>
 <body>
-<div class="topbar" id="topbar"></div>
+<div class="topbar" id="topbar" aria-label="যোগাযোগ ও ভর্তির খবর">📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।</div>
 <header class="site"><div class="wrap">
   <div class="headrow">
     <button class="brand" data-go="home"><img class="logo" id="logoMark" src="logo.png" alt="Aura Academy" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
@@ -511,7 +523,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 var LS_KEY="auraAcademyGithubV1";
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function seed(){return {
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01700000000",email:"info@auraacademy.edu.bd",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01978588571",email:"auraacademy.edu@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A"},{id:"c2",name:"সপ্তম শ্রেণি",section:"A"},{id:"c3",name:"অষ্টম শ্রেণি",section:"A"},{id:"c4",name:"নবম শ্রেণি",section:"A"},{id:"c5",name:"দশম শ্রেণি",section:"A"}],
  subjects:[{id:"s1",name:"বাংলা",code:"101",full:100},{id:"s2",name:"ইংরেজি",code:"107",full:100},{id:"s3",name:"গণিত",code:"109",full:100},{id:"s4",name:"বিজ্ঞান",code:"127",full:100},{id:"s5",name:"সমাজ বিজ্ঞান",code:"150",full:100},{id:"s6",name:"ধর্ম ও নৈতিক শিক্ষা",code:"111",full:100}],
@@ -691,6 +703,10 @@ function migrate(){
  Object.keys(sd).forEach(function(k){if(DB.settings[k]==null)DB.settings[k]=sd[k]});
  if(!String(DB.settings.name).trim())DB.settings.name="Aura Academy";
  if(DB.settings.tagline==="শিক্ষা • শৃঙ্খলা • সাফল্য")DB.settings.tagline=sd.tagline; /* purono default tagline bodle notun-ta */
+ if(DB.settings.phone==="01700000000")DB.settings.phone=sd.phone; /* purono sample number bodle asol number */
+ if(DB.settings.email==="info@auraacademy.edu.bd")DB.settings.email=sd.email;
+ if(DB.settings.marquee)DB.settings.marquee=String(DB.settings.marquee)
+  .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email);
  if(DB.settings.adminPassword==="admin123")DB.settings.adminPassword=""; /* jana default password bondho — prothombar nije set korte hobe */
  ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  DB.students.forEach(function(st){
@@ -785,9 +801,28 @@ function socialHtml(cls){var s=DB.settings;
   if(!/^https?:\/\//i.test(u))u="https://"+u;
   out+='<a class="socialbtn" style="--c:'+it[2]+'" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="'+it[0]+'"><span class="sic">'+it[3]+'</span>'+it[0]+"</a>"});
  return out?'<div class="socialrow '+(cls||"")+'">'+out+"</div>":""}
+var lastMarqueeHtml="";
+function marqueeHtml(s){
+ var text=String(s.marquee||"").trim()||
+  ("📞 "+s.phone+" • ✉️ "+s.email+" • "+(s.notice||""));
+ var parts=text.split("•").map(function(x){return x.trim()}).filter(Boolean);
+ var seg=parts.map(function(part){
+  var em=part.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  if(em)return '<a class="mq-link" href="mailto:'+esc(em[0])+'">'+esc(part)+"</a>";
+  var digits=part.replace(/\D/g,"");
+  if(digits.length>=6&&/[\d০-৯]/.test(part)&&part.indexOf("ভর্তি")===-1)
+   return '<a class="mq-link" href="tel:'+esc(digits)+'">'+esc(part)+"</a>";
+  return '<button type="button" class="mq-link mq-admission" data-go="admission">'+esc(part)+"</button>";
+ }).join('<span class="mq-sep" aria-hidden="true">•</span>');
+ var group='<div class="marquee-group">'+seg+'<span class="mq-sep" aria-hidden="true">•</span></div>';
+ var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidden="true"')
+  .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
+ /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
+ return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
 function renderChrome(){
  var s=DB.settings;
- $("topbar").textContent="📞 "+s.phone+"  •  ✉️ "+s.email;
+ var mq=marqueeHtml(s);
+ if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
  $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
  var lm=$("logoMark");if(lm&&lm.tagName==="IMG")lm.alt=s.name||"Aura Academy";
  document.title=taglineFull(s);
@@ -805,7 +840,7 @@ function renderChrome(){
  $("bottomNav").innerHTML=bn.map(function(n){
   return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
  $("foot").innerHTML=
-  '<div><div class="footbrand">'+logoImg("footlogo logoinline")+'<h4>'+esc(s.name)+'</h4></div><p>'+esc(taglineFull(s))+'<br><b style="color:var(--gold)">'+esc(sloganFull(s))+'</b><br>'+esc(s.address)+'<br>📞 '+esc(s.phone)+'<br>✉️ '+esc(s.email)+'</p>'+
+  '<div><div class="footbrand">'+logoImg("footlogo logoinline")+'<h4>'+esc(s.name)+'</h4></div><p>'+esc(taglineFull(s))+'<br><b style="color:var(--gold)">'+esc(sloganFull(s))+'</b><br>'+esc(s.address)+'<br>📞 <a href="tel:'+esc(String(s.phone).replace(/\D/g,""))+'" style="color:inherit">'+esc(s.phone)+'</a><br>✉️ <a href="mailto:'+esc(s.email)+'" style="color:inherit">'+esc(s.email)+'</a></p>'+
   installBtn("btn gold")+
   '<p style="font-size:13px;opacity:.85;margin:10px 0 0">মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
   '<div class="footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
@@ -834,11 +869,6 @@ function vHome(){var s=DB.settings;
  logoImg("herologo")+'<span class="badge"><i></i>🎓 '+esc(taglineFull(s))+'</span><h1>'+esc(s.name)+'</h1><p>📚 '+esc(s.about)+'</p>'+
  '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button>'+installBtn("btn gold")+'<button class="btn" data-go="student">🎓 Student Login</button><button class="btn ghost" data-go="result">রেজাল্ট দেখুন</button></div>'+
  '</div></div></div><div class="wrap">'+
- '<div class="stats">'+
-  '<div class="stat"><b>'+DB.students.length+'</b><span>শিক্ষার্থী</span></div>'+
-  '<div class="stat"><b>'+DB.teachers.length+'</b><span>শিক্ষক</span></div>'+
-  '<div class="stat"><b>'+DB.classes.length+'</b><span>শ্রেণি</span></div>'+
-  '<div class="stat"><b>'+DB.departments.length+'</b><span>বিভাগ (নবম+)</span></div></div>'+
  (s.notice?'<div class="noticebar">📢 '+esc(s.notice)+'</div>':"")+
  '<section class="block"><div class="whygrid"><div>'+
   '<h2 class="sec">🎓 '+esc(taglineFull(s))+'</h2><p class="sub" style="font-size:16.5px">📚 '+esc(s.about)+'</p>'+
@@ -1321,6 +1351,8 @@ function vSettings(){var s=DB.settings;
  '<div class="row c2">'+f("phone","মোবাইল",s.phone,"tel")+f("email","ইমেইল",s.email,"email")+"</div>"+
  f("address","ঠিকানা",s.address)+
  '<label class="f">হোম পেজের ঘোষণা<textarea name="notice">'+esc(s.notice)+"</textarea></label>"+
+ '<label class="f">হেডারের চলমান লেখা (Running / Marquee)<textarea name="marquee">'+esc(s.marquee||"")+"</textarea></label>"+
+ '<p class="sub" style="margin:-6px 0 14px">সবার উপরে এই লেখাটা চলতে থাকবে। • দিয়ে ভাগ করে লিখুন — ফোন নম্বরে চাপ দিলে কল, ইমেইলে চাপ দিলে মেইল, আর ভর্তির লেখায় চাপ দিলে ভর্তি ফর্ম খুলবে।</p>'+
  '<div class="row c2">'+f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+f("monthlyFee","মাসিক বেতন (৳)",s.monthlyFee,"number")+"</div>"+
  '<h3 style="margin-top:8px">পেমেন্ট নম্বর</h3>'+
  f("bkash","বিকাশ নম্বর",s.bkash,"tel")+f("nagad","নগদ নম্বর",s.nagad,"tel")+f("rocket","রকেট নম্বর",s.rocket,"tel")+
@@ -1456,6 +1488,10 @@ function bindForms(){
   if(!d.name){toast("স্কুলের নাম খালি রাখা যাবে না।");return}
   if(String(d.adminPassword).length<6){toast("Admin পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে — পাসওয়ার্ডটি ঠিক করে আবার সেভ করুন।");return}
   if(d.adminPassword==="admin123"){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
+  if(d.marquee){if(DB.settings.phone&&d.phone&&DB.settings.phone!==d.phone)
+    d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
+   if(DB.settings.email&&d.email&&DB.settings.email!==d.email)
+    d.marquee=d.marquee.split(DB.settings.email).join(d.email)}
   Object.keys(d).forEach(function(k){DB.settings[k]=d[k]});
   var p=save(); /* localStorage + Supabase-e ekhoni pathano hoy */
   render(); /* header, hero, footer shoho puro page-e notun totho */
