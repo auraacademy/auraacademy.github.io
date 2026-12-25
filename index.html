@@ -363,6 +363,25 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
  background:var(--surface);min-height:50px;font-weight:400;font-size:16px}
 label.f input:focus,label.f select:focus,label.f textarea:focus{
  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+/* shikkhagoto joggota: certificate chip multi-select */
+.edu-field{display:block;font-weight:700;font-size:14.5px;margin-bottom:13px}
+.edu-label{display:block;margin-bottom:6px}
+.edu-chips{display:flex;flex-wrap:wrap;gap:7px}
+.edu-chip{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.edu-chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.edu-chip span{display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;
+ border:1.5px solid var(--border);border-radius:999px;background:var(--surface);
+ font-weight:600;font-size:14px;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+.edu-chip input:checked+span{background:linear-gradient(120deg,var(--navy),var(--accent2));
+ border-color:transparent;color:#fff}
+.edu-chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.edu-custom{display:flex;gap:8px;margin-top:9px}
+.edu-custom input{flex:1;min-width:0;padding:10px 13px;border:1.5px solid var(--border);
+ border-radius:12px;background:var(--surface);min-height:46px;font-weight:400;font-size:16px}
+.edu-custom input:focus{outline:none;border-color:var(--accent);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.edu-custom .btn{flex:none;align-self:stretch}
+.edu-hint{display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
 textarea{min-height:92px;resize:vertical}
 /* class-wise masik beton o chhar (Admin settings) */
 .feegrid{display:grid;gap:10px;margin:4px 0 16px}
@@ -1585,11 +1604,89 @@ function installBtn(cls,style){return '<button class="'+(cls||"btn gold")+
 function loginHead(){var s=DB.settings;return '<div class="loginhead">'+logoImg("loginlogo logoinline")+
  '<b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></div>'}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3400)}
+/* ===== Shikkhagoto joggota (certificate multi-select) =====
+   Ek ba ekadhik certificate chip select kora jay; select kora naam
+   gulo hidden input-e "B.Sc, M.Sc" hishebe thake, tai ager string
+   data (teacher.education / teacherSignEducation) jemon chilo
+   temon-i save hoy. List-e na thaka purono/custom naam-o chip
+   hishebe checked dekhay, hariye jay na. */
+var CERTIFICATES=["JSC","SSC","Dakhil","HSC","Alim","Diploma","Fazil",
+ "B.A","B.A (Hons)","B.Sc","B.Sc (Hons)","B.Com","BBA","B.S.S","B.Ed",
+ "C-in-Ed","Dip-in-Ed","LL.B","MBBS","BDS","B.Pharm","B.Sc Engineering",
+ "Kamil","M.A","M.Sc","M.Com","MBA","M.S.S","M.Ed","LL.M","MS","MPH",
+ "M.Sc Engineering","M.Phil","PhD"];
+function parseEducation(value){
+ var out=[],seen={};
+ String(value||"").split(/[,;•]/).forEach(function(part){
+  var name=part.trim();if(!name)return;
+  var canon=CERTIFICATES.filter(function(c){
+   return c.toLowerCase()===name.toLowerCase()})[0]||name;
+  var k=canon.toLowerCase();
+  if(!seen[k]){seen[k]=1;out.push(canon)}});
+ return out}
+function educationPickerHtml(name,label,value){
+ var selected=parseEducation(value),sel={},all=CERTIFICATES.slice();
+ selected.forEach(function(c){
+  sel[c.toLowerCase()]=1;
+  if(!CERTIFICATES.some(function(x){
+   return x.toLowerCase()===c.toLowerCase()}))all.push(c)});
+ return '<div class="f edu-field" data-edu-picker>'+
+  '<span class="edu-label">'+esc(label)+"</span>"+
+  '<input type="hidden" name="'+esc(name)+'" data-edu-value value="'+
+   esc(selected.join(", "))+'">'+
+  '<div class="edu-chips">'+all.map(function(c){
+   return '<label class="edu-chip"><input type="checkbox" value="'+esc(c)+'"'+
+    (sel[c.toLowerCase()]?" checked":"")+'><span>'+esc(c)+"</span></label>"}).join("")+
+  "</div>"+
+  '<div class="edu-custom"><input type="text" data-edu-custom '+
+   'placeholder="অন্য সার্টিফিকেটের নাম লিখুন (যেমন: B.Sc in CSE)" '+
+   'aria-label="অন্য সার্টিফিকেটের নাম">'+
+   '<button class="btn ghost small" type="button" data-edu-add>+ যোগ করুন</button></div>'+
+  '<small class="edu-hint">এক বা একাধিক সার্টিফিকেট সিলেক্ট করুন। <span data-edu-summary>'+
+   (selected.length?"সিলেক্ট করা: "+esc(selected.join(", ")):"কিছু সিলেক্ট করা হয়নি।")+
+  "</span></small></div>"}
+function bindEducationPickers(form){
+ if(!form)return;
+ form.querySelectorAll("[data-edu-picker]").forEach(function(box){
+  if(box.dataset.eduBound)return;box.dataset.eduBound="1";
+  var hidden=box.querySelector("[data-edu-value]"),
+   summary=box.querySelector("[data-edu-summary]"),
+   custom=box.querySelector("[data-edu-custom]"),
+   addBtn=box.querySelector("[data-edu-add]"),
+   chipsBox=box.querySelector(".edu-chips");
+  function sync(){
+   var vals=[];
+   box.querySelectorAll('input[type="checkbox"]:checked')
+    .forEach(function(cb){vals.push(cb.value)});
+   hidden.value=vals.join(", ");
+   if(summary)summary.textContent=vals.length
+    ?"সিলেক্ট করা: "+vals.join(", "):"কিছু সিলেক্ট করা হয়নি।";
+   /* teacher shakkhor preview jeno sathe sathe update hoy */
+   hidden.dispatchEvent(new Event("input",{bubbles:true}))}
+  box.addEventListener("change",function(e){
+   if(e.target&&e.target.type==="checkbox")sync()});
+  function addCustom(){
+   var parts=String(custom.value||"").split(/[,;•]/)
+    .map(function(x){return x.trim()}).filter(Boolean);
+   if(!parts.length){custom.focus();return}
+   parts.forEach(function(name){
+    var existing=null;
+    box.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+     if(cb.value.toLowerCase()===name.toLowerCase())existing=cb});
+    if(existing){existing.checked=true;return}
+    var lab=document.createElement("label");lab.className="edu-chip";
+    var cb=document.createElement("input");
+    cb.type="checkbox";cb.value=name;cb.checked=true;
+    var sp=document.createElement("span");sp.textContent=name;
+    lab.appendChild(cb);lab.appendChild(sp);chipsBox.appendChild(lab)});
+   custom.value="";sync();custom.focus()}
+  if(addBtn)addBtn.addEventListener("click",addCustom);
+  if(custom)custom.addEventListener("keydown",function(e){
+   if(e.key==="Enter"){e.preventDefault();addCustom()}})})}
 /* ===== Principal / Teacher shakkhor =====
    Chhobi upload thakle chhobitai shakkhor; na thakle lekha naam
    cursive (hat-er lekha) style-e shakkhor hobe. Podobi (designation)
-   shakkhorer niche dekhabe; teacher-er shesh shikkhagoto joggota /
-   certificate-er naam-o teacher shakkhorer niche dekhabe. Settings
+   shakkhorer niche dekhabe; teacher-er shikkhagoto joggota-o teacher shakkhorer niche dekhabe. Settings
    DB-tei save hoy, tai online sync-eo jay. */
 function signData(key){var s=DB.settings||{};
  return{image:String(s[key+"SignImage"]||""),
@@ -1673,7 +1770,7 @@ function signSettingsHtml(key,title,desPlaceholder,s){
   '<div class="row c2">'+
   '<label class="f">নাম লিখুন (ছবি না থাকলে এই লেখাই স্বাক্ষর হবে)<input name="'+key+'SignText" type="text" value="'+esc(s[key+"SignText"]||"")+'" placeholder="যেমন: Md. Rafiqul Islam"></label>'+
   '<label class="f">পদবি (Designation)<input name="'+key+'SignDesignation" type="text" value="'+esc(s[key+"SignDesignation"]||"")+'" placeholder="'+desPlaceholder+'"></label></div>'+
-  (isTeacher?'<label class="f">শেষ শিক্ষাগত যোগ্যতা / সার্টিফিকেটের নাম<input name="teacherSignEducation" type="text" value="'+esc(s.teacherSignEducation||"")+'" placeholder="যেমন: B.Sc, M.A"></label>':"")+
+  (isTeacher?educationPickerHtml("teacherSignEducation","শিক্ষাগত যোগ্যতা",s.teacherSignEducation):"")+
   '<label class="f">স্বাক্ষরের ছবি আপলোড করুন (ঐচ্ছিক)<input class="signfile" id="signFile-'+key+'" type="file" accept="image/*"></label>'+
   '<input name="'+key+'SignImage" type="hidden" value="'+esc(s[key+"SignImage"]||"")+'">'+
   '<div class="signprev" id="signPrev-'+key+'"></div>'+
@@ -3115,7 +3212,7 @@ var COLS={
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(x.password||x.studentId||"—")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code: "+x.recoveryCode:"")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয়","text"],["education","শেষ শিক্ষাগত যোগ্যতা / সার্টিফিকেটের নাম (যেমন: B.Sc, M.A)","text"],["phone","মোবাইল","text"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয়","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"]],
   line:function(x){return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||""]}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"]],
@@ -3354,6 +3451,7 @@ function openModal(html,wide){var sh=$("sheet");sh.innerHTML=html;
 function closeModal(){$("modal").classList.remove("open")}
 function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
+ if(type==="education")return educationPickerHtml(name,label,val);
  if(type==="textarea")return '<label class="f">'+label+'<textarea name="'+name+'"'+req+">"+esc(val||"")+"</textarea></label>";
  if(type==="subjectcat")return '<label class="f">'+label+'<select name="'+name+'">'+
   GROUP_SUBJECT_CATS.map(function(cat){
@@ -3627,6 +3725,7 @@ function bindForms(){
  var f;
  bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));
  bindPaymentFeeForm($("itemForm"));
+ bindEducationPickers($("itemForm"));bindEducationPickers($("settingsForm"));
  bindSignSettings($("settingsForm"));
  var ss=$("shopSearch");
  if(ss)ss.oninput=function(){shopQuery=ss.value;var el=$("shopList");if(el)el.innerHTML=shopListHtml()};
