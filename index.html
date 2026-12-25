@@ -360,6 +360,17 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 label.f input:focus,label.f select:focus,label.f textarea:focus{
  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 textarea{min-height:92px;resize:vertical}
+/* class-wise masik beton o chhar (Admin settings) */
+.feegrid{display:grid;gap:10px;margin:4px 0 16px}
+.feerow{display:grid;gap:0 10px;background:var(--alt);border:1px solid var(--border);
+ border-radius:14px;padding:12px 12px 2px}
+.feerow .feelabel{font-weight:800;color:var(--navy);padding:4px 0 10px}
+@media(min-width:640px){.feerow{grid-template-columns:104px 1fr 1fr 1fr}
+ .feerow .feelabel{padding-top:36px}}
+.feehint{color:var(--dim);font-size:13.5px;margin:-4px 0 14px}
+.paybreak{background:var(--alt);border:1px solid var(--border);border-radius:13px;
+ padding:11px 13px;margin:0 0 14px;font-weight:600;overflow-wrap:anywhere}
+.paybreak small{color:var(--dim);font-weight:500}
 .searchbar{width:100%;padding:12px 15px;border:1.5px solid var(--border);border-radius:13px;
  background:var(--surface);min-height:50px;margin-bottom:14px;font-size:16px}
 
@@ -581,8 +592,11 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .subfull .fullstatic{display:flex;align-items:center;width:100%;margin-top:5px;padding:9px 10px;min-height:48px;
  border:1.5px solid var(--border);border-radius:12px;background:var(--alt);font-weight:700;font-size:13px;line-height:1.45;color:var(--text)}
 @media(max-width:560px){
- .resulttbl th,.resulttbl td{padding:7px 2px;font-size:12.5px}
- .resulttbl th:first-child,.resulttbl td:first-child{min-width:0;width:25%}
+ /* Mobile-e bishoyer column chepe giye lekha lomba hoye jeto —
+    table-ta ekhon nijer box-e pashe scroll hoy, bishoy pora jay */
+ .resulttbl{min-width:560px}
+ .resulttbl th,.resulttbl td{padding:7px 4px;font-size:12.5px}
+ .resulttbl th:first-child,.resulttbl td:first-child{min-width:150px;width:150px}
  .tag.parttag{padding:0 4px;font-size:10.5px;margin-left:2px}
  .resulttbl .tag{padding:0 5px;font-size:10.5px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:99;display:none;
@@ -1069,7 +1083,7 @@ function seedGroupSubjects(){
  return out}
 function seed(){return {
  subjects910V1:1,
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:[{id:"s1",name:"বাংলা",code:"101",full:100},{id:"s2",name:"ইংরেজি",code:"107",full:100},{id:"s3",name:"গণিত",code:"109",full:100},{id:"s4",name:"বিজ্ঞান",code:"127",full:100},{id:"s5",name:"সমাজ বিজ্ঞান",code:"150",full:100},{id:"s6",name:"ধর্ম ও নৈতিক শিক্ষা",code:"111",full:100}],
@@ -1262,6 +1276,18 @@ function migrate(){
   .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email);
  if(DB.settings.adminPassword==="admin123")DB.settings.adminPassword=""; /* jana default password bondho — prothombar nije set korte hobe */
  if(!String(DB.settings.adminEmail||"").trim())DB.settings.adminEmail=sd.adminEmail; /* Admin Login email default */
+ /* Shreni onujayi masik beton o chhar: purono data-te na thakle ager
+    sadharon monthlyFee-i sob shrenite (6-12) boshe, chhar 0 thake —
+    tai purono hisab bodlay na. */
+ if(!DB.settings.classFees||typeof DB.settings.classFees!=="object")DB.settings.classFees={};
+ if(!DB.settings.classDiscounts||typeof DB.settings.classDiscounts!=="object")DB.settings.classDiscounts={};
+ [6,7,8,9,10,11,12].forEach(function(lv){
+  if(DB.settings.classFees[lv]==null||DB.settings.classFees[lv]==="")
+   DB.settings.classFees[lv]=DB.settings.monthlyFee==null?"":String(DB.settings.monthlyFee);
+  var cd=DB.settings.classDiscounts[lv];
+  if(!cd||typeof cd!=="object")cd=DB.settings.classDiscounts[lv]={type:"none",value:"0"};
+  if(["percent","amount"].indexOf(cd.type)===-1)cd.type="none";
+  if(cd.value==null)cd.value="0"});
  if(!Array.isArray(DB.products))DB.products=seed().products; /* purono data-te shop na thakle nomuna ponno boshe */
  if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
@@ -1393,7 +1419,9 @@ function migrate(){
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
   if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane prothom password Student ID-i */
-  if(st.email==null)st.email=""});
+  if(st.email==null)st.email="";
+  if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
+  if(st.discountValue==null)st.discountValue="0"});
  DB.applications.forEach(function(a){
   if(!hasDepartment(a.classId))a.department="";
   else if(a.department==null)a.department=""});
@@ -1401,6 +1429,113 @@ function migrate(){
   if(!p.studentId){var st=DB.students.find(function(x){return String(x.roll)===String(p.roll)&&x.name===p.studentName})||
    DB.students.find(function(x){return String(x.roll)===String(p.roll)});
    if(st)p.studentId=st.id}});
+ /* Ordho-barshik porikkha 2026: sob group (Science / Business
+    Studies / Humanities) theke pass-fail mesano nomuna result.
+    Ekbar-i boshe (halfYearly2026RandomV1) — oi naam+group-er
+    porikkha admin-er age thekei thakle sheta bodlano hoy na,
+    oi group bad jay. Nomuna shikkharthir roll/Student ID onno
+    karo thakle takeo bad deoya hoy, karo asol data-te haat pore na.
+    Nombor deterministic "random" — sob device-e eki result ashe,
+    sync-e ulta-palta hoy na. Proti group-e 2 jon pass, 1 jon fail;
+    fail-er khetre gonit o group-er prothom bishoye ongsho onujayi
+    33%-er niche nombor, tai mot result FAIL (GPA 0). */
+ if(!DB.halfYearly2026RandomV1){
+  var hyClass=DB.classes.find(function(c){return classLevel(c.id)===10})||
+   DB.classes.find(function(c){return classLevel(c.id)===9});
+  if(hyClass){
+   DB.halfYearly2026RandomV1=1;
+   var hyName="অর্ধবার্ষিক পরীক্ষা ২০২৬",hyLv=classLevel(hyClass.id);
+   var hyGroups=[
+    {group:"Science",dept:"বিজ্ঞান (Science)",seed:11,students:[
+     {id:"st1",profile:"high"},
+     {id:"st-half-sci-2",studentId:"AURA104",name:"তানিয়া আক্তার",roll:"104",
+      profile:"mid",guardian:"মোঃ আব্দুল করিম",dob:"2011-04-09",
+      email:"tania.aktar@example.com"},
+     {id:"st-half-sci-3",studentId:"AURA105",name:"রাহাত হোসেন",roll:"105",
+      profile:"fail",guardian:"মোঃ নুরুল ইসলাম",dob:"2011-09-17",
+      email:"rahat.hosen@example.com"}]},
+    {group:"Commerce",dept:"ব্যবসায় শিক্ষা (Business)",seed:37,students:[
+     {id:"st3",profile:"good"},
+     {id:"st-half-com-2",studentId:"AURA108",name:"ফারিয়া ইসলাম",roll:"108",
+      profile:"mid",guardian:"মোঃ শফিকুল ইসলাম",dob:"2011-02-25",
+      email:"faria.islam@example.com"},
+     {id:"st-half-com-3",studentId:"AURA109",name:"নাহিদ হাসান",roll:"109",
+      profile:"fail",guardian:"মোঃ মাহবুব হাসান",dob:"2011-06-30",
+      email:"nahid.hasan@example.com"}]},
+    {group:"Arts",dept:"মানবিক (Humanities)",seed:24,students:[
+     {id:"st2",profile:"high"},
+     {id:"st-half-arts-2",studentId:"AURA106",name:"শারমিন আক্তার",roll:"106",
+      profile:"mid",guardian:"মোঃ রফিকুল ইসলাম",dob:"2011-08-12",
+      email:"sharmin.aktar@example.com"},
+     {id:"st-half-arts-3",studentId:"AURA107",name:"ইমরান হোসেন",roll:"107",
+      profile:"fail",guardian:"মোঃ সিরাজুল ইসলাম",dob:"2011-10-03",
+      email:"imran.hosen@example.com"}]}];
+   function hyPct(seedNo,subIdx,partIdx,base,spread){
+    var x=Math.sin(seedNo*127.1+subIdx*311.7+partIdx*74.7)*43758.5453;
+    return base+(x-Math.floor(x))*spread}
+   hyGroups.forEach(function(g){
+    if(DB.exams.some(function(e){
+      return e.name===hyName&&e.group===g.group}))return;
+    var examId="exam-half2026-"+g.group.toLowerCase();
+    if(DB.exams.some(function(e){return e.id===examId}))return;
+    var subjects=autoExamSubjects(hyClass.id,g.group).map(function(s,i){
+     return{id:examId+"-s"+(i+1),name:s.name,code:s.code,
+      full:s.full,kind:s.kind}});
+    if(!subjects.length)return;
+    var exam={id:examId,name:hyName,classId:hyClass.id,group:g.group,
+     published:true,subjects:subjects};
+    DB.exams.push(exam);
+    var firstGroupSub=subjects.find(function(s){return s.kind==="group"});
+    g.students.forEach(function(spec,stuIdx){
+     var stu=DB.students.find(function(x){return x.id===spec.id});
+     if(!stu){
+      if(!spec.name)return;
+      if(DB.students.some(function(x){
+        return x.classId===hyClass.id&&String(x.roll)===spec.roll}))return;
+      if(DB.students.some(function(x){
+        return String(x.studentId||"").toUpperCase()===spec.studentId}))return;
+      stu={id:spec.id,studentId:spec.studentId,password:"",
+       email:spec.email,name:spec.name,roll:spec.roll,
+       classId:hyClass.id,department:g.dept,guardian:spec.guardian,
+       phone:"01700000000",dob:spec.dob,admissionDate:"2026-01-05",
+       address:"ঢাকা, বাংলাদেশ"};
+      DB.students.push(stu)}
+     if(stu.classId!==hyClass.id)return;
+     var sg=groupOfDept(stu.department);
+     if(sg&&sg!==g.group)return;
+     if(DB.results.some(function(r){
+       return r.examId===exam.id&&r.studentId===stu.id}))return;
+     var base=spec.profile==="high"?76:spec.profile==="good"?66:
+      spec.profile==="mid"?57:43;
+     var spread=spec.profile==="fail"?18:16;
+     var failMode=g.seed%3,marks={};
+     subjects.forEach(function(sub,subIdx){
+      var pat=subjectPattern(sub,hyLv);
+      var isFailSub=spec.profile==="fail"&&
+       (String(sub.code)==="109"||
+        (firstGroupSub&&sub.id===firstGroupSub.id));
+      var seedNo=g.seed+stuIdx*101;
+      if(!pat.parts.length){
+       var pct=isFailSub?hyPct(seedNo,subIdx,0,18,12)
+        :hyPct(seedNo,subIdx,0,base,spread);
+       marks[sub.id]=Math.max(0,Math.min(pat.full,
+        Math.round(pat.full*pct/100)));
+       return}
+      var m={};
+      pat.parts.forEach(function(pt,partIdx){
+       var pct;
+       if(!isFailSub)pct=hyPct(seedNo,subIdx,partIdx,base,spread);
+       else if(failMode===0)pct=hyPct(seedNo,subIdx,partIdx,18,12);
+       else if(failMode===1)pct=partIdx===0
+        ?hyPct(seedNo,subIdx,partIdx,20,8)
+        :hyPct(seedNo,subIdx,partIdx,42,13);
+       else pct=partIdx===0?hyPct(seedNo,subIdx,partIdx,40,12)
+        :hyPct(seedNo,subIdx,partIdx,20,10);
+       m[pt.key]=Math.max(0,Math.min(pt.full,
+        Math.round(pt.full*pct/100)))});
+      marks[sub.id]=m});
+     DB.results.push({id:"res-half2026-"+stu.id,examId:exam.id,
+      studentId:stu.id,marks:marks})})})}}
 }
 migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
 var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,appFilter="all";
@@ -1445,6 +1580,67 @@ function classLevel(classId){
  return null}
 function hasDepartment(classId){var lv=classLevel(classId);return lv==null?true:lv>=9}
 function deptOf(person){return person&&hasDepartment(person.classId)?String(person.department||""):""}
+/* ===== Shreni onujayi masik beton o chhar =====
+   Porishodhjoggo = shrenir beton - shrenir chhar - shikkharthir chhar.
+   Shikkharthir shotkora chhar shrenir chhar bad deoyar por baki
+   takar upor hisab hoy. Baki (unpaid) masik beton auto hisab hoy;
+   paid record-er poriman jemon chilo temon-i thake. */
+var FEE_LEVELS=[6,7,8,9,10,11,12];
+var FEE_LEVEL_NAMES={6:"ষষ্ঠ",7:"সপ্তম",8:"অষ্টম",9:"নবম",10:"দশম",11:"একাদশ",12:"দ্বাদশ"};
+function feeLevelLabel(lv){return (FEE_LEVEL_NAMES[lv]||lv)+" শ্রেণি"}
+function moneyNum(v){var n=Number(v);return isNaN(n)||n<0?0:n}
+function classFeeForLevel(lv){var s=DB.settings||{},cf=s.classFees||{};
+ var v=lv!=null?cf[lv]:null;
+ if(v==null||v==="")v=s.monthlyFee;
+ return Math.round(moneyNum(v))}
+function classDiscountForLevel(lv){var s=DB.settings||{},cd=(s.classDiscounts||{})[lv]||{};
+ return{type:["percent","amount"].indexOf(cd.type)>-1?cd.type:"none",value:moneyNum(cd.value)}}
+function discountCalc(base,type,value){base=moneyNum(base);value=moneyNum(value);
+ if(type==="percent")return Math.min(base,Math.round(base*Math.min(100,value)/100));
+ if(type==="amount")return Math.min(base,Math.round(value));
+ return 0}
+function discountLabel(type,value){value=moneyNum(value);
+ if(type==="percent"&&value>0)return Math.min(100,value)+"%";
+ if(type==="amount"&&value>0)return "৳"+Math.round(value);
+ return "ছাড় নেই"}
+function feeInfoForStudent(stu){var lv=stu?classLevel(stu.classId):null;
+ var fee=classFeeForLevel(lv),cd=classDiscountForLevel(lv);
+ var classDiscount=discountCalc(fee,cd.type,cd.value);
+ var rest=Math.max(0,fee-classDiscount);
+ var sType=stu&&["percent","amount"].indexOf(stu.discountType)>-1?stu.discountType:"none";
+ var sVal=stu?moneyNum(stu.discountValue):0;
+ var studentDiscount=discountCalc(rest,sType,sVal);
+ var discount=Math.min(fee,classDiscount+studentDiscount);
+ return{level:lv,fee:fee,classDiscount:classDiscount,studentDiscount:studentDiscount,
+  discount:discount,payable:Math.max(0,fee-discount),
+  classDiscountType:cd.type,classDiscountValue:cd.value,
+  studentDiscountType:sType,studentDiscountValue:sVal}}
+function feeBreakdownText(info){return "শ্রেণির মাসিক বেতন ৳"+info.fee+
+ " • ছাড় −৳"+info.discount+" • পরিশোধযোগ্য ৳"+info.payable}
+function paymentStudent(p){return p&&p.studentId?
+ DB.students.find(function(x){return x.id===p.studentId}):null}
+function paymentPayable(p){
+ if(p&&p.type==="মাসিক বেতন"&&p.status!=="paid"&&!p.manualAmount){
+  var stu=paymentStudent(p);if(stu)return feeInfoForStudent(stu).payable}
+ return Math.round(moneyNum(p&&p.amount))}
+function paymentBreakdownText(p){
+ if(!p||p.type!=="মাসিক বেতন")return "";
+ if(p.status!=="paid"&&!p.manualAmount){var stu=paymentStudent(p);
+  if(stu)return feeBreakdownText(feeInfoForStudent(stu))}
+ if(p.feeAmount!=null&&p.feeAmount!==""){
+  var fee=Math.round(moneyNum(p.feeAmount)),disc=Math.round(Number(p.discountAmount)||0);
+  return "শ্রেণির মাসিক বেতন ৳"+fee+(disc>0?" • ছাড় −৳"+disc:"")+
+   " • পরিশোধযোগ্য ৳"+paymentPayable(p)}
+ return ""}
+function syncUnpaidMonthlyPayments(onlyStudentId){
+ DB.payments.forEach(function(p){
+  if(p.type!=="মাসিক বেতন"||p.status==="paid"||p.manualAmount)return;
+  if(onlyStudentId&&p.studentId!==onlyStudentId)return;
+  var stu=paymentStudent(p);if(!stu)return;
+  var info=feeInfoForStudent(stu);
+  p.feeAmount=info.fee;p.classDiscountAmount=info.classDiscount;
+  p.studentDiscountAmount=info.studentDiscount;p.discountAmount=info.discount;
+  p.amount=String(info.payable)})}
 function deptOptions(sel){return DB.departments.map(function(d){
  return '<option'+(d.name===sel?" selected":"")+">"+esc(d.name)+"</option>"}).join("")}
 function deptFieldHtml(sel,classId){
@@ -2249,15 +2445,25 @@ function vStudent(){
    '<h3 style="margin-top:26px">নোটিশ</h3>'+noticeCards(nt);
  }else if(studentTab==="payments"){
   var ps=paymentsFor(stu);
-  var due=ps.filter(function(p){return p.status!=="paid"}).reduce(function(a,p){return a+(Number(p.amount)||0)},0);
+  var due=ps.filter(function(p){return p.status!=="paid"}).reduce(function(a,p){return a+paymentPayable(p)},0);
   var paid=ps.filter(function(p){return p.status==="paid"}).reduce(function(a,p){return a+(Number(p.amount)||0)},0);
+  var feeInfo=feeInfoForStudent(stu);
+  var feeDetail=[];
+  if(feeInfo.classDiscount>0)feeDetail.push("শ্রেণির ছাড় −৳"+feeInfo.classDiscount+
+   " ("+discountLabel(feeInfo.classDiscountType,feeInfo.classDiscountValue)+")");
+  if(feeInfo.studentDiscount>0)feeDetail.push("আপনার ছাড় −৳"+feeInfo.studentDiscount+
+   " ("+discountLabel(feeInfo.studentDiscountType,feeInfo.studentDiscountValue)+")");
   inner='<h3>আমার পেমেন্ট</h3>'+
    '<div class="stats" style="margin:0 0 16px;grid-template-columns:repeat(3,1fr)">'+
    '<div class="stat"><b>৳'+due+'</b><span>বাকি (Due)</span></div>'+
    '<div class="stat"><b>৳'+paid+'</b><span>পরিশোধিত</span></div>'+
-   '<div class="stat"><b>৳'+esc(DB.settings.monthlyFee)+'</b><span>মাসিক বেতন</span></div></div>'+
+   '<div class="stat"><b>৳'+feeInfo.payable+'</b><span>মাসিক পরিশোধযোগ্য</span></div></div>'+
+   '<div class="paybreak">'+esc(feeBreakdownText(feeInfo))+
+   (feeDetail.length?'<br><small>'+esc(feeDetail.join(" • "))+"</small>":"")+"</div>"+
    (ps.length?ps.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).map(function(p){
-     return '<div class="itemrow"><div class="grow"><b class="t">'+esc(p.type||"ফি")+" — ৳"+esc(p.amount)+" "+statusTag(p.status)+"</b>"+
+     var brk=paymentBreakdownText(p);
+     return '<div class="itemrow"><div class="grow"><b class="t">'+esc(p.type||"ফি")+" — ৳"+paymentPayable(p)+" "+statusTag(p.status)+"</b>"+
+     (brk?"<small>"+esc(brk)+"</small>":"")+
      "<small>"+esc(p.date||"")+" • "+esc(p.method||"")+(p.trx?" • Trx: "+esc(p.trx):"")+"</small></div></div>"}).join("")
     :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই।</div>')+
    '<div class="card" style="margin-top:22px"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে জানান। যাচাই শেষে এখানে Paid দেখাবে।</p>'+
@@ -2399,9 +2605,12 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["password","পাসওয়ার্ড (খালি রাখলে Student ID-ই হবে)","text"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","পাসওয়ার্ড (খালি রাখলে Student ID-ই হবে)","text"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
+    feeBreakdownText(feeInfoForStudent(x))+
+     (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
+      discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(x.password||x.studentId||"—")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code: "+x.recoveryCode:"")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয়","text"],["phone","মোবাইল","text"]],
   line:function(x){return[x.subject||"",x.phone||""]}},
@@ -2418,16 +2627,19 @@ var COLS={
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
    " • Code: "+(x.code||"—")]}},
  classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"]],
-  line:function(x){var lv=classLevel(x.name);
-   return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—")]}},
+  line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv);
+   return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—"),
+    "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
+     discountLabel(cd.type,cd.value)+" (সেটিংস থেকে বদলানো যাবে)"]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কোন শ্রেণির জন্য","classAll"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
    title:"title",line:function(x){return[(x.date||"")+" • "+(!x.classId||x.classId==="all"?"সবার জন্য":className(x.classId)),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["body","লেখা","textarea"]],
   title:"title",line:function(x){return[x.date||"",String(x.body||"").slice(0,90)]}},
  faqs:{label:"জিজ্ঞাসা (FAQ)",fields:[["q","প্রশ্ন","text",1],["a","উত্তর","textarea"]],
   title:"q",line:function(x){return[String(x.a||"").slice(0,90)]}},
- payments:{label:"পেমেন্ট / ফি",fields:[["studentId","শিক্ষার্থী (Student Login-এ দেখাবে)","studentOpt"],["studentName","শিক্ষার্থীর নাম","text"],["roll","রোল","text"],["type","ধরন","select:ভর্তি ফি,মাসিক বেতন,পরীক্ষার ফি,অন্যান্য"],["amount","পরিমাণ (৳)","number"],["method","মাধ্যম","select:বিকাশ,নগদ,রকেট,নগদে অফিসে"],["trx","Transaction ID","text"],["date","তারিখ","date"],["status","অবস্থা","select:paid,unpaid"]],
-  title:"studentName",line:function(x){return[(x.type||"")+" • ৳"+(x.amount||0)+" • "+(x.method||""),
+ payments:{label:"পেমেন্ট / ফি",fields:[["studentId","শিক্ষার্থী (Student Login-এ দেখাবে)","studentOpt"],["studentName","শিক্ষার্থীর নাম","text"],["roll","রোল","text"],["type","ধরন","select:ভর্তি ফি,মাসিক বেতন,পরীক্ষার ফি,অন্যান্য"],["amount","পরিমাণ / পরিশোধযোগ্য (৳) — মাসিক বেতনে অটো হবে","number"],["method","মাধ্যম","select:বিকাশ,নগদ,রকেট,নগদে অফিসে"],["trx","Transaction ID","text"],["date","তারিখ","date"],["status","অবস্থা","select:paid,unpaid"]],
+  title:"studentName",line:function(x){return[(x.type||"")+" • ৳"+paymentPayable(x)+" • "+(x.method||""),
+    paymentBreakdownText(x),
     (x.studentId?studentLabel(x.studentId)+" • ":"")+"রোল "+(x.roll||"—")+" • Trx: "+(x.trx||"—")+" • "+(x.date||"")]},
    tag:function(x){return statusTag(x.status)}},
  notes:{label:"নোট (শিক্ষার্থীদের জন্য)",fields:[["title","শিরোনাম","text",1],["subject","বিষয়","text"],["classId","কোন শ্রেণির জন্য","classAll"],["studentId","শুধু একজন শিক্ষার্থীর জন্য (ঐচ্ছিক)","studentOpt"],["date","তারিখ","date"],["body","নোটের লেখা","textarea"]],
@@ -2583,7 +2795,7 @@ function vExams(){
    '<button class="btn danger small" data-delexam="'+e.id+'">মুছুন</button></div></div>'}).join("")
  :'<div class="empty">কোনো পরীক্ষা নেই। উপরের বাটন দিয়ে নতুন পরীক্ষা যোগ করুন।</div>')}
 function vSettings(){var s=DB.settings;
- function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'" value="'+esc(val)+'"></label>'}
+ function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
  return '<div class="grid c2"><div class="card"><h3>স্কুলের তথ্য</h3>'+
  '<form id="settingsForm">'+
  f("name","স্কুলের নাম *",s.name)+f("tagline","ট্যাগলাইন (নামের পরে দেখাবে)",s.tagline)+
@@ -2594,7 +2806,17 @@ function vSettings(){var s=DB.settings;
  f("address","ঠিকানা",s.address)+
  '<label class="f">হোম পেজের ঘোষণা<textarea name="notice">'+esc(s.notice)+"</textarea></label>"+
  '<label class="f">হেডারের চলমান লেখা (Running / Marquee)<textarea name="marquee">'+esc(s.marquee||"")+"</textarea></label>"+
- '<div class="row c2">'+f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+f("monthlyFee","মাসিক বেতন (৳)",s.monthlyFee,"number")+"</div>"+
+ '<div class="row c2">'+f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+f("monthlyFee","সাধারণ মাসিক বেতন (৳) — শ্রেণি অনুযায়ী না থাকলে",s.monthlyFee,"number")+"</div>"+
+ '<h3 style="margin-top:8px">শ্রেণি অনুযায়ী মাসিক বেতন ও ছাড়</h3>'+
+ '<p class="feehint">প্রতি শ্রেণির (৬ষ্ঠ–দ্বাদশ) মাসিক বেতন (৳) ও শ্রেণির ছাড় ঠিক করুন। শিক্ষার্থীর নিজের ছাড় শিক্ষার্থীর তথ্য থেকে দেওয়া যায়। বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে: শ্রেণির বেতন − শ্রেণির ছাড় − শিক্ষার্থীর ছাড়।</p>'+
+ '<div class="feegrid">'+FEE_LEVELS.map(function(lv){
+   var cd=classDiscountForLevel(lv);
+   return '<div class="feerow"><div class="feelabel">'+feeLevelLabel(lv)+'</div>'+
+   f("classFee"+lv,"মাসিক বেতন (৳)",classFeeForLevel(lv),"number")+
+   '<label class="f">ছাড়ের ধরন<select name="classDiscountType'+lv+'">'+
+   [["none","ছাড় নেই"],["percent","শতকরা (%)"],["amount","টাকা (৳)"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(o[0]===cd.type?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></label>"+
+   f("classDiscountValue"+lv,"ছাড়ের পরিমাণ",cd.value,"number")+"</div>"}).join("")+"</div>"+
  '<h3 style="margin-top:8px">পেমেন্ট নম্বর</h3>'+
  f("bkash","বিকাশ নম্বর",s.bkash,"tel")+f("nagad","নগদ নম্বর",s.nagad,"tel")+f("rocket","রকেট নম্বর",s.rocket,"tel")+
  '<h3 style="margin-top:8px">সোশ্যাল লিংক</h3>'+
@@ -2640,17 +2862,24 @@ function fieldHtml(f,val,item){
  if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
   (type==="studentOpt"?'<option value="">— কেউ নির্দিষ্ট নয় —</option>':"")+
   DB.students.map(function(st){return '<option value="'+st.id+'"'+(st.id===val?" selected":"")+">"+esc(st.studentId||"")+" — "+esc(st.name)+" (রোল "+esc(st.roll)+", "+esc(className(st.classId))+(deptOf(st)?", "+esc(deptOf(st)):"")+")</option>"}).join("")+"</select></label>";
+ if(type==="discountType")return '<label class="f">'+label+'<select name="'+name+'">'+
+  [["none","ছাড় নেই"],["percent","শতকরা (%)"],["amount","টাকা (৳)"]].map(function(o){
+   return '<option value="'+o[0]+'"'+(o[0]===(val||"none")?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></label>";
  if(type.indexOf("select:")===0)return '<label class="f">'+label+'<select name="'+name+'">'+type.slice(7).split(",").map(function(o){
    return '<option'+(o===val?" selected":"")+">"+esc(o)+"</option>"}).join("")+"</select></label>";
- return '<label class="f">'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(val==null?"":val)+'"'+req+"></label>"}
+ return '<label class="f">'+label+'<input name="'+name+'" type="'+type+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val==null?"":val)+'"'+req+"></label>"}
 function openItemForm(key,id){
  var c=COLS[key],item=id?DB[key].find(function(x){return x.id===id}):{};
  if(key==="textbooks"&&!id){var cur=booksFor(adminBookClass);
   item={classLevel:adminBookClass,serial:cur.length?Math.max.apply(null,cur.map(function(b){return Number(b.serial)||0}))+1:1}}
+ if(key==="payments"&&!id)item={type:"মাসিক বেতন",status:"unpaid",date:todayStr()};
  if(key==="groupSubjects"&&!id){var gcur=groupSubjectsFor(subjectGroup);
   item={group:subjectGroup,serial:gcur.length?Math.max.apply(null,gcur.map(function(s){return Number(s.serial)||0}))+1:1,name:"",code:""}}
  openModal("<h3>"+(id?"সম্পাদনা: ":"নতুন ")+c.label+'</h3><form id="itemForm" data-key="'+key+'" data-id="'+(id||"")+'">'+
   c.fields.map(function(f){return fieldHtml(f,item[f[0]],item)}).join("")+
+  (key==="payments"?'<div class="paybreak" id="payFeeHint" hidden></div>':
+   key==="students"?'<p class="feehint">ছাড় শুধু মাসিক বেতনে প্রযোজ্য। শ্রেণির বেতন ও শ্রেণির ছাড় Admin → সেটিংস থেকে ঠিক করা যায়; বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে।</p>':
+   key==="classes"?'<p class="feehint">এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → সেটিংস → শ্রেণি অনুযায়ী মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':"")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
 function openExamForm(id){
@@ -2868,9 +3097,37 @@ function saveMarksFromForm(form,goNext){
   :exam.published?"নম্বর সেভ হয়েছে ✅ প্রকাশিত রেজাল্ট আপডেট হয়েছে।"
   :"খসড়া সেভ হয়েছে ✅ প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা দেখতে পাবে না।");
  return true}
+function bindPaymentFeeForm(form){
+ if(!form||form.dataset.key!=="payments")return;
+ var stuSel=form.querySelector('select[name="studentId"]'),
+  typeSel=form.querySelector('select[name="type"]'),
+  statusSel=form.querySelector('select[name="status"]'),
+  amountInp=form.querySelector('input[name="amount"]'),
+  hint=form.querySelector("#payFeeHint");
+ if(!stuSel||!typeSel||!amountInp||!hint)return;
+ var existing=form.dataset.id?DB.payments.find(function(x){return x.id===form.dataset.id}):null;
+ function sync(fill){
+  var stu=stuSel.value?DB.students.find(function(x){return x.id===stuSel.value}):null;
+  if(typeSel.value!=="মাসিক বেতন"||!stu){hint.hidden=true;return}
+  var info=feeInfoForStudent(stu);
+  hint.hidden=false;
+  hint.textContent=feeBreakdownText(info)+
+   (statusSel&&statusSel.value==="paid"?"":" — পরিমাণ অটো বসেছে, দরকার হলে বদলে দিলে সেই পরিমাণই থাকবে।");
+  if(fill&&(!statusSel||statusSel.value!=="paid"))amountInp.value=info.payable}
+ stuSel.addEventListener("change",function(){
+  var stu=stuSel.value?DB.students.find(function(x){return x.id===stuSel.value}):null;
+  var nameInp=form.querySelector('input[name="studentName"]'),
+   rollInp=form.querySelector('input[name="roll"]');
+  if(stu&&nameInp)nameInp.value=stu.name;
+  if(stu&&rollInp)rollInp.value=stu.roll;
+  sync(true)});
+ typeSel.addEventListener("change",function(){sync(true)});
+ if(statusSel)statusSel.addEventListener("change",function(){sync(true)});
+ sync(!existing||!existing.manualAmount)}
 function bindForms(){
  var f;
  bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));
+ bindPaymentFeeForm($("itemForm"));
  var ss=$("shopSearch");
  if(ss)ss.oninput=function(){shopQuery=ss.value;var el=$("shopList");if(el)el.innerHTML=shopListHtml()};
  var oq=$("orderQty");
@@ -2952,7 +3209,21 @@ function bindForms(){
     d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
    if(DB.settings.email&&d.email&&DB.settings.email!==d.email)
     d.marquee=d.marquee.split(DB.settings.email).join(d.email)}
+  var newClassFees={},newClassDiscounts={};
+  FEE_LEVELS.forEach(function(lv){
+   var fv=String(d["classFee"+lv]==null?"":d["classFee"+lv]).trim();
+   newClassFees[lv]=fv===""?String(d.monthlyFee||""):String(Math.round(moneyNum(fv)));
+   var dt=d["classDiscountType"+lv];
+   if(["percent","amount"].indexOf(dt)===-1)dt="none";
+   var dv=moneyNum(d["classDiscountValue"+lv]);
+   if(dt==="percent")dv=Math.min(100,dv);
+   newClassDiscounts[lv]={type:dt,value:String(dv)};
+   delete d["classFee"+lv];delete d["classDiscountType"+lv];
+   delete d["classDiscountValue"+lv]});
   Object.keys(d).forEach(function(k){DB.settings[k]=d[k]});
+  DB.settings.classFees=newClassFees;
+  DB.settings.classDiscounts=newClassDiscounts;
+  syncUnpaidMonthlyPayments();
   var p=save(); /* localStorage + Supabase-e ekhoni pathano hoy */
   render(); /* header, hero, footer shoho puro page-e notun totho */
   var btn=document.querySelector("#settingsForm [type=submit]");
@@ -2965,12 +3236,17 @@ function bindForms(){
   if(key==="classes"){var clv=classLevel(d.name);
    if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
     toast("নতুন গ্রুপের নাম লিখুন।");return}}
-  var item;
-  if(id){item=DB[key].find(function(x){return x.id===id});Object.assign(item,d)}
+  var item,prev=null;
+  if(id){item=DB[key].find(function(x){return x.id===id});
+   prev=Object.assign({},item);Object.assign(item,d)}
   else{d.id=uid(key);DB[key].unshift(d);item=d}
   if(key==="students"){
    if(!hasDepartment(item.classId))item.department="";
    else if(item.department==null)item.department="";
+   if(["percent","amount"].indexOf(item.discountType)===-1)item.discountType="none";
+   var dvv=moneyNum(item.discountValue);
+   if(item.discountType==="percent")dvv=Math.min(100,dvv);
+   item.discountValue=String(dvv);
    item.studentId=uniqueStudentId(item.studentId||("AURA"+(item.roll||"")),item.id);
    if(item.password===item.studentId)item.password=""}
   if(key==="classes"){
@@ -2985,8 +3261,34 @@ function bindForms(){
      DB.departments.push({id:uid("dept"),name:item.group})}
    else item.group=String(d.group||"").trim();
    delete item.newGroup}
-  if(key==="payments"&&item.studentId){var pst=DB.students.find(function(x){return x.id===item.studentId});
-   if(pst){item.studentName=pst.name;item.roll=pst.roll}}
+  if(key==="students")syncUnpaidMonthlyPayments(item.id);
+  if(key==="classes")syncUnpaidMonthlyPayments();
+  if(key==="payments"){
+   var pst=item.studentId?DB.students.find(function(x){return x.id===item.studentId}):null;
+   if(pst){item.studentName=pst.name;item.roll=pst.roll}
+   var amt=String(item.amount==null?"":item.amount).trim();
+   if(item.type==="মাসিক বেতন"&&pst){
+    if(prev&&prev.type==="মাসিক বেতন"&&prev.studentId===item.studentId&&
+     prev.feeAmount!=null&&amt===String(prev.amount)){
+     /* poriman bodlano hoyni — ager beton/chhar snapshot-i thakbe */
+     item.feeAmount=prev.feeAmount;item.discountAmount=prev.discountAmount;
+     item.classDiscountAmount=prev.classDiscountAmount;
+     item.studentDiscountAmount=prev.studentDiscountAmount;
+     if(prev.manualAmount)item.manualAmount=1;else delete item.manualAmount}
+    else{
+     var info=feeInfoForStudent(pst);
+     item.feeAmount=info.fee;item.classDiscountAmount=info.classDiscount;
+     item.studentDiscountAmount=info.studentDiscount;
+     if(amt===""||Math.round(moneyNum(amt))===info.payable){
+      item.amount=String(info.payable);item.discountAmount=info.discount;
+      delete item.manualAmount}
+     else{item.amount=String(Math.round(moneyNum(amt)));
+      item.discountAmount=info.fee-Number(item.amount);item.manualAmount=1}}}
+   else{
+    if(amt!=="")item.amount=String(Math.round(moneyNum(amt)));
+    if(item.type!=="মাসিক বেতন"){delete item.feeAmount;delete item.discountAmount;
+     delete item.classDiscountAmount;delete item.studentDiscountAmount;
+     delete item.manualAmount}}}
   if((key==="notes"||key==="attendance"||key==="notices")&&!item.date)item.date=todayStr();
   if(key==="textbooks"){
    item.classLevel=normBookClass(item.classLevel);
