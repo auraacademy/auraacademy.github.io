@@ -1400,15 +1400,13 @@ function vTextbooks(){
   '<p>ষষ্ঠ থেকে দশম শ্রেণির সব পাঠ্যপুস্তক এক জায়গায় — বাংলা ভার্সন ও ইংরেজি ভার্সন, দুটোই। '+
   'শ্রেণি বেছে নিয়ে NCTB-র অফিসিয়াল পেজ থেকে বই ডাউনলোড করুন।</p></div>'+
   bookClassTabs("bookclass",bookClass)+
-  '<div class="nctbbar"><a class="btn nctbbtn" href="'+nctbUrl+'" target="_blank" rel="noopener" '+
-  'aria-label="NCTB থেকে '+bookClassLabel(bookClass)+'র সব বই ডাউনলোড করো">📥 NCTB থেকে সব বই ডাউনলোড করো</a></div>'+
   "<h3 style=\"margin:0 0 12px\">"+bookClassLabel(bookClass)+" — পাঠ্যপুস্তকের তালিকা ("+bnNum(list.length)+"টি বই)</h3>"+
   (list.length
    ?'<div class="booktablewrap"><table class="booktable"><thead><tr>'+
      "<th>ক্রমিক</th><th>পাঠ্যপুস্তকের নাম<br>(বাংলা ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
      "<th>পাঠ্যপুস্তকের নাম<br>(ইংরেজি ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
-   :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি। উপরের বাটনে NCTB থেকে সব বই ডাউনলোড করা যাবে।</div>')+
+   :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি।</div>')+
   "</section></div>"}
 function homeTextbooksHtml(){
  return '<section class="block"><h2 class="sec">📚 পাঠ্যপুস্তক</h2>'+
