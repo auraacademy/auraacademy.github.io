@@ -1242,13 +1242,15 @@ function renderChrome(){
  document.title=taglineFull(s);
  var md=document.querySelector('meta[name="description"]');
  if(md)md.setAttribute("content",taglineFull(s)+" "+(s.about||""));
- var navHtml=NAV.map(function(n){var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="student"?" studentbtn":n[0]==="admin"?" adminbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
+ function navPills(list){return list.map(function(n){var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="student"?" studentbtn":n[0]==="admin"?" adminbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
   return '<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
-  '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+n[1]+"</span></button>"}).join("");
- $("mainNav").innerHTML=navHtml;
+  '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+n[1]+"</span></button>"}).join("")}
+ /* top header theke faq/textbooks/payfee/contact bad; mobile menu, footer, home card-e thakbe */
+ $("mainNav").innerHTML=navPills(NAV.filter(function(n){
+  return ["faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
-  installBtn("btn gold installmenu")+'<div class="menugrid">'+navHtml+"</div>";
+  installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills(NAV)+"</div>";
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
   ["result","🏆","রেজাল্ট"],["student","🎓","লগইন"]];
  $("bottomNav").innerHTML=bn.map(function(n){
