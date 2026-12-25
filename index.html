@@ -1902,7 +1902,7 @@ function vApplications(){
  (list.length?list.slice().reverse().map(appRow).join(""):'<div class="empty">এই অবস্থায় কোনো আবেদন নেই।</div>')}
 function vCollection(key){
  var c=COLS[key];
- return (key==="products"?'<div class="noticebar" style="margin:0 0 14px">🛍️ এখান থেকে শপের পণ্য যোগ, সম্পাদনা ও মুছতে পারবেন। শুরুতে দেওয়া পণ্যগুলো নমুনা — নিজের পণ্যের নাম, দাম ও ছবি দিয়ে বদলে নিন। ছবির লিংক না দিলে ইমোজি দেখাবে।</div>':key==="departments"?'<div class="noticebar" style="margin:0 0 14px">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির শিক্ষার্থীদের জন্য। ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে বিভাগ দেখানো হবে না।</div>':key==="groupSubjects"?'<div class="noticebar" style="margin:0 0 14px">📖 এই বিষয়গুলো শুধু <b>নবম ও দশম শ্রেণির</b> Science, Commerce ও Arts Group-এর জন্য — ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে দেখানো হবে না। এখান থেকে বিষয় ও কোড যোগ, সম্পাদনা ও মুছতে পারবেন; হোম পেজের <b>নবম-দশম শ্রেণির বিষয়</b> টেবিলে সঙ্গে সঙ্গে বদলে যাবে। কোনো বিষয়ের কোড খালি রাখলে টেবিলে <b>—</b> দেখাবে।</div>':"")+
+ return (key==="products"?'<div class="noticebar" style="margin:0 0 14px">🛍️ এখান থেকে শপের পণ্য যোগ, সম্পাদনা ও মুছতে পারবেন। শুরুতে দেওয়া পণ্যগুলো নমুনা — নিজের পণ্যের নাম, দাম ও ছবি দিয়ে বদলে নিন। ছবির লিংক না দিলে ইমোজি দেখাবে।</div>':key==="departments"?'<div class="noticebar" style="margin:0 0 14px">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির শিক্ষার্থীদের জন্য। ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে বিভাগ দেখানো হবে না।</div>':"")+
  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
  '<button class="btn small" data-add="'+key+'">+ নতুন যোগ করুন</button></div>'+
  '<input class="searchbar" placeholder="খুঁজুন…" data-search="'+key+'">'+
