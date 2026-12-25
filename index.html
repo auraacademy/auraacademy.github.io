@@ -297,6 +297,22 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
 .lockbar{background:#fdecea;border:1.5px solid #f0b3ae;color:#7a1a14;border-radius:14px;
  padding:13px 17px;margin:0 0 14px;font-weight:600}
 @media(prefers-color-scheme:dark){.lockbar{background:#3a1714;border-color:#6e2b25;color:#f5b3ad}}
+.warnbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 16px;
+ background:linear-gradient(120deg,#fff7e0,#fdecea);border:2px solid #e8a13a;
+ border-inline-start:8px solid var(--danger);border-radius:16px;padding:16px 18px;
+ color:#6b2d00;box-shadow:0 8px 22px rgba(179,38,30,.14)}
+.warnbar .wic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+ font-size:27px;background:#fff;border:2px solid #e8a13a}
+.warnbar .wbody{flex:1;min-width:min(240px,100%)}
+.warnbar h3{margin:0 0 3px;font-size:20px;line-height:1.25;color:var(--danger)}
+.warnbar p{margin:0;font-weight:600;line-height:1.6}
+.warnbar .btn{flex:none;background:linear-gradient(135deg,#d97706,var(--danger));
+ color:#fff;border:0;box-shadow:0 8px 18px rgba(179,38,30,.28)}
+@media(prefers-color-scheme:dark){
+ .warnbar{background:linear-gradient(120deg,#3a2a10,#3a1714);border-color:#b45309;color:#fde9c8}
+ .warnbar .wic{background:#2a1c08;border-color:#b45309}
+ .warnbar h3{color:#fca5a5}}
+@media(max-width:560px){.warnbar{padding:14px}.warnbar .btn{width:100%}}
 
 /* install app card */
 .appcard{margin-top:34px;border-radius:22px;color:#fff;overflow:hidden;position:relative;
@@ -1699,7 +1715,7 @@ function vStudent(){
   '<button class="btn paybtn small" data-go="payfee">💳 ফি পরিশোধ</button>'+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
-  (!stu.password||stu.password===stu.studentId?'<div class="noticebar" style="margin:0 0 14px">🔐 আপনার পাসওয়ার্ড এখনো Student ID-ই আছে। নিরাপত্তার জন্য <b>পাসওয়ার্ড</b> ট্যাব থেকে বদলে নিন।</div>':"")+
+  (!stu.password||stu.password===stu.studentId?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড দিয়ে বদলে নিন — না বদলালে অন্য কেউ আপনার Student ID দিয়েই লগইন করতে পারবে।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
   stuTabsHtml()+inner+"</section></div>"}
 
 /* ===== Downloadable documents ===== */
