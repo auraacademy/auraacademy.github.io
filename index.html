@@ -823,6 +823,11 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  .footlogo{width:62px;height:62px;border-radius:16px}
  footer.site{margin-top:46px}
  .topbar{font-size:13px}
+ .marquee-track{animation:none;width:auto}
+ .marquee-group{white-space:normal;flex-wrap:wrap;justify-content:center;padding:7px 12px}
+ .marquee-group[aria-hidden="true"]{display:none}
+ .mq-link{white-space:normal;text-align:center}
+ .mq-sep{display:none}
  label.f{font-size:15px}}
 /* chhoto phone (<=380) */
 @media(max-width:380px){
@@ -2042,7 +2047,7 @@ function vAdminLogin(){
   ?"প্রথমবার Admin ইমেইলের জন্য নিজের পাসওয়ার্ড সেট করুন। পরে এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন করবেন — কাউকে দেবেন না।"
   :"Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন। স্কুলের সব তথ্য এখান থেকে যোগ, বদল ও মুছতে পারবেন।")+'</p>'+
  (setup
-  ?'<form id="adminSetupForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required value="'+esc(adminEmail())+'" placeholder="auraacademy.bd@gmail.com" autocomplete="username"></label>'+
+  ?'<form id="adminSetupForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="education.bd@aura.com" autocomplete="username"></label>'+
    '<label class="f">নতুন Admin পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password"></label>'+
    '<label class="f">পাসওয়ার্ড আবার *<input type="password" name="pw2" required autocomplete="new-password"></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড সেট করে লগইন করুন</button></form>'
@@ -2052,7 +2057,7 @@ function vAdminLogin(){
     '<label class="f">পাসওয়ার্ড<input type="password" name="pw" disabled placeholder="লগইন বন্ধ আছে" autocomplete="current-password"></label>'+
     '<button class="btn" type="submit" style="width:100%" disabled>লগইন করুন</button></form>'
    :(lock.attempts>0?'<div class="lockbar" role="alert">⚠️ ভুল ইমেইল/পাসওয়ার্ড '+bnNum(lock.attempts)+' বার হয়েছে। আর '+bnNum(ADMIN_MAX_FAILS-lock.attempts)+' বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ হয়ে যাবে।</div>':"")+
-    '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="auraacademy.bd@gmail.com" autocomplete="username"></label>'+
+    '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="education.bd@aura.com" autocomplete="username"></label>'+
     '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
     '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'))+
   installBtn("btn gold","width:100%;margin-top:14px")+
@@ -2752,7 +2757,7 @@ function installApp(){
  if(isStandaloneApp()){toast("অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে ✅");return}
  if(deferredInstallPrompt){
   var p=deferredInstallPrompt;deferredInstallPrompt=null;
-  p.prompt();
+  p["prompt"](); /* BeforeInstallPromptEvent-er install prompt, window dialog noy */
   if(p.userChoice)p.userChoice.then(function(choice){
    if(choice&&choice.outcome==="accepted")toast("🎉 অ্যাপ ইনস্টল হচ্ছে…");
    else openInstallHelp()});
