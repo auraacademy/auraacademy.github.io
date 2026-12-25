@@ -585,6 +585,33 @@ table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:1
 @media(max-width:420px){.bookhome{grid-template-columns:1fr}
  .bookhome button{flex-direction:row;justify-content:center;padding:15px 10px}}
 
+/* group subjects (class 9-10 Science / Commerce / Arts) */
+.tabs.subjtabs{margin:0 0 16px}
+.tabs.subjtabs button{flex:1 1 160px;min-height:54px;font-size:16.5px;border-radius:15px;padding:10px 12px}
+.tabs.subjtabs button.on{background:linear-gradient(120deg,#1d4e79,#0e7c7b);color:#fff;border-color:transparent;
+ box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(14,124,123,.28)}
+.subjtablewrap{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+ box-shadow:var(--shadow-sm);overflow:hidden}
+table.subjtable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:14px}
+table.subjtable td{padding:13px 14px;vertical-align:middle}
+table.subjtable tbody tr:nth-child(even){background:color-mix(in srgb,var(--alt) 45%,var(--surface))}
+table.subjtable tbody tr:last-child td{border-bottom:0}
+table.subjtable .serial{width:64px;text-align:center;font-weight:800;font-size:16.5px;color:var(--navy)}
+@media(prefers-color-scheme:dark){table.subjtable .serial{color:var(--accent)}}
+table.subjtable .subjname{font-weight:700;font-size:16.5px;line-height:1.45;overflow-wrap:anywhere}
+table.subjtable .codecell{width:118px;text-align:center}
+table.subjtable th.codecell{text-align:center}
+.codepill{display:inline-block;min-width:58px;padding:5px 13px;border-radius:999px;
+ background:color-mix(in srgb,var(--accent) 13%,var(--surface));
+ border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--border));
+ font-weight:800;font-size:15.5px;letter-spacing:1px;color:var(--text)}
+.codepill.blank{background:var(--alt);border-style:dashed;color:var(--dim)}
+@media(max-width:560px){
+ table.subjtable th,table.subjtable td{padding:11px 9px}
+ table.subjtable .serial{width:42px}
+ table.subjtable .codecell{width:86px}
+ .codepill{min-width:48px;padding:4px 9px;font-size:14.5px}}
+
 /* mobile bottom navigation (app-like) */
 .bottomnav{display:none}
 @media(max-width:1023px){
@@ -655,6 +682,29 @@ function seedTextbooks(){var out=[];
   out.push({id:"tb"+lv+"-"+(i+1),classLevel:lv,serial:i+1,bnName:b[0],bnLink1:"",bnLink2:"",
    enName:b[1],enLink1:"",enLink2:""})})});
  return out}
+/* Nobom-doshom shrenir group-bhittik bishoy o bishoy code.
+   Science Group-e Home Science-er code khali rakha hoyeche —
+   Admin Panel-er "গ্রুপের বিষয়" tab theke code bosano, bishoy
+   jog, sompadona o muchha jabe. */
+function seedGroupSubjects(){
+ var data=[
+  ["Science",[["Physics","136"],["Chemistry","137"],["Biology","138"],
+   ["Higher Math","126"],["Information & Technology","154"],
+   ["Islam & Moral Education","111"],["Bangladesh & World","150"],
+   ["Agriculture Studies","134"],["Home Science",""]]],
+  ["Commerce",[["Finance & Banking","152"],["Accounting","146"],
+   ["Business Ent.","143"],["General Science","127"],
+   ["Information & Technology","154"],["Islam & Moral Education","111"],
+   ["Agricultural Studies","134"],["Home Science","151"],["Music","149"]]],
+  ["Arts",[["Geography","110"],["Civic & Citizenship","140"],
+   ["Economics","141"],["General Science","127"],
+   ["Information & Technology","154"],["Islam & Moral Education","111"],
+   ["History of Bangladesh","153"],["Agriculture Studies","134"],
+   ["Home Science","151"],["Music","149"]]]];
+ var out=[],n=0;
+ data.forEach(function(g){g[1].forEach(function(s,i){n++;
+  out.push({id:"gs"+n,group:g[0],serial:i+1,name:s[0],code:s[1]})})});
+ return out}
 function seed(){return {
  settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01978588571",email:"auraacademy.edu@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
@@ -689,6 +739,7 @@ function seed(){return {
    {id:"pr3",name:"Aura Academy নোটবুক",category:"স্টেশনারি",price:120,emoji:"📓",image:"",description:"মোটা কাগজের সুন্দর নোটবুক, প্রতিদিনের পড়া গুছিয়ে রাখার জন্য। (নমুনা পণ্য)",stock:"স্টকে আছে"},
    {id:"pr4",name:"জ্যামিতি বক্স সেট",category:"স্টেশনারি",price:250,emoji:"📐",image:"",description:"কম্পাস, স্কেল ও জ্যামিতির সব সরঞ্জাম এক বক্সে। (নমুনা পণ্য)",stock:"শীঘ্রই আসছে"}],
   textbooks:seedTextbooks(),
+  groupSubjects:seedGroupSubjects(),
   applications:[],payments:[
    {id:"p1",studentId:"st1",studentName:"আরিফ হোসেন",roll:"101",type:"ভর্তি ফি",amount:"500",method:"বিকাশ",trx:"SAMPLE101",date:"2026-01-05",status:"paid"},
    {id:"p2",studentId:"st1",studentName:"আরিফ হোসেন",roll:"101",type:"মাসিক বেতন",amount:"800",method:"বিকাশ",trx:"SAMPLE123",date:"2026-12-01",status:"paid"},
@@ -854,6 +905,12 @@ function migrate(){
   b.serial=Number(b.serial)||0;
   ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
    if(b[k]==null)b[k]=""})});
+ if(!Array.isArray(DB.groupSubjects))DB.groupSubjects=seedGroupSubjects(); /* purono data-te group-er bishoy na thakle Science, Commerce o Arts-er talika boshe */
+ DB.groupSubjects.forEach(function(s){
+  if(["Science","Commerce","Arts"].indexOf(s.group)===-1)s.group="Science";
+  s.serial=Number(s.serial)||0;
+  if(s.name==null)s.name="";
+  if(s.code==null)s.code=""});
  ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  DB.students.forEach(function(st){
   if(!hasDepartment(st.classId))st.department="";
@@ -872,6 +929,7 @@ function migrate(){
 migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
 var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,appFilter="all";
 var bookClass=6,adminBookClass=6; /* pathyopustok shudhu class 6, 7, 8 */
+var subjectGroup="Science"; /* nobom-doshom group-er bishoy: Science / Commerce / Arts tab */
 var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="";
 var currentStudentId=null;
 try{currentStudentId=localStorage.getItem("auraStudentSession")||null}catch(e){}
@@ -1032,7 +1090,7 @@ function vHome(){var s=DB.settings;
    ["🎓","Student Login","নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখুন।","student","লগইন করুন"]].map(function(q){
    return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
  '</div></section>'+
- homeTextbooksHtml()+homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
+ homeTextbooksHtml()+homeSubjectsHtml()+homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
  '</div></section>'+
@@ -1141,6 +1199,37 @@ function homeTextbooksHtml(){
    return '<button type="button" data-bookclass="'+lv+'"><span class="bic2" aria-hidden="true">📚</span>'+
     bookClassLabel(lv)+"<small>"+bnNum(booksFor(lv).length)+"টি বই • বাংলা + ইংরেজি ভার্সন</small></button>"}).join("")+
   "</div></section>"}
+/* ===== বিষয়সমূহ: নবম-দশম শ্রেণির Science / Commerce / Arts Group ===== */
+function groupSubjectsFor(group){
+ return (DB.groupSubjects||[]).filter(function(s){return s.group===group})
+  .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
+   String(a.name||"").localeCompare(String(b.name||""))})}
+function homeSubjectsHtml(){
+ var groups=[["Science","🔬 Science Group"],["Commerce","💼 Commerce Group"],["Arts","🎨 Arts Group"]];
+ if(!groups.some(function(g){return g[0]===subjectGroup}))subjectGroup="Science";
+ var list=groupSubjectsFor(subjectGroup);
+ var rows=list.map(function(s,i){
+  var code=String(s.code==null?"":s.code).trim();
+  return "<tr>"+
+  '<td class="serial">'+bnNum(s.serial||i+1)+"</td>"+
+  '<td class="subjname">'+esc(s.name||"—")+"</td>"+
+  '<td class="codecell">'+(code
+   ?'<span class="codepill">'+esc(code)+"</span>"
+   :'<span class="codepill blank" title="কোড এখনো যোগ করা হয়নি">—</span>')+"</td></tr>"}).join("");
+ return '<section class="block"><h2 class="sec">📖 নবম-দশম শ্রেণির বিষয় (Science / Commerce / Arts)</h2>'+
+  '<p class="sub">এই গ্রুপের বিষয় ও বিষয় কোড শুধু <b>নবম ও দশম শ্রেণির</b> জন্য — ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে কোনো গ্রুপ নেই। গ্রুপে চাপ দিলেই সেই গ্রুপের তালিকা খুলবে।</p>'+
+  '<div class="tabs subjtabs" role="tablist" aria-label="গ্রুপ বেছে নিন">'+
+  groups.map(function(g){
+   return '<button type="button" role="tab" aria-selected="'+(subjectGroup===g[0])+
+    '" data-subjectgroup="'+g[0]+'" class="'+(subjectGroup===g[0]?"on":"")+'">'+g[1]+"</button>"}).join("")+
+  "</div>"+
+  '<h3 style="margin:0 0 12px">'+esc(subjectGroup)+" Group — Subject Name ও Code ("+bnNum(list.length)+"টি বিষয়)</h3>"+
+  (list.length
+   ?'<div class="subjtablewrap"><table class="subjtable" aria-label="'+esc(subjectGroup)+' Group-এর বিষয় ও কোড"><thead><tr>'+
+     '<th class="serial">ক্রমিক</th><th>Subject Name</th><th class="codecell">Code</th>'+
+     "</tr></thead><tbody>"+rows+"</tbody></table></div>"
+   :'<div class="empty">এই গ্রুপের বিষয় এখনো যোগ করা হয়নি।</div>')+
+  "</section>"}
 function vShop(){var s=DB.settings;
  var cats=["all"];DB.products.forEach(function(p){
   if(p.category&&cats.indexOf(p.category)===-1)cats.push(p.category)});
@@ -1466,6 +1555,13 @@ var COLS={
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"],["full","পূর্ণমান","number"]],
   line:function(x){return["কোড: "+(x.code||"—")+" • পূর্ণমান: "+(x.full||100)]}},
+ groupSubjects:{label:"নবম-দশম শ্রেণির গ্রুপের বিষয়",
+  fields:[["group","গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","select:Science,Commerce,Arts"],
+   ["serial","ক্রমিক","number",1],
+   ["name","Subject Name (বিষয়ের নাম)","text",1],
+   ["code","Code (বিষয় কোড — খালি রাখা যাবে)","text"]],
+  line:function(x){return[(x.group||"Science")+" Group • নবম-দশম শ্রেণি • ক্রমিক "+
+   bnNum(x.serial||"—")+" • Code: "+(x.code||"—")]}},
  classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["section","শাখা (Section)","text"]],
   line:function(x){return["শাখা: "+(x.section||"—")]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কোন শ্রেণির জন্য","classAll"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
@@ -1501,7 +1597,7 @@ var COLS={
    title:function(x){return studentLabel(x.studentId)},
    line:function(x){return[(x.date||"")+" • "+(x.status||""),x.note||""]}}
 };
-var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড"],["applications","ভর্তি আবেদন"],["students","শিক্ষার্থী"],["teachers","শিক্ষক"],["departments","বিভাগ"],["subjects","বিষয়"],["classes","শ্রেণি"],["exams","পরীক্ষা ও রেজাল্ট"],["notices","নোটিশ"],["blog","ব্লগ"],["faqs","FAQ"],["payments","পেমেন্ট"],["notes","নোট"],["attendance","হাজিরা"],["textbooks","📚 পাঠ্যপুস্তক"],["products","🛍️ শপের পণ্য"],["settings","সেটিংস ও ব্যাকআপ"]];
+var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড"],["applications","ভর্তি আবেদন"],["students","শিক্ষার্থী"],["teachers","শিক্ষক"],["departments","বিভাগ"],["subjects","বিষয়"],["groupSubjects","📖 গ্রুপের বিষয় (৯ম-১০ম)"],["classes","শ্রেণি"],["exams","পরীক্ষা ও রেজাল্ট"],["notices","নোটিশ"],["blog","ব্লগ"],["faqs","FAQ"],["payments","পেমেন্ট"],["notes","নোট"],["attendance","হাজিরা"],["textbooks","📚 পাঠ্যপুস্তক"],["products","🛍️ শপের পণ্য"],["settings","সেটিংস ও ব্যাকআপ"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
    3 bar bhul password dile ei device-e 24 ghonta Admin Login bondho.
    Attempts/lock-until localStorage-e thake, Supabase-e noy — tai
@@ -1577,7 +1673,7 @@ function vApplications(){
  (list.length?list.slice().reverse().map(appRow).join(""):'<div class="empty">এই অবস্থায় কোনো আবেদন নেই।</div>')}
 function vCollection(key){
  var c=COLS[key];
- return (key==="products"?'<div class="noticebar" style="margin:0 0 14px">🛍️ এখান থেকে শপের পণ্য যোগ, সম্পাদনা ও মুছতে পারবেন। শুরুতে দেওয়া পণ্যগুলো নমুনা — নিজের পণ্যের নাম, দাম ও ছবি দিয়ে বদলে নিন। ছবির লিংক না দিলে ইমোজি দেখাবে।</div>':key==="departments"?'<div class="noticebar" style="margin:0 0 14px">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির শিক্ষার্থীদের জন্য। ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে বিভাগ দেখানো হবে না।</div>':"")+
+ return (key==="products"?'<div class="noticebar" style="margin:0 0 14px">🛍️ এখান থেকে শপের পণ্য যোগ, সম্পাদনা ও মুছতে পারবেন। শুরুতে দেওয়া পণ্যগুলো নমুনা — নিজের পণ্যের নাম, দাম ও ছবি দিয়ে বদলে নিন। ছবির লিংক না দিলে ইমোজি দেখাবে।</div>':key==="departments"?'<div class="noticebar" style="margin:0 0 14px">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির শিক্ষার্থীদের জন্য। ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে বিভাগ দেখানো হবে না।</div>':key==="groupSubjects"?'<div class="noticebar" style="margin:0 0 14px">📖 এই বিষয়গুলো শুধু <b>নবম ও দশম শ্রেণির</b> Science, Commerce ও Arts Group-এর জন্য — ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে দেখানো হবে না। এখান থেকে বিষয় ও কোড যোগ, সম্পাদনা ও মুছতে পারবেন; হোম পেজের <b>নবম-দশম শ্রেণির বিষয়</b> টেবিলে সঙ্গে সঙ্গে বদলে যাবে। কোনো বিষয়ের কোড খালি রাখলে টেবিলে <b>—</b> দেখাবে।</div>':"")+
  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
  '<button class="btn small" data-add="'+key+'">+ নতুন যোগ করুন</button></div>'+
  '<input class="searchbar" placeholder="খুঁজুন…" data-search="'+key+'">'+
@@ -1585,6 +1681,10 @@ function vCollection(key){
 function collectionRows(key,q){
  var c=COLS[key];
  var list=DB[key].filter(function(x){return !q||JSON.stringify(x).toLowerCase().indexOf(q.toLowerCase())>-1});
+ if(key==="groupSubjects"){var order={Science:0,Commerce:1,Arts:2};
+  list=list.slice().sort(function(a,b){
+   return (order[a.group]==null?3:order[a.group])-(order[b.group]==null?3:order[b.group])||
+    (Number(a.serial)||0)-(Number(b.serial)||0)})}
  if(!list.length)return '<div class="empty">কিছু পাওয়া যায়নি।</div>';
  return list.map(function(x){
   var title=(typeof c.title==="function"?c.title(x):x[c.title||"name"])||"—";
@@ -1685,6 +1785,8 @@ function openItemForm(key,id){
  var c=COLS[key],item=id?DB[key].find(function(x){return x.id===id}):{};
  if(key==="textbooks"&&!id){var cur=booksFor(adminBookClass);
   item={classLevel:adminBookClass,serial:cur.length?Math.max.apply(null,cur.map(function(b){return Number(b.serial)||0}))+1:1}}
+ if(key==="groupSubjects"&&!id){var gcur=groupSubjectsFor(subjectGroup);
+  item={group:subjectGroup,serial:gcur.length?Math.max.apply(null,gcur.map(function(s){return Number(s.serial)||0}))+1:1,name:"",code:""}}
  openModal("<h3>"+(id?"সম্পাদনা: ":"নতুন ")+c.label+'</h3><form id="itemForm" data-key="'+key+'" data-id="'+(id||"")+'">'+
   c.fields.map(function(f){return fieldHtml(f,item[f[0]],item)}).join("")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
@@ -1822,6 +1924,12 @@ function bindForms(){
    ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
     item[k]=String(item[k]==null?"":item[k]).trim()});
    adminBookClass=item.classLevel;bookClass=item.classLevel}
+  if(key==="groupSubjects"){
+   if(["Science","Commerce","Arts"].indexOf(item.group)===-1)item.group="Science";
+   item.serial=Number(item.serial)||groupSubjectsFor(item.group).length+1;
+   item.name=String(item.name==null?"":item.name).trim();
+   item.code=String(item.code==null?"":item.code).trim();
+   subjectGroup=item.group}
   save();closeModal();render();
   toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(item.password||item.studentId):"সেভ হয়েছে ✅")};
  if(f=$("examForm"))f.onsubmit=function(e){e.preventDefault();var id=e.target.dataset.id,d=formData(e.target);
@@ -1881,7 +1989,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.go){go(t.dataset.go);return}
@@ -1890,6 +1998,7 @@ document.addEventListener("click",function(e){
  if(t.dataset.bookclass){bookClass=Number(t.dataset.bookclass)||6;
   if(view==="textbooks")render();else go("textbooks");return}
  if(t.dataset.adminbookclass){adminBookClass=Number(t.dataset.adminbookclass)||6;render();return}
+ if(t.dataset.subjectgroup){subjectGroup=t.dataset.subjectgroup;render();return}
  if(t.dataset.copy){var n=t.dataset.copy;
   if(navigator.clipboard)navigator.clipboard.writeText(n).then(function(){toast("নম্বর কপি হয়েছে: "+n)},function(){toast(n)});
   else toast(n);return}
