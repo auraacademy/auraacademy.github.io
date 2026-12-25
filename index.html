@@ -136,6 +136,23 @@ span.loginlogo{display:grid}
 .assignbox details{border-top:1px solid var(--border);padding:8px 0}
 .assignbox summary{cursor:pointer;font-weight:800;padding:4px 0}
 .assignbox .edu-chips{margin-top:8px}
+/* Teacher Panel: assign kora class-subject clickable chip — click korle
+   shudhu oi class-subject-er porikkha/nombor list dekhay */
+.tassignbar{margin:0 0 16px;scroll-margin-top:90px}
+.tassignlabel{margin-bottom:9px}
+.tassignchips{display:flex;flex-wrap:wrap;gap:8px}
+.tassignchip{min-height:46px;padding:9px 16px;border-radius:999px;cursor:pointer;
+ background:var(--surface);border:1.5px solid var(--border);color:var(--text);
+ font:inherit;font-weight:800;font-size:15px;line-height:1.35;text-align:center;
+ -webkit-tap-highlight-color:transparent}
+.tassignchip.on{background:linear-gradient(120deg,var(--navy),var(--accent2));
+ color:#fff;border-color:transparent;box-shadow:inset 0 -3px 0 var(--gold)}
+.tassignchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.tassignchip{transition:border-color .15s ease,transform .15s ease}
+ .tassignchip:hover{border-color:var(--accent);transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.tassignchip{transition:none}
+ .tassignchip:hover{transform:none}}
+#teacherExamList{scroll-margin-top:90px}
 @media(max-width:480px){.logintabs button{font-size:12.5px}}
 /* Student Login: form upore majhkhane, niche "login kore ja dekhte parben" card
    mobile-e 1 column, PC-te 2 column check-icon grid */
@@ -554,10 +571,12 @@ footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px
 @media(min-width:760px) and (max-width:1023px){
  .foot{grid-template-columns:1fr 1fr;gap:20px}
  .footlinks{grid-column:1/-1}
- .footlinks .qlinks{grid-template-columns:repeat(3,1fr)}
+ .footlinks .qlinks{grid-template-columns:repeat(2,minmax(0,1fr))}
  .footlinks .qlogins{max-width:420px;margin-left:auto;margin-right:auto}}
 @media(min-width:1024px){
- .foot{grid-template-columns:1.12fr 1.28fr 1fr;gap:22px;padding-top:50px}}
+ .foot{grid-template-columns:1.12fr 1.28fr 1fr;gap:22px;padding-top:50px}
+ /* PC-te druto link 2 kore ak line-e */
+ .footlinks .qlinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .foothead{display:flex;align-items:center;gap:11px;margin:0 0 16px!important;font-size:19px!important}
 .foothead::before{content:"";width:26px;height:5px;border-radius:99px;flex:none;
@@ -1991,7 +2010,7 @@ var loginTab="student"; /* ekta Login page: Student / Teacher / Admin tab */
 var currentStudentId=null;
 try{currentStudentId=localStorage.getItem("auraStudentSession")||null}catch(e){}
 if(currentStudentId&&!DB.students.some(function(x){return x.id===currentStudentId}))currentStudentId=null;
-var currentTeacherId=null,teacherTab="marks",marksScopeTeacherId=null;
+var currentTeacherId=null,teacherTab="marks",marksScopeTeacherId=null,teacherAssignFilter=null;
 try{currentTeacherId=localStorage.getItem("auraTeacherSession")||null}catch(e){}
 if(currentTeacherId&&!DB.teachers.some(function(x){return x.id===currentTeacherId}))currentTeacherId=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -4461,12 +4480,31 @@ function vTeacher(){
    '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required autocomplete="new-password"></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form></div>';
  }else{
+  var assigns=teacherAssignments(t);
+  function assignMatch(a,b){return a&&b&&a.classId===b.classId&&
+   (String(a.subject).toLowerCase()===String(b.subject).toLowerCase()||
+    (a.code&&b.code&&String(a.code)===String(b.code)))}
+  if(teacherAssignFilter&&!assigns.some(function(a){return assignMatch(a,teacherAssignFilter)}))
+   teacherAssignFilter=null;
+  var selAssign=teacherAssignFilter;
   var rows=teacherExamRows(t);
+  if(selAssign)rows=rows.filter(function(r){return r.exam.classId===selAssign.classId})
+   .map(function(r){return{exam:r.exam,subs:r.subs.filter(function(sub){
+     return String(sub.name).toLowerCase()===String(selAssign.subject).toLowerCase()||
+      (selAssign.code&&sub.code&&String(selAssign.code)===String(sub.code))})}})
+   .filter(function(r){return r.subs.length});
   inner='<h3>আমার বিষয়ের নম্বর</h3>'+
-   '<p class="sub">শুধু আপনার assign করা ক্লাস ও বিষয়ই এখানে আছে। অন্য বিষয়ের নম্বর/রেজাল্ট আপনি দেখতে বা বদলাতে পারবেন না। পরীক্ষা প্রকাশ করা Admin-এর কাজ — প্রকাশিত পরীক্ষার নম্বর বদলালে রেজাল্ট সঙ্গে সঙ্গে আপডেট হবে।</p>'+
-   (teacherAssignments(t).length
-    ?'<div class="noticebar" style="margin:0 0 16px">আপনার assign করা বিষয়: <b>'+esc(assignmentLabel(t))+"</b></div>"
+   (assigns.length
+    ?'<div class="noticebar tassignbar"><div class="tassignlabel">আপনার assign করা বিষয়:</div>'+
+     '<div class="tassignchips" role="group" aria-label="Assign করা ক্লাস ও বিষয়">'+
+     '<button type="button" class="tassignchip'+(selAssign?"":" on")+'" data-tassign="all" aria-pressed="'+(selAssign?"false":"true")+'">সব ক্লাস-বিষয়</button>'+
+     assigns.map(function(a,i){
+      var on=assignMatch(a,selAssign);
+      return '<button type="button" class="tassignchip'+(on?" on":"")+'" data-tassign="'+i+'" aria-pressed="'+(on?"true":"false")+'">'+
+       esc(className(a.classId))+" — "+esc(a.subject)+"</button>"}).join("")+
+     "</div></div>"
     :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস/বিষয় assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ইমেইল, পাসওয়ার্ড ও ক্লাস-বিষয় assign করে দিতে।</div>')+
+   '<div id="teacherExamList">'+
    (rows.length?rows.map(function(r){
      var e=r.exam,studs=examStudents(e);
      var done=studs.filter(function(st){
@@ -4478,7 +4516,8 @@ function vTeacher(){
       ' • আপনার বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+'</small>'+
       '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের আপনার বিষয়ের নম্বর দেওয়া হয়েছে</small></div>'+
       '<div class="actions"><button class="btn small" data-tmarks="'+e.id+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
-    :(teacherAssignments(t).length?'<div class="empty">আপনার assign করা ক্লাস/বিষয়ের কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>':""));
+    :(selAssign?'<div class="empty">'+esc(className(selAssign.classId))+" — "+esc(selAssign.subject)+'-এর কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>'
+      :(assigns.length?'<div class="empty">আপনার assign করা ক্লাস/বিষয়ের কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>':"")))+"</div>";
  }
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
@@ -5510,7 +5549,7 @@ function bindForms(){
   var em=String(d.email||"").trim().toLowerCase();
   var t=DB.teachers.find(function(x){return x.email&&x.password&&
    String(x.email).trim().toLowerCase()===em&&x.password===d.pw});
-  if(t){currentTeacherId=t.id;teacherTab="marks";marksScopeTeacherId=null;
+  if(t){currentTeacherId=t.id;teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
    try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
    render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
   else toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")};
@@ -5647,7 +5686,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-logintab],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tmarks],[data-tnoticedel]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-logintab],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.logintab){loginTab=t.dataset.logintab;view="login";render();return}
@@ -5670,6 +5709,16 @@ document.addEventListener("click",function(e){
  if(t.dataset.blog){blogOpen=t.dataset.blog;render();window.scrollTo(0,0);return}
  if(t.dataset.stutab){studentTab=t.dataset.stutab;render();window.scrollTo(0,0);return}
  if(t.dataset.teachtab){if(!meTeacher())return;teacherTab=t.dataset.teachtab;render();window.scrollTo(0,0);return}
+ if(t.dataset.tassign!=null){var ttA=meTeacher();if(!ttA)return;
+  if(t.dataset.tassign==="all")teacherAssignFilter=null;
+  else{var aSel=teacherAssignments(ttA)[Number(t.dataset.tassign)];if(!aSel)return;
+   var sameSel=teacherAssignFilter&&teacherAssignFilter.classId===aSel.classId&&
+    String(teacherAssignFilter.subject).toLowerCase()===String(aSel.subject).toLowerCase();
+   teacherAssignFilter=sameSel?null:{classId:aSel.classId,subject:aSel.subject,code:aSel.code||""}}
+  teacherTab="marks";render();
+  var tBar=document.querySelector(".tassignbar");
+  if(tBar)tBar.scrollIntoView({behavior:"smooth",block:"start"});
+  return}
  if(t.dataset.tmarks){var tt=meTeacher();if(!tt)return;
   marksScopeTeacherId=tt.id;openMarksForm(t.dataset.tmarks);bindForms();return}
  if(t.dataset.tnoticedel){var tt2=meTeacher();if(!tt2)return;
@@ -5762,7 +5811,7 @@ document.addEventListener("click",function(e){
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
- else if(act2==="teacherLogout"){currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="teacherLogout"){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;
   try{localStorage.removeItem("auraTeacherSession")}catch(err){}
   loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
  else if(act2==="stuForgot"){authMode="forgot";render();window.scrollTo(0,0)}
