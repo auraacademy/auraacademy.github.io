@@ -179,6 +179,34 @@ span.loginlogo{display:grid}
 @media(prefers-reduced-motion:reduce){.tassignchip{transition:none}
  .tassignchip:hover{transform:none}}
 #teacherExamList{scroll-margin-top:90px}
+/* Hajira: class teacher present/absent dey, Admin on-day/off-day
+   calendar set koren; off day Classes Held/Present/Absent-e count hoy na */
+.attbar{display:grid;gap:0 12px}
+@media(min-width:640px){.attbar{grid-template-columns:1fr 1fr}}
+.attrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);
+ border:1px solid var(--border);border-radius:15px;padding:12px 14px;margin-bottom:10px;
+ box-shadow:var(--shadow-sm)}
+.attrow .grow{flex:1;min-width:min(180px,100%);overflow-wrap:anywhere}
+.attrow b.t{display:block;font-size:16px}
+.attrow small{color:var(--dim);display:block}
+.attstatus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+ flex:1 1 340px;min-width:min(340px,100%)}
+.attstatus label{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.attstatus input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.attstatus span{display:flex;align-items:center;justify-content:center;min-height:46px;
+ padding:8px 4px;border:1.5px solid var(--border);border-radius:12px;background:var(--alt);
+ font-weight:800;font-size:14.5px;text-align:center;line-height:1.25}
+.attstatus input:checked+span{color:#fff;border-color:transparent}
+.attstatus label.st-present input:checked+span{background:var(--accent2)}
+.attstatus label.st-absent input:checked+span{background:var(--danger)}
+.attstatus label.st-late input:checked+span{background:#b97f22}
+.attstatus label.st-leave input:checked+span{background:var(--navy)}
+.attstatus input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:560px){.attstatus{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .attstatus span{min-height:48px}}
+.attcal{margin-bottom:16px}
+.attcal .attsep{border-top:1px solid var(--border);margin:16px 0;padding-top:16px}
+.att-off{margin:0 0 14px}
 @media(max-width:480px){.logintabs button{font-size:12.5px}}
 /* Student Login: form upore majhkhane, niche "login kore ja dekhte parben" card
    mobile-e 1 column, PC-te 2 column check-icon grid */
@@ -812,7 +840,7 @@ span.ts-logo{display:inline-grid;place-items:center;color:#fff;
  background:rgba(255,255,255,.6)}
 .ts-comments b{padding:9px 13px;border-right:1.8px solid #2c3e50;
  display:flex;align-items:center;font-size:15px}
-.ts-comments div{padding:9px 13px;min-width:0}
+.ts-comments div{padding:9px 13px;min-width:0;font-weight:600;line-height:1.45;display:flex;align-items:center}
 .ts-signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;
  border:1.8px solid #2c3e50;background:rgba(255,255,255,.6)}
 .ts-sign{padding:0 8px 9px;text-align:center;min-height:136px;
@@ -1559,7 +1587,7 @@ function seedClassSubjects(){
    serial:x.serial}})}
 function seed(){return {
  subjects910V1:1,subjectsAllClassesV1:1,
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
@@ -1569,7 +1597,7 @@ function seed(){return {
   {id:"st2",studentId:"AURA102",password:"",email:"nusrat.jahan@example.com",name:"নুসরাত জাহান",roll:"102",classId:"c5",department:"মানবিক (Humanities)",guardian:"মোঃ কামাল হোসেন",phone:"01700000000",dob:"2011-07-22",admissionDate:"2026-01-05",address:"ঢাকা, বাংলাদেশ"},
   {id:"st3",studentId:"AURA103",password:"",email:"sakib.rahman@example.com",name:"সাকিব রহমান",roll:"103",classId:"c5",department:"ব্যবসায় শিক্ষা (Business)",guardian:"মোঃ সেলিম রহমান",phone:"01700000000",dob:"2011-11-02",admissionDate:"2026-01-06",address:"ঢাকা, বাংলাদেশ"},
   {id:"st4",studentId:"AURA201",password:"",email:"mim.aktar@example.com",name:"মিম আক্তার",roll:"201",classId:"c4",department:"বিজ্ঞান (Science)",guardian:"মোঃ হাবিবুর রহমান",phone:"01700000000",dob:"2012-05-18",admissionDate:"2026-01-07",address:"ঢাকা, বাংলাদেশ"}],
- exams:[{id:"e1",name:"অর্ধবার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:true,subjects:[{id:"s1",name:"বাংলা",code:"101",full:100,kind:"common"},{id:"s2",name:"ইংরেজি",code:"107",full:100,kind:"common"},{id:"s3",name:"গণিত",code:"109",full:100,kind:"common"},{id:"s4",name:"বিজ্ঞান",code:"127",full:100,kind:"common"},{id:"s5",name:"সমাজ বিজ্ঞান",code:"150",full:100,kind:"common"},{id:"s6",name:"ধর্ম ও নৈতিক শিক্ষা",code:"111",full:100,kind:"common"}]},{id:"e2",name:"বার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:false}],
+ exams:[{id:"e1",name:"অর্ধবার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:true,publishedDate:"2026-12-18",subjects:[{id:"s1",name:"বাংলা",code:"101",full:100,kind:"common"},{id:"s2",name:"ইংরেজি",code:"107",full:100,kind:"common"},{id:"s3",name:"গণিত",code:"109",full:100,kind:"common"},{id:"s4",name:"বিজ্ঞান",code:"127",full:100,kind:"common"},{id:"s5",name:"সমাজ বিজ্ঞান",code:"150",full:100,kind:"common"},{id:"s6",name:"ধর্ম ও নৈতিক শিক্ষা",code:"111",full:100,kind:"common"}]},{id:"e2",name:"বার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:false}],
  results:[
   {id:"r1",examId:"e1",studentId:"st1",marks:{"বাংলা":{mcq:25,cq:57},"ইংরেজি":76,"গণিত":{mcq:28,cq:63},"বিজ্ঞান":{mcq:27,cq:61},"সমাজ বিজ্ঞান":{mcq:24,cq:55},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:65}}},
   {id:"r2",examId:"e1",studentId:"st2",marks:{"বাংলা":{mcq:27,cq:63},"ইংরেজি":85,"গণিত":{mcq:25,cq:59},"বিজ্ঞান":{mcq:28,cq:64},"সমাজ বিজ্ঞান":{mcq:26,cq:61},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:67}}},
@@ -1611,7 +1639,8 @@ function seed(){return {
    {id:"at5",studentId:"st2",date:"2026-12-21",status:"উপস্থিত",note:""},
    {id:"at6",studentId:"st2",date:"2026-12-22",status:"অনুপস্থিত",note:"অসুস্থ"},
    {id:"at7",studentId:"st2",date:"2026-12-23",status:"উপস্থিত",note:""},
-   {id:"at8",studentId:"st2",date:"2026-12-24",status:"উপস্থিত",note:""}]
+   {id:"at8",studentId:"st2",date:"2026-12-24",status:"উপস্থিত",note:""}],
+  attendanceDays:[]
  }}
 var DB;
 try{DB=JSON.parse(localStorage.getItem(LS_KEY))||seed()}catch(e){DB=seed()}
@@ -1896,12 +1925,30 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
   if(!Array.isArray(t.assignments))t.assignments=[];
   t.assignments=t.assignments.filter(function(a){return a&&a.classId&&a.subject})});
+ /* Hajira calendar: Admin on-day/off-day (chhuti/weekend) set koren.
+    Off day Classes Held/Present/Absent-e count hobe na; on day
+    Classes Held-e count hobe. Saptahik chhuti settings-e thake. */
+ if(!Array.isArray(DB.settings.attendanceWeekend))DB.settings.attendanceWeekend=[];
+ DB.settings.attendanceWeekend=DB.settings.attendanceWeekend.map(Number)
+  .filter(function(d,i,a){return d>=0&&d<=6&&a.indexOf(d)===i});
+ DB.attendanceDays=DB.attendanceDays.filter(function(d){
+  return d&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||""))&&
+   (d.type==="on"||d.type==="off")});
+ DB.attendanceDays.forEach(function(d){
+  if(d.classId==null)d.classId="";if(d.note==null)d.note="";
+  if(!d.id)d.id=uid("attday")});
+ DB.attendance.forEach(function(a){
+  if(!a.classId){var ast=DB.students.find(function(x){return x.id===a.studentId});
+   if(ast)a.classId=ast.classId}
+  if(["উপস্থিত","অনুপস্থিত","দেরি","ছুটি"].indexOf(a.status)===-1)a.status="উপস্থিত"});
+ DB.exams.forEach(function(e){
+  if(typeof e.publishedDate!=="string")e.publishedDate=""});
  /* Bishoy: class (6-12) o group (nobom theke). Purono sadharon
     bishoy class chhara-i thake ("সব শ্রেণি"). Ekbar sob shrenir
     (6-12) bishoy talikay boshe — admin pore muchle abar ashe na. */
@@ -2086,6 +2133,7 @@ var currentStudentId=null;
 try{currentStudentId=localStorage.getItem("auraStudentSession")||null}catch(e){}
 if(currentStudentId&&!DB.students.some(function(x){return x.id===currentStudentId}))currentStudentId=null;
 var currentTeacherId=null,teacherTab="marks",marksScopeTeacherId=null,teacherAssignFilter=null;
+var teacherAttClassId=null,teacherAttDate=null,adminAttClassId=null,adminAttDate=null;
 try{currentTeacherId=localStorage.getItem("auraTeacherSession")||null}catch(e){}
 if(currentTeacherId&&!DB.teachers.some(function(x){return x.id===currentTeacherId}))currentTeacherId=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -3661,16 +3709,18 @@ function transcriptData(r,exam,stu,calc){
    calc:resultCalc(exam,x.marks)}});
  var merit=1+calcs.filter(function(x){
    return x.id!==r.id&&x.calc.total>calc.total}).length;
- /* Section Position: ek-i class record (ek-i section)-er moddhe;
-    section jana na thakle faka. Class Position: ek-i naam o
-    ek-i shrenir sob section-er porikkha mile. */
+ /* Section Position: Admin-e class-er section deya thakle nijer
+    section-er moddhe merit; section na thakle "—" (Admin Panel ->
+    shreni theke section bosalei asbe). Class Position: ek-i naam
+    o ek-i shrenir sob section-er porikkha mile. Dutoi Admin-e
+    deya nombor thekei hisab hoy. */
  var stuCls=DB.classes.find(function(c){return c.id===stu.classId});
- var sectionPos="";
- if(stuCls&&stuCls.section){
-  sectionPos=ordinalEn(1+calcs.filter(function(x){
-   if(x.id===r.id||x.calc.total<=calc.total)return false;
-   var os=DB.students.find(function(z){return z.id===x.studentId});
-   return os&&os.classId===stu.classId}).length)}
+ var sectionPos=stuCls&&stuCls.section
+  ?ordinalEn(1+calcs.filter(function(x){
+    if(x.id===r.id||x.calc.total<=calc.total)return false;
+    var os=DB.students.find(function(z){return z.id===x.studentId});
+    return os&&os.classId===stu.classId}).length)
+  :"—";
  var lv0=classLevel(stu.classId),bestByStudent={};
  DB.results.forEach(function(x){
   if(x.studentId===stu.id)return;
@@ -3704,18 +3754,30 @@ function transcriptData(r,exam,stu,calc){
  var groupLabel={Science:"Science",Commerce:"Business Studies",
   Arts:"Humanities"}[gKey]||dept||"—";
  if(!dept&&!hasDepartment(stu.classId))groupLabel="—";
- var at=(DB.attendance||[]).filter(function(a){
-  return a.studentId===stu.id});
- var present=at.filter(function(a){
-  return a.status==="উপস্থিত"||a.status==="দেরি"}).length;
- var absent=at.filter(function(a){
-  return a.status==="অনুপস্থিত"}).length;
+ /* Classes Held / Present / Absent: class teacher-er joma deya
+    hajira theke, Admin-er on-day/off-day calendar onujayi —
+    off day count hoy na, on day Classes Held-e count hoy */
+ var att=attendanceSummary(stu);
  /* Result Published: shudhu save kora prokash-er tarikh thaklei
     dekhabe; na thakle faka (ajker tarikh bosano hobe na) */
  var pubRaw=String(exam.publishedDate||exam.publishDate||
   exam.resultDate||"").trim();
  var pubM=pubRaw.match(/^(\d{4})-(\d{2})-(\d{2})/);
  var pub=pubM?pubM[3]+"-"+pubM[2]+"-"+pubM[1]:pubRaw;
+ /* Teacher's Comments: result (GPA / pass / fail) dekhe auto boshe —
+    screen o PDF, duijaygatei eki comment */
+ var comment;
+ if(calc.fail)comment="Failed in "+calc.failCount+" subject"+
+  (calc.failCount>1?"s":"")+
+  ". Work harder, revise regularly and seek help from your teachers.";
+ else if(!calc.passAll)
+  comment="Result is incomplete — marks for all subjects are not yet available.";
+ else if(calc.gpa>=5)comment="Excellent result! Keep up the outstanding work.";
+ else if(calc.gpa>=4)comment="Very good result. Keep it up and aim even higher.";
+ else if(calc.gpa>=3.5)comment="Good result. A little more effort will make it even better.";
+ else if(calc.gpa>=3)comment="Satisfactory result. Study regularly to improve further.";
+ else if(calc.gpa>=2)comment="Needs improvement. Focus on weak subjects and study every day.";
+ else comment="Poor result. Work much harder and take guidance from your teachers.";
  var notes=[];
  if(!calc.fail&&!calc.passAll)
   notes.push("সব বিষয়ের নম্বর সম্পূর্ণ না হওয়ায় ফলাফল এখনো অসম্পূর্ণ।");
@@ -3732,10 +3794,10 @@ function transcriptData(r,exam,stu,calc){
   highest:highest,cls:cls,session:session,
   group:groupLabel,section:cls&&cls.section?cls.section:"—",
   classLabel:cls?cls.name:className(stu.classId),
-  held:at.length?String(at.length):"",
-  present:at.length?String(present):"",
-  absent:at.length?String(absent):"",
-  published:pub,notes:notes,
+  held:att.held?String(att.held):"",
+  present:att.held?String(att.present):"",
+  absent:att.held?String(att.absent):"",
+  published:pub,notes:notes,comment:comment,
   badge:calc.fail?["FAIL","fail"]:calc.passAll?["PASS",""]:
    ["INCOMPLETE","pending"]}}
 function tsSubValue(row){
@@ -3833,7 +3895,7 @@ function resultHtml(r){
   ["Result Published",t.published]].map(function(k){
    return "<tr><td>"+k[0]+"</td><td>"+esc(k[1])+"</td></tr>"}).join("")+
  "</table><div>"+
- '<div class="ts-comments"><b>Teacher\'s Comments</b><div></div></div>'+
+ '<div class="ts-comments"><b>Teacher\'s Comments</b><div>'+esc(t.comment)+'</div></div>'+
  '<div class="ts-signs">'+
  tsSignHtml("teacher","Class Teacher's Signature",t.published)+
  tsSignHtml("principal","Principal's Signature",t.published)+
@@ -4207,6 +4269,14 @@ function downloadResultCard(r){
   var comLines=wrap("Teacher's Comments",172,F(700,23));
   comLines.forEach(function(l,i){
    ltext(l,rx+14,y+(commentsH-comLines.length*29)/2+i*29,172,23,700)});
+  /* Auto comment (GPA/pass/fail onujayi) — screen-er motoi PDF-eo */
+  var comSize=21,comTextLines=wrap(t.comment||"",rw-196-28,F(600,comSize));
+  if(comTextLines.length>2){comSize=19;
+   comTextLines=wrap(t.comment||"",rw-196-28,F(600,comSize))}
+  comTextLines.slice(0,3).forEach(function(l,i){
+   ltext(l,rx+196+14,
+    y+(commentsH-Math.min(comTextLines.length,3)*26)/2+i*26,
+    rw-196-28,comSize,600)});
   var signY=y+commentsH+16,signH=bottomH-commentsH-16,signW=rw/3;
   function drawSignBox(key,label,index){
    var sx=rx+index*signW;
@@ -4488,17 +4558,22 @@ function vStudent(){
        "</div></div>"}).join("")
      :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই — উপরের Apply বাটন থেকে প্রথম রিকোয়েস্ট পাঠান।</div>');
  }else if(studentTab==="attendance"){
-  var at=attendanceFor(stu).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
-  var present=at.filter(function(a){return a.status==="উপস্থিত"||a.status==="দেরি"}).length;
-  var pct=at.length?Math.round(present*100/at.length):0;
+  var attS=attendanceSummary(stu);
+  var pct=attS.held?Math.round(attS.present*100/attS.held):0;
+  var atAll=attS.records.concat(attS.offRecords)
+   .slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
   inner='<h3>আমার হাজিরা</h3>'+
-   '<div class="stats" style="margin:0 0 16px;grid-template-columns:repeat(3,1fr)">'+
-   '<div class="stat"><b>'+at.length+'</b><span>মোট দিন</span></div>'+
-   '<div class="stat"><b>'+present+'</b><span>উপস্থিত</span></div>'+
+   '<div class="stats" style="margin:0 0 16px">'+
+   '<div class="stat"><b>'+attS.held+'</b><span>Classes Held (মোট ক্লাসের দিন)</span></div>'+
+   '<div class="stat"><b>'+attS.present+'</b><span>Present (উপস্থিত)</span></div>'+
+   '<div class="stat"><b>'+attS.absent+'</b><span>Absent (অনুপস্থিত)</span></div>'+
    '<div class="stat"><b>'+pct+'%</b><span>উপস্থিতির হার</span></div></div>'+
-   (at.length?at.map(function(a){
+   (atAll.length?atAll.map(function(a){
+     var isOff=isAttOffDay(a.date,stu.classId);
      var cls=a.status==="উপস্থিত"?"ok":a.status==="অনুপস্থিত"?"bad":"warn";
-     return '<div class="itemrow"><div class="grow"><b class="t">'+esc(a.date)+' <span class="tag '+cls+'">'+esc(a.status)+"</span></b>"+
+     return '<div class="itemrow"><div class="grow"><b class="t">'+fmtDate(a.date)+
+     " ("+WEEKDAY_BN[attWeekday(a.date)]+') <span class="tag '+cls+'">'+esc(a.status)+"</span>"+
+     (isOff?' <span class="tag warn">Off day — count হয়নি</span>':"")+"</b>"+
      (a.note?"<small>"+esc(a.note)+"</small>":"")+"</div></div>"}).join("")
     :'<div class="empty">এখনো হাজিরার হিসাব দেওয়া হয়নি।</div>');
  }else if(studentTab==="documents"){
@@ -4522,8 +4597,8 @@ function vStudent(){
  }else{
   var ps2=paymentsFor(stu);
   var due2=ps2.filter(function(p){return p.status==="unpaid"}).reduce(function(a,p){return a+paymentPayable(p)},0);
-  var at2=attendanceFor(stu);
-  var pct2=at2.length?Math.round(at2.filter(function(a){return a.status==="উপস্থিত"||a.status==="দেরি"}).length*100/at2.length):0;
+  var att2=attendanceSummary(stu);
+  var pct2=att2.held?Math.round(att2.present*100/att2.held):0;
   inner='<div class="stats" style="margin:0 0 16px">'+
    '<div class="stat"><b>'+resultsFor(stu).length+'</b><span>প্রকাশিত রেজাল্ট</span></div>'+
    '<div class="stat"><b>'+notesFor(stu).length+'</b><span>নোট</span></div>'+
@@ -4555,6 +4630,147 @@ function vStudent(){
   (!stu.password||stu.password===stu.studentId?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড দিয়ে বদলে নিন — না বদলালে অন্য কেউ আপনার Student ID দিয়েই লগইন করতে পারবে।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
   stuTabsHtml()+inner+"</section></div>"}
 
+/* ===== Hajira (Attendance) =====
+   Class teacher (assign kora class) protidin Present/Absent diye
+   Admin-er kache joma den — data DB.attendance-e save hoye Admin
+   Panel-e joma thake, Admin dekhte/bodlate paren. Admin calendar-e
+   on-day/off-day (chhuti, saptahik bondho) set koren: off day
+   Classes Held/Present/Absent-e count hobe na, on day Classes
+   Held-e count hobe. Result card-er Classes Held / Present /
+   Absent ei data thekei ashe. */
+var ATT_STATUSES=["উপস্থিত","অনুপস্থিত","দেরি","ছুটি"];
+var WEEKDAY_BN=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+function attDateOk(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||""))}
+function attWeekday(dateStr){var p=String(dateStr).split("-");
+ return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()}
+function fmtDate(dateStr){if(!attDateOk(dateStr))return String(dateStr||"");
+ var p=dateStr.split("-");return p[2]+"-"+p[1]+"-"+p[0]}
+/* Nirdishto class-er on/off, sob class-er cheye age pradhanno pay */
+function attDayEntry(dateStr,classId){
+ var specific=null,all=null;
+ (DB.attendanceDays||[]).forEach(function(d){
+  if(d.date!==dateStr)return;
+  if(classId&&d.classId===classId)specific=d;
+  else if(!d.classId)all=d});
+ return specific||all}
+function attDayType(dateStr,classId){
+ var e=attDayEntry(dateStr,classId);
+ if(e)return e.type; /* admin-er set kora on/off-i shesh kotha */
+ var wk=(DB.settings&&DB.settings.attendanceWeekend)||[];
+ return wk.indexOf(attWeekday(dateStr))>-1?"off":""}
+function isAttOffDay(dateStr,classId){return attDayType(dateStr,classId)==="off"}
+function attDayLabel(dateStr,classId){
+ var e=attDayEntry(dateStr,classId);
+ if(e)return (e.type==="off"?"Off day (ছুটি)":"On day (ক্লাস হবে)")+
+  (e.note?" — "+e.note:"");
+ if(isAttOffDay(dateStr,classId))
+  return "সাপ্তাহিক ছুটি ("+WEEKDAY_BN[attWeekday(dateStr)]+")";
+ return ""}
+function classStudents(classId){
+ return DB.students.filter(function(x){return x.classId===classId})
+  .sort(function(a,b){return (Number(a.roll)||0)-(Number(b.roll)||0)||
+   String(a.name).localeCompare(String(b.name))})}
+function attRecordFor(studentId,dateStr){
+ var found=null;
+ (DB.attendance||[]).forEach(function(a){
+  if(a.studentId===studentId&&a.date===dateStr)found=a});
+ return found}
+/* Ekjon shikkharthir hajira hisab: off day bad diye.
+   Classes Held = hajira neya on-day + Admin-er mark kora on-day
+   (bhortir tarikh theke aj porjonto; bhabishyoter on-day noy).
+   Teacher notun hajira dilei result card-eo update hoye jay. */
+function attendanceSummary(stu){
+ var start=attDateOk(stu.admissionDate)?stu.admissionDate:null;
+ var byDate={};
+ (DB.attendance||[]).forEach(function(a){
+  if(a.studentId!==stu.id||!attDateOk(a.date))return;
+  byDate[a.date]=a}); /* ek dine ekadhik thakle shesh-ta-i thakbe */
+ var heldDates={},present=0,absent=0,late=0,leave=0,records=[],offRecords=[];
+ Object.keys(byDate).sort().forEach(function(dt){
+  var a=byDate[dt];
+  if(isAttOffDay(dt,stu.classId)){offRecords.push(a);return}
+  records.push(a);heldDates[dt]=1;
+  if(a.status==="উপস্থিত")present++;
+  else if(a.status==="দেরি"){present++;late++}
+  else if(a.status==="অনুপস্থিত")absent++;
+  else if(a.status==="ছুটি")leave++});
+ if(records.length){
+  var cap=todayStr();
+  (DB.attendanceDays||[]).forEach(function(d){
+   if(d.type!=="on")return;
+   if(d.classId&&d.classId!==stu.classId)return;
+   if(d.date>cap)return;
+   if(start&&d.date<start)return;
+   if(attDayType(d.date,stu.classId)==="on")heldDates[d.date]=1})}
+ return{held:Object.keys(heldDates).length,present:present,absent:absent,
+  late:late,leave:leave,records:records,offRecords:offRecords}}
+/* Hajira joma: class-er sob shikkharthir oi diner record upsert hoy
+   (age thakle bodle jay, duplicate thake na) — Admin-e joma thake */
+function upsertAttendance(classId,dateStr,statusByStudent,meta){
+ var counts={present:0,absent:0,late:0,leave:0};
+ classStudents(classId).forEach(function(st){
+  var status=statusByStudent[st.id];
+  if(ATT_STATUSES.indexOf(status)===-1)status="উপস্থিত";
+  var rec=attRecordFor(st.id,dateStr);
+  if(!rec){rec={id:uid("att"),studentId:st.id,date:dateStr};
+   DB.attendance.push(rec)}
+  DB.attendance=DB.attendance.filter(function(a){
+   return !(a.studentId===st.id&&a.date===dateStr&&a!==rec)});
+  rec.classId=classId;rec.status=status;rec.source=meta.source;
+  rec.teacherId=meta.teacherId||"";rec.teacherName=meta.teacherName||"";
+  rec.submittedAt=new Date().toISOString();
+  if(status==="উপস্থিত")counts.present++;
+  else if(status==="দেরি"){counts.present++;counts.late++}
+  else if(status==="অনুপস্থিত")counts.absent++;
+  else counts.leave++});
+ return counts}
+/* Teacher o Admin — eki hajira form (tarikh + shreni + prottek
+   shikkharthir Present/Absent/দেরি/ছুটি) */
+function attendanceFormHtml(opts){
+ var studs=classStudents(opts.classId);
+ var off=isAttOffDay(opts.date,opts.classId);
+ var existing=0,submittedBy="";
+ studs.forEach(function(st){var r=attRecordFor(st.id,opts.date);
+  if(r){existing++;if(r.teacherName)submittedBy=r.teacherName}});
+ return '<form id="'+opts.formId+'" data-class="'+esc(opts.classId)+'">'+
+  '<div class="attbar">'+
+  '<label class="f">তারিখ<input type="date" name="attDate" value="'+
+   esc(opts.date)+'" required></label>'+
+  '<label class="f">শ্রেণি<select name="attClass">'+
+   opts.classes.map(function(id){
+    return '<option value="'+esc(id)+'"'+(id===opts.classId?" selected":"")+
+     ">"+esc(className(id))+"</option>"}).join("")+"</select></label></div>"+
+  (off?'<div class="noticebar att-off">🏖️ <b>'+fmtDate(opts.date)+
+   " ("+WEEKDAY_BN[attWeekday(opts.date)]+") — "+
+   esc(attDayLabel(opts.date,opts.classId))+"</b><br>"+
+   "Admin এই দিনটি off day দিয়েছেন, তাই এই দিনের হাজিরা Classes Held / "+
+   "Present / Absent-এ count হবে না। ওই দিন ক্লাস হলে Admin-কে বলুন "+
+   "দিনটিকে On day করে দিতে।</div>":"")+
+  (existing?'<p class="feehint" style="margin:0 0 12px">✅ এই তারিখে '+
+   esc(className(opts.classId))+"-এর হাজিরা আগেই জমা আছে ("+
+   bnNum(existing)+" জন"+(submittedBy?" • দিয়েছেন: "+esc(submittedBy):"")+
+   ") — বদলে আবার জমা দিলে আপডেট হয়ে যাবে।</p>":"")+
+  (studs.length?studs.map(function(st){
+    var rec=attRecordFor(st.id,opts.date);
+    var cur=rec&&ATT_STATUSES.indexOf(rec.status)>-1?rec.status:"উপস্থিত";
+    return '<div class="attrow"><div class="grow"><b class="t">রোল '+
+     esc(st.roll)+" — "+esc(st.name)+"</b><small>"+
+     esc(st.studentId||"")+(deptOf(st)?" • "+esc(deptOf(st)):"")+
+     '</small></div><div class="attstatus" role="radiogroup" aria-label="'+
+     esc(st.name)+' হাজিরা">'+
+     ATT_STATUSES.map(function(s){
+      var cls=s==="উপস্থিত"?"st-present":s==="অনুপস্থিত"?"st-absent":
+       s==="দেরি"?"st-late":"st-leave";
+      return '<label class="'+cls+'"><input type="radio" name="att_'+
+       esc(st.id)+'" value="'+s+'"'+(cur===s?" checked":"")+
+       "><span>"+s+"</span></label>"}).join("")+"</div></div>"}).join("")
+   :'<div class="empty">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</div>')+
+  '<div class="actions" style="margin-top:6px">'+
+  (studs.length?'<button class="btn ghost" type="button" data-attall="present">সবাই উপস্থিত</button>':"")+
+  '<button class="btn" type="submit" style="flex:1"'+
+   (off||!studs.length?" disabled":"")+">"+esc(opts.submitLabel)+
+  "</button></div></form>"}
+
 /* ===== Teacher Login & Panel =====
    Admin shikkhoker email/password diye class+subject assign
    koren. Teacher shudhu assign kora class-er oi subject-gulor
@@ -4581,7 +4797,7 @@ function subjectOptionsForClass(classId){
 function teacherAssignHtml(item){
  var mine=teacherAssignments(item);
  return '<div class="assignbox"><h4>👩‍🏫 Teacher Login — ক্লাস ও বিষয় assign করুন</h4>'+
-  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। একাধিক ক্লাস/বিষয় দেওয়া যাবে।</p>'+
+  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে।</p>'+
   DB.classes.map(function(c){
    var opts=subjectOptionsForClass(c.id);
    mine.filter(function(a){return a.classId===c.id}).forEach(function(a){
@@ -4614,6 +4830,28 @@ function markPresent(marks,sub){
  if(!marks)return false;
  var v=marks[sub.id]!=null?marks[sub.id]:marks[sub.name];
  return v!=null&&v!==""}
+function teacherAttHistoryHtml(t){
+ var groups={};
+ (DB.attendance||[]).forEach(function(a){
+  if(a.teacherId!==t.id||!attDateOk(a.date))return;
+  var key=a.date+"|"+(a.classId||"");
+  if(!groups[key])groups[key]={date:a.date,classId:a.classId||"",
+   present:0,absent:0,total:0};
+  var g=groups[key];g.total++;
+  if(a.status==="উপস্থিত"||a.status==="দেরি")g.present++;
+  else if(a.status==="অনুপস্থিত")g.absent++});
+ var list=Object.keys(groups).map(function(k){return groups[k]})
+  .sort(function(a,b){return b.date.localeCompare(a.date)}).slice(0,10);
+ if(!list.length)return "";
+ return '<h3 style="margin-top:24px">আমার জমা দেওয়া হাজিরা</h3>'+
+  list.map(function(g){
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    fmtDate(g.date)+" ("+WEEKDAY_BN[attWeekday(g.date)]+") • "+
+    esc(className(g.classId))+'</b><small>উপস্থিত '+bnNum(g.present)+
+    " জন • অনুপস্থিত "+bnNum(g.absent)+" জন • মোট "+bnNum(g.total)+
+    ' জন — Admin-এর কাছে জমা আছে</small></div>'+
+    '<div class="actions"><button class="btn ghost small" data-tattdate="'+
+    esc(g.date+"|"+g.classId)+'">দেখুন / বদলান</button></div></div>'}).join("")}
 function vTeacherLogin(){
  return '<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
   loginHead()+loginTabsHtml()+
@@ -4626,9 +4864,28 @@ function vTeacherLogin(){
   "</div></section></div>"}
 function vTeacher(){
  var t=meTeacher();if(!t)return vTeacherLogin();
- var tabs=[["marks","📝 আমার বিষয়ের নম্বর"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
+ var tabs=[["marks","📝 আমার বিষয়ের নম্বর"],["attendance","✅ হাজিরা"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
  var inner="";
- if(teacherTab==="notices"){
+ if(teacherTab==="attendance"){
+  var attClassIds=[],seenAttC={};
+  teacherAssignments(t).forEach(function(a){
+   if(!seenAttC[a.classId]&&DB.classes.some(function(c){return c.id===a.classId})){
+    seenAttC[a.classId]=1;attClassIds.push(a.classId)}});
+  if(!attClassIds.length){
+   inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
+    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ক্লাস assign করে দিতে — তারপর সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
+  }else{
+   if(!teacherAttClassId||attClassIds.indexOf(teacherAttClassId)===-1)
+    teacherAttClassId=attClassIds[0];
+   if(!attDateOk(teacherAttDate))teacherAttDate=todayStr();
+   inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
+    '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Classes Held / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
+    attendanceFormHtml({formId:"teacherAttForm",classId:teacherAttClassId,
+     date:teacherAttDate,classes:attClassIds,
+     submitLabel:"✅ Admin-এর কাছে হাজিরা জমা দিন"})+
+    teacherAttHistoryHtml(t);
+  }
+ }else if(teacherTab==="notices"){
   var myClasses=[],seenC={};
   teacherAssignments(t).forEach(function(a){
    if(!seenC[a.classId]){seenC[a.classId]=1;myClasses.push(a.classId)}});
@@ -4836,7 +5093,11 @@ var COLS={
     n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে"]}},
  attendance:{label:"হাজিরা",fields:[["studentId","শিক্ষার্থী","student"],["date","তারিখ","date"],["status","অবস্থা","select:উপস্থিত,অনুপস্থিত,দেরি,ছুটি"],["note","মন্তব্য","text"]],
    title:function(x){return studentLabel(x.studentId)},
-   line:function(x){return[(x.date||"")+" • "+(x.status||""),x.note||""]}}
+   line:function(x){var st=DB.students.find(function(z){return z.id===x.studentId});
+    return[(x.date?fmtDate(x.date):"")+" • "+(x.status||"")+
+     (st?" • "+className(st.classId):"")+
+     (x.date&&st&&isAttOffDay(x.date,st.classId)?" • Off day (count হবে না)":""),
+     (x.teacherName?"দিয়েছেন: "+x.teacherName+" • ":"")+(x.note||"")]}}
 };
 var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড"],["applications","ভর্তি আবেদন"],["students","শিক্ষার্থী"],["teachers","শিক্ষক"],["departments","বিভাগ"],["subjects","বিষয়"],["groupSubjects","📖 বিষয় (৯ম-১০ম)"],["classes","শ্রেণি"],["exams","পরীক্ষা ও রেজাল্ট"],["notices","নোটিশ"],["blog","ব্লগ"],["faqs","FAQ"],["payments","পেমেন্ট"],["fees","💳 মাসিক বেতন ও ছাড়"],["notes","নোট"],["attendance","হাজিরা"],["textbooks","📚 পাঠ্যপুস্তক"],["products","🛍️ শপের পণ্য"],["settings","সেটিংস ও ব্যাকআপ"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
@@ -4962,6 +5223,9 @@ function collectionRows(key,q){
      (sorder[b.group]==null?-1:sorder[b.group])||
     (Number(a.serial)||0)-(Number(b.serial)||0)||
     String(a.name||"").localeCompare(String(b.name||""))})}
+ if(key==="attendance")
+  list=list.slice().sort(function(a,b){
+   return String(b.date||"").localeCompare(String(a.date||""))});
  if(key==="payments"){var pord={pending:0,unpaid:1,rejected:2,paid:3};
   list=list.slice().sort(function(a,b){
    return (pord[a.status]==null?1:pord[a.status])-(pord[b.status]==null?1:pord[b.status])||
@@ -5013,7 +5277,10 @@ function vExams(){
    (e.published?'<span class="tag ok">প্রকাশিত</span>':'<span class="tag warn">খসড়া • অপ্রকাশিত</span>')+'</b>'+
    '<small>'+esc(className(e.classId))+(e.group?" • "+esc(examGroupLabel(e.group)):"")+
    ' • '+bnNum(subs.length)+'টি বিষয় • '+bnNum(n)+"/"+bnNum(studs.length)+
-   ' জনের নম্বর দেওয়া হয়েছে</small>'+
+   ' জনের নম্বর দেওয়া হয়েছে'+
+   (e.published?(attDateOk(e.publishedDate)
+     ?' • Result Published: '+fmtDate(e.publishedDate)
+     :' • Result Published তারিখ দেওয়া হয়নি — সম্পাদনা করে বসান'):"")+'</small>'+
    '<small>'+esc(subs.slice(0,6).map(function(s){return s.name}).join(", "))+
    (subs.length>6?" … আরো "+bnNum(subs.length-6)+"টি":"")+"</small></div>"+
    '<div class="actions"><button class="btn small" data-marks="'+e.id+'">নম্বর দিন</button>'+
@@ -5075,6 +5342,74 @@ function vFees(){
    f("classDiscountValue"+lv,"ছাড়ের পরিমাণ",cd.value,"number")+"</div>"}).join("")+"</div>"+
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
  '</form></div>'}
+/* Admin Hajira page: on-day/off-day calendar + class teacher-er
+   joma deya hajira dekha/bodlano + sob record */
+function vAttendanceAdmin(){
+ if(!adminAttClassId||!DB.classes.some(function(c){return c.id===adminAttClassId}))
+  adminAttClassId=DB.classes.length?DB.classes[0].id:null;
+ if(!attDateOk(adminAttDate))adminAttDate=todayStr();
+ var weekend=DB.settings.attendanceWeekend||[];
+ var days=(DB.attendanceDays||[]).slice().sort(function(a,b){
+  return String(b.date).localeCompare(String(a.date))||
+   String(a.classId||"").localeCompare(String(b.classId||""))});
+ return '<div class="card attcal"><h3>🗓️ On Day / Off Day ক্যালেন্ডার</h3>'+
+  '<p class="feehint" style="margin:0 0 12px">Off day (ছুটি / সাপ্তাহিক বন্ধ) '+
+  'Classes Held, Present, Absent — কোথাও count হবে না। On day (ক্লাসের দিন) '+
+  'Classes Held-এ count হবে। শ্রেণি শিক্ষকের দেওয়া হাজিরা নিচে জমা হয়; '+
+  'রেজাল্ট কার্ডের Section Position, Class Position, Classes Held, Present, '+
+  'Absent ও Result Published — সবই Admin Panel-এর ডেটা থেকে আসে।</p>'+
+  '<form id="weekendForm"><span style="font-weight:700;font-size:14.5px">'+
+  'সাপ্তাহিক ছুটির দিন (প্রতি সপ্তাহে off day)</span>'+
+  '<div class="edu-chips" style="margin:8px 0 12px">'+
+  [6,0,1,2,3,4,5].map(function(d){
+   return '<label class="edu-chip"><input type="checkbox" name="weekend" value="'+d+'"'+
+    (weekend.indexOf(d)>-1?" checked":"")+'><span>'+WEEKDAY_BN[d]+
+    "</span></label>"}).join("")+"</div>"+
+  '<button class="btn ghost small" type="submit">সাপ্তাহিক ছুটি সেভ করুন</button></form>'+
+  '<div class="attsep"><form id="attDayForm">'+
+  '<div class="row c2">'+
+  '<label class="f">তারিখ (থেকে) *<input type="date" name="from" required value="'+todayStr()+'"></label>'+
+  '<label class="f">তারিখ (পর্যন্ত) — ছুটির রেঞ্জের জন্য<input type="date" name="to"></label></div>'+
+  '<div class="row c2">'+
+  '<label class="f">ধরন<select name="type">'+
+  '<option value="off">Off day — ছুটি (count হবে না)</option>'+
+  '<option value="on">On day — ক্লাস হবে (Classes Held-এ count হবে)</option></select></label>'+
+  '<label class="f">কোন শ্রেণির জন্য<select name="classId">'+
+  '<option value="">সব শ্রেণি</option>'+
+  DB.classes.map(function(c){
+   return '<option value="'+esc(c.id)+'">'+esc(className(c.id))+"</option>"}).join("")+
+  "</select></label></div>"+
+  '<label class="f">কারণ / নোট (ঐচ্ছিক)<input name="note" placeholder="যেমন: শীতকালীন ছুটি / ঈদের ছুটি / বিশেষ ক্লাস"></label>'+
+  '<button class="btn" type="submit" style="width:100%">+ On / Off Day যোগ করুন</button>'+
+  '<p class="feehint" style="margin:8px 0 0">একদিনের জন্য শুধু প্রথম তারিখটি দিন। '+
+  'লম্বা ছুটির জন্য থেকে–পর্যন্ত দুটো তারিখই দিন। একই তারিখে আবার যোগ করলে আগেরটাই বদলে যাবে।</p>'+
+  "</form></div>"+
+  '<div class="attsep"><h3 style="margin:0 0 12px">ক্যালেন্ডারে দেওয়া দিন ('+
+  bnNum(days.length)+")</h3>"+
+  (days.length?days.map(function(d){
+    return '<div class="itemrow"><div class="grow"><b class="t">'+
+     fmtDate(d.date)+" ("+WEEKDAY_BN[attWeekday(d.date)]+") "+
+     (d.type==="off"?'<span class="tag bad">Off day — ছুটি</span>'
+      :'<span class="tag ok">On day — ক্লাস হবে</span>')+"</b><small>"+
+     (d.classId?esc(className(d.classId)):"সব শ্রেণি")+
+     (d.note?" • "+esc(d.note):"")+"</small></div>"+
+     '<div class="actions"><button class="btn danger small" data-attdaydel="'+
+     esc(d.id)+'">মুছুন</button></div></div>'}).join("")
+   :'<div class="empty">ক্যালেন্ডারে এখনো কোনো on/off day দেওয়া হয়নি। উপরে থেকে ছুটির দিন (off day) ও ক্লাসের দিন (on day) যোগ করুন।</div>')+
+  "</div></div>"+
+  '<div class="card" style="margin-bottom:16px"><h3>✅ দৈনিক হাজিরা — দেখুন / বদলান</h3>'+
+  '<p class="feehint" style="margin:0 0 12px">শ্রেণি শিক্ষক হাজিরা জমা দিলে এখানে দেখা যাবে। '+
+  'Admin নিজেও হাজিরা দিতে বা বদলাতে পারবেন — সেভ করলেই রেজাল্ট কার্ডে আপডেট হয়ে যাবে।</p>'+
+  (DB.classes.length
+   ?attendanceFormHtml({formId:"adminAttForm",classId:adminAttClassId,
+     date:adminAttDate,classes:DB.classes.map(function(c){return c.id}),
+     submitLabel:"হাজিরা সেভ করুন"})
+   :'<div class="empty">আগে শ্রেণি যোগ করুন।</div>')+"</div>"+
+  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">'+
+  '<h3 style="flex:1;margin:0">সব হাজিরার রেকর্ড ('+DB.attendance.length+')</h3>'+
+  '<button class="btn small" data-add="attendance">+ নতুন যোগ করুন</button></div>'+
+  '<input class="searchbar" placeholder="খুঁজুন…" data-search="attendance">'+
+  '<div id="list-attendance">'+collectionRows("attendance","")+"</div>"}
 function vAdmin(){
  if(!isAdmin)return vAdminLogin();
  var inner="";
@@ -5084,6 +5419,7 @@ function vAdmin(){
  else if(adminTab==="textbooks")inner=vTextbooksAdmin();
  else if(adminTab==="fees")inner=vFees();
  else if(adminTab==="payments")inner=vPaymentsAdmin();
+ else if(adminTab==="attendance")inner=vAttendanceAdmin();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -5152,6 +5488,7 @@ function openExamForm(id){
  var group=e?(e.group||""):(lv!=null&&lv>=9?"Science":"");
  examDraft={id:id||"",name:e?e.name:"",classId:classId,group:group,
   published:e?!!e.published:false,
+  publishedDate:e&&attDateOk(e.publishedDate)?e.publishedDate:"",
   subjects:e?examSubjects(e).map(function(s){
     return{id:s.id,name:s.name,code:s.code||"",
      full:subjectPattern(s,lv).full,kind:s.kind||"custom"}})
@@ -5161,6 +5498,8 @@ function syncExamDraft(){
  var form=$("examForm");if(!form||!examDraft)return;
  var name=form.querySelector('input[name="name"]');
  if(name)examDraft.name=name.value;
+ var pubInp=form.querySelector('input[name="publishedDate"]');
+ if(pubInp)examDraft.publishedDate=pubInp.value;
  form.querySelectorAll("[data-esub]").forEach(function(inp){
   var sub=examDraft.subjects[Number(inp.dataset.esub)];
   if(sub)sub[inp.dataset.efield]=inp.value})}
@@ -5196,6 +5535,9 @@ function renderExamForm(){
   classOptions(d.classId)+"</select></label>"+
   (showGroup?'<label class="f">গ্রুপ (নবম শ্রেণি থেকে)<select name="group" id="examGroup">'+
    groupOpts+"</select></label>":"")+"</div>"+
+  '<label class="f">Result Published তারিখ (রেজাল্ট কার্ডে দেখাবে)'+
+  '<input type="date" name="publishedDate" value="'+esc(d.publishedDate||"")+'"></label>'+
+  '<p class="examhint" style="margin-top:-6px">খালি রাখলে যেদিন রেজাল্ট প্রকাশ করবেন, সেদিনের তারিখ নিজে নিজে বসে যাবে।</p>'+
   '<p class="examhint">'+(lv===6||lv===7||lv===8
    ?"এই শ্রেণির বিষয়গুলো অটো এসেছে — দরকার না হলে মুছে দিন, নতুন বিষয়ও যোগ করা যাবে।"
    :lv!=null&&lv>=11
@@ -5641,6 +5983,8 @@ function bindForms(){
      delete item.classDiscountAmount;delete item.studentDiscountAmount;
      delete item.manualAmount}}}
   if((key==="notes"||key==="attendance"||key==="notices")&&!item.date)item.date=todayStr();
+  if(key==="attendance"){var astu=DB.students.find(function(x){return x.id===item.studentId});
+   if(astu)item.classId=astu.classId}
   if(key==="textbooks"){
    item.classLevel=normBookClass(item.classLevel);
    item.serial=Number(item.serial)||booksFor(item.classLevel).length+1;
@@ -5714,11 +6058,15 @@ function bindForms(){
       nm[remap[k]||k]=r.marks[k]});
      r.marks=nm});
     exam.name=d.name;exam.classId=d.classId;exam.group=d.group||"";
-    exam.subjects=subs}
+    exam.subjects=subs;
+    exam.publishedDate=attDateOk(d.publishedDate)?d.publishedDate:""}
    else{
     exam={id:uid("exam"),name:d.name,classId:d.classId,group:d.group||"",
-     subjects:subs,published:false};
+     subjects:subs,published:false,
+     publishedDate:attDateOk(d.publishedDate)?d.publishedDate:""};
     DB.exams.unshift(exam)}
+   if(exam.published&&!attDateOk(exam.publishedDate))
+    exam.publishedDate=todayStr();
    examDraft=null;save();closeModal();render();
    toast(exam.published?"পরীক্ষা সেভ হয়েছে ✅"
     :"পরীক্ষা খসড়া হিসেবে সেভ হয়েছে ✅ নম্বর দিয়ে ‘প্রকাশ করুন’ চাপ দিলে শিক্ষার্থীরা দেখতে পাবে।")}}
@@ -5748,6 +6096,7 @@ function bindForms(){
   var t=DB.teachers.find(function(x){return x.email&&x.password&&
    String(x.email).trim().toLowerCase()===em&&x.password===d.pw});
   if(t){currentTeacherId=t.id;teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
+   teacherAttClassId=null;teacherAttDate=null;
    try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
    render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
   else toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")};
@@ -5762,6 +6111,86 @@ function bindForms(){
    author:t.name,authorTeacherId:t.id});
   save();render();window.scrollTo(0,0);
   toast("📢 নোটিশ প্রকাশ হয়েছে ✅ নোটিশ বোর্ডে দেখা যাবে।")};
+ /* Hajira form: tarikh/shreni bodlale oi diner joma deya hajira
+    prefill hoye ashe; submit-e Admin-e joma hoy */
+ [["teacherAttForm",true],["adminAttForm",false]].forEach(function(pair){
+  var af=$(pair[0]);if(!af)return;
+  var isTeacherForm=pair[1];
+  var dateInp=af.querySelector('input[name="attDate"]');
+  var classSel=af.querySelector('select[name="attClass"]');
+  function attReload(){
+   if(isTeacherForm){teacherAttDate=dateInp.value;teacherAttClassId=classSel.value}
+   else{adminAttDate=dateInp.value;adminAttClassId=classSel.value}
+   render();
+   var nf=$(pair[0]);
+   if(nf)nf.scrollIntoView({behavior:"smooth",block:"start"})}
+  if(dateInp)dateInp.onchange=attReload;
+  if(classSel)classSel.onchange=attReload;
+  af.onsubmit=function(e){e.preventDefault();
+   var classId=classSel.value,dateStr=dateInp.value;
+   if(!attDateOk(dateStr)){toast("তারিখ বেছে নিন।");return}
+   if(isAttOffDay(dateStr,classId)){
+    toast("এই দিনটি off day — হাজিরা count হবে না। ক্লাস হলে Admin-কে দিনটিকে On day করতে বলুন।");return}
+   var meta;
+   if(isTeacherForm){
+    var tt=meTeacher();if(!tt)return;
+    if(!teacherAssignments(tt).some(function(a){return a.classId===classId})){
+     toast("শুধু আপনার assign করা শ্রেণির হাজিরা দিতে পারবেন।");return}
+    meta={source:"teacher",teacherId:tt.id,teacherName:tt.name};
+   }else{
+    if(!isAdmin)return;
+    meta={source:"admin",teacherId:"",teacherName:"Admin"};
+   }
+   var statusByStudent={};
+   classStudents(classId).forEach(function(st){
+    var sel=af.querySelector('input[name="att_'+st.id+'"]:checked');
+    statusByStudent[st.id]=sel?sel.value:"উপস্থিত"});
+   var counts=upsertAttendance(classId,dateStr,statusByStudent,meta);
+   if(isTeacherForm){teacherAttDate=dateStr;teacherAttClassId=classId}
+   else{adminAttDate=dateStr;adminAttClassId=classId}
+   save();render();
+   var nf2=$(pair[0]);
+   if(nf2)nf2.scrollIntoView({behavior:"smooth",block:"start"});
+   toast((isTeacherForm?"✅ হাজিরা Admin-এর কাছে জমা হয়েছে — "
+     :"✅ হাজিরা সেভ হয়েছে — ")+className(classId)+", "+fmtDate(dateStr)+
+    ": উপস্থিত "+bnNum(counts.present)+" জন, অনুপস্থিত "+
+    bnNum(counts.absent)+" জন"+(counts.late?", দেরি "+bnNum(counts.late)+" জন":"")+
+    (counts.leave?", ছুটি "+bnNum(counts.leave)+" জন":"")+"।")}});
+ if(f=$("weekendForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var days=[];
+  e.target.querySelectorAll('input[name="weekend"]:checked').forEach(function(cb){
+   days.push(Number(cb.value))});
+  DB.settings.attendanceWeekend=days;
+  save();render();
+  toast(days.length?"✅ সাপ্তাহিক ছুটি সেভ হয়েছে: "+
+    days.map(function(d){return WEEKDAY_BN[d]}).join(", ")+
+    " — এই দিনগুলো off day হিসেবে count হবে না।"
+   :"✅ সাপ্তাহিক ছুটি বন্ধ করা হয়েছে — এখন কোনো দিনই auto off day নয়।")};
+ if(f=$("attDayForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var d=formData(e.target);
+  if(!attDateOk(d.from)){toast("তারিখ বেছে নিন।");return}
+  var to=attDateOk(d.to)?d.to:d.from;
+  if(to<d.from){toast("শেষ তারিখ প্রথম তারিখের আগের হতে পারবে না।");return}
+  var startMs=Date.parse(d.from+"T00:00:00Z"),
+   endMs=Date.parse(to+"T00:00:00Z");
+  var totalDays=Math.round((endMs-startMs)/86400000)+1;
+  if(totalDays>366){toast("একবারে সর্বোচ্চ ৩৬৬ দিনের রেঞ্জ দেওয়া যাবে।");return}
+  var type=d.type==="on"?"on":"off",scope=d.classId||"",
+   note=String(d.note||"").trim();
+  for(var i=0;i<totalDays;i++){
+   var dt=new Date(startMs+i*86400000).toISOString().slice(0,10);
+   var entry=null;
+   (DB.attendanceDays||[]).forEach(function(x){
+    if(x.date===dt&&(x.classId||"")===scope)entry=x});
+   if(!entry){entry={id:uid("attday"),date:dt,classId:scope};
+    DB.attendanceDays.push(entry)}
+   entry.type=type;entry.note=note}
+  save();render();
+  toast(type==="off"
+   ?"🏖️ Off day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Classes Held / Present / Absent-এ count হবে না।"
+   :"✅ On day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Classes Held-এ count হবে।")};
  if(f=$("teacherPwForm"))f.onsubmit=function(e){e.preventDefault();
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   if(t.password!==d.cur){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
@@ -5884,7 +6313,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-logintab],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-logintab],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.logintab){loginTab=t.dataset.logintab;view="login";render();return}
@@ -5919,6 +6348,23 @@ document.addEventListener("click",function(e){
   return}
  if(t.dataset.tmarks){var tt=meTeacher();if(!tt)return;
   marksScopeTeacherId=tt.id;openMarksForm(t.dataset.tmarks);bindForms();return}
+ if(t.dataset.attall){
+  var attForm=t.closest("form");
+  if(attForm)attForm.querySelectorAll('input[type="radio"][value="উপস্থিত"]')
+   .forEach(function(r){r.checked=true});
+  return}
+ if(t.dataset.attdaydel){if(!isAdmin)return;
+  DB.attendanceDays=(DB.attendanceDays||[]).filter(function(x){
+   return x.id!==t.dataset.attdaydel});
+  save();render();toast("ক্যালেন্ডার থেকে দিনটি মুছে ফেলা হয়েছে");return}
+ if(t.dataset.tattdate){var tt3=meTeacher();if(!tt3)return;
+  var attParts=String(t.dataset.tattdate).split("|");
+  if(!teacherAssignments(tt3).some(function(a){return a.classId===attParts[1]}))return;
+  teacherAttDate=attParts[0];teacherAttClassId=attParts[1];
+  teacherTab="attendance";render();
+  var tAttForm=$("teacherAttForm");
+  if(tAttForm)tAttForm.scrollIntoView({behavior:"smooth",block:"start"});
+  return}
  if(t.dataset.tnoticedel){var tt2=meTeacher();if(!tt2)return;
   DB.notices=DB.notices.filter(function(n){
    return !(n.id===t.dataset.tnoticedel&&n.authorTeacherId===tt2.id)});
@@ -5970,13 +6416,19 @@ document.addEventListener("click",function(e){
   var pmf=$("marksForm"),psid=pmf?pmf.querySelector('select[name="studentId"]').value:null;
   var pex=DB.exams.find(function(x){return x.id===t.dataset.publishmarks});
   if(!pex)return;
-  pex.published=!pex.published;save();render();
+  pex.published=!pex.published;
+  if(pex.published&&!attDateOk(pex.publishedDate))pex.publishedDate=todayStr();
+  save();render();
   openMarksForm(pex.id,psid);bindForms();
-  toast(pex.published?"রেজাল্ট প্রকাশিত হয়েছে ✅ এখন শিক্ষার্থীরা দেখতে পাবে।"
+  toast(pex.published?"রেজাল্ট প্রকাশিত হয়েছে ✅ Result Published: "+
+    fmtDate(pex.publishedDate)+" — এখন শিক্ষার্থীরা দেখতে পাবে।"
    :"রেজাল্ট অপ্রকাশিত করা হয়েছে — শিক্ষার্থীরা এখন দেখতে পাবে না।");return}
  if(t.dataset.publish){if(!isAdmin)return;var ex=DB.exams.find(function(x){return x.id===t.dataset.publish});
-  ex.published=!ex.published;save();render();
-  toast(ex.published?"রেজাল্ট প্রকাশিত হয়েছে ✅ এখন শিক্ষার্থীরা দেখতে পাবে।"
+  ex.published=!ex.published;
+  if(ex.published&&!attDateOk(ex.publishedDate))ex.publishedDate=todayStr();
+  save();render();
+  toast(ex.published?"রেজাল্ট প্রকাশিত হয়েছে ✅ Result Published: "+
+    fmtDate(ex.publishedDate)+" — এখন শিক্ষার্থীরা দেখতে পাবে।"
    :"রেজাল্ট অপ্রকাশিত করা হয়েছে — শিক্ষার্থীরা এখন দেখতে পাবে না।");return}
  if(t.dataset.editexam){if(!isAdmin)return;openExamForm(t.dataset.editexam);bindForms();return}
  if(t.dataset.delexam){if(!isAdmin)return;DB.exams=DB.exams.filter(function(x){return x.id!==t.dataset.delexam});
@@ -6010,6 +6462,7 @@ document.addEventListener("click",function(e){
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
  else if(act2==="teacherLogout"){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;
+  teacherAttClassId=null;teacherAttDate=null;
   try{localStorage.removeItem("auraTeacherSession")}catch(err){}
   loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
  else if(act2==="stuForgot"){authMode="forgot";render();window.scrollTo(0,0)}
@@ -6050,6 +6503,7 @@ document.addEventListener("click",function(e){
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
  else if(act2==="resetYes"){if(!isAdmin)return;DB=seed();migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+  teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("নমুনা ডেটা ফিরিয়ে আনা হয়েছে")}
 });
