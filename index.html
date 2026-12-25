@@ -2004,13 +2004,9 @@ var COLS={
     String(x.description||"").slice(0,90)]},
    tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
  textbooks:{label:"পাঠ্যপুস্তক",title:"bnName",
-  fields:[["classLevel","শ্রেণি (ষষ্ঠ, সপ্তম, অষ্টম, নবম-দশম)","bookclass"],["serial","ক্রমিক","number",1],
+  fields:[["classLevel","শ্রেণি","bookclass"],["serial","ক্রমিক","number",1],
    ["bnName","পাঠ্যপুস্তকের নাম (বাংলা ভার্সন)","text",1],
-   ["bnLink1","বাংলা ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে NCTB পেজে যাবে)","text"],
-   ["bnLink2","বাংলা ভার্সন — ডাউনলোড লিংক-২ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"],
-   ["enName","পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)","text",1],
-   ["enLink1","ইংরেজি ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে NCTB পেজে যাবে)","text"],
-   ["enLink2","ইংরেজি ভার্সন — ডাউনলোড লিংক-২ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"]],
+   ["enName","পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)","text",1]],
   line:function(x){var n=[x.bnLink1,x.bnLink2,x.enLink1,x.enLink2].filter(function(u){return safeBookUrl(u)}).length;
    return[bookClassLabel(Number(x.classLevel))+" • ক্রমিক "+bnNum(x.serial||"—")+" • ইংরেজি ভার্সন: "+(x.enName||"—"),
     n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে"]}},
@@ -2478,8 +2474,12 @@ function bindForms(){
   if(key==="textbooks"){
    item.classLevel=[6,7,8,9].indexOf(Number(item.classLevel))>-1?Number(item.classLevel):6;
    item.serial=Number(item.serial)||booksFor(item.classLevel).length+1;
-   ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
+   ["bnName","enName"].forEach(function(k){
     item[k]=String(item[k]==null?"":item[k]).trim()});
+   /* form-e download link field nei; ager link data jemon ache temon thakbe,
+      notun boi-te khali thakle public button NCTB page-e jabe */
+   ["bnLink1","bnLink2","enLink1","enLink2"].forEach(function(k){
+    if(item[k]==null)item[k]=""});
    adminBookClass=item.classLevel;bookClass=item.classLevel}
   if(key==="groupSubjects"){
    if(["Science","Commerce","Arts"].indexOf(item.group)===-1)item.group="Science";
