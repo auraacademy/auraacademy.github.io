@@ -563,7 +563,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
  .subrow .subfull{grid-area:full}.subrow .subdel{grid-area:del}
  .modalfoot{bottom:-16px;margin:16px -16px -16px;padding-left:16px;padding-right:16px}
  .resultstats{grid-template-columns:repeat(2,1fr)}}
-/* result: MCQ 30 + CQ 70, alada alada 33% pass */
+/* result: English shudhu mot 100; baki MCQ 30 + CQ 70 alada 33% pass */
 .resulttbl th,.resulttbl td{text-align:center;white-space:nowrap}
 .resulttbl th:first-child,.resulttbl td:first-child{text-align:left;white-space:normal;min-width:110px}
 .tag.parttag{padding:1px 8px;font-size:12px;margin-left:4px}
@@ -572,6 +572,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .marksubhead{font-weight:800;font-size:15.5px;margin-bottom:9px}
 .marksubhead span{color:var(--dim);font-weight:700;font-size:13px}
 .markparts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.markparts.one{grid-template-columns:1fr}
 .markparts label.f{margin-bottom:11px}
 .legacynote{display:block;color:var(--dim);font-size:13px;margin:-4px 0 11px}
 .subfull .fullstatic{display:flex;align-items:center;width:100%;margin-top:5px;padding:11px 12px;min-height:48px;
@@ -1047,9 +1048,9 @@ function seed(){return {
   {id:"st4",studentId:"AURA201",password:"",email:"mim.aktar@example.com",name:"মিম আক্তার",roll:"201",classId:"c4",department:"বিজ্ঞান (Science)",guardian:"মোঃ হাবিবুর রহমান",phone:"01700000000",dob:"2012-05-18",admissionDate:"2026-01-07",address:"ঢাকা, বাংলাদেশ"}],
  exams:[{id:"e1",name:"অর্ধবার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:true},{id:"e2",name:"বার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:false}],
  results:[
-  {id:"r1",examId:"e1",studentId:"st1",marks:{"বাংলা":{mcq:25,cq:57},"ইংরেজি":{mcq:23,cq:53},"গণিত":{mcq:28,cq:63},"বিজ্ঞান":{mcq:27,cq:61},"সমাজ বিজ্ঞান":{mcq:24,cq:55},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:65}}},
-  {id:"r2",examId:"e1",studentId:"st2",marks:{"বাংলা":{mcq:27,cq:63},"ইংরেজি":{mcq:26,cq:59},"গণিত":{mcq:25,cq:59},"বিজ্ঞান":{mcq:28,cq:64},"সমাজ বিজ্ঞান":{mcq:26,cq:61},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:67}}},
-  {id:"r3",examId:"e1",studentId:"st3",marks:{"বাংলা":{mcq:20,cq:45},"ইংরেজি":{mcq:18,cq:40},"গণিত":{mcq:22,cq:50},"বিজ্ঞান":{mcq:21,cq:48},"সমাজ বিজ্ঞান":{mcq:19,cq:42},"ধর্ম ও নৈতিক শিক্ষা":{mcq:24,cq:56}}}],
+  {id:"r1",examId:"e1",studentId:"st1",marks:{"বাংলা":{mcq:25,cq:57},"ইংরেজি":76,"গণিত":{mcq:28,cq:63},"বিজ্ঞান":{mcq:27,cq:61},"সমাজ বিজ্ঞান":{mcq:24,cq:55},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:65}}},
+  {id:"r2",examId:"e1",studentId:"st2",marks:{"বাংলা":{mcq:27,cq:63},"ইংরেজি":85,"গণিত":{mcq:25,cq:59},"বিজ্ঞান":{mcq:28,cq:64},"সমাজ বিজ্ঞান":{mcq:26,cq:61},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:67}}},
+  {id:"r3",examId:"e1",studentId:"st3",marks:{"বাংলা":{mcq:20,cq:45},"ইংরেজি":58,"গণিত":{mcq:22,cq:50},"বিজ্ঞান":{mcq:21,cq:48},"সমাজ বিজ্ঞান":{mcq:19,cq:42},"ধর্ম ও নৈতিক শিক্ষা":{mcq:24,cq:56}}}],
  notices:[
   {id:"n1",title:"২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি",date:"2026-12-20",body:"ষষ্ঠ থেকে দশম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। অনলাইনে আবেদন করে Tracking ID সংরক্ষণ করুন।"},
   {id:"n2",classId:"c5",title:"অর্ধবার্ষিক পরীক্ষার ফলাফল প্রকাশ",date:"2026-12-18",body:"দশম শ্রেণির অর্ধবার্ষিক পরীক্ষার ফলাফল ওয়েবসাইটের Result পেজে দেখা যাচ্ছে। রোল নম্বর দিয়ে খুঁজুন।"},
@@ -1535,6 +1536,7 @@ function vHome(){var s=DB.settings;
   '<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
   '</ul></div></div></section>'+
+ homeShopHtml()+
  '<section class="block"><h2 class="sec">দ্রুত সেবা</h2><p class="sub">যা দরকার, এক ক্লিকেই।</p><div class="grid quickgrid">'+
   [["📝","ভর্তি আবেদন","ফর্ম পূরণ করলেই Tracking ID পাবেন।","admission","আবেদন করুন"],
    ["🏆","রেজাল্ট","প্রকাশিত পরীক্ষার ফলাফল রোল দিয়ে দেখুন।","result","রেজাল্ট দেখুন"],
@@ -1544,7 +1546,7 @@ function vHome(){var s=DB.settings;
    ["🔐","Login","শিক্ষার্থী ও Admin — এক জায়গা থেকে লগইন করুন।","login","লগইন করুন"]].map(function(q){
    return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
  '</div></section>'+
- homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
+ '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
  '</div></section>'+
@@ -1783,7 +1785,9 @@ function autoExamSubjects(classId,group){
 function examSubjects(exam){
  if(exam&&Array.isArray(exam.subjects)&&exam.subjects.length)return exam.subjects;
  return autoExamSubjects(exam?exam.classId:"",exam?exam.group:"")}
-/* Result-er niyom: protiti bishoye MCQ 30 + CQ 70 = mot 100.
+/* Result-er niyom: Ingreji (code 107/108, English for Today +
+   Grammar) bishoye shudhu mot 100 nombor — MCQ/CQ alada option
+   nei, pass 33. Baki protiti bishoye MCQ 30 + CQ 70 = mot 100.
    Pass mark 33% — MCQ-te alada (kompokkhe 9.9, purno nombore 10) ebong
    CQ-te alada (kompokkhe 23.1, purno nombore 24) pass korte hobe.
    Badhyotamulok/group bishoyer ekta-te-o fail hole mot result
@@ -1791,22 +1795,38 @@ function examSubjects(exam){
    FAIL hobe na: SSC niyome oicchik bishoyer grade point 2.00-er
    beshi ongsho GPA-te bonus hisebe jog hoy, GPA sorbochcho 5.00.
    Purono result-er ekta nombor (number) mot nombor hisebe-i dhora hoy. */
-var MCQ_FULL=30,CQ_FULL=70,PASS_PCT=33;
+var MCQ_FULL=30,CQ_FULL=70,PASS_PCT=33,TOTAL_FULL=100;
+function isEnglishSubject(sub){
+ if(!sub)return false;
+ var code=String(sub.code==null?"":sub.code).trim()
+  .replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)});
+ if(code==="107"||code==="108")return true;
+ var name=String(sub.name||"").trim().toLowerCase();
+ return /^ইংরেজি($|[\s\-–—(])/.test(name)||/^english($|[\s\-–—(])/.test(name)}
 function partPass(v,full){return v==null?null:v+1e-9>=full*PASS_PCT/100}
 function numOrNull(v){if(v==null||v==="")return null;
  var n=Number(v);return isNaN(n)?null:n}
 function round2(n){return Math.round(n*100)/100}
 function markPartsOf(marks,sub){
- if(!marks)return{mcq:null,cq:null,legacy:null,total:null};
+ var totalOnly=isEnglishSubject(sub);
+ if(!marks)return{mcq:null,cq:null,legacy:null,total:null,totalOnly:totalOnly};
  var v=marks[sub.id];
  if(v==null||v==="")v=marks[sub.name]; /* purono result-e naam diye save chilo */
- if(v==null||v==="")return{mcq:null,cq:null,legacy:null,total:null};
+ if(v==null||v==="")return{mcq:null,cq:null,legacy:null,total:null,totalOnly:totalOnly};
  if(typeof v==="object"){
+  var tot=numOrNull(v.total);
+  if(totalOnly){
+   if(tot!=null)return{mcq:null,cq:null,legacy:null,total:tot,totalOnly:true};
+   var em=numOrNull(v.mcq),ec=numOrNull(v.cq);
+   /* ager MCQ+CQ save thakle jog kore-i mot nombor dhora hoy */
+   return{mcq:null,cq:null,legacy:null,totalOnly:true,
+    total:(em==null&&ec==null)?null:round2((em||0)+(ec||0))}}
   var mcq=numOrNull(v.mcq),cq=numOrNull(v.cq);
-  return{mcq:mcq,cq:cq,legacy:null,
-   total:(mcq==null&&cq==null)?null:round2((mcq||0)+(cq||0))}}
+  return{mcq:mcq,cq:cq,legacy:tot,totalOnly:false,
+   total:tot!=null?tot:(mcq==null&&cq==null)?null:round2((mcq||0)+(cq||0))}}
  var n=numOrNull(v);
- return{mcq:null,cq:null,legacy:n,total:n}}
+ if(totalOnly)return{mcq:null,cq:null,legacy:null,total:n,totalOnly:true};
+ return{mcq:null,cq:null,legacy:n,total:n,totalOnly:false}}
 function resultCalc(exam,marks){
  var subs=examSubjects(exam),total=0,gp=0,bonus=0,entered=0,
   complete=0,mainCount=0,mainComplete=0,mainEntered=0,
@@ -1814,10 +1834,14 @@ function resultCalc(exam,marks){
  var rows=subs.map(function(sub){
   var optional=sub.kind==="optional";
   var p=markPartsOf(marks,sub);
-  var mcqPass=partPass(p.mcq,MCQ_FULL),cqPass=partPass(p.cq,CQ_FULL);
-  var isComplete=p.legacy!=null||(p.mcq!=null&&p.cq!=null);
+  var totalOnly=!!p.totalOnly;
+  var mcqPass=totalOnly?null:partPass(p.mcq,MCQ_FULL),
+   cqPass=totalOnly?null:partPass(p.cq,CQ_FULL);
+  var isComplete=totalOnly?p.total!=null
+   :(p.legacy!=null||(p.mcq!=null&&p.cq!=null));
   var pass=null;
-  if(p.legacy!=null)pass=p.legacy+1e-9>=PASS_PCT;
+  if(totalOnly){if(isComplete)pass=p.total+1e-9>=PASS_PCT}
+  else if(p.legacy!=null)pass=p.legacy+1e-9>=PASS_PCT;
   else if(isComplete)pass=mcqPass&&cqPass&&p.total+1e-9>=PASS_PCT;
   else if(p.total!=null&&(mcqPass===false||cqPass===false))pass=false;
   var g="—",point=0;
@@ -1834,7 +1858,7 @@ function resultCalc(exam,marks){
    /* SSC bonus: oicchik bishoyer GP 2.00-er beshi ongsho-i jog hoy;
       fail ba kom GP-te bonus nei, mot result-o fail hoy na */
    if(isComplete&&pass)bonus+=Math.max(0,point-2)}
-  return{sub:sub,optional:optional,full:MCQ_FULL+CQ_FULL,
+  return{sub:sub,optional:optional,full:TOTAL_FULL,totalOnly:totalOnly,
    mcq:p.mcq,cq:p.cq,legacy:p.legacy,
    mark:p.total,mcqPass:mcqPass,cqPass:cqPass,pass:pass,
    complete:isComplete,grade:g}});
@@ -1869,12 +1893,15 @@ function resultHtml(r){
   return "<b>"+v+"</b>"+(pass==null?"":pass
    ?'<span class="tag ok parttag">পাস</span>'
    :'<span class="tag bad parttag">ফেল</span>')}
+ var hasEnglish=calc.rows.some(function(row){return row.totalOnly});
  var rows=calc.rows.map(function(row){
   return "<tr><td>"+esc(row.sub.name)+
    (row.sub.code?' <span class="tag">'+esc(row.sub.code)+"</span>":"")+
    (row.optional?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
-   "</td><td>"+partCell(row.mcq,row.mcqPass)+"</td><td>"+
-   partCell(row.cq,row.cqPass)+"</td><td>"+
+   "</td>"+(row.totalOnly
+    ?'<td colspan="2"><span class="tag">শুধু মোট নম্বর</span></td>'
+    :"<td>"+partCell(row.mcq,row.mcqPass)+"</td><td>"+
+     partCell(row.cq,row.cqPass)+"</td>")+"<td>"+
    (row.mark==null?"—":"<b>"+row.mark+"</b>")+"</td><td>"+row.grade+"</td><td>"+
    (row.pass==null?"—":row.pass
     ?'<span class="tag ok">পাস</span>':'<span class="tag bad">ফেল</span>')+
@@ -1897,13 +1924,15 @@ function resultHtml(r){
   ?'<span class="tag bad">অকৃতকার্য (FAIL)</span>'
   :calc.passAll?'<span class="tag ok">কৃতকার্য (PASS)</span>'
   :'<span class="tag warn">অসম্পূর্ণ ফলাফল</span>')+"</p>"+
- (!calc.fail&&!calc.passAll?'<p class="resultnote">সব বিষয়ের MCQ ও CQ নম্বর সম্পূর্ণ না হওয়ায় ফলাফল এখনো অসম্পূর্ণ।</p>':"")+
+ (!calc.fail&&!calc.passAll?'<p class="resultnote">সব বিষয়ের নম্বর সম্পূর্ণ না হওয়ায় ফলাফল এখনো অসম্পূর্ণ।</p>':"")+
  (calc.fail?'<p class="resultnote">'+bnNum(calc.failCount)+
   "টি বাধ্যতামূলক/গ্রুপ বিষয়ে অকৃতকার্য হওয়ায় মোট ফলাফল অকৃতকার্য (FAIL) — GPA 0.00।</p>":"")+
  (calc.optionalFailCount&&!calc.fail?'<p class="resultnote">ঐচ্ছিক (৪র্থ) বিষয়ে অকৃতকার্য হলেও মোট ফলাফল FAIL হয়নি — ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল ফেল হয় না।</p>':"")+
  (calc.optionalBonus>0&&!calc.fail?'<p class="resultnote">ঐচ্ছিক (৪র্থ) বিষয়ের বোনাস GPA-তে যোগ হয়েছে: +'+calc.optionalBonus.toFixed(2)+' (গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ)।</p>':"")+
- '<p class="resultnote">পাস নম্বর ৩৩% — প্রতিটি বিষয়ে MCQ (৩০) ও CQ (৭০)-তে '+
- 'আলাদা আলাদা পাস করতে হবে। বাধ্যতামূলক/গ্রুপ বিষয়ের একটিতে ফেল করলেই মোট ফলাফল FAIL; '+
+ '<p class="resultnote">পাস নম্বর ৩৩% — '+(hasEnglish
+  ?'ইংরেজিতে শুধু মোট ১০০ নম্বরে কমপক্ষে ৩৩ পেতে হবে (MCQ/CQ আলাদা নয়); বাকি প্রতিটি বিষয়ে MCQ (৩০) ও CQ (৭০)-তে আলাদা আলাদা পাস করতে হবে। '
+  :'প্রতিটি বিষয়ে MCQ (৩০) ও CQ (৭০)-তে আলাদা আলাদা পাস করতে হবে। ')+
+ 'বাধ্যতামূলক/গ্রুপ বিষয়ের একটিতে ফেল করলেই মোট ফলাফল FAIL; '+
  'ঐচ্ছিক (৪র্থ) বিষয়ে ফেল করলে মোট ফলাফল ফেল হবে না।</p></div>'}
 function vResult(){
  var pub=DB.exams.filter(function(e){return e.published});
@@ -2187,7 +2216,8 @@ var COLS={
   line:function(x){return[x.subject||"",x.phone||""]}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"]],
-  line:function(x){return["কোড: "+(x.code||"—")+" • MCQ ৩০ + CQ ৭০ = মোট ১০০"]}},
+  line:function(x){return["কোড: "+(x.code||"—")+(isEnglishSubject(x)
+   ?" • শুধু মোট ১০০ নম্বর":" • MCQ ৩০ + CQ ৭০ = মোট ১০০")]}},
  groupSubjects:{label:"নবম-দশম শ্রেণির বিষয়",
   fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
    ["serial","ক্রমিক","number",1],
@@ -2488,7 +2518,7 @@ function renderExamForm(){
    :showGroup
     ?"বাধ্যতামূলক বিষয় (সব গ্রুপ) ও এই গ্রুপের বিষয় অটো এসেছে। ঐচ্ছিক (৪র্থ) বিষয় নিচ থেকে যোগ করুন — ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না, গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ GPA-তে বোনাস যোগ হবে। ধর্ম শিক্ষা একটাই আছে (ইসলাম/হিন্দু/খ্রীষ্ট/বৌদ্ধ — দরকার হলে নাম বদলে নিন)।"
     :"বিষয় যোগ/মুছতে পারবেন।")+
-  " প্রতিটি বিষয়ে MCQ ৩০ + CQ ৭০ = মোট ১০০ নম্বর, দুই অংশেই আলাদা আলাদা ৩৩% পাস।</p>"+
+  " ইংরেজিতে শুধু মোট ১০০ নম্বর (MCQ/CQ আলাদা নয়), পাস ৩৩। বাকি প্রতিটি বিষয়ে MCQ ৩০ + CQ ৭০ = মোট ১০০ নম্বর, দুই অংশেই আলাদা আলাদা ৩৩% পাস।</p>"+
   (showGroup?optionalPickHtml(d):"")+
   "<h4 style=\"margin:0 0 10px\">বিষয়সমূহ ("+bnNum(d.subjects.length)+"টি)</h4>"+
   '<div class="subeditor">'+d.subjects.map(function(s,i){
@@ -2497,7 +2527,8 @@ function renderExamForm(){
      esc(s.name)+'" placeholder="বিষয়ের নাম" aria-label="বিষয়ের নাম"></label>'+
     '<label class="subcode">কোড<input data-esub="'+i+'" data-efield="code" value="'+
      esc(s.code||"")+'" placeholder="কোড" inputmode="numeric" aria-label="বিষয় কোড"></label>'+
-    '<div class="subfull"><label>পূর্ণমান<span class="fullstatic">MCQ ৩০ + CQ ৭০ = ১০০</span></label></div>'+
+    '<div class="subfull"><label>পূর্ণমান<span class="fullstatic">'+
+     (isEnglishSubject(s)?"শুধু মোট ১০০":"MCQ ৩০ + CQ ৭০ = ১০০")+"</span></label></div>"+
     '<button class="btn danger small subdel" type="button" data-subremove="'+i+
      '" aria-label="বিষয় মুছুন">মুছুন</button>'+
     '<span class="subkind" style="grid-column:1/-1">'+esc(subKindLabel(s.kind))+"</span></div>"}).join("")+"</div>"+
@@ -2535,7 +2566,8 @@ function openMarksForm(examId,studentId){
   "টি বিষয়"+(exam.published
    ?" — সেভ করলেই প্রকাশিত রেজাল্ট আপডেট হবে।"
    :" — খসড়া সেভ করে প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা রেজাল্ট দেখতে পাবে না।")+"</p>"+
-  '<p class="examhint">প্রতিটি বিষয়ে <b>MCQ ৩০</b> ও <b>CQ ৭০</b> — আলাদা আলাদা নম্বর বসান। '+
+  '<p class="examhint"><b>ইংরেজিতে শুধু মোট ১০০</b> নম্বর বসান — MCQ/CQ আলাদা অপশন নেই, পাস নম্বর ৩৩। '+
+  "বাকি প্রতিটি বিষয়ে <b>MCQ ৩০</b> ও <b>CQ ৭০</b> আলাদা আলাদা বসান — "+
   "পাস নম্বর ৩৩%: MCQ-তে কমপক্ষে ৯.৯ (পূর্ণ নম্বরে ১০) ও CQ-তে কমপক্ষে ২৩.১ (পূর্ণ নম্বরে ২৪) পেতে হবে। "+
   "বাধ্যতামূলক/গ্রুপ বিষয়ের একটিতে বা একটি অংশে ফেল করলেই মোট ফলাফল FAIL (GPA 0)। "+
   "ঐচ্ছিক (৪র্থ) বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না — গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ GPA-তে বোনাস যোগ হবে।</p>"+
@@ -2555,15 +2587,19 @@ function openMarksForm(examId,studentId){
       '" data-part="'+part+'" data-full="'+full+'" data-subname="'+esc(sub.name)+'"'+
       (part==="mcq"&&p.legacy!=null?' data-legacy="'+p.legacy+'"':"")+
       ' type="number" min="0" max="'+full+'" step="any" inputmode="decimal" value="'+
-      (val==null?"":val)+'" placeholder="'+label+' নম্বর"></label>'}
+      (val==null?"":val)+'" placeholder="'+
+      (part==="total"?"মোট নম্বর বসান":label+" নম্বর")+'"></label>'}
     return '<div class="marksub"><div class="marksubhead">'+esc(sub.name)+
      (sub.code?" ("+esc(sub.code)+")":"")+
      (sub.kind==="optional"?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
      " <span>মোট ১০০</span></div>"+
-     '<div class="markparts">'+partInput("mcq","MCQ",MCQ_FULL,p.mcq)+
-     partInput("cq","CQ",CQ_FULL,p.cq)+"</div>"+
-     (p.legacy!=null?'<small class="legacynote">আগের মোট নম্বর: <b>'+p.legacy+
-      "</b> — MCQ/CQ খালি রাখলে এটাই থাকবে; আলাদা নম্বর বসালে নতুন হিসাব হবে।</small>":"")+
+     (p.totalOnly
+      ?'<div class="markparts one">'+
+       partInput("total","মোট নম্বর",TOTAL_FULL,p.total)+"</div>"
+      :'<div class="markparts">'+partInput("mcq","MCQ",MCQ_FULL,p.mcq)+
+       partInput("cq","CQ",CQ_FULL,p.cq)+"</div>"+
+       (p.legacy!=null?'<small class="legacynote">আগের মোট নম্বর: <b>'+p.legacy+
+        "</b> — MCQ/CQ খালি রাখলে এটাই থাকবে; আলাদা নম্বর বসালে নতুন হিসাব হবে।</small>":""))+
      "</div>"}).join("")+"</div>"+
   '<div class="modalfoot"><div class="actions">'+
   '<button class="btn" type="submit" style="flex:1">'+
@@ -2589,7 +2625,7 @@ function collectMarksFromForm(form){
  var bySub={},order=[],bad=null;
  form.querySelectorAll("[data-markinput]").forEach(function(inp){
   var id=inp.dataset.subid;
-  if(!bySub[id]){bySub[id]={name:inp.dataset.subname,mcq:null,cq:null,
+  if(!bySub[id]){bySub[id]={name:inp.dataset.subname,mcq:null,cq:null,total:null,
    legacy:null,inputs:{}};order.push(id)}
   var rec=bySub[id];rec.inputs[inp.dataset.part]=inp;
   if(inp.dataset.legacy!=null&&inp.dataset.legacy!=="")
@@ -2598,12 +2634,14 @@ function collectMarksFromForm(form){
   var v=String(inp.value).trim();if(v==="")return;
   var n=Number(v),full=Number(inp.dataset.full)||100;
   if(isNaN(n)||n<0||n>full){bad={inp:inp,msg:rec.name+"-এর "+
-   inp.dataset.part.toUpperCase()+" নম্বর ০ থেকে "+bnNum(full)+"-এর মধ্যে দিন।"};return}
+   (inp.dataset.part==="total"?"মোট":inp.dataset.part.toUpperCase())+
+   " নম্বর ০ থেকে "+bnNum(full)+"-এর মধ্যে দিন।"};return}
   rec[inp.dataset.part]=n});
  if(bad)return{bad:bad};
  var marks={};
  for(var i=0;i<order.length;i++){
   var id2=order[i],r2=bySub[id2];
+  if(r2.total!=null){marks[id2]=r2.total;continue}
   if(r2.mcq==null&&r2.cq==null){
    if(r2.legacy!=null&&!isNaN(r2.legacy))marks[id2]=r2.legacy;
    continue}
