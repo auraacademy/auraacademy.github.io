@@ -1036,10 +1036,6 @@ function vHome(){var s=DB.settings;
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
  '</div></section>'+
- '<section class="block"><h2 class="sec">বিভাগ ও শ্রেণি</h2><p class="sub">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির জন্য। ষষ্ঠ থেকে অষ্টম শ্রেণিতে কোনো বিভাগ নেই।</p><div class="grid c2">'+
-  '<div class="card"><h3>বিভাগ (নবম শ্রেণি থেকে)</h3><p>'+DB.departments.map(function(d){return esc(d.name)}).join("<br>")+'</p></div>'+
-  '<div class="card"><h3>শ্রেণি</h3><p>'+DB.classes.map(function(c){return esc(className(c.id))}).join("<br>")+'</p></div>'+
- '</div></section>'+
  '<div class="appcard">'+logoImg("applogo")+'<div class="grow">'+
  '<h3>'+esc(s.name)+' অ্যাপ ডাউনলোড করো</h3>'+
  '<p>মোবাইলের হোম স্ক্রিনে ইনস্টল করে অ্যাপের মতো চালান — অফলাইনেও খুলবে, আর অফলাইনে যা পরিবর্তন করবেন ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
