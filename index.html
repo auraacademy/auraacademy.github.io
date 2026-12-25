@@ -658,6 +658,124 @@ table.subjtable th.codecell{text-align:center}
  .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .modal{z-index:90}
 }
+/* ===== Responsive polish: mobile / tablet / PC (2026-12-26) =====
+   Shob screen-e soman sundor: 360 phone, 768 tablet, 1024 tab-landscape,
+   1280-1440 laptop, boro PC. Navy/teal/gold theme-i thaklo. */
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip}
+::selection{background:var(--gold);color:#3a2700}
+img,svg,video{max-width:100%}
+.wrap{width:100%}
+h1,h2,h3{overflow-wrap:anywhere}
+.btn{text-align:center;white-space:normal;line-height:1.35}
+.btn.small{min-height:44px}
+.headrow{justify-content:space-between}
+.brand{flex:0 1 auto;min-width:0}
+.brand>span{min-width:0;overflow:hidden}
+section.block{padding:36px 0 6px}
+@media(min-width:1024px){section.block{padding:46px 0 8px}
+ .wrap{padding:0 26px}
+ .card{padding:22px}
+ .grid{gap:18px}}
+@media(hover:hover){
+ .card,.bookhome button,.shopcard{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ .card.quick:hover,.grid .card:hover,.bookhome button:hover{transform:translateY(-3px)}
+ .shopcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}}
+/* header: tablet-landscape + laptop-e dui sarir sajano header
+   (brand upore majhkhane, menu niche) — Admin Login
+   shoho kono menu-i ar ketey jabe na */
+@media(min-width:640px) and (max-width:1519px){.brand small{display:block}}
+@media(min-width:1024px) and (max-width:1519px){
+ .headrow{flex-wrap:wrap;row-gap:8px;padding:10px 0 12px;justify-content:center}
+ .brand{flex:none;min-width:0}
+ .burger{display:none}
+ .mobilemenu{display:none!important}
+ nav.main{display:flex;order:3;flex:1 1 100%;flex-wrap:wrap;justify-content:center;
+  gap:4px;margin:0;padding:6px;border:1px solid var(--border);border-radius:17px;
+  background:color-mix(in srgb,var(--alt) 65%,var(--surface))}
+ nav.main .navpill{padding:8px 12px;font-size:15px}
+ nav.main .navpill .nic{display:inline}}
+@media(min-width:1520px){
+ nav.main{display:flex}
+ .burger{display:none}
+ .mobilemenu{display:none!important}
+ header.site .wrap{max-width:1500px}
+ nav.main .navpill{padding:8px 11px;font-size:15px}}
+/* tablet (768-1023): drawer menu 3 column, bottom nav majhkhane */
+@media(min-width:640px) and (max-width:1023px){
+ .menugrid{grid-template-columns:repeat(3,1fr)}
+ .bottomnav{padding-left:max(6px,calc((100vw - 760px)/2));
+  padding-right:max(6px,calc((100vw - 760px)/2))}
+ .bottomnav button{font-size:12.5px}
+ .bottomnav button .bic{font-size:23px}
+ .hero .inner{max-width:640px}
+ .floatinstall{right:20px}}
+@media(min-width:600px) and (max-width:699px){
+ .grid.c3{grid-template-columns:1fr 1fr}}
+/* grid / card sajano shob screen-e */
+.shopgrid{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.paygrid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.tabs button{flex:1 1 auto;text-align:center}
+.itemrow .actions{align-items:center}
+.profilehead>div{min-width:0;overflow-wrap:anywhere}
+.teacher{flex-wrap:wrap}
+.appcard .btn{flex:none}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table th,table td{overflow-wrap:anywhere}
+details.faq summary{display:flex;align-items:center;gap:8px}
+/* phone (<=640) */
+@media(max-width:640px){
+ section.block{padding:30px 0 4px}
+ .card{padding:18px 16px;border-radius:17px}
+ .grid{gap:12px}
+ h2.sec{font-size:23px}
+ .sub{font-size:15px}
+ .hero p{font-size:16px}
+ .hero .badge{font-size:13px;padding:5px 12px}
+ .stats{gap:9px}
+ .stat{padding:13px 5px;border-radius:15px}
+ .stat b{font-size:23px}
+ .stat span{font-size:12.5px;line-height:1.35;display:block}
+ .floatinstall{right:12px;padding:11px 15px;font-size:14.5px;
+  border:1.5px solid rgba(255,255,255,.65)}
+ .itemrow{padding:13px 14px}
+ .itemrow .actions{flex:1 1 100%}
+ .itemrow .actions .btn{flex:1 1 auto}
+ .tabs{gap:7px}
+ .tabs button{padding:9px 11px;font-size:14.5px}
+ .avatar{width:62px;height:62px;font-size:26px}
+ .codebox{font-size:25px;letter-spacing:5px;padding:12px 6px}
+ .appcard{padding:22px 18px;gap:14px}
+ .appcard .btn{width:100%}
+ .appcard img.applogo,.appcard span.applogo{width:68px;height:68px;border-radius:18px}
+ .sloganbox,.featurecard{padding:18px}
+ .featurelist li{font-size:15.5px}
+ .shopbanner,.paybanner,.bookbanner{padding:22px 18px;border-radius:19px}
+ .shopbanner p,.paybanner p,.bookbanner p{font-size:15.5px}
+ .empty{padding:28px 14px}
+ .sheet{padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+ .foot{gap:26px;padding-top:36px}
+ .footbrand{gap:12px}
+ .footlogo{width:62px;height:62px;border-radius:16px}
+ footer.site{margin-top:46px}
+ .topbar{font-size:13px}
+ label.f{font-size:15px}}
+/* chhoto phone (<=380) */
+@media(max-width:380px){
+ .wrap{padding:0 13px}
+ .brand b{font-size:16px}
+ .logo{width:40px;height:40px}
+ .burger{width:44px;height:44px}
+ .hero h1{font-size:32px}
+ .hero .cta .btn{font-size:14.5px;padding:11px 8px}
+ .hero img.herologo,.hero span.herologo{width:78px;height:78px}
+ .menugrid .navpill{min-height:56px}
+ .bookhome button{font-size:16px;padding:14px 6px}
+ .qlinks{gap:8px}
+ .stat b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){
+ .card,.bookhome button,.shopcard,.qlink,.qlogin,.footsocial .socialbtn{transition:none}
+ .card.quick:hover,.grid .card:hover,.bookhome button:hover,.shopcard:hover{transform:none}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
 </style>
@@ -1184,7 +1302,7 @@ function vHome(){var s=DB.settings;
    ["🎓","Student Login","নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখুন।","student","লগইন করুন"]].map(function(q){
    return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
  '</div></section>'+
- homeTextbooksHtml()+homeSubjectsHtml()+homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
+ homeTextbooksHtml()+homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
  '</div></section>'+
@@ -1292,6 +1410,7 @@ function vTextbooks(){
   '<p class="sub" style="margin-top:16px">প্রতিটি বইয়ের <b>ডাউনলোড লিংক-১</b> বাটনে চাপ দিলে NCTB (জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড)-এর '+
   bookClassLabel(bookClass)+'র অফিসিয়াল ডাউনলোড পেজ খুলবে — সেখান থেকে বইটি ডাউনলোড করুন। '+
   'মাধ্যমিক স্তরের সব শ্রেণির বই একসাথে দেখতে <a href="'+NCTB_INDEX_URL+'" target="_blank" rel="noopener">NCTB-র মাধ্যমিক স্তরের পেজ</a> দেখুন।</p>'+
+  groupSubjectsHtml()+
   "</section></div>"}
 function homeTextbooksHtml(){
  return '<section class="block"><h2 class="sec">📚 পাঠ্যপুস্তক</h2>'+
@@ -1305,7 +1424,7 @@ function groupSubjectsFor(group){
  return (DB.groupSubjects||[]).filter(function(s){return s.group===group})
   .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
    String(a.name||"").localeCompare(String(b.name||""))})}
-function homeSubjectsHtml(){
+function groupSubjectsHtml(){ /* nobom-doshom group-er bishoy: shudhu Pathyopustok page-e, home-e noy */
  var groups=[["Science","🔬 Science Group"],["Commerce","💼 Commerce Group"],["Arts","🎨 Arts Group"]];
  if(!groups.some(function(g){return g[0]===subjectGroup}))subjectGroup="Science";
  var list=groupSubjectsFor(subjectGroup);
