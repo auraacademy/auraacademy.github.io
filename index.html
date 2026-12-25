@@ -2141,9 +2141,9 @@ function renderChrome(){
   var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="login"?" loginbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
   return '<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
   '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+n[1]+"</span></button>"}).join("")}
- /* top header theke faq/textbooks/payfee/contact bad; mobile menu, footer, home card-e thakbe */
+ /* top header theke selftest/faq/textbooks/payfee/contact bad; mobile menu, footer, home card-e thakbe */
  $("mainNav").innerHTML=navPills(NAV.filter(function(n){
-  return ["faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
+  return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills(NAV)+"</div>";
