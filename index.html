@@ -815,19 +815,26 @@ span.ts-logo{display:inline-grid;place-items:center;color:#fff;
 .ts-comments div{padding:9px 13px;min-width:0}
 .ts-signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;
  border:1.8px solid #2c3e50;background:rgba(255,255,255,.6)}
-.ts-sign{padding:0 8px 9px;text-align:center;min-height:118px;
+.ts-sign{padding:0 8px 9px;text-align:center;min-height:136px;
  display:flex;flex-direction:column;min-width:0}
 .ts-sign+.ts-sign{border-left:1.8px solid #2c3e50}
 .ts-sign h4{margin:0 -8px 4px;padding:6px 4px;border-bottom:1.8px solid #2c3e50;
  font-size:13.5px;line-height:1.3;min-height:46px;display:grid;
  place-items:center}
+/* shakkhor pura dekhabe: overflow hidden/ellipsis noy, lomba
+   hole fitSignatures() font chhoto kore box-e atiye dey */
 .ts-sign .sigarea{display:flex;align-items:flex-end;justify-content:center;
- height:56px;overflow:hidden}
-.ts-sign .sigarea img{max-width:100%;max-height:52px;object-fit:contain}
+ min-height:68px;overflow:visible;padding:8px 2px 3px}
+.ts-sign .sigarea img{max-width:100%;width:auto;height:auto;
+ max-height:64px;object-fit:contain}
 .ts-sign .sigcursive{font-family:"Great Vibes","Segoe Script","Brush Script MT",
- "Hind Siliguri",cursive;font-style:italic;color:#14365e;line-height:1.15;
- transform:rotate(-3deg);white-space:nowrap;max-width:100%;overflow:hidden;
- text-overflow:ellipsis;padding:0 4px}
+ "Hind Siliguri",cursive;font-style:italic;color:#14365e;line-height:1.35;
+ transform:rotate(-3deg);white-space:nowrap;max-width:100%;overflow:visible;
+ padding:2px 6px}
+.signtext{display:inline-block;white-space:nowrap;overflow:visible;
+ max-width:100%}
+.signblock{overflow:visible}
+.signblock img{max-width:100%;height:auto;object-fit:contain}
 .ts-sign small{display:block;color:#43586a;font-size:12px;line-height:1.4;
  overflow-wrap:anywhere}
 .ts-notes{margin:14px 2px 0;font-size:13.5px;color:#43586a;line-height:1.55}
@@ -879,10 +886,10 @@ span.ts-logo{display:inline-grid;place-items:center;color:#fff;
  .ts-pos td{padding:5px 9px}
  .ts-comments{grid-template-columns:126px minmax(0,1fr);min-height:50px}
  .ts-comments b{font-size:12.5px;padding:7px 9px}
- .ts-sign{min-height:98px;padding:0 5px 7px}
+ .ts-sign{min-height:118px;padding:0 5px 7px}
  .ts-sign h4{margin:0 -5px 3px;font-size:11px;padding:5px 2px;min-height:40px}
- .ts-sign .sigarea{height:44px}
- .ts-sign .sigarea img{max-height:42px}
+ .ts-sign .sigarea{min-height:58px;padding:6px 1px 2px}
+ .ts-sign .sigarea img{max-height:54px}
  .ts-notes{font-size:12.5px}}
 @media print{@page{size:A4 portrait;margin:0.5in}
  .resultcard{width:100%;max-width:none;margin:0!important;
@@ -894,7 +901,7 @@ span.ts-logo{display:inline-grid;place-items:center;color:#fff;
 .signprev{background:#fff;color:#1c2b3a;border:1.5px dashed var(--border);
  border-radius:14px;padding:16px 14px 12px;text-align:center;margin:0 0 10px}
 .signprev .signblock{margin:0 auto}
-.signrow{display:flex;justify-content:space-between;gap:14px;flex-wrap:nowrap;
+.signrow{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
  margin-top:22px}
 .signrow .signblock{flex:0 1 auto;min-width:0}
 input[type=file].signfile{padding:10px 13px}
@@ -2265,16 +2272,55 @@ function signData(key){var s=DB.settings||{};
 function signatureBlockHtml(d,fallback,ink,width){
  ink=ink||"#14365e";width=width||200;
  var top;
- if(d.image)top='<img src="'+esc(d.image)+'" alt="স্বাক্ষর" style="display:block;margin:0 auto;max-width:'+(width-14)+'px;max-height:54px;object-fit:contain">';
- else if(d.text){var fs=d.text.length<=13?36:d.text.length<=18?30:d.text.length<=24?25:20;
-  top='<div style="height:54px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><span style="'+signStyleCss(signStyleOf(d.style),fs)+';line-height:1.15;color:'+ink+';white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 4px">'+esc(d.text)+"</span></div>"}
- else top='<div style="height:54px"></div>';
+ if(d.image)top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px 3px"><img src="'+esc(d.image)+'" alt="স্বাক্ষর" style="display:block;margin:0 auto;max-width:'+(width-8)+'px;width:auto;height:auto;max-height:66px;object-fit:contain"></div>';
+ else if(d.text){var st=signStyleOf(d.style);
+  var base=d.text.length<=13?38:d.text.length<=18?32:d.text.length<=24?27:22;
+  /* lomba naam hole box-er width onujayi font auto-chhoto;
+     screen-e fitSignatures() mepe aro thik kore dey, download
+     kora file-eo ei size-e pura shakkhor atbe (kata jabe na) */
+  var fs=Math.max(13,Math.min(base,
+   Math.floor((width-18)/(d.text.length*0.40*st.scale))));
+  top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;overflow:visible;padding:8px 2px 3px"><span class="signtext" style="'+signStyleCss(st,fs)+';line-height:1.35;color:'+ink+';max-width:100%;overflow:visible;overflow-wrap:anywhere;padding:2px 6px">'+esc(d.text)+"</span></div>"}
+ else top='<div style="min-height:66px"></div>';
  var lines="";
- if(d.image&&d.text)lines+='<div style="font-weight:700;font-size:15px;line-height:1.35">'+esc(d.text)+"</div>";
- lines+='<div style="font-size:14.5px;line-height:1.4">'+esc(d.designation||fallback)+"</div>";
- lines+='<div style="font-size:13.5px;line-height:1.4;color:#5b6b7c">'+esc(signDateText(""))+"</div>";
- return '<div class="signblock" style="width:'+width+'px;max-width:100%;text-align:center">'+top+
+ if(d.image&&d.text)lines+='<div style="font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere">'+esc(d.text)+"</div>";
+ lines+='<div style="font-size:14.5px;line-height:1.4;overflow-wrap:anywhere">'+esc(d.designation||fallback)+"</div>";
+ lines+='<div style="font-size:13.5px;line-height:1.4;color:#5b6b7c;overflow-wrap:anywhere">'+esc(signDateText(""))+"</div>";
+ return '<div class="signblock" style="width:'+width+'px;max-width:100%;text-align:center;overflow:visible">'+top+
   '<div style="border-top:1.5px solid #555;padding-top:5px;margin-top:2px">'+lines+"</div></div>"}
+/* Screen-e shakkhor pura dekhano: prottek .signtext-er asol
+   width mepe box-e na atle font auto-chhoto kore (ellipsis diye
+   kata hoy na); ekdom lomba hole sheshe line bhenge pura dekhay.
+   Result screen, ID card, chithi, admin preview — sob jaygay
+   MutationObserver diye notun render-ei chole. */
+var signFitQueued=false;
+function fitSignatures(){
+ document.querySelectorAll(".signtext,.ts-sign .sigcursive")
+  .forEach(function(el){
+   var box=el.parentElement;if(!box)return;
+   var avail=box.clientWidth-6;if(avail<30)return;
+   if(!el.dataset.signBase)
+    el.dataset.signBase=parseFloat(getComputedStyle(el).fontSize)||30;
+   var size=parseFloat(el.dataset.signBase);
+   el.style.whiteSpace="nowrap";
+   el.style.fontSize=size+"px";
+   var w=el.scrollWidth;
+   if(w>avail){
+    size=Math.max(11,Math.floor(size*avail/w*0.98));
+    el.style.fontSize=size+"px";
+    while(size>11&&el.scrollWidth>avail){
+     size-=1;el.style.fontSize=size+"px"}
+    if(el.scrollWidth>avail)el.style.whiteSpace="normal"}})}
+function queueFitSignatures(){
+ if(signFitQueued)return;signFitQueued=true;
+ requestAnimationFrame(function(){signFitQueued=false;
+  fitSignatures()})}
+if(window.MutationObserver&&document.body){
+ new MutationObserver(queueFitSignatures)
+  .observe(document.body,{childList:true,subtree:true})}
+window.addEventListener("resize",queueFitSignatures);
+if(document.fonts&&document.fonts.ready)
+ document.fonts.ready.then(queueFitSignatures);
 function signatureHtml(key,fallback,ink,width){
  return signatureBlockHtml(signData(key),fallback,ink,width)}
 /* Upload kora shakkhorer chhobi chhoto kore (crop + sada background
@@ -2810,15 +2856,22 @@ function downloadReceipt(p){
      var iw=signImg.naturalWidth*sc,ih=signImg.naturalHeight*sc;
      ctx.drawImage(signImg,x+signW/2-iw/2,signY+86-ih,iw,ih)}
     else if(d.text){
-     var size=Math.round(52*d.style.scale),
-      cur=function(sz){return signCanvasFont(d.style,sz)};
-     measure.font=cur(size);
-     while(size>20&&measure.measureText(d.text).width>signW-24){
-      size-=2;measure.font=cur(size)}
-     ctx.save();ctx.translate(x+signW/2,signY+82);
+     /* pura shakkhor: width o uchchota du-totei atiye font
+        auto-chhoto, descent shoho line-er upore boshe */
+     var size=Math.round(54*d.style.scale),
+      cur=function(sz){return signCanvasFont(d.style,sz)},m=null;
+     while(size>12){measure.font=cur(size);
+      m=measure.measureText(d.text);
+      var asc=m.actualBoundingBoxAscent||size*0.8,
+       desc=m.actualBoundingBoxDescent||size*0.25;
+      if(m.width<=signW-28&&asc+desc<=84)break;
+      size-=2}
+     measure.font=cur(size);m=measure.measureText(d.text);
+     var desc2=m.actualBoundingBoxDescent||size*0.25;
+     ctx.save();ctx.translate(x+signW/2,signY+88-desc2);
      ctx.rotate(d.style.rotate*Math.PI/180);
      ctx.fillStyle="#14365e";ctx.font=cur(size);ctx.textAlign="center";
-     ctx.textBaseline="bottom";ctx.fillText(d.text,0,0);ctx.restore();
+     ctx.textBaseline="alphabetic";ctx.fillText(d.text,0,0);ctx.restore();
      ctx.textBaseline="top";ctx.textAlign="left"}}
    ctx.strokeStyle="#555555";ctx.lineWidth=2;
    ctx.beginPath();ctx.moveTo(x+10,signY+92);
@@ -3703,10 +3756,10 @@ function tsSignHtml(key,label,published){
  var top="",small="";
  if(key){var d=signData(key);
   if(d.image)top='<img src="'+esc(d.image)+'" alt="স্বাক্ষর">';
-  else if(d.text){var fs=d.text.length<=13?32:d.text.length<=18?27:
-    d.text.length<=24?22:18;
-   top='<span class="sigcursive" style="'+signStyleCss(d.style,fs)+'">'+
-    esc(d.text)+"</span>"}
+  else if(d.text){var fs=d.text.length<=13?34:d.text.length<=18?29:
+    d.text.length<=24?24:20;
+   top='<span class="sigcursive signtext" style="'+signStyleCss(d.style,fs)+
+    ';overflow-wrap:anywhere">'+esc(d.text)+"</span>"}
   if(d.image&&d.text)small+="<small><b>"+esc(d.text)+"</b></small>";
   if(d.designation)small+="<small>"+esc(d.designation)+"</small>";
   small+="<small>"+esc(signDateText(published))+"</small>"}
@@ -3884,7 +3937,7 @@ function downloadResultCard(r){
   /* --- Ongsho onujayi height: table baki jayga pabe, 1 page-ei atbe --- */
   var noteLines=t.notes.length?wrap(t.notes.join(" "),cw,F(400,21)):[];
   var notesH=noteLines.length?noteLines.length*27+16:0;
-  var headerH=252,infoH=150,marksHeadH=86,bottomBase=268;
+  var headerH=252,infoH=150,marksHeadH=86,bottomBase=300;
   var rowSlots=Math.max(1,calc.rows.length)+1; /* + Total/GPA row */
   var availRows=contentH-headerH-infoH-marksHeadH-bottomBase-60-notesH;
   var rowH=Math.min(66,availRows/rowSlots);
@@ -4173,15 +4226,23 @@ function downloadResultCard(r){
     var iw=img.naturalWidth*sc2,ih=img.naturalHeight*sc2;
     ctx.drawImage(img,scx-iw/2,areaBottom-ih,iw,ih)}
    else if(d.text){
-    var size=Math.round(44*d.style.scale);
-    var cursive=function(sz){return signCanvasFont(d.style,sz)};
-    measure.font=cursive(size);
-    while(size>18&&measure.measureText(d.text).width>signW-20){
-     size-=2;measure.font=cursive(size)}
-    ctx.save();ctx.translate(scx,areaBottom-4);
+    /* pura shakkhor: box-er width o uchchota du-totei atiye
+       font auto-chhoto; descent shoho niche-r line-er upore */
+    var size=Math.round(48*d.style.scale);
+    var cursive=function(sz){return signCanvasFont(d.style,sz)},m=null;
+    var areaH=Math.max(24,areaBottom-areaTop);
+    while(size>12){measure.font=cursive(size);
+     m=measure.measureText(d.text);
+     var asc=m.actualBoundingBoxAscent||size*0.8,
+      desc=m.actualBoundingBoxDescent||size*0.25;
+     if(m.width<=signW-26&&asc+desc<=areaH-4)break;
+     size-=2}
+    measure.font=cursive(size);m=measure.measureText(d.text);
+    var desc2=m.actualBoundingBoxDescent||size*0.25;
+    ctx.save();ctx.translate(scx,areaBottom-2-desc2);
     ctx.rotate(d.style.rotate*Math.PI/180);
     ctx.fillStyle="#14365e";ctx.font=cursive(size);
-    ctx.textAlign="center";ctx.textBaseline="bottom";
+    ctx.textAlign="center";ctx.textBaseline="alphabetic";
     ctx.fillText(d.text,0,0);ctx.restore();
     ctx.textBaseline="top"}
    lines.forEach(function(l,i){
