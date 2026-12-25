@@ -129,28 +129,83 @@ body.installed-app [data-install-btn]{display:none!important}
  padding:13px 18px;font-weight:800;font-size:15.5px;box-shadow:0 12px 30px rgba(11,42,74,.35)}}
 .brand b{font-size:18.5px;line-height:1.15;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{color:var(--dim);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-nav.main{margin-left:auto;display:none;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-nav.main button{background:none;border:0;padding:8px 9px;border-radius:11px;font-weight:600;color:var(--dim);font-size:15px}
-nav.main button:hover{background:var(--alt);color:var(--text)}
-nav.main button.on{background:var(--navy);color:#fff}
-nav.main button.studentbtn{background:var(--accent);color:var(--onacc)}
-nav.main button.studentbtn.on{background:var(--navy);color:#fff}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.installbtn{flex:none;white-space:nowrap;background:linear-gradient(135deg,var(--gold),#e08a00);color:#3a2700;border:0;
- border-radius:12px;padding:8px 13px;font-weight:800;font-size:14px;box-shadow:var(--shadow-sm)}
-.burger{flex:none;background:var(--alt);border:1px solid var(--border);border-radius:12px;width:46px;font-size:20px}
-.mobilemenu{border-top:1px solid var(--border);padding:8px 0 14px;display:none}
+/* main navigation: pill links + login / app buttons */
+header.site .wrap{max-width:1420px}
+.headrow{gap:10px}
+.brand{flex:none}
+nav.main{margin-left:auto;display:none;gap:2px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
+nav.main .navpill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+ background:transparent;border:1px solid transparent;padding:8px 9px;border-radius:999px;
+ font-weight:700;color:var(--dim);font-size:14.5px;line-height:1.25;min-height:42px;
+ transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+nav.main .navpill .nic{font-size:14px;line-height:1}
+@media(max-width:1439px){nav.main .navpill .nic{display:none}
+ nav.main .navpill.studentbtn .nic,nav.main .navpill.adminbtn .nic{display:inline}
+ .brand small{display:none}}
+@media(hover:hover){nav.main .navpill:hover{background:var(--alt);border-color:var(--border);
+ color:var(--text);transform:translateY(-1px)}}
+nav.main .navpill.on{background:linear-gradient(120deg,var(--navy),var(--accent2));color:#fff;
+ border-color:transparent;box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(11,42,74,.22)}
+nav.main .navpill.studentbtn{background:linear-gradient(120deg,#0e7c7b,#0a5f5e);color:#fff;
+ padding:8px 13px;box-shadow:0 8px 18px rgba(14,124,123,.30)}
+nav.main .navpill.adminbtn{background:linear-gradient(120deg,#f7c65c,#f2a81d);color:#3a2700;
+ padding:8px 13px;box-shadow:0 8px 18px rgba(242,168,29,.28)}
+nav.main .navpill.studentbtn.on,nav.main .navpill.adminbtn.on{
+ outline:2px solid var(--navy);outline-offset:2px;box-shadow:inset 0 -3px 0 rgba(255,255,255,.55)}
+@media(hover:hover){nav.main .navpill.studentbtn:hover,nav.main .navpill.adminbtn:hover{filter:brightness(1.07)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+ nav.main .navpill,.mobilemenu .navpill{transition:none}}
+.installbtn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+ background:linear-gradient(120deg,#f5b53f,#e08a00 58%,#d96c00);color:#3a2700;
+ border:1px solid rgba(255,214,120,.8);border-radius:999px;padding:9px 14px;min-height:44px;
+ font-weight:800;font-size:14px;box-shadow:0 10px 22px rgba(224,138,0,.35)}
+@media(hover:hover){.installbtn:hover{filter:brightness(1.06)}}
+.burger{flex:none;width:46px;height:46px;border-radius:14px;font-size:20px;color:#fff;
+ background:linear-gradient(140deg,var(--navy),var(--accent2));border:1px solid transparent;
+ box-shadow:0 8px 18px rgba(11,42,74,.25)}
+/* mobile drawer */
+.mobilemenu{border-top:1px solid var(--border);padding:12px 0 16px;display:none}
 .mobilemenu.open{display:block}
-.mobilemenu button{display:block;width:100%;text-align:left;background:none;border:0;
- padding:12px 12px;border-radius:12px;font-weight:600;font-size:16px}
-.mobilemenu button.on{background:var(--alt)}
-.mobilemenu button.studentbtn{background:var(--accent);color:var(--onacc);text-align:center;margin-top:6px}
+.mobilemenu .menubrand{gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:18px;color:#fff;
+ background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2));
+ box-shadow:var(--shadow-sm)}
+.mobilemenu .menubrand b{font-size:19px}
+.mobilemenu .menubrand small{color:#cfe3f2;font-size:12.5px}
+.mobilemenu .menulogo{width:48px;height:48px;border-radius:14px}
+.mobilemenu .installmenu{width:100%;margin:0 0 12px;min-height:56px;border-radius:16px;
+ font-size:16.5px;box-shadow:0 12px 24px rgba(224,138,0,.32)}
+.menugrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menugrid .navpill{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;
+ min-height:60px;padding:10px 12px;border-radius:16px;font-weight:700;font-size:16px;line-height:1.3;
+ background:var(--surface);color:var(--text);border:1.5px solid var(--border);box-shadow:var(--shadow-sm);
+ transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.menugrid .navpill .nic{width:38px;height:38px;flex:none;display:grid;place-items:center;
+ font-size:19px;line-height:1;border-radius:12px;
+ background:linear-gradient(140deg,var(--alt),color-mix(in srgb,var(--accent) 20%,var(--surface)));
+ border:1px solid var(--border)}
+.menugrid .navpill[data-go="contact"]{grid-column:1/-1}
+.menugrid .navpill.on{background:linear-gradient(120deg,var(--navy),var(--accent2));color:#fff;
+ border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold),0 10px 22px rgba(11,42,74,.25)}
+.menugrid .navpill.on .nic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.menugrid .navpill.studentbtn,.menugrid .navpill.adminbtn{justify-content:center;gap:8px;
+ min-height:58px;font-size:15.5px;font-weight:800;border-color:transparent}
+.menugrid .navpill.studentbtn{background:linear-gradient(120deg,#0e7c7b,#0a5f5e);color:#fff;
+ box-shadow:0 10px 22px rgba(14,124,123,.32)}
+.menugrid .navpill.adminbtn{background:linear-gradient(120deg,#f7c65c,#e08e00);color:#3a2700;
+ box-shadow:0 10px 22px rgba(242,168,29,.30)}
+.menugrid .navpill.studentbtn .nic,.menugrid .navpill.adminbtn .nic{width:auto;height:auto;
+ background:none;border:0;font-size:19px}
+.menugrid .navpill.studentbtn.on,.menugrid .navpill.adminbtn.on{
+ outline:2px solid var(--navy);outline-offset:2px}
+@media(max-width:360px){.menugrid{gap:8px}.menugrid .navpill{font-size:15px;padding:9px 10px;gap:8px}
+ .menugrid .navpill .nic{width:34px;height:34px;font-size:17px}
+ .menugrid .navpill.studentbtn,.menugrid .navpill.adminbtn{font-size:14.5px}}
 .offlinebar{display:none;background:#fdecea;border-bottom:1px solid #f0b3ae;color:#7a1a14;
  text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
 .offlinebar.show{display:block}
 @media(prefers-color-scheme:dark){.offlinebar{background:#3a1714;border-color:#6e2b25;color:#f5b3ad}}
-@media(min-width:1024px){nav.main{display:flex}.burger{display:none}.mobilemenu{display:none!important}}
-@media(max-width:640px){.installbtn{width:46px;padding:8px 0;font-size:18px}.installbtn .installtxt{display:none}
+@media(min-width:1120px){nav.main{display:flex}.burger{display:none}.mobilemenu{display:none!important}}
+@media(max-width:640px){.installbtn{width:46px;height:46px;padding:0;justify-content:center;font-size:19px;border-radius:14px}.installbtn .installtxt{display:none}
  .brand b{font-size:17px}.brand small{font-size:11.5px}
  .logo{width:43px;height:43px;border-radius:12px}.headrow{gap:7px}}
 
@@ -317,13 +372,7 @@ details.faq p{color:var(--dim);margin:0 0 15px}
 .socialbtn .sic{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.24);
  display:grid;place-items:center;flex:none}
 .socialbtn svg{width:18px;height:18px;display:block}
-.hero .socialhead{font-size:15.5px;margin:24px 0 11px;color:#fff}
-.menusocial{padding:14px 10px 4px;border-top:1px solid var(--border);margin-top:8px}
-.menusocial .socialbtn{flex:1 1 calc(50% - 5px);justify-content:center}
 footer.site .socialhead{color:#fff}
-.socialcard{margin-top:16px}
-.socialcard p{margin-bottom:15px}
-.contactsocial .socialbtn{padding:11px 19px 11px 12px;font-size:16px}
 .whygrid{display:grid;gap:18px;align-items:start}
 @media(min-width:820px){.whygrid{grid-template-columns:1.05fr .95fr}}
 .sloganbox{border-radius:var(--radius);color:#fff;padding:20px 22px;box-shadow:var(--shadow);
@@ -445,7 +494,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
     <button class="brand" data-go="home"><img class="logo" id="logoMark" src="logo.png" alt="Aura Academy" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
     <nav class="main" id="mainNav"></nav>
     <button class="installbtn" data-act="installApp" data-install-btn aria-label="অ্যাপ ডাউনলোড করো">📱<span class="installtxt"> অ্যাপ ডাউনলোড করো</span></button>
-    <button class="burger" id="burger" aria-label="মেনু">☰</button>
+    <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false" aria-controls="mobileMenu">☰</button>
   </div>
   <div class="mobilemenu" id="mobileMenu"></div>
 </div></header>
@@ -744,12 +793,13 @@ function renderChrome(){
  document.title=taglineFull(s);
  var md=document.querySelector('meta[name="description"]');
  if(md)md.setAttribute("content",taglineFull(s)+" "+(s.about||""));
- var navHtml=NAV.map(function(n){return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on ":"")+(n[0]==="student"?"studentbtn":"")+'">'+n[1]+"</button>"}).join("");
+ var navHtml=NAV.map(function(n){var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="student"?" studentbtn":n[0]==="admin"?" adminbtn":"");
+  return '<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
+  '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+n[1]+"</span></button>"}).join("");
  $("mainNav").innerHTML=navHtml;
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
-  installBtn("btn gold installmenu")+navHtml+
-  '<div class="menusocial"><p class="socialhead">🔗 আমাদের সাথে যুক্ত হতে এখনই ফলো করো:</p>'+socialHtml("menusocial")+"</div>";
+  installBtn("btn gold installmenu")+'<div class="menugrid">'+navHtml+"</div>";
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
   ["result","🏆","রেজাল্ট"],["student","🎓","লগইন"]];
  $("bottomNav").innerHTML=bn.map(function(n){
@@ -769,7 +819,9 @@ function renderChrome(){
   '<div class="footbar"><span>© '+bnNum(new Date().getFullYear())+" "+esc(s.name)+" — সর্বস্বত্ব সংরক্ষিত</span>"+
   (s.slogan?'<b>'+esc(sloganFull(s))+"</b>":"")+"</div>";
 }
-function go(v){view=v;$("mobileMenu").classList.remove("open");render();window.scrollTo(0,0)}
+function go(v){view=v;$("mobileMenu").classList.remove("open");
+ var bg=$("burger");if(bg){bg.textContent="☰";bg.setAttribute("aria-expanded","false")}
+ render();window.scrollTo(0,0)}
 function payCards(){var s=DB.settings;return '<div class="paygrid">'+
  [["বিকাশ (bKash)",s.bkash],["নগদ (Nagad)",s.nagad],["রকেট (Rocket)",s.rocket]].map(function(p){
   return '<div class="card pay"><p>'+p[0]+'</p><b>'+esc(p[1])+'</b><br><button class="btn ghost small" data-copy="'+esc(p[1])+'">নম্বর কপি করুন</button></div>'}).join("")+"</div>"}
@@ -890,8 +942,7 @@ function vContact(){var s=DB.settings;
  '<div class="actions" style="margin-top:14px"><a class="btn" href="tel:'+esc(s.phone)+'">কল করুন</a>'+
  '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/88'+esc(String(s.phone).replace(/\D/g,""))+'">WhatsApp</a>'+installBtn("btn gold")+'</div></div>'+
  '<div><h3 style="margin:0 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
- '<p class="sub" style="margin-top:12px">ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে বা আবেদন ফর্মে জানান।</p></div></div>'+
-  '<div class="card socialcard"><h3>🔗 আমাদের সাথে যুক্ত হতে এখনই ফলো করো</h3><p>📣 “'+esc(sloganFull(s))+'”<br>💥 '+esc(s.ctaLine)+'</p>'+socialHtml("contactsocial")+'</div></section></div>'}
+ '<p class="sub" style="margin-top:12px">ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে বা আবেদন ফর্মে জানান।</p></div></div>'+'</section></div>'}
 /* ===== Student Login & Dashboard ===== */
 function me(){return DB.students.find(function(x){return x.id===currentStudentId})||null}
 function studentByLogin(id){id=String(id||"").trim().toUpperCase();
@@ -1569,7 +1620,8 @@ document.addEventListener("click",function(e){
  if(t.dataset.confirmdel==="students"&&currentStudentId===t.dataset.id){currentStudentId=null;
   try{localStorage.removeItem("auraStudentSession")}catch(err){}}
  save();closeModal();render();toast("মুছে ফেলা হয়েছে")});
-$("burger").addEventListener("click",function(){$("mobileMenu").classList.toggle("open")});
+$("burger").addEventListener("click",function(){var o=$("mobileMenu").classList.toggle("open");
+ this.textContent=o?"✕":"☰";this.setAttribute("aria-expanded",o?"true":"false")});
 
 /* ===== PWA: Install App + Service Worker (offline cache) ===== */
 var deferredInstallPrompt=null,appInstalledFlag=false;
