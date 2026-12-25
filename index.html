@@ -548,7 +548,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 /* porikkha: bishoy sajano + nombor deya */
 .subeditor{display:grid;gap:9px;margin:4px 0 12px}
 .subrow{display:grid;gap:8px;align-items:end;
- grid-template-columns:minmax(0,1fr) 84px minmax(150px,215px) auto}
+ grid-template-columns:minmax(0,1fr) 110px auto}
 .subrow label{display:block;font-weight:700;font-size:13px;color:var(--dim)}
 .subrow input{display:block;width:100%;margin-top:5px;padding:11px 12px;min-height:48px;
  border:1.5px solid var(--border);border-radius:12px;background:var(--surface);
@@ -573,10 +573,10 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .marksummary b{font-size:17px}
 .resultstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0}
 @media(max-width:560px){
- .subrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
-  grid-template-areas:"name name name" "code full del"}
+ .subrow{grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"name name" "code del"}
  .subrow .subname{grid-area:name}.subrow .subcode{grid-area:code}
- .subrow .subfull{grid-area:full}.subrow .subdel{grid-area:del}
+ .subrow .subdel{grid-area:del}
  .modalfoot{bottom:-16px;margin:16px -16px -16px;padding-left:16px;padding-right:16px}
  .resultstats{grid-template-columns:repeat(2,1fr)}}
 /* result: English shudhu mot 100; baki MCQ 30 + CQ 70 alada 33% pass */
@@ -611,8 +611,6 @@ input[type=file].signfile{padding:10px 13px}
 @media(max-width:560px){.markparts.three{gap:8px}}
 .markparts label.f{margin-bottom:11px}
 .legacynote{display:block;color:var(--dim);font-size:13px;margin:-4px 0 11px}
-.subfull .fullstatic{display:flex;align-items:center;width:100%;margin-top:5px;padding:9px 10px;min-height:48px;
- border:1.5px solid var(--border);border-radius:12px;background:var(--alt);font-weight:700;font-size:13px;line-height:1.45;color:var(--text)}
 @media(max-width:560px){
  /* Mobile-e bishoyer column chepe giye lekha lomba hoye jeto —
     table-ta ekhon nijer box-e pashe scroll hoy, bishoy pora jay */
@@ -2429,8 +2427,7 @@ function resultHtml(r){
   return "<tr><td>"+esc(row.sub.name)+
    (row.sub.code?' <span class="tag">'+esc(row.sub.code)+"</span>":"")+
    (row.optional?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
-   '<div style="color:var(--dim);font-size:12px;font-weight:600;margin-top:2px">'+
-   esc(row.pattern.text)+"</div></td>"+partCells+"<td>"+
+   "</td>"+partCells+"<td>"+
    (row.mark==null?"—":"<b>"+row.mark+'</b><small style="color:var(--dim)">/'+
     bnNum(row.full)+"</small>")+"</td><td>"+row.grade+"</td><td>"+
    (row.pass==null?"—":row.pass
@@ -2584,11 +2581,10 @@ function downloadResultCard(r){
       return pt.short+" "+(v==null?"—":v)+"/"+bnNum(pt.full)});
    var subj=wrap(bnNum(idx+1)+". "+row.sub.name+
      (row.sub.code?" ("+row.sub.code+")":""),colW[0]-28,F(700,27));
-   var pat=wrap(row.pattern.text,colW[0]-28,F(400,21));
-   var need=Math.max(subj.length*33+(row.optional?26:0)+pat.length*26,
+   var need=Math.max(subj.length*33+(row.optional?26:0),
      partLines.length*30)+20;
    var scale=need>rowH?Math.max(0.7,rowH/need):1;
-   return{row:row,subj:subj,pat:pat,partLines:partLines,scale:scale}});
+   return{row:row,subj:subj,partLines:partLines,scale:scale}});
   var canvas=document.createElement("canvas");
   canvas.width=W;canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -2691,9 +2687,6 @@ function downloadResultCard(r){
     if(row.optional){
      ctx.fillStyle=amber;ctx.font=F(700,Math.round(21*sc));
      ctx.fillText("ঐচ্ছিক (৪র্থ)",colX[0]+14,sy);sy+=26*sc}
-    ctx.fillStyle=dim;ctx.font=F(400,Math.round(21*sc));
-    k.pat.forEach(function(l){
-     ctx.fillText(l,colX[0]+14,sy);sy+=26*sc});
     ctx.fillStyle=ink;ctx.font=F(400,Math.round(24*sc));
     var py=ry+(rowH-k.partLines.length*30*sc)/2;
     k.partLines.forEach(function(l){
@@ -3126,8 +3119,7 @@ var COLS={
   line:function(x){return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||""]}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"]],
-  line:function(x){return["কোড: "+(x.code||"—")+(isEnglishSubject(x)
-   ?" • শুধু মোট ১০০ নম্বর":" • MCQ ৩০ + CQ ৭০ = মোট ১০০")]}},
+  line:function(x){return["কোড: "+(x.code||"—")]}},
  groupSubjects:{label:"নবম-দশম শ্রেণির বিষয়",
   fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
    ["serial","ক্রমিক","number",1],
@@ -3451,10 +3443,7 @@ function renderExamForm(){
    ?"এই শ্রেণির পাঠ্যপুস্তকের বিষয়গুলো অটো এসেছে — দরকার না হলে মুছে দিন, নতুন বিষয়ও যোগ করা যাবে।"
    :showGroup
     ?"বাধ্যতামূলক বিষয় (সব গ্রুপ) ও এই গ্রুপের বিষয় অটো এসেছে। ঐচ্ছিক (৪র্থ) বিষয় নিচ থেকে যোগ করুন — ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না, গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ GPA-তে বোনাস যোগ হবে। ধর্ম শিক্ষা একটাই আছে (ইসলাম/হিন্দু/খ্রীষ্ট/বৌদ্ধ — দরকার হলে নাম বদলে নিন)।"
-    :"বিষয় যোগ/মুছতে পারবেন।")+
-  (lv==null||lv>=9
-   ?" প্রতিটি বিষয়ের নম্বর বিভাজন বিষয়ের পাশে দেওয়া আছে — ICT, শারীরিক শিক্ষা ও ক্যারিয়ার শিক্ষা মোট ৫০, বাকি বিষয় মোট ১০০। প্রতিটি অংশে আলাদা আলাদা ৩৩% পাস করতে হবে।"
-   :" ইংরেজিতে শুধু মোট ১০০ নম্বর (MCQ/CQ আলাদা নয়), পাস ৩৩। বাকি প্রতিটি বিষয়ে MCQ ৩০ + CQ ৭০ = মোট ১০০ নম্বর, দুই অংশেই আলাদা আলাদা ৩৩% পাস।")+"</p>"+
+    :"বিষয় যোগ/মুছতে পারবেন।")+"</p>"+
   (showGroup?optionalPickHtml(d):"")+
   "<h4 style=\"margin:0 0 10px\">বিষয়সমূহ ("+bnNum(d.subjects.length)+"টি)</h4>"+
   '<div class="subeditor">'+d.subjects.map(function(s,i){
@@ -3463,8 +3452,6 @@ function renderExamForm(){
      esc(s.name)+'" placeholder="বিষয়ের নাম" aria-label="বিষয়ের নাম"></label>'+
     '<label class="subcode">কোড<input data-esub="'+i+'" data-efield="code" value="'+
      esc(s.code||"")+'" placeholder="কোড" inputmode="numeric" aria-label="বিষয় কোড"></label>'+
-    '<div class="subfull"><label>পূর্ণমান<span class="fullstatic">'+
-     esc(subjectPattern(s,lv).text)+"</span></label></div>"+
     '<button class="btn danger small subdel" type="button" data-subremove="'+i+
      '" aria-label="বিষয় মুছুন">মুছুন</button>'+
     '<span class="subkind" style="grid-column:1/-1">'+esc(subKindLabel(s.kind))+"</span></div>"}).join("")+"</div>"+
@@ -3518,9 +3505,7 @@ function openMarksForm(examId,studentId){
     return '<div class="marksub"><div class="marksubhead">'+esc(sub.name)+
      (sub.code?" ("+esc(sub.code)+")":"")+
      (sub.kind==="optional"?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
-     " <span>মোট "+bnNum(pat.full)+"</span>"+
-     '<div style="color:var(--dim);font-size:12.5px;font-weight:700;margin-top:2px">'+
-     esc(pat.text)+"</div></div>"+
+     "</div>"+
      (p.totalOnly
       ?'<div class="markparts one">'+
        partInput("total","মোট নম্বর",pat.full,p.total,true)+"</div>"
