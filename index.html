@@ -432,27 +432,55 @@ footer.site .socialhead{color:#fff}
  background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--onacc);font-weight:800;font-size:15px;margin-top:1px}
 
 /* footer */
-footer.site{position:relative;color:#dbe7f3;margin-top:60px;
- background:radial-gradient(640px 320px at 88% -40px,rgba(46,125,79,.38),transparent 62%),
- radial-gradient(520px 300px at -60px 110%,rgba(217,161,59,.14),transparent 60%),
- linear-gradient(180deg,var(--navy),var(--navydeep))}
+footer.site{position:relative;color:#dbe7f3;margin-top:60px;overflow:hidden;
+ background:radial-gradient(720px 360px at 92% -60px,rgba(217,161,59,.26),transparent 62%),
+ radial-gradient(640px 380px at -80px 0,rgba(46,125,79,.42),transparent 62%),
+ radial-gradient(560px 320px at 55% 115%,rgba(29,78,121,.45),transparent 65%),
+ linear-gradient(165deg,var(--navy) 0%,var(--navydeep) 72%)}
+footer.site .wrap{max-width:1280px}
 footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
  background:linear-gradient(90deg,#d9a13b,#2e7d4f 55%,#d9a13b)}
-.foot{display:grid;gap:30px;padding:44px 0 calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-@media(min-width:760px){.foot{grid-template-columns:1.25fr 1fr;gap:44px}}
+.foot{display:grid;gap:18px;padding:42px 0 calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.footcol{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);
+ border-radius:20px;padding:22px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.footbrandcol .footbrand{margin-bottom:14px}
+.footbrandcol .footlogo{width:66px;height:66px;border-radius:17px;
+ border:1.5px solid rgba(217,161,59,.55);box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.footbrandcol .footbrand h4{font-size:24px!important}
+.foottag{margin:0 0 7px;font-size:15.5px;line-height:1.55;color:#e8f1f9}
+.footabout{margin:0 0 16px;color:#c7d8e8;font-size:14.5px;line-height:1.65}
+.footslogan{margin:0 0 12px;color:var(--gold);font-weight:800;font-size:15.5px;line-height:1.5}
+.footcontact{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.footcontact li{display:flex;align-items:center;gap:11px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.footcontact .fcic{width:35px;height:35px;flex:none;display:grid;place-items:center;font-size:16px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(217,161,59,.35);border-radius:11px}
+.footcontact a{color:inherit;text-decoration:none;font-weight:700}
+@media(hover:hover){.footcontact a:hover{color:var(--gold);text-decoration:underline}}
+.footapp{margin-top:16px;padding:16px;border-radius:16px;
+ background:linear-gradient(135deg,rgba(217,161,59,.20),rgba(46,125,79,.22));
+ border:1px solid rgba(217,161,59,.45)}
+.footapp .btn{width:100%}
+.footapp p{font-size:13px;line-height:1.55;color:#dbe7f3;margin:11px 0 0}
+@media(min-width:760px) and (max-width:1023px){
+ .foot{grid-template-columns:1fr 1fr;gap:20px}
+ .footlinks{grid-column:1/-1}
+ .footlinks .qlinks{grid-template-columns:repeat(3,1fr)}
+ .footlinks .qlogins{max-width:420px;margin-left:auto;margin-right:auto}}
+@media(min-width:1024px){
+ .foot{grid-template-columns:1.12fr 1.28fr 1fr;gap:22px;padding-top:50px}}
 footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .foothead{display:flex;align-items:center;gap:11px;margin:0 0 16px!important;font-size:19px!important}
 .foothead::before{content:"";width:26px;height:5px;border-radius:99px;flex:none;
  background:linear-gradient(90deg,#d9a13b,#57b981)}
 .foothead::after{content:"";flex:1;height:1px;
  background:linear-gradient(90deg,rgba(255,255,255,.35),transparent)}
-.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.qlink{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;
+.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qlink{display:flex;align-items:center;gap:9px;text-align:left;min-height:48px;
  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e8f1f9;
  border-radius:15px;padding:9px 12px;font-weight:700;font-size:15.5px;line-height:1.3;
  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.qlink .qic{width:35px;height:35px;border-radius:11px;flex:none;display:grid;place-items:center;
- font-size:17px;background:linear-gradient(140deg,rgba(87,185,129,.30),rgba(46,125,79,.30));
+.qlink .qic{width:31px;height:31px;border-radius:10px;flex:none;display:grid;place-items:center;
+ font-size:15.5px;background:linear-gradient(140deg,rgba(87,185,129,.30),rgba(46,125,79,.30));
  border:1px solid rgba(147,197,165,.38)}
 .qlink .qchev{margin-left:auto;flex:none;font-size:19px;font-weight:800;opacity:.4;
  transition:transform .18s ease,opacity .18s ease,color .18s ease}
@@ -464,8 +492,8 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
   transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.28)}
  .qlink:hover .qchev{opacity:1;color:#d9a13b;transform:translateX(3px)}
  .qlogin:hover{transform:translateY(-2px);filter:brightness(1.08)}}
-.qlogins{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-.qlogin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;
+.qlogins{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px}
+.qlogin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
  border-radius:15px;padding:11px 8px;font-weight:800;font-size:15.5px;line-height:1.3;
  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
 .qlogin .qic{font-size:19px;line-height:1}
@@ -474,25 +502,20 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .qlogin.on{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:380px){.qlink,.qlogin{font-size:14.5px;padding-left:9px;padding-right:9px}
  .qlink{gap:8px}.qlink .qic{width:32px;height:32px;font-size:15.5px}}
-.footsocial{grid-column:1/-1;text-align:center;border-top:1px solid rgba(255,255,255,.15);
- padding-top:26px}
-.footsocial .socialhead{display:flex;align-items:center;justify-content:center;gap:14px;
- color:#fff;font-size:18px;margin:0 0 18px}
-.footsocial .socialhead::before,.footsocial .socialhead::after{content:"";height:1px;flex:1;
- max-width:150px}
-.footsocial .socialhead::before{background:linear-gradient(90deg,transparent,rgba(217,161,59,.75))}
-.footsocial .socialhead::after{background:linear-gradient(90deg,rgba(87,185,129,.75),transparent)}
-.footsocial .socialrow{justify-content:center;gap:11px}
-.footsocial .socialbtn{padding:10px 19px 10px 11px;font-size:15px;min-height:52px;
- border:1px solid rgba(255,255,255,.22);
+.footfollow .socialrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.footfollow .socialbtn{justify-content:flex-start;padding:8px 11px 8px 8px;font-size:13.5px;
+ line-height:1.3;min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.22);
  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
-@media(hover:hover){.footsocial .socialbtn:hover{transform:translateY(-3px);
- box-shadow:0 12px 24px rgba(0,0,0,.35)}}
-@media(max-width:640px){.footsocial .socialbtn{flex:1 1 calc(50% - 6px);justify-content:center;
- padding-left:8px;padding-right:12px}}
-.footbar{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);padding-top:17px;
+.footfollow .socialbtn:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+.footfollow .socialbtn .sic{width:28px;height:28px}
+@media(hover:hover){.footfollow .socialbtn:hover{transform:translateY(-2px);
+ box-shadow:0 10px 22px rgba(0,0,0,.32)}}
+@media(max-width:380px){.footcol{padding:18px 15px}
+ .footfollow .socialbtn{font-size:12.5px;padding-right:7px}}
+.footbar{grid-column:1/-1;border:1px solid rgba(217,161,59,.30);border-radius:15px;
+ background:rgba(0,0,0,.24);padding:14px 18px;
  display:flex;flex-wrap:wrap;gap:5px 20px;align-items:center;justify-content:space-between;
- font-size:13.5px;color:#b9cbdd}
+ font-size:13.5px;color:#c7d8e8}
 .footbar b{color:#e3b355;font-weight:700}
 @media(max-width:759px){.footbar{justify-content:center;text-align:center}}
 
@@ -536,6 +559,24 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
  .subrow .subfull{grid-area:full}.subrow .subdel{grid-area:del}
  .modalfoot{bottom:-16px;margin:16px -16px -16px;padding-left:16px;padding-right:16px}
  .resultstats{grid-template-columns:repeat(2,1fr)}}
+/* result: MCQ 30 + CQ 70, alada alada 33% pass */
+.resulttbl th,.resulttbl td{text-align:center;white-space:nowrap}
+.resulttbl th:first-child,.resulttbl td:first-child{text-align:left;white-space:normal;min-width:110px}
+.tag.parttag{padding:1px 8px;font-size:12px;margin-left:4px}
+.resultnote{color:var(--dim);font-size:13.5px;margin:10px 0 0}
+.marksub{border:1.5px solid var(--border);border-radius:14px;padding:12px 13px 2px;margin-bottom:12px;background:var(--surface)}
+.marksubhead{font-weight:800;font-size:15.5px;margin-bottom:9px}
+.marksubhead span{color:var(--dim);font-weight:700;font-size:13px}
+.markparts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.markparts label.f{margin-bottom:11px}
+.legacynote{display:block;color:var(--dim);font-size:13px;margin:-4px 0 11px}
+.subfull .fullstatic{display:flex;align-items:center;width:100%;margin-top:5px;padding:11px 12px;min-height:48px;
+ border:1.5px solid var(--border);border-radius:12px;background:var(--alt);font-weight:700;font-size:14px;color:var(--text)}
+@media(max-width:560px){
+ .resulttbl th,.resulttbl td{padding:7px 2px;font-size:12.5px}
+ .resulttbl th:first-child,.resulttbl td:first-child{min-width:0;width:25%}
+ .tag.parttag{padding:0 4px;font-size:10.5px;margin-left:2px}
+ .resulttbl .tag{padding:0 5px;font-size:10.5px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:99;display:none;
  bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  background:var(--navydeep);color:#fff;padding:13px 21px;border-radius:14px;
@@ -843,7 +884,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  .qlinks{gap:8px}
  .stat b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){
- .card,.bookhome button,.shopcard,.qlink,.qlogin,.footsocial .socialbtn{transition:none}
+ .card,.bookhome button,.shopcard,.qlink,.qlogin,.footfollow .socialbtn{transition:none}
  .card.quick:hover,.grid .card:hover,.bookhome button:hover,.shopcard:hover{transform:none}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
@@ -985,9 +1026,9 @@ function seed(){return {
   {id:"st4",studentId:"AURA201",password:"",email:"mim.aktar@example.com",name:"মিম আক্তার",roll:"201",classId:"c4",department:"বিজ্ঞান (Science)",guardian:"মোঃ হাবিবুর রহমান",phone:"01700000000",dob:"2012-05-18",admissionDate:"2026-01-07",address:"ঢাকা, বাংলাদেশ"}],
  exams:[{id:"e1",name:"অর্ধবার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:true},{id:"e2",name:"বার্ষিক পরীক্ষা ২০২৬",classId:"c5",published:false}],
  results:[
-  {id:"r1",examId:"e1",studentId:"st1",marks:{"বাংলা":82,"ইংরেজি":76,"গণিত":91,"বিজ্ঞান":88,"সমাজ বিজ্ঞান":79,"ধর্ম ও নৈতিক শিক্ষা":94}},
-  {id:"r2",examId:"e1",studentId:"st2",marks:{"বাংলা":90,"ইংরেজি":85,"গণিত":84,"বিজ্ঞান":92,"সমাজ বিজ্ঞান":87,"ধর্ম ও নৈতিক শিক্ষা":96}},
-  {id:"r3",examId:"e1",studentId:"st3",marks:{"বাংলা":65,"ইংরেজি":58,"গণিত":72,"বিজ্ঞান":69,"সমাজ বিজ্ঞান":61,"ধর্ম ও নৈতিক শিক্ষা":80}}],
+  {id:"r1",examId:"e1",studentId:"st1",marks:{"বাংলা":{mcq:25,cq:57},"ইংরেজি":{mcq:23,cq:53},"গণিত":{mcq:28,cq:63},"বিজ্ঞান":{mcq:27,cq:61},"সমাজ বিজ্ঞান":{mcq:24,cq:55},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:65}}},
+  {id:"r2",examId:"e1",studentId:"st2",marks:{"বাংলা":{mcq:27,cq:63},"ইংরেজি":{mcq:26,cq:59},"গণিত":{mcq:25,cq:59},"বিজ্ঞান":{mcq:28,cq:64},"সমাজ বিজ্ঞান":{mcq:26,cq:61},"ধর্ম ও নৈতিক শিক্ষা":{mcq:29,cq:67}}},
+  {id:"r3",examId:"e1",studentId:"st3",marks:{"বাংলা":{mcq:20,cq:45},"ইংরেজি":{mcq:18,cq:40},"গণিত":{mcq:22,cq:50},"বিজ্ঞান":{mcq:21,cq:48},"সমাজ বিজ্ঞান":{mcq:19,cq:42},"ধর্ম ও নৈতিক শিক্ষা":{mcq:24,cq:56}}}],
  notices:[
   {id:"n1",title:"২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি",date:"2026-12-20",body:"ষষ্ঠ থেকে দশম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। অনলাইনে আবেদন করে Tracking ID সংরক্ষণ করুন।"},
   {id:"n2",classId:"c5",title:"অর্ধবার্ষিক পরীক্ষার ফলাফল প্রকাশ",date:"2026-12-18",body:"দশম শ্রেণির অর্ধবার্ষিক পরীক্ষার ফলাফল ওয়েবসাইটের Result পেজে দেখা যাচ্ছে। রোল নম্বর দিয়ে খুঁজুন।"},
@@ -1208,7 +1249,7 @@ function migrate(){
    e.subjects=(DB.subjects.length?DB.subjects:[]).map(function(s){
     return{id:s.id||uid("sub"),name:String(s.name||"").trim(),
      code:String(s.code==null?"":s.code).trim(),
-     full:Number(s.full)>0?Number(s.full):100,kind:"common"}})
+     full:100,kind:"common"}})
     .filter(function(s){return s.name});
    if(!e.subjects.length){var seen={};
     DB.results.filter(function(r){return r.examId===e.id}).forEach(function(r){
@@ -1218,7 +1259,7 @@ function migrate(){
   e.subjects=e.subjects.map(function(s){
    return{id:s.id||uid("sub"),name:String(s.name||"").trim(),
     code:String(s.code==null?"":s.code).trim(),
-    full:Number(s.full)>0?Number(s.full):100,kind:s.kind||"custom"}})
+    full:100,kind:s.kind||"custom"}})
    .filter(function(s){return s.name})});
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
  DB.students.forEach(function(st){
@@ -1401,17 +1442,28 @@ function renderChrome(){
  $("bottomNav").innerHTML=bn.map(function(n){
   return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
  $("foot").innerHTML=
-  '<div><div class="footbrand">'+logoImg("footlogo logoinline")+'<h4>'+esc(s.name)+'</h4></div><p>'+esc(taglineFull(s))+'<br><b style="color:var(--gold)">'+esc(sloganFull(s))+'</b><br>'+esc(s.address)+'<br>📞 <a href="tel:'+esc(String(s.phone).replace(/\D/g,""))+'" style="color:inherit">'+esc(s.phone)+'</a><br>✉️ <a href="mailto:'+esc(s.email)+'" style="color:inherit">'+esc(s.email)+'</a></p>'+
-  installBtn("btn gold")+
-  '<p style="font-size:13px;opacity:.85;margin:10px 0 0">মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
-  '<div class="footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
+  '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
+  '<h4>'+esc(s.name)+'</h4></div>'+
+  '<p class="foottag">'+esc(taglineFull(s))+'</p>'+
+  '<p class="footslogan">'+esc(sloganFull(s))+'</p>'+
+  (s.about?'<p class="footabout">'+esc(s.about)+'</p>':"")+
+  '<ul class="footcontact">'+
+  '<li><span class="fcic" aria-hidden="true">📍</span><span>'+esc(s.address)+"</span></li>"+
+  '<li><span class="fcic" aria-hidden="true">📞</span><a href="tel:'+
+   esc(String(s.phone).replace(/\D/g,""))+'">'+esc(s.phone)+"</a></li>"+
+  '<li><span class="fcic" aria-hidden="true">✉️</span><a href="mailto:'+
+   esc(s.email)+'">'+esc(s.email)+"</a></li></ul></div>"+
+  '<div class="footcol footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
   NAV.filter(function(n){return n[0]!=="login"}).map(function(n){
    return '<button class="qlink'+(n[0]==="shop"?" shop":n[0]==="textbooks"?" textbooks":n[0]==="payfee"?" payfee":"")+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+'<span class="qchev">›</span></button>'}).join("")+
   '</div><div class="qlogins">'+
   NAV.filter(function(n){return n[0]==="login"}).map(function(n){
    return '<button class="qlogin '+n[0]+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+"</button>"}).join("")+
-  '</div></div>'+
-  (socialHtml("footsocialrow")?'<div class="footsocial"><p class="socialhead">🔗 আমাদের সাথে যুক্ত হতে এখনই ফলো করো:</p>'+socialHtml("footsocialrow")+"</div>":"")+
+  "</div></div>"+
+  '<div class="footcol footfollow"><h4 class="foothead">🔗 আমাদের ফলো করো</h4>'+
+  socialHtml("footsocialrow")+
+  '<div class="footapp">'+installBtn("btn gold")+
+  "<p>মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div></div>"+
   '<div class="footbar"><span>© '+bnNum(new Date().getFullYear())+" "+esc(s.name)+" — সর্বস্বত্ব সংরক্ষিত</span>"+
   (s.slogan?'<b>'+esc(sloganFull(s))+"</b>":"")+"</div>";
 }
@@ -1451,7 +1503,7 @@ function vHome(){var s=DB.settings;
    ["🔐","Login","শিক্ষার্থী ও Admin — এক জায়গা থেকে লগইন করুন।","login","লগইন করুন"]].map(function(q){
    return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
  '</div></section>'+
- homeTextbooksHtml()+homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
+ homeShopHtml()+'<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p><div class="grid c3">'+
   DB.teachers.map(function(t){return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+'<br>📞 '+esc(t.phone)+'</p></div></div>'}).join("")+
  '</div></section>'+
@@ -1555,13 +1607,6 @@ function vTextbooks(){
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
    :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি।</div>')+
   "</section></div>"}
-function homeTextbooksHtml(){
- return '<section class="block"><h2 class="sec">📚 পাঠ্যপুস্তক</h2>'+
-  '<p class="sub">ষষ্ঠ থেকে দশম শ্রেণির বাংলা ও ইংরেজি ভার্সনের সব পাঠ্যপুস্তক — শ্রেণিতে চাপ দিলেই তালিকা ও NCTB ডাউনলোড লিংক খুলবে।</p>'+
-  '<div class="bookhome">'+[6,7,8,9].map(function(lv){
-   return '<button type="button" data-bookclass="'+lv+'"><span class="bic2" aria-hidden="true">📚</span>'+
-    bookClassLabel(lv)+"<small>"+bnNum(booksFor(lv).length)+"টি বই • বাংলা + ইংরেজি ভার্সন</small></button>"}).join("")+
-  "</div></section>"}
 /* ===== বিষয়সমূহ: নবম-দশম শ্রেণির Science / Commerce / Arts Group ===== */
 function groupSubjectsFor(group){
  return (DB.groupSubjects||[]).filter(function(s){return s.group===group})
@@ -1689,26 +1734,56 @@ function autoExamSubjects(classId,group){
 function examSubjects(exam){
  if(exam&&Array.isArray(exam.subjects)&&exam.subjects.length)return exam.subjects;
  return autoExamSubjects(exam?exam.classId:"",exam?exam.group:"")}
-function markOf(marks,sub){
- if(!marks)return null;
+/* Result-er niyom: protiti bishoye MCQ 30 + CQ 70 = mot 100.
+   Pass mark 33% — MCQ-te alada (kompokkhe 9.9, purno nombore 10) ebong
+   CQ-te alada (kompokkhe 23.1, purno nombore 24) pass korte hobe.
+   Ekta bishoye-o fail hole mot result FAIL, GPA 0.
+   Purono result-er ekta nombor (number) mot nombor hisebe-i dhora hoy. */
+var MCQ_FULL=30,CQ_FULL=70,PASS_PCT=33;
+function partPass(v,full){return v==null?null:v+1e-9>=full*PASS_PCT/100}
+function numOrNull(v){if(v==null||v==="")return null;
+ var n=Number(v);return isNaN(n)?null:n}
+function round2(n){return Math.round(n*100)/100}
+function markPartsOf(marks,sub){
+ if(!marks)return{mcq:null,cq:null,legacy:null,total:null};
  var v=marks[sub.id];
  if(v==null||v==="")v=marks[sub.name]; /* purono result-e naam diye save chilo */
- if(v==null||v==="")return null;
- var n=Number(v);return isNaN(n)?null:n}
+ if(v==null||v==="")return{mcq:null,cq:null,legacy:null,total:null};
+ if(typeof v==="object"){
+  var mcq=numOrNull(v.mcq),cq=numOrNull(v.cq);
+  return{mcq:mcq,cq:cq,legacy:null,
+   total:(mcq==null&&cq==null)?null:round2((mcq||0)+(cq||0))}}
+ var n=numOrNull(v);
+ return{mcq:null,cq:null,legacy:n,total:n}}
 function resultCalc(exam,marks){
- var subs=examSubjects(exam),total=0,fullTotal=0,gp=0,entered=0,fail=false;
+ var subs=examSubjects(exam),total=0,gp=0,entered=0,complete=0,failCount=0;
  var rows=subs.map(function(sub){
-  var full=Number(sub.full)>0?Number(sub.full):100;fullTotal+=full;
-  var m=markOf(marks,sub);
-  if(m==null)return{sub:sub,full:full,mark:null,grade:"—"};
-  var pct=full>0?m*100/full:0,g=grade(pct);
-  total+=m;gp+=g[1];entered++;if(pct<33)fail=true;
-  return{sub:sub,full:full,mark:m,grade:g[0]}});
- var gpa=fail?0:(entered?gp/entered:0);
- var letter=!entered?"—":fail?"F":gpa>=5?"A+":gpa>=4?"A":gpa>=3.5?"A-":
+  var p=markPartsOf(marks,sub);
+  var mcqPass=partPass(p.mcq,MCQ_FULL),cqPass=partPass(p.cq,CQ_FULL);
+  var isComplete=p.legacy!=null||(p.mcq!=null&&p.cq!=null);
+  var pass=null;
+  if(p.legacy!=null)pass=p.legacy+1e-9>=PASS_PCT;
+  else if(isComplete)pass=mcqPass&&cqPass&&p.total+1e-9>=PASS_PCT;
+  else if(p.total!=null&&(mcqPass===false||cqPass===false))pass=false;
+  var g="—";
+  if(pass===false)g="F";
+  else if(isComplete&&p.total!=null){var gr=grade(p.total);g=gr[0];gp+=gr[1]}
+  if(p.total!=null){total+=p.total;entered++}
+  if(isComplete)complete++;
+  if(pass===false)failCount++;
+  return{sub:sub,full:MCQ_FULL+CQ_FULL,mcq:p.mcq,cq:p.cq,legacy:p.legacy,
+   mark:p.total,mcqPass:mcqPass,cqPass:cqPass,pass:pass,
+   complete:isComplete,grade:g}});
+ total=round2(total);
+ var fail=failCount>0;
+ var gpa=fail?0:(complete?gp/complete:0);
+ var letter=!entered||!complete?"—":fail?"F":gpa>=5?"A+":gpa>=4?"A":gpa>=3.5?"A-":
   gpa>=3?"B":gpa>=2?"C":gpa>=1?"D":"F";
- return{rows:rows,total:total,fullTotal:fullTotal,entered:entered,
-  subjectCount:subs.length,fail:fail,gpa:gpa,letter:letter}}
+ var passAll=!fail&&subs.length>0&&complete===subs.length;
+ return{rows:rows,total:total,fullTotal:(MCQ_FULL+CQ_FULL)*subs.length,
+  entered:entered,complete:complete,incomplete:entered-complete,
+  subjectCount:subs.length,fail:fail,failCount:failCount,passAll:passAll,
+  gpa:gpa,letter:letter}}
 function examStudents(exam){
  return DB.students.filter(function(s){
   if(s.classId!==exam.classId)return false;
@@ -1723,25 +1798,43 @@ function resultHtml(r){
  var stu=DB.students.find(function(s){return s.id===r.studentId});
  if(!exam||!stu)return "";
  var calc=resultCalc(exam,r.marks);
+ function partCell(v,pass){
+  if(v==null)return "—";
+  return "<b>"+v+"</b>"+(pass==null?"":pass
+   ?'<span class="tag ok parttag">পাস</span>'
+   :'<span class="tag bad parttag">ফেল</span>')}
  var rows=calc.rows.map(function(row){
   return "<tr><td>"+esc(row.sub.name)+
    (row.sub.code?' <span class="tag">'+esc(row.sub.code)+"</span>":"")+
-   "</td><td>"+row.full+"</td><td>"+
-   (row.mark==null?"—":"<b>"+row.mark+"</b>")+"</td><td>"+row.grade+"</td></tr>"}).join("");
+   "</td><td>"+partCell(row.mcq,row.mcqPass)+"</td><td>"+
+   partCell(row.cq,row.cqPass)+"</td><td>"+
+   (row.mark==null?"—":"<b>"+row.mark+"</b>")+"</td><td>"+row.grade+"</td><td>"+
+   (row.pass==null?"—":row.pass
+    ?'<span class="tag ok">পাস</span>':'<span class="tag bad">ফেল</span>')+
+   "</td></tr>"}).join("");
  var merit=1+DB.results.filter(function(x){
    return x.examId===r.examId&&x.id!==r.id&&
     resultCalc(exam,x.marks).total>calc.total}).length;
  return '<div class="card" style="margin-top:16px"><h3>'+esc(stu.name)+'</h3>'+
  '<p>রোল: <b>'+esc(stu.roll)+'</b> • '+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+
  '<br>'+esc(exam.name)+(exam.group?" • "+esc(examGroupLabel(exam.group)):"")+'</p>'+
- '<div class="tblwrap" style="margin:14px 0"><table><tr><th>বিষয়</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th></tr>'+rows+"</table></div>"+
+ '<div class="tblwrap" style="margin:14px 0;padding:6px 8px"><table class="resulttbl"><tr><th>বিষয়</th>'+
+ '<th>MCQ<br>(৩০)</th><th>CQ<br>(৭০)</th><th>মোট<br>(১০০)</th><th>গ্রেড</th><th>ফলাফল</th></tr>'+
+ rows+"</table></div>"+
  '<div class="stats resultstats">'+
  '<div class="stat"><b>'+calc.total+" / "+calc.fullTotal+'</b><span>মোট নম্বর</span></div>'+
  '<div class="stat"><b>'+calc.gpa.toFixed(2)+'</b><span>GPA</span></div>'+
  '<div class="stat"><b>'+calc.letter+'</b><span>গ্রেড</span></div>'+
  '<div class="stat"><b>'+merit+'</b><span>মেধাক্রম</span></div></div>'+
- '<p style="margin-top:12px">'+(calc.fail?'<span class="tag bad">অকৃতকার্য</span>':'<span class="tag ok">কৃতকার্য</span>')+
-'</p></div>'}
+ '<p style="margin-top:12px">'+(calc.fail
+  ?'<span class="tag bad">অকৃতকার্য (FAIL)</span>'
+  :calc.passAll?'<span class="tag ok">কৃতকার্য (PASS)</span>'
+  :'<span class="tag warn">অসম্পূর্ণ ফলাফল</span>')+"</p>"+
+ (!calc.fail&&!calc.passAll?'<p class="resultnote">সব বিষয়ের MCQ ও CQ নম্বর সম্পূর্ণ না হওয়ায় ফলাফল এখনো অসম্পূর্ণ।</p>':"")+
+ (calc.fail?'<p class="resultnote">'+bnNum(calc.failCount)+
+  "টি বিষয়ে অকৃতকার্য হওয়ায় মোট ফলাফল অকৃতকার্য (FAIL) — GPA 0.00।</p>":"")+
+ '<p class="resultnote">পাস নম্বর ৩৩% — প্রতিটি বিষয়ে MCQ (৩০) ও CQ (৭০)-তে '+
+ 'আলাদা আলাদা পাস করতে হবে। একটি বিষয়ে ফেল করলেই মোট ফলাফল FAIL।</p></div>'}
 function vResult(){
  var pub=DB.exams.filter(function(e){return e.published});
  var lastExam=lastResult?DB.exams.find(function(e){return e.id===lastResult.examId}):null;
@@ -2023,8 +2116,8 @@ var COLS={
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয়","text"],["phone","মোবাইল","text"]],
   line:function(x){return[x.subject||"",x.phone||""]}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
- subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"],["full","পূর্ণমান","number"]],
-  line:function(x){return["কোড: "+(x.code||"—")+" • পূর্ণমান: "+(x.full||100)]}},
+ subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"]],
+  line:function(x){return["কোড: "+(x.code||"—")+" • MCQ ৩০ + CQ ৭০ = মোট ১০০"]}},
  groupSubjects:{label:"নবম-দশম শ্রেণির গ্রুপের বিষয়",
   fields:[["group","গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","select:Science,Commerce,Arts"],
    ["serial","ক্রমিক","number",1],
@@ -2273,7 +2366,7 @@ function openExamForm(id){
   published:e?!!e.published:false,
   subjects:e?examSubjects(e).map(function(s){
     return{id:s.id,name:s.name,code:s.code||"",
-     full:Number(s.full)>0?Number(s.full):100,kind:s.kind||"custom"}})
+     full:100,kind:s.kind||"custom"}})
    :autoExamSubjects(classId,group)};
  renderExamForm()}
 function syncExamDraft(){
@@ -2305,8 +2398,9 @@ function renderExamForm(){
   '<p class="examhint">'+(lv===6||lv===7||lv===8
    ?"এই শ্রেণির পাঠ্যপুস্তকের বিষয়গুলো অটো এসেছে — দরকার না হলে মুছে দিন, নতুন বিষয়ও যোগ করা যাবে।"
    :showGroup
-    ?"সাধারণ বিষয়ের সঙ্গে এই গ্রুপের বিষয় ও কোড অটো এসেছে — বিষয় যোগ/মুছতে ও পূর্ণমান বদলাতে পারবেন।"
-    :"বিষয় যোগ/মুছতে ও পূর্ণমান বদলাতে পারবেন।")+"</p>"+
+    ?"সাধারণ বিষয়ের সঙ্গে এই গ্রুপের বিষয় ও কোড অটো এসেছে — বিষয় যোগ/মুছতে পারবেন।"
+    :"বিষয় যোগ/মুছতে পারবেন।")+
+  " প্রতিটি বিষয়ে MCQ ৩০ + CQ ৭০ = মোট ১০০ নম্বর, দুই অংশেই আলাদা আলাদা ৩৩% পাস।</p>"+
   "<h4 style=\"margin:0 0 10px\">বিষয়সমূহ ("+bnNum(d.subjects.length)+"টি)</h4>"+
   '<div class="subeditor">'+d.subjects.map(function(s,i){
    return '<div class="subrow">'+
@@ -2314,8 +2408,7 @@ function renderExamForm(){
      esc(s.name)+'" placeholder="বিষয়ের নাম" aria-label="বিষয়ের নাম"></label>'+
     '<label class="subcode">কোড<input data-esub="'+i+'" data-efield="code" value="'+
      esc(s.code||"")+'" placeholder="কোড" inputmode="numeric" aria-label="বিষয় কোড"></label>'+
-    '<label class="subfull">পূর্ণমান<input data-esub="'+i+'" data-efield="full" type="number" min="1" step="any" value="'+
-     esc(s.full||100)+'" aria-label="পূর্ণমান"></label>'+
+    '<div class="subfull"><label>পূর্ণমান<span class="fullstatic">MCQ ৩০ + CQ ৭০ = ১০০</span></label></div>'+
     '<button class="btn danger small subdel" type="button" data-subremove="'+i+
      '" aria-label="বিষয় মুছুন">মুছুন</button>'+
     '<span class="subkind" style="grid-column:1/-1">'+esc(subKindLabel(s.kind))+"</span></div>"}).join("")+"</div>"+
@@ -2331,7 +2424,10 @@ function marksSummaryHtml(exam,marks){
   "<span>GPA: <b>"+c.gpa.toFixed(2)+"</b></span>"+
   "<span>গ্রেড: <b>"+c.letter+"</b></span>"+
   "<span>"+(c.entered?bnNum(c.entered)+"/"+bnNum(c.subjectCount)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"+
-  (c.entered?(c.fail?'<span class="tag bad">অকৃতকার্য</span>':'<span class="tag ok">কৃতকার্য</span>'):"")}
+  (c.incomplete?'<span class="tag warn">অসম্পূর্ণ — MCQ ও CQ দুটোই দিন</span>':"")+
+  (c.entered?(c.fail?'<span class="tag bad">অকৃতকার্য (FAIL)</span>'
+   :c.passAll?'<span class="tag ok">কৃতকার্য (PASS)</span>'
+   :'<span class="tag warn">অসম্পূর্ণ ফলাফল</span>'):"")}
 function openMarksForm(examId,studentId){
  var exam=DB.exams.find(function(e){return e.id===examId});if(!exam)return;
  var studs=examStudents(exam);
@@ -2350,6 +2446,9 @@ function openMarksForm(examId,studentId){
   "টি বিষয়"+(exam.published
    ?" — সেভ করলেই প্রকাশিত রেজাল্ট আপডেট হবে।"
    :" — খসড়া সেভ করে প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা রেজাল্ট দেখতে পাবে না।")+"</p>"+
+  '<p class="examhint">প্রতিটি বিষয়ে <b>MCQ ৩০</b> ও <b>CQ ৭০</b> — আলাদা আলাদা নম্বর বসান। '+
+  "পাস নম্বর ৩৩%: MCQ-তে কমপক্ষে ৯.৯ (পূর্ণ নম্বরে ১০) ও CQ-তে কমপক্ষে ২৩.১ (পূর্ণ নম্বরে ২৪) পেতে হবে। "+
+  "একটি বিষয়ে বা একটি অংশে ফেল করলেই মোট ফলাফল FAIL (GPA 0)।</p>"+
   '<form id="marksForm" data-exam="'+examId+'">'+
   '<label class="f">শিক্ষার্থী<select name="studentId" id="marksStudent">'+studs.map(function(s){
     var done=DB.results.some(function(r){
@@ -2359,13 +2458,21 @@ function openMarksForm(examId,studentId){
      (deptOf(s)?" ("+esc(deptOf(s))+")":"")+"</option>"}).join("")+"</select></label>"+
   '<div class="marksummary" id="marksSummary">'+marksSummaryHtml(exam,marks)+"</div>"+
   '<div class="row c2">'+subs.map(function(sub){
-    var full=Number(sub.full)>0?Number(sub.full):100,v=markOf(marks,sub);
-    return '<label class="f">'+esc(sub.name)+
-     (sub.code?" ("+esc(sub.code)+")":"")+" — পূর্ণমান "+full+
-     '<input name="m_'+esc(sub.id)+'" data-markinput data-subid="'+esc(sub.id)+
-     '" data-full="'+full+'" data-subname="'+esc(sub.name)+
-     '" type="number" min="0" max="'+full+'" step="any" inputmode="decimal" value="'+
-     (v==null?"":v)+'" placeholder="নম্বর দিন"></label>'}).join("")+"</div>"+
+    var p=markPartsOf(marks,sub);
+    function partInput(part,label,full,val){
+     return '<label class="f">'+label+" (পূর্ণমান "+bnNum(full)+")"+
+      '<input name="m_'+esc(sub.id)+"_"+part+'" data-markinput data-subid="'+esc(sub.id)+
+      '" data-part="'+part+'" data-full="'+full+'" data-subname="'+esc(sub.name)+'"'+
+      (part==="mcq"&&p.legacy!=null?' data-legacy="'+p.legacy+'"':"")+
+      ' type="number" min="0" max="'+full+'" step="any" inputmode="decimal" value="'+
+      (val==null?"":val)+'" placeholder="'+label+' নম্বর"></label>'}
+    return '<div class="marksub"><div class="marksubhead">'+esc(sub.name)+
+     (sub.code?" ("+esc(sub.code)+")":"")+" <span>মোট ১০০</span></div>"+
+     '<div class="markparts">'+partInput("mcq","MCQ",MCQ_FULL,p.mcq)+
+     partInput("cq","CQ",CQ_FULL,p.cq)+"</div>"+
+     (p.legacy!=null?'<small class="legacynote">আগের মোট নম্বর: <b>'+p.legacy+
+      "</b> — MCQ/CQ খালি রাখলে এটাই থাকবে; আলাদা নম্বর বসালে নতুন হিসাব হবে।</small>":"")+
+     "</div>"}).join("")+"</div>"+
   '<div class="modalfoot"><div class="actions">'+
   '<button class="btn" type="submit" style="flex:1">'+
   (exam.published?"নম্বর সেভ করুন":"খসড়া সেভ করুন")+'</button>'+
@@ -2386,19 +2493,40 @@ function render(){
  if(window.updateInstallBtns)updateInstallBtns();
 }
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
+function collectMarksFromForm(form){
+ var bySub={},order=[],bad=null;
+ form.querySelectorAll("[data-markinput]").forEach(function(inp){
+  var id=inp.dataset.subid;
+  if(!bySub[id]){bySub[id]={name:inp.dataset.subname,mcq:null,cq:null,
+   legacy:null,inputs:{}};order.push(id)}
+  var rec=bySub[id];rec.inputs[inp.dataset.part]=inp;
+  if(inp.dataset.legacy!=null&&inp.dataset.legacy!=="")
+   rec.legacy=Number(inp.dataset.legacy);
+  if(bad)return;
+  var v=String(inp.value).trim();if(v==="")return;
+  var n=Number(v),full=Number(inp.dataset.full)||100;
+  if(isNaN(n)||n<0||n>full){bad={inp:inp,msg:rec.name+"-এর "+
+   inp.dataset.part.toUpperCase()+" নম্বর ০ থেকে "+bnNum(full)+"-এর মধ্যে দিন।"};return}
+  rec[inp.dataset.part]=n});
+ if(bad)return{bad:bad};
+ var marks={};
+ for(var i=0;i<order.length;i++){
+  var id2=order[i],r2=bySub[id2];
+  if(r2.mcq==null&&r2.cq==null){
+   if(r2.legacy!=null&&!isNaN(r2.legacy))marks[id2]=r2.legacy;
+   continue}
+  if(r2.mcq==null||r2.cq==null)
+   return{bad:{inp:r2.inputs[r2.mcq==null?"mcq":"cq"],
+    msg:r2.name+"-এর MCQ ও CQ — দুটো নম্বরই দিন, একটা খালি রাখা যাবে না।"}};
+  marks[id2]={mcq:r2.mcq,cq:r2.cq}}
+ return{marks:marks}}
 function saveMarksFromForm(form,goNext){
  var examId=form.dataset.exam;
  var exam=DB.exams.find(function(e){return e.id===examId});if(!exam)return false;
  var sid=form.querySelector('select[name="studentId"]').value;
- var marks={},bad=null;
- form.querySelectorAll("[data-markinput]").forEach(function(inp){
-  if(bad)return;
-  var v=String(inp.value).trim();if(v==="")return;
-  var n=Number(v),full=Number(inp.dataset.full)||100;
-  if(isNaN(n)||n<0||n>full){bad={inp:inp,name:inp.dataset.subname,full:full};return}
-  marks[inp.dataset.subid]=n});
- if(bad){toast(bad.name+"-এর নম্বর ০ থেকে "+bad.full+"-এর মধ্যে দিন।");
-  bad.inp.focus();return false}
+ var got=collectMarksFromForm(form);
+ if(got.bad){toast(got.bad.msg);got.bad.inp.focus();return false}
+ var marks=got.marks;
  var existing=DB.results.find(function(r){return r.examId===examId&&r.studentId===sid});
  var cleared=false;
  if(!Object.keys(marks).length){
@@ -2575,12 +2703,11 @@ function bindForms(){
    d.subjects.forEach(function(s){
     if(err)return;
     var name=String(s.name||"").trim(),code=String(s.code||"").trim();
-    var full=Number(s.full);
     if(!name){err="প্রতিটি বিষয়ের নাম দিন — খালি বিষয় থাকলে মুছে দিন।";return}
     if(seenName[name.toLowerCase()]){err="একই বিষয় দুইবার আছে: "+name;return}
     seenName[name.toLowerCase()]=1;
     subs.push({id:s.id||uid("sub"),name:name,code:code,
-     full:full>0?full:100,kind:s.kind||"custom"})});
+     full:100,kind:s.kind||"custom"})});
    if(err){toast(err);return}
    if(!subs.length){toast("কমপক্ষে একটি বিষয় রাখুন।");return}
    var exam=d.id?DB.exams.find(function(x){return x.id===d.id}):null;
@@ -2614,10 +2741,15 @@ function bindForms(){
   var mexam=DB.exams.find(function(x){return x.id===marksFormEl.dataset.exam});
   marksFormEl.querySelectorAll("[data-markinput]").forEach(function(inp){
    inp.oninput=function(){
-    var marks={};
+    var marks={},legacy={};
     marksFormEl.querySelectorAll("[data-markinput]").forEach(function(i2){
+     if(i2.dataset.legacy)legacy[i2.dataset.subid]=Number(i2.dataset.legacy);
      var v=String(i2.value).trim();
-     if(v!==""&&!isNaN(Number(v)))marks[i2.dataset.subid]=Number(v)});
+     if(v!==""&&!isNaN(Number(v))){
+      if(!marks[i2.dataset.subid])marks[i2.dataset.subid]={};
+      marks[i2.dataset.subid][i2.dataset.part]=Number(v)}});
+    Object.keys(legacy).forEach(function(id){
+     if(!marks[id])marks[id]=legacy[id]});
     var box=$("marksSummary");
     if(box&&mexam)box.innerHTML=marksSummaryHtml(mexam,marks)}})}
  var ms=$("marksStudent");
