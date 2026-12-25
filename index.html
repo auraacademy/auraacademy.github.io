@@ -1340,15 +1340,21 @@ try{DB=JSON.parse(localStorage.getItem(LS_KEY))||seed()}catch(e){DB=seed()}
 var SUPA_URL="https://dlwxlsthpwszlfjghisx.supabase.co";
 var SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4";
 var syncState="loading",supaReady=false,syncTimer=null,localDirty=false;
-var pushChain=Promise.resolve(),lastPushed="",retryDelay=5000,readyWaiters=[],remoteLoading=false;
+var pushChain=Promise.resolve(),lastPushed="",retryDelay=3000,readyWaiters=[],remoteLoading=false;
 try{localDirty=localStorage.getItem("auraSyncPending")==="1"}catch(e){}
 var pendingAtStart=localDirty; /* ager session-er offline change baki ache kina */
 function cacheLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){}}
 /* Sync status lekha dekhano hoy na — sync pichone nirobe chole.
-   Shudhu sotti offline hole offline warning bar-ta dekhay. */
-function setSync(st){syncState=st;
+   Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
+   Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
+   pichone retry cholbe, data pending flag-e thekei jabe. */
+function isOnline(){return navigator.onLine!==false}
+function setSync(st){
+ if(st==="offline"&&isOnline())st="retrying"; /* online-e offline bar kokhonoi na */
+ syncState=st;
  var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",st==="offline")}
+ if(bar)bar.classList.toggle("show",st==="offline"&&!isOnline())}
+function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
 function markReady(){supaReady=true;
  readyWaiters.splice(0).forEach(function(r){r()})}
 function supaHeaders(extra){var h={apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY};
@@ -1361,15 +1367,26 @@ function supaFetch(url,opts){opts=opts||{};
  return fetch(url,opts)}
 function markDirty(){localDirty=true;
  try{localStorage.setItem("auraSyncPending","1")}catch(e){}}
-function clearDirty(){localDirty=false;retryDelay=5000;
+function clearDirty(){localDirty=false;retryDelay=3000;
  try{localStorage.removeItem("auraSyncPending")}catch(e){}}
 function scheduleRetry(){clearTimeout(syncTimer);
- syncTimer=setTimeout(function(){if(localDirty&&supaReady)pushRemote()},retryDelay);
+ syncTimer=setTimeout(function(){
+  if(!isOnline())return; /* offline-e opekkha — online event elei sathe sathe sync hobe */
+  if(localDirty&&supaReady){pushRemote();return}
+  if(!supaReady){loadRemote();return}
+  /* pending na thakle notun data namiye ano; form/modal khola thakle
+     lekha na hariye ektu pore abar chesta koro */
+  var ae=document.activeElement,modal=document.getElementById("modal");
+  if((ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||
+     (modal&&modal.classList.contains("open"))){scheduleRetry();return}
+  loadRemote()},retryDelay);
  retryDelay=Math.min(retryDelay*2,30000)}
 function doPush(){
  var snapshot=JSON.stringify(DB);
- if(snapshot===lastPushed){if(localDirty)clearDirty();setSync("online");
-  return Promise.resolve(true)}
+ if(snapshot===lastPushed){if(localDirty)clearDirty();
+  setSync(isOnline()?"online":"offline");return Promise.resolve(true)}
+ if(!isOnline()){setSync("offline");scheduleRetry();
+  return Promise.resolve(false)} /* pending thaklo — online elei auto pathabe */
  setSync("saving");
  var body=JSON.stringify({id:"main",data:DB,updated_at:new Date().toISOString()});
  var opts={method:"POST",headers:supaHeaders({"Content-Type":"application/json",
@@ -1381,7 +1398,7 @@ function doPush(){
   /* save cholar majhe abar change hole shetao ekhoni pathiye dao */
   if(JSON.stringify(DB)!==snapshot)return doPush();
   clearDirty();setSync("online");return true;
- }).catch(function(){setSync("offline");scheduleRetry();return false})}
+ }).catch(function(){syncFailed();return false})}
 function pushRemote(){
  /* ekta save cholle porerta line-e thake — kono change hariye jay na.
     Promise-ta resolve hoy asol online save shesh hole (true) ba fail hole (false). */
@@ -1392,15 +1409,17 @@ function save(){
  DB._ts=Date.now(); /* konta notun, load-er somoy bojhar jonno */
  cacheLocal();markDirty();
  if(supaReady)return pushRemote();
- setSync("saving");
+ setSync(isOnline()?"saving":"offline");
  /* online data load shesh holei pathano hobe — loadRemote() ei change muchbe na */
  return new Promise(function(resolve){readyWaiters.push(function(){
   resolve(localDirty?pushRemote():true)})})}
 function loadRemote(){
- if(remoteLoading)return;remoteLoading=true;
+ if(remoteLoading)return;
+ if(!isOnline()){markReady();setSync("offline");return}
+ remoteLoading=true;
  supaFetch(SUPA_URL+"/rest/v1/aura_data?id=eq.main&select=data,updated_at",{headers:supaHeaders()})
  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
- .then(function(rows){remoteLoading=false;
+ .then(function(rows){remoteLoading=false;retryDelay=3000;
   var row=rows&&rows[0],remote=row&&row.data;
   markReady();
   if(!remote||!remote.settings){migrate();save();return} /* prothombar — ekhonkar data-i online-e tolo */
@@ -1422,21 +1441,30 @@ function loadRemote(){
    render()}
   if(JSON.stringify(DB)!==raw)save();else setSync("online");
   if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
- }).catch(function(){remoteLoading=false;markReady();setSync("offline");
-  if(localDirty)scheduleRetry()})}
+ }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
 /* ===== Offline / Online auto-sync =====
    Offline-e sob change localStorage-e pending flag shoho save hoy.
    Internet ele (online event), proti 30 second-e, ar app-e fire ele
    pending change nije nije Supabase-e jay; pending na thakle
    onno device-er notun data nije nije neme ashe. */
 function syncNow(){
+ if(!isOnline()){setSync("offline");return}
+ /* online achi — bar sathe sathe lukao, sync pichone choluk */
+ if(syncState==="offline"||syncState==="retrying")
+  setSync(localDirty?"saving":"online");
  if(!supaReady){loadRemote();return}
  if(localDirty){pushRemote();return}
  loadRemote()}
-window.addEventListener("online",function(){syncNow()});
+window.addEventListener("online",function(){
+ /* internet elo — bar ekhoni lukiye pending data sathe sathe pathao */
+ retryDelay=3000;clearTimeout(syncTimer);
+ setSync(localDirty?"saving":"online");syncNow()});
 window.addEventListener("offline",function(){setSync("offline")});
+if(!isOnline())setSync("offline"); /* offline obosthay khulle prothom thekei bar */
 setInterval(function(){
  if(document.hidden)return;
+ if(!isOnline()){setSync("offline");return}
+ if(syncState==="offline"){syncNow();return} /* online event miss holeo dhora porbe */
  if(localDirty&&supaReady){pushRemote();return}
  /* Form-e lekha cholle ba modal khola thakle pull kore render korbo na,
     jate lekha hariye na jay — porer bare niye nibe. */
