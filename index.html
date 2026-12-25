@@ -285,6 +285,24 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
  background:linear-gradient(140deg,var(--alt),color-mix(in srgb,var(--accent) 18%,var(--surface)));
  border:1px solid var(--border)}
 .quick .btn{margin-top:auto}
+/* দ্রুত সেবা: mobile-e 2, tablet-e 3, PC-te screen onujayi auto */
+.grid.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:641px) and (max-width:1023px){
+ .grid.quickgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:1024px){
+ .grid.quickgrid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+@media(max-width:640px){
+ .quickgrid .card.quick{padding:14px 12px;gap:6px;border-radius:16px}
+ .quickgrid .quick .ic{width:42px;height:42px;font-size:20px;border-radius:13px}
+ .quickgrid .card h3{font-size:16px;line-height:1.35;margin:0}
+ .quickgrid .card p{font-size:13.5px;line-height:1.5}
+ .quickgrid .quick .btn{width:100%;min-height:40px;padding:8px 6px;
+  font-size:14px;line-height:1.3;text-align:center}}
+@media(max-width:380px){
+ .grid.quickgrid{gap:9px}
+ .quickgrid .card.quick{padding:12px 10px}
+ .quickgrid .card h3{font-size:15.5px}
+ .quickgrid .card p{font-size:13px}}
 .teacher{display:flex;gap:14px;align-items:center}
 .teacher .avatar{width:56px;height:56px;font-size:24px}
 .tag{display:inline-block;background:var(--alt);border:1px solid var(--border);
@@ -1370,7 +1388,7 @@ function vHome(){var s=DB.settings;
   '<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
   '</ul></div></div></section>'+
- '<section class="block"><h2 class="sec">দ্রুত সেবা</h2><p class="sub">যা দরকার, এক ক্লিকেই।</p><div class="grid c3">'+
+ '<section class="block"><h2 class="sec">দ্রুত সেবা</h2><p class="sub">যা দরকার, এক ক্লিকেই।</p><div class="grid quickgrid">'+
   [["📝","ভর্তি আবেদন","ফর্ম পূরণ করলেই Tracking ID পাবেন।","admission","আবেদন করুন"],
    ["🏆","রেজাল্ট","প্রকাশিত পরীক্ষার ফলাফল রোল দিয়ে দেখুন।","result","রেজাল্ট দেখুন"],
    ["📢","নোটিশ বোর্ড","স্কুলের সব গুরুত্বপূর্ণ ঘোষণা।","notices","নোটিশ দেখুন"],
