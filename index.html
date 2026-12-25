@@ -1883,7 +1883,6 @@ function vDashboard(){
   '<div class="stat"><b>'+DB.teachers.length+'</b><span>শিক্ষক</span></div>'+
   '<div class="stat"><b>'+pend+'</b><span>অপেক্ষমাণ আবেদন</span></div>'+
   '<div class="stat"><b>৳'+paid+'</b><span>মোট আদায় (paid)</span></div></div>'+
- '<div class="noticebar">সব ডেটা Supabase-এ অনলাইনে সেভ হয়। তবু নিয়মিত <b>সেটিংস ও ব্যাকআপ</b> ট্যাব থেকে Export করে ব্যাকআপ ফাইল রাখুন — দরকার হলে Import করে ফিরিয়ে আনতে পারবেন।</div>'+
  '<section class="block"><h3>সাম্প্রতিক আবেদন</h3>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
 function appRow(a){
  return '<div class="itemrow"><div class="grow"><b class="t">'+esc(a.name)+' '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+'</b>'+
@@ -1902,8 +1901,7 @@ function vApplications(){
  (list.length?list.slice().reverse().map(appRow).join(""):'<div class="empty">এই অবস্থায় কোনো আবেদন নেই।</div>')}
 function vCollection(key){
  var c=COLS[key];
- return (key==="products"?'<div class="noticebar" style="margin:0 0 14px">🛍️ এখান থেকে শপের পণ্য যোগ, সম্পাদনা ও মুছতে পারবেন। শুরুতে দেওয়া পণ্যগুলো নমুনা — নিজের পণ্যের নাম, দাম ও ছবি দিয়ে বদলে নিন। ছবির লিংক না দিলে ইমোজি দেখাবে।</div>':key==="departments"?'<div class="noticebar" style="margin:0 0 14px">বিভাগ শুধু নবম শ্রেণি থেকে উপরের শ্রেণির শিক্ষার্থীদের জন্য। ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে বিভাগ দেখানো হবে না।</div>':"")+
- '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
+ return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
  '<button class="btn small" data-add="'+key+'">+ নতুন যোগ করুন</button></div>'+
  '<input class="searchbar" placeholder="খুঁজুন…" data-search="'+key+'">'+
  '<div id="list-'+key+'">'+collectionRows(key,"")+"</div>"}
@@ -1926,8 +1924,7 @@ function collectionRows(key,q){
    '<button class="btn danger small" data-del="'+key+'" data-id="'+x.id+'">মুছুন</button></div></div>'}).join("")}
 function vTextbooksAdmin(){
  var list=booksFor(adminBookClass);
- return '<div class="noticebar" style="margin:0 0 14px">📚 পাঠ্যপুস্তক <b>ষষ্ঠ, সপ্তম, অষ্টম ও নবম-দশম শ্রেণির</b> জন্য। শ্রেণি বেছে নিয়ে সেই শ্রেণির বই যোগ, সম্পাদনা ও মুছতে পারবেন। ডাউনলোড লিংক-১ খালি রাখলে বাটনটি NCTB-র অফিসিয়াল পেজে যাবে; নিজের PDF/ডাউনলোড লিংক বসালে সেটাই আগে খুলবে। লিংক-২ খালি রাখলে <b>শীঘ্রই আসছে</b> দেখাবে।</div>'+
- bookClassTabs("adminbookclass",adminBookClass)+
+ return bookClassTabs("adminbookclass",adminBookClass)+
  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+
   bookClassLabel(adminBookClass)+" — পাঠ্যপুস্তক ("+bnNum(list.length)+')</h3>'+
   '<button class="btn small" data-add="textbooks">+ নতুন বই যোগ করুন</button></div>'+
@@ -1950,12 +1947,10 @@ function vExams(){
    '<button class="btn ghost small" data-publish="'+e.id+'">'+(e.published?"অপ্রকাশিত করুন":"প্রকাশ করুন")+'</button>'+
    '<button class="btn ghost small" data-editexam="'+e.id+'">সম্পাদনা</button>'+
    '<button class="btn danger small" data-delexam="'+e.id+'">মুছুন</button></div></div>'}).join("")
- :'<div class="empty">কোনো পরীক্ষা নেই।</div>')+
- '<p class="sub" style="margin-top:14px">শুধু <b>প্রকাশিত</b> পরীক্ষার রেজাল্টই শিক্ষার্থীরা Result পেজে দেখতে পারবে।</p>'}
+ :'<div class="empty">কোনো পরীক্ষা নেই।</div>')}
 function vSettings(){var s=DB.settings;
  function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'" value="'+esc(val)+'"></label>'}
  return '<div class="grid c2"><div class="card"><h3>স্কুলের তথ্য</h3>'+
- '<p class="sub" style="margin-bottom:14px">এখানে যা বদলাবেন, সেভ করলেই হেডার, হোম পেজ, ফুটার, যোগাযোগ, Student Dashboard, ID কার্ড ও চিঠি — সব জায়গায় সঙ্গে সঙ্গে বদলে যাবে এবং অনলাইনে সেভ হবে।</p>'+
  '<form id="settingsForm">'+
  f("name","স্কুলের নাম *",s.name)+f("tagline","ট্যাগলাইন (নামের পরে দেখাবে)",s.tagline)+
  '<label class="f">পরিচিতি (ক্লাস ৬-১২ সম্পর্কে)<textarea name="about">'+esc(s.about)+"</textarea></label>"+
@@ -1965,23 +1960,20 @@ function vSettings(){var s=DB.settings;
  f("address","ঠিকানা",s.address)+
  '<label class="f">হোম পেজের ঘোষণা<textarea name="notice">'+esc(s.notice)+"</textarea></label>"+
  '<label class="f">হেডারের চলমান লেখা (Running / Marquee)<textarea name="marquee">'+esc(s.marquee||"")+"</textarea></label>"+
- '<p class="sub" style="margin:-6px 0 14px">সবার উপরে এই লেখাটা চলতে থাকবে। • দিয়ে ভাগ করে লিখুন — ফোন নম্বরে চাপ দিলে কল, ইমেইলে চাপ দিলে মেইল, আর ভর্তির লেখায় চাপ দিলে ভর্তি ফর্ম খুলবে।</p>'+
  '<div class="row c2">'+f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+f("monthlyFee","মাসিক বেতন (৳)",s.monthlyFee,"number")+"</div>"+
  '<h3 style="margin-top:8px">পেমেন্ট নম্বর</h3>'+
  f("bkash","বিকাশ নম্বর",s.bkash,"tel")+f("nagad","নগদ নম্বর",s.nagad,"tel")+f("rocket","রকেট নম্বর",s.rocket,"tel")+
  '<h3 style="margin-top:8px">সোশ্যাল লিংক</h3>'+
- '<p class="sub" style="margin-bottom:12px">এই লিংকগুলো হোম পেজ, ফুটার, যোগাযোগ পেজ ও মোবাইল মেনুতে বাটন হিসেবে দেখাবে। কোনোটি খালি রাখলে সেই বাটন দেখাবে না।</p>'+
  f("telegram","Telegram লিংক",s.telegram)+f("youtube","YouTube Channel লিংক",s.youtube)+
  f("whatsappChannel","WhatsApp Channel লিংক",s.whatsappChannel)+
  f("facebookPage","Facebook Page লিংক",s.facebookPage)+f("facebookGroup","Facebook Group লিংক",s.facebookGroup)+
  f("adminPassword","Admin পাসওয়ার্ড * (কমপক্ষে ৬ অক্ষর)",s.adminPassword,"password")+
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
  '</form></div>'+
- '<div><div class="card" style="margin-bottom:14px"><h3>ব্যাকআপ (Export / Import)</h3>'+
- '<p style="margin-bottom:12px">সব ডেটা এক ফাইলে ডাউনলোড করে রাখুন। অন্য ব্রাউজার বা মোবাইলে Import করলেই সব ফিরে আসবে।</p>'+
+ '<div><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">ব্যাকআপ (Export / Import)</h3>'+
  '<div class="actions"><button class="btn" data-act="export">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>'+
  '<label class="btn ghost" style="cursor:pointer">⬆️ ব্যাকআপ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>'+
- '<div class="card"><h3>নমুনা ডেটা</h3><p style="margin-bottom:12px">সব মুছে আবার শুরুর নমুনা ডেটায় ফিরে যান। (আগে ব্যাকআপ নিয়ে রাখুন!)</p>'+
+ '<div class="card"><h3 style="margin-bottom:12px">নমুনা ডেটা</h3>'+
  '<button class="btn danger" data-act="reset">সব রিসেট করুন</button></div></div></div>'}
 function vAdmin(){
  if(!isAdmin)return vAdminLogin();
