@@ -649,8 +649,13 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .resultcard .rc-body{position:relative;z-index:1}
 .resultcard .tblwrap,.resultcard .stat{
  background:color-mix(in srgb,var(--surface) 68%,transparent)}
-@media print{.resultcard .rc-watermark{opacity:.15;
- -webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4 portrait;margin:0.5in}
+ .resultcard{width:100%;margin:0!important;break-inside:avoid;page-break-inside:avoid}
+ .resultcard .rc-watermark{opacity:.15;
+ -webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .resultcard .resulttbl{min-width:0;width:100%}
+ .resultcard .resulttbl th,.resultcard .resulttbl td{padding:6px 5px;font-size:12.5px}
+ .resultcard .resultstats{grid-template-columns:repeat(4,1fr)}}
 /* principal / teacher shakkhor: chhobi upload ba lekha naam cursive */
 .signprev{background:#fff;color:#1c2b3a;border:1.5px dashed var(--border);
  border-radius:14px;padding:16px 14px 12px;text-align:center;margin:0 0 10px}
@@ -2795,13 +2800,15 @@ function resultHtml(r){
  '<div class="actions no-print" style="margin-top:16px">'+
  '<button class="btn" type="button" data-resultcard="'+esc(r.id)+'">⬇️ রেজাল্ট কার্ড PDF ডাউনলোড</button></div>'+
  '</div></div>'}
-/* Result card PDF download: card-ta canvas-e landscape (A4 araari)
-   page-e eke (pichone Aura Academy logo watermark shoho) JPEG image
-   hishebe ekta asol PDF file-er bhetore bosiye download kora hoy —
-   kono bahirer library/CDN lage na, tai offline-eo PDF hobe. Sob
-   bishoy dui column-e sajano, jate ek landscape page-ei sob sposhto
-   dekha jay, kichu kete na jay. Public result o student dashboard —
-   duijayga thekei resultHtml-er download button diye namano jay. */
+/* Result card PDF download: card-ta canvas-e A4 portrait page-e
+   (charpashe 0.5 inch margin) eke (pichone Aura Academy logo
+   watermark shoho) JPEG image hishebe ekta asol PDF file-er bhetore
+   bosiye download kora hoy — kono bahirer library/CDN lage na, tai
+   offline-eo PDF hobe. Sob bishoy ek serial-e ek column table-e
+   (bishoyer pashe kromik number nei), row/font auto-fit kore mot
+   folafol, GPA o shakkhor shoho puro result ek page-ei thake.
+   Public result o student dashboard — duijayga thekei resultHtml-er
+   download button diye namano jay. */
 function downloadResultCard(r){
  var exam=DB.exams.find(function(e){return e.id===r.examId});
  var stu=DB.students.find(function(s){return s.id===r.studentId});
@@ -2848,8 +2855,8 @@ function downloadResultCard(r){
   var merit=1+DB.results.filter(function(x){
     return x.examId===r.examId&&x.id!==r.id&&
      resultCalc(exam,x.marks).total>calc.total}).length;
-  /* A4 landscape onupat (1754 x 1240) */
-  var W=1754,H=1240,pad=56,cw=W-pad*2;
+  /* A4 portrait onupat (1240 x 1754 = 150dpi), margin 0.5 inch = 75px */
+  var W=1240,H=1754,pad=75,cw=W-pad*2;
   var navy="#0d3a56",ink="#1c2b3a",dim="#5b6b7c",
       line="rgba(13,58,86,.35)",green="#15803d",red="#b3261e",
       amber="#8a5a12";
@@ -2890,28 +2897,33 @@ function downloadResultCard(r){
   if(calc.optionalBonus>0&&!calc.fail)
    notes.push("ঐচ্ছিক (৪র্থ) বিষয়ের বোনাস GPA-তে যোগ হয়েছে: +"+
     calc.optionalBonus.toFixed(2)+"।");
-  var noteLines=notes.length?wrap(notes.join(" "),900,F(400,21)):[];
-  var headerH=140,infoH=116,statsH=78;
-  var finalH=Math.max(146,38+noteLines.length*26+10);
-  var tableY=36+headerH+12+infoH+12;
-  var tableBottom=H-32-finalH-12-statsH-14;
-  var tableH=tableBottom-tableY,headH=44;
-  var rowsPerCol=Math.max(1,Math.ceil(calc.rows.length/2));
-  var rowH=Math.min(132,(tableH-headH)/rowsPerCol);
-  var tableTop=tableY+Math.max(0,(tableH-headH-rowH*rowsPerCol)/2);
-  var halfW=(cw-24)/2;
-  var colW=[330,251,84,64,80]; /* jogfol = halfW (809) */
-  var bodyRows=calc.rows.map(function(row,idx){
-   var partLines=(row.totalOnly||row.legacy!=null)
-    ?["শুধু মোট নম্বর"]
+  /* note bame (430px), shakkhor dane */
+  var noteLines=notes.length?wrap(notes.join(" "),430,F(400,20)):[];
+  var dense=calc.rows.length>14;
+  var headerH=dense?118:134,infoH=dense?98:112,statsH=dense?68:78;
+  var finalH=Math.max(178,44+noteLines.length*25+32);
+  var tableY=pad+headerH+12+infoH+12;
+  var tableBottom=H-pad-finalH-12-statsH-14;
+  var tableH=tableBottom-tableY,headH=dense?40:44;
+  /* sob bishoy ek serial-e ek column table-e (2 column noy);
+     bishoy beshi hole row/font chhoto hoye 1 page-ei atbe */
+  var rowCount=Math.max(1,calc.rows.length);
+  var rowH=Math.min(92,(tableH-headH)/rowCount);
+  var tableTop=tableY+Math.max(0,(tableH-headH-rowH*rowCount)/2);
+  var colW=[380,360,130,90,130]; /* jogfol = cw (1090) */
+  var bodyRows=calc.rows.map(function(row){
+   var partText=(row.totalOnly||row.legacy!=null)
+    ?"শুধু মোট নম্বর"
     :row.pattern.parts.map(function(pt){
       var v=row.parts[pt.key];
-      return pt.short+" "+(v==null?"—":v)+"/"+bnNum(pt.full)});
-   var subj=wrap(bnNum(idx+1)+". "+row.sub.name+
+      return pt.short+" "+(v==null?"—":v)+"/"+bnNum(pt.full)}).join("  •  ");
+   var partLines=wrap(partText,colW[1]-28,F(400,24));
+   /* bishoyer pashe kromik number nei — shudhu naam o code */
+   var subj=wrap(row.sub.name+
      (row.sub.code?" ("+row.sub.code+")":""),colW[0]-28,F(700,27));
    var need=Math.max(subj.length*33+(row.optional?26:0),
-     partLines.length*30)+20;
-   var scale=need>rowH?Math.max(0.7,rowH/need):1;
+     partLines.length*30)+18;
+   var scale=need>rowH?Math.max(0.52,rowH/need):1;
    return{row:row,subj:subj,partLines:partLines,scale:scale}});
   var canvas=document.createElement("canvas");
   canvas.width=W;canvas.height=H;
@@ -2928,42 +2940,42 @@ function downloadResultCard(r){
   /* --- Sada prishtho + pichone logo watermark --- */
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
   if(logo){
-   var wm=Math.min(680,H*0.62);
+   var wm=Math.min(760,cw*0.72);
    ctx.save();
-   rr(22,22,W-44,H-44,26);ctx.clip();
+   rr(58,58,W-116,H-116,24);ctx.clip();
    ctx.globalAlpha=0.13;
    rr(W/2-wm/2,H/2-wm/2,wm,wm,60);ctx.clip();
    ctx.drawImage(logo,W/2-wm/2,H/2-wm/2,wm,wm);
    ctx.restore()}
   ctx.strokeStyle=navy;ctx.lineWidth=4;
-  rr(22,22,W-44,H-44,26);ctx.stroke();
+  rr(58,58,W-116,H-116,24);ctx.stroke();
   /* --- Header: bame logo, majhe nam/tagline/jogajog, dane pill --- */
-  var y=36;
+  var y=pad,logoS=dense?82:96;
   if(logo){
-   ctx.save();rr(pad,y,104,104,24);ctx.clip();
-   ctx.drawImage(logo,pad,y,104,104);ctx.restore();
+   ctx.save();rr(pad,y,logoS,logoS,22);ctx.clip();
+   ctx.drawImage(logo,pad,y,logoS,logoS);ctx.restore();
   }else{
-   ctx.fillStyle=navy;rr(pad,y,104,104,24);ctx.fill();
-   ctx.fillStyle="#ffffff";ctx.font=F(700,42);ctx.textAlign="center";
-   ctx.fillText("AA",pad+52,y+30);ctx.textAlign="left"}
+   ctx.fillStyle=navy;rr(pad,y,logoS,logoS,22);ctx.fill();
+   ctx.fillStyle="#ffffff";ctx.font=F(700,40);ctx.textAlign="center";
+   ctx.fillText("AA",pad+logoS/2,y+logoS/2-24);ctx.textAlign="left"}
   var pillText="রেজাল্ট কার্ড (Result Card)";
-  measure.font=F(700,26);
-  var pillW=measure.measureText(pillText).width+64;
+  measure.font=F(700,23);
+  var pillW=measure.measureText(pillText).width+52;
   var pillX=W-pad-pillW;
-  ctx.fillStyle=navy;rr(pillX,y+27,pillW,50,25);ctx.fill();
-  ctx.fillStyle="#ffffff";ctx.font=F(700,26);ctx.textAlign="center";
-  ctx.fillText(pillText,pillX+pillW/2,y+38);ctx.textAlign="left";
-  var hx=pad+126,hw=pillX-hx-24;
+  ctx.fillStyle=navy;rr(pillX,y+22,pillW,48,24);ctx.fill();
+  ctx.fillStyle="#ffffff";ctx.font=F(700,23);ctx.textAlign="center";
+  ctx.fillText(pillText,pillX+pillW/2,y+33);ctx.textAlign="left";
+  var hx=pad+logoS+22,hw=pillX-hx-22;
   ctx.fillStyle=navy;
-  ctx.font='700 '+fitSize(s.name,hw,48,700)+
+  ctx.font='700 '+fitSize(s.name,hw,dense?42:47,700)+
    'px "Baloo Da 2","Hind Siliguri",sans-serif';
-  ctx.fillText(s.name,hx,y);
+  ctx.fillText(s.name,hx,y+2);
   ctx.fillStyle=dim;
-  ctx.font=F(400,fitSize(s.tagline,hw,24,400));
-  ctx.fillText(s.tagline,hx,y+58);
+  ctx.font=F(400,fitSize(s.tagline,hw,23,400));
+  ctx.fillText(s.tagline,hx,y+(dense?48:56));
   var contact=s.address+" • "+s.phone+" • "+s.email;
-  ctx.font=F(400,fitSize(contact,hw,23,400));
-  ctx.fillText(contact,hx,y+92);
+  ctx.font=F(400,fitSize(contact,cw,22,400));
+  ctx.fillText(contact,pad,y+headerH-30);
   y+=headerH;
   ctx.strokeStyle=navy;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
@@ -2978,18 +2990,18 @@ function downloadResultCard(r){
    ctx.fillRect(cx,cy,infoCellW,infoCellH);
    ctx.strokeStyle=line;ctx.lineWidth=2;
    ctx.strokeRect(cx,cy,infoCellW,infoCellH);
-   ctx.fillStyle=dim;ctx.font=F(400,20);
-   ctx.fillText(k[0],cx+16,cy+6);
+   ctx.fillStyle=dim;ctx.font=F(400,19);
+   ctx.fillText(k[0],cx+14,cy+(dense?3:6));
    ctx.fillStyle=ink;
-   ctx.font=F(600,fitSize(String(k[1]),infoCellW-32,25,600));
-   ctx.fillText(String(k[1]),cx+16,cy+28)});
-  /* --- Bishoy onujayi nombor: dui column table --- */
+   ctx.font=F(600,fitSize(String(k[1]),infoCellW-28,dense?22:25,600));
+   ctx.fillText(String(k[1]),cx+14,cy+(dense?22:28))});
+  /* --- Bishoy onujayi nombor: ek serial-e ek column table --- */
   var headCells=["বিষয়","অংশ অনুযায়ী নম্বর","মোট","গ্রেড","ফলাফল"];
-  function drawHalf(x0,rows){
+  function drawTable(x0,rows){
    var colX=[x0];
    for(var i=0;i<5;i++)colX.push(colX[i]+colW[i]);
    ctx.fillStyle="rgba(13,58,86,.12)";
-   ctx.fillRect(x0,tableTop,halfW,headH);
+   ctx.fillRect(x0,tableTop,cw,headH);
    ctx.strokeStyle=line;ctx.lineWidth=2;
    headCells.forEach(function(t,i){
     ctx.strokeRect(colX[i],tableTop,colW[i],headH);
@@ -2999,16 +3011,17 @@ function downloadResultCard(r){
     else{ctx.textAlign="center";
      ctx.fillText(t,(colX[i]+colX[i+1])/2,tableTop+9);
      ctx.textAlign="left"}});
-   for(var rI=0;rI<rowsPerCol;rI++){
+   for(var rI=0;rI<rowCount;rI++){
     var ry=tableTop+headH+rI*rowH,k=rows[rI];
     if(k&&rI%2===0){
      ctx.fillStyle="rgba(238,243,248,.38)";
-     ctx.fillRect(x0,ry,halfW,rowH)}
+     ctx.fillRect(x0,ry,cw,rowH)}
     ctx.strokeStyle=line;ctx.lineWidth=2;
     for(var cI=0;cI<5;cI++)
      ctx.strokeRect(colX[cI],ry,colW[cI],rowH);
     if(!k)continue;
-    var row=k.row,sc=k.scale,sy=ry+10*sc;
+    var row=k.row,sc=k.scale;
+    var sy=ry+(rowH-(k.subj.length*33+(row.optional?26:0))*sc)/2;
     ctx.fillStyle=ink;ctx.font=F(700,Math.round(27*sc));
     k.subj.forEach(function(l){
      ctx.fillText(l,colX[0]+14,sy);sy+=33*sc});
@@ -3029,8 +3042,7 @@ function downloadResultCard(r){
     ctx.fillText(row.pass==null?"—":row.pass?"পাস":"ফেল",
      (colX[4]+colX[5])/2,ry+(rowH-32*sc)/2);
     ctx.textAlign="left"}}
-  drawHalf(pad,bodyRows.slice(0,rowsPerCol));
-  drawHalf(pad+halfW+24,bodyRows.slice(rowsPerCol));
+  drawTable(pad,bodyRows);
   /* --- Mot nombor / GPA / grade / medhakrom --- */
   y=tableBottom+14;
   var stats=[[calc.total+" / "+calc.fullTotal,"মোট নম্বর"],
@@ -3055,16 +3067,17 @@ function downloadResultCard(r){
   var status=calc.fail?["অকৃতকার্য (FAIL)",red]:
    calc.passAll?["কৃতকার্য (PASS)",green]:
    ["অসম্পূর্ণ ফলাফল",amber];
-  ctx.fillStyle=ink;ctx.font=F(400,27);
+  var statusSize=fitSize("মোট ফলাফল: "+status[0],440,26,700);
+  ctx.fillStyle=ink;ctx.font=F(400,statusSize);
   ctx.fillText("মোট ফলাফল: ",pad,y);
-  measure.font=F(400,27);
+  measure.font=F(400,statusSize);
   var prefixW=measure.measureText("মোট ফলাফল: ").width;
-  ctx.fillStyle=status[1];ctx.font=F(700,27);
+  ctx.fillStyle=status[1];ctx.font=F(700,statusSize);
   ctx.fillText(status[0],pad+prefixW,y);
-  ctx.fillStyle=dim;ctx.font=F(400,21);
+  ctx.fillStyle=dim;ctx.font=F(400,20);
   noteLines.forEach(function(l,i){
-   ctx.fillText(l,pad,y+38+i*26)});
-  var sigW=300,sig2X=W-pad-sigW,sig1X=sig2X-40-sigW,sigLineY=y+46;
+   ctx.fillText(l,pad,y+40+i*25)});
+  var sigW=300,sig2X=W-pad-sigW,sig1X=sig2X-40-sigW,sigLineY=y+52;
   function drawSign(key,x0,fallback){
    var d=signData(key),cx=x0+sigW/2,img=signImgs[key];
    if(img&&img.naturalWidth){
@@ -3099,14 +3112,14 @@ function downloadResultCard(r){
   drawSign("teacher",sig1X,"শ্রেণি শিক্ষকের স্বাক্ষর");
   drawSign("principal",sig2X,"প্রধান শিক্ষকের স্বাক্ষর ও সিল");
   ctx.textAlign="right";ctx.fillStyle=dim;ctx.font=F(400,21);
-  ctx.fillText("তারিখ: "+todayStr(),W-pad,y+finalH-28);
+  ctx.fillText("তারিখ: "+todayStr(),W-pad,y+finalH-26);
   ctx.textAlign="left";
-  /* --- Canvas theke asol PDF file (A4 landscape page) --- */
+  /* --- Canvas theke asol PDF file (A4 portrait page, margin canvas-ei 0.5in) --- */
   var dataUrl=canvas.toDataURL("image/jpeg",0.92);
   var bin=atob(dataUrl.split(",")[1]);
   var jpeg=new Uint8Array(bin.length);
   for(var bi=0;bi<bin.length;bi++)jpeg[bi]=bin.charCodeAt(bi);
-  var pageW=841.89,pageH=595.28; /* A4 landscape */
+  var pageW=595.28,pageH=841.89; /* A4 portrait */
   function enc(str){
    var u=new Uint8Array(str.length);
    for(var j=0;j<str.length;j++)u[j]=str.charCodeAt(j)&255;
