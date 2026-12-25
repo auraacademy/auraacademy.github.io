@@ -320,9 +320,7 @@ details.faq p{color:var(--dim);margin:0 0 15px}
 .hero .socialhead{font-size:15.5px;margin:24px 0 11px;color:#fff}
 .menusocial{padding:14px 10px 4px;border-top:1px solid var(--border);margin-top:8px}
 .menusocial .socialbtn{flex:1 1 calc(50% - 5px);justify-content:center}
-.footersocial{margin-bottom:16px}
-.footersocial .socialbtn{padding:7px 13px 7px 8px;font-size:14px;min-height:42px}
-footer.site .socialhead{color:#fff;margin-top:16px}
+footer.site .socialhead{color:#fff}
 .socialcard{margin-top:16px}
 .socialcard p{margin-bottom:15px}
 .contactsocial .socialbtn{padding:11px 19px 11px 12px;font-size:16px}
@@ -339,13 +337,71 @@ footer.site .socialhead{color:#fff;margin-top:16px}
  background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--onacc);font-weight:800;font-size:15px;margin-top:1px}
 
 /* footer */
-footer.site{background:linear-gradient(180deg,var(--navy),var(--navydeep));color:#dbe7f3;margin-top:60px}
-.foot{display:grid;gap:28px;padding:42px 0 calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-@media(min-width:760px){.foot{grid-template-columns:1.4fr 1fr}}
+footer.site{position:relative;color:#dbe7f3;margin-top:60px;
+ background:radial-gradient(640px 320px at 88% -40px,rgba(14,124,123,.38),transparent 62%),
+ radial-gradient(520px 300px at -60px 110%,rgba(242,168,29,.14),transparent 60%),
+ linear-gradient(180deg,var(--navy),var(--navydeep))}
+footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+ background:linear-gradient(90deg,#f2a81d,#0e7c7b 55%,#f2a81d)}
+.foot{display:grid;gap:30px;padding:44px 0 calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:760px){.foot{grid-template-columns:1.25fr 1fr;gap:44px}}
 footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
-footer.site button.link{background:none;border:0;color:#dbe7f3;padding:7px 0;display:block;
- text-align:left;min-height:40px;font-weight:600}
-footer.site button.link.studentbtn{font-weight:800;color:#7dd3d8}
+.foothead{display:flex;align-items:center;gap:11px;margin:0 0 16px!important;font-size:19px!important}
+.foothead::before{content:"";width:26px;height:5px;border-radius:99px;flex:none;
+ background:linear-gradient(90deg,#f2a81d,#2dd4bf)}
+.foothead::after{content:"";flex:1;height:1px;
+ background:linear-gradient(90deg,rgba(255,255,255,.35),transparent)}
+.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qlink{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;
+ background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e8f1f9;
+ border-radius:15px;padding:9px 12px;font-weight:700;font-size:15.5px;line-height:1.3;
+ transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.qlink .qic{width:35px;height:35px;border-radius:11px;flex:none;display:grid;place-items:center;
+ font-size:17px;background:linear-gradient(140deg,rgba(45,212,191,.30),rgba(14,124,123,.30));
+ border:1px solid rgba(125,211,216,.38)}
+.qlink .qchev{margin-left:auto;flex:none;font-size:19px;font-weight:800;opacity:.4;
+ transition:transform .18s ease,opacity .18s ease,color .18s ease}
+.qlink.wide{grid-column:1/-1}
+.qlink.on{background:linear-gradient(120deg,rgba(14,124,123,.60),rgba(18,58,95,.60));
+ border-color:#f2a81d;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+@media(hover:hover){
+ .qlink:hover{background:rgba(255,255,255,.13);border-color:rgba(242,168,29,.70);
+  transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.28)}
+ .qlink:hover .qchev{opacity:1;color:#f2a81d;transform:translateX(3px)}
+ .qlogin:hover{transform:translateY(-2px);filter:brightness(1.08)}}
+.qlogins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qlogin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;
+ border-radius:15px;padding:11px 8px;font-weight:800;font-size:15.5px;line-height:1.3;
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.qlogin .qic{font-size:19px;line-height:1}
+.qlogin.student{background:linear-gradient(120deg,#0e7c7b,#0a5f5e);color:#fff;
+ border:1px solid rgba(125,211,216,.55);box-shadow:0 10px 22px rgba(14,124,123,.38)}
+.qlogin.admin{background:linear-gradient(120deg,#f5b53f,#e08e00);color:#3a2700;
+ border:1px solid rgba(255,214,120,.75);box-shadow:0 10px 22px rgba(242,168,29,.30)}
+.qlogin.on{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:380px){.qlink,.qlogin{font-size:14.5px;padding-left:9px;padding-right:9px}
+ .qlink{gap:8px}.qlink .qic{width:32px;height:32px;font-size:15.5px}}
+.footsocial{grid-column:1/-1;text-align:center;border-top:1px solid rgba(255,255,255,.15);
+ padding-top:26px}
+.footsocial .socialhead{display:flex;align-items:center;justify-content:center;gap:14px;
+ color:#fff;font-size:18px;margin:0 0 18px}
+.footsocial .socialhead::before,.footsocial .socialhead::after{content:"";height:1px;flex:1;
+ max-width:150px}
+.footsocial .socialhead::before{background:linear-gradient(90deg,transparent,rgba(242,168,29,.75))}
+.footsocial .socialhead::after{background:linear-gradient(90deg,rgba(45,212,191,.75),transparent)}
+.footsocial .socialrow{justify-content:center;gap:11px}
+.footsocial .socialbtn{padding:10px 19px 10px 11px;font-size:15px;min-height:52px;
+ border:1px solid rgba(255,255,255,.22);
+ transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){.footsocial .socialbtn:hover{transform:translateY(-3px);
+ box-shadow:0 12px 24px rgba(0,0,0,.35)}}
+@media(max-width:640px){.footsocial .socialbtn{flex:1 1 calc(50% - 6px);justify-content:center;
+ padding-left:8px;padding-right:12px}}
+.footbar{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);padding-top:17px;
+ display:flex;flex-wrap:wrap;gap:5px 20px;align-items:center;justify-content:space-between;
+ font-size:13.5px;color:#b9cbdd}
+.footbar b{color:#f5b53f;font-weight:700}
+@media(max-width:759px){.footbar{justify-content:center;text-align:center}}
 
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(5,15,25,.58);z-index:80;display:none;
@@ -661,6 +717,7 @@ function bindDeptToggle(form){
  cls.addEventListener("change",sync);sync()}
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
 var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["faq","জিজ্ঞাসা"],["contact","যোগাযোগ"],["student","Student Login"],["admin","Admin Login"]];
+var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",faq:"💬",contact:"📞",student:"🎓",admin:"🔐"};
 
 function taglineFull(s){s=s||DB.settings;var x=String(s.tagline||"").trim();
  if(!x)return s.name;return x.indexOf(s.name)>-1?x:s.name+" - "+x}
@@ -699,10 +756,18 @@ function renderChrome(){
   return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
  $("foot").innerHTML=
   '<div><div class="footbrand">'+logoImg("footlogo logoinline")+'<h4>'+esc(s.name)+'</h4></div><p>'+esc(taglineFull(s))+'<br><b style="color:var(--gold)">'+esc(sloganFull(s))+'</b><br>'+esc(s.address)+'<br>📞 '+esc(s.phone)+'<br>✉️ '+esc(s.email)+'</p>'+
-  '<p class="socialhead">🔗 আমাদের সাথে যুক্ত হতে এখনই ফলো করো:</p>'+socialHtml("footersocial")+
   installBtn("btn gold")+
   '<p style="font-size:13px;opacity:.85;margin:10px 0 0">মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
-  '<div><h4>দ্রুত লিংক</h4>'+NAV.map(function(n){return '<button class="link'+(n[0]==="student"?" studentbtn":"")+'" data-go="'+n[0]+'">'+n[1]+"</button>"}).join("")+'</div>';
+  '<div class="footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
+  NAV.filter(function(n){return n[0]!=="student"&&n[0]!=="admin"}).map(function(n){
+   return '<button class="qlink'+(n[0]==="contact"?" wide":"")+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+'<span class="qchev">›</span></button>'}).join("")+
+  '</div><div class="qlogins">'+
+  NAV.filter(function(n){return n[0]==="student"||n[0]==="admin"}).map(function(n){
+   return '<button class="qlogin '+n[0]+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+"</button>"}).join("")+
+  '</div></div>'+
+  (socialHtml("footsocialrow")?'<div class="footsocial"><p class="socialhead">🔗 আমাদের সাথে যুক্ত হতে এখনই ফলো করো:</p>'+socialHtml("footsocialrow")+"</div>":"")+
+  '<div class="footbar"><span>© '+bnNum(new Date().getFullYear())+" "+esc(s.name)+" — সর্বস্বত্ব সংরক্ষিত</span>"+
+  (s.slogan?'<b>'+esc(sloganFull(s))+"</b>":"")+"</div>";
 }
 function go(v){view=v;$("mobileMenu").classList.remove("open");render();window.scrollTo(0,0)}
 function payCards(){var s=DB.settings;return '<div class="paygrid">'+
