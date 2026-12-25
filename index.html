@@ -351,7 +351,7 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
 /* forms */
 form .row{display:grid;gap:0 12px}
 @media(min-width:640px){form .row.c2{grid-template-columns:1fr 1fr}}
-[data-dept-field][hidden]{display:none!important}
+[data-dept-field][hidden],[data-classgroup-field][hidden],label.f[hidden]{display:none!important}
 label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:13px}
 label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:6px;
  padding:12px 13px;border:1.5px solid var(--border);border-radius:12px;
@@ -975,7 +975,7 @@ function seedGroupSubjects(){
 function seed(){return {
  settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"01700000000",nagad:"01700000000",rocket:"01700000000",admissionFee:"500",monthlyFee:"800",adminPassword:"",notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
- classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A"},{id:"c2",name:"সপ্তম শ্রেণি",section:"A"},{id:"c3",name:"অষ্টম শ্রেণি",section:"A"},{id:"c4",name:"নবম শ্রেণি",section:"A"},{id:"c5",name:"দশম শ্রেণি",section:"A"}],
+ classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:[{id:"s1",name:"বাংলা",code:"101",full:100},{id:"s2",name:"ইংরেজি",code:"107",full:100},{id:"s3",name:"গণিত",code:"109",full:100},{id:"s4",name:"বিজ্ঞান",code:"127",full:100},{id:"s5",name:"সমাজ বিজ্ঞান",code:"150",full:100},{id:"s6",name:"ধর্ম ও নৈতিক শিক্ষা",code:"111",full:100}],
  teachers:[{id:"t1",name:"মোঃ রফিকুল ইসলাম",subject:"গণিত",phone:"01700000000"},{id:"t2",name:"ফারহানা আক্তার",subject:"ইংরেজি",phone:"01700000000"},{id:"t3",name:"তানভীর হোসেন",subject:"বিজ্ঞান",phone:"01700000000"}],
   students:[
@@ -1191,6 +1191,12 @@ function migrate(){
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
  ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ /* Shrenir group: nobom theke upore Science/Commerce/Arts ba admin-er
+    jog kora notun group thakte pare; shostho-soptom-oshtome group nei. */
+ DB.classes.forEach(function(c){
+  c.group=String(c.group==null?"":c.group).trim();
+  var lv=classLevel(c.name);
+  if(lv!=null&&lv<9)c.group=""});
  /* Porikkhar bishoy: purono porikkhay subjects na thakle ager sadharon
     bishoy talika thekei boshe — purono result/marks jemon chilo temon-i
     thake. Notun porikkhay class/group onujayi bishoy exam-er vitorei
@@ -1290,6 +1296,49 @@ function bindDeptToggle(form){
   var row=wrap.parentElement;
   if(row&&row.classList.contains("row"))row.style.gridTemplateColumns=show?"":"1fr"}
  cls.addEventListener("change",sync);sync()}
+/* Shrenir group (Admin > Shreni): nobom theke upore bijgan, bebshay
+   shikkha o manobik; admin notun group-er naam jog korle seta bibhag
+   talikateo theke jay, tai porer bar option hishebe ashe. Shostho,
+   soptom o oshtom shrenite group field-i dekhano hoy na. */
+var CLASS_GROUPS=["বিজ্ঞান (Science)","ব্যবসায় শিক্ষা (Commerce)","মানবিক (Arts)"];
+function classGroupOptions(sel){
+ var opts=CLASS_GROUPS.slice();
+ var legacy=["মানবিক (Humanities)","ব্যবসায় শিক্ষা (Business)"];
+ function addOpt(v){v=String(v==null?"":v).trim();
+  if(v&&opts.indexOf(v)===-1&&legacy.indexOf(v)===-1)opts.push(v)}
+ DB.departments.forEach(function(d){addOpt(d.name)});
+ DB.classes.forEach(function(c){addOpt(c.group)});
+ if(sel&&opts.indexOf(sel)===-1)opts.push(sel);
+ return '<option value=""'+(!sel?" selected":"")+'>গ্রুপ নেই</option>'+
+  opts.map(function(g){return '<option value="'+esc(g)+'"'+(g===sel?" selected":"")+">"+esc(g)+"</option>"}).join("")+
+  '<option value="__new__">➕ নতুন গ্রুপ যোগ করুন</option>'}
+function classGroupFieldHtml(sel,classNameValue){
+ var lv=classLevel(classNameValue||"");
+ var show=lv==null||lv>=9;
+ return '<div data-classgroup-field'+(show?"":" hidden")+'>'+
+  '<label class="f">গ্রুপ (নবম শ্রেণি থেকে)<select name="group"'+(show?"":" disabled")+">"+
+  classGroupOptions(sel||"")+"</select></label>"+
+  '<label class="f" data-newgroup-field hidden>নতুন গ্রুপের নাম'+
+  '<input name="newGroup" type="text" placeholder="নতুন গ্রুপের নাম লিখুন" disabled></label></div>'}
+function bindClassGroupToggle(form){
+ if(!form)return;
+ var wrap=form.querySelector("[data-classgroup-field]");
+ if(!wrap)return;
+ var nameInp=form.querySelector('input[name="name"]');
+ var sel=wrap.querySelector('select[name="group"]');
+ var newWrap=wrap.querySelector("[data-newgroup-field]");
+ var newInp=wrap.querySelector('input[name="newGroup"]');
+ function sync(){
+  var lv=nameInp?classLevel(nameInp.value):null;
+  var show=lv==null||lv>=9;
+  wrap.hidden=!show;
+  if(sel)sel.disabled=!show;
+  var isNew=show&&sel&&sel.value==="__new__";
+  if(newWrap)newWrap.hidden=!isNew;
+  if(newInp){newInp.disabled=!isNew;newInp.required=!!isNew}}
+ if(nameInp)nameInp.addEventListener("input",sync);
+ if(sel)sel.addEventListener("change",sync);
+ sync()}
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
 var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["faq","জিজ্ঞাসা"],["textbooks","পাঠ্যপুস্তক"],["shop","শপ"],["payfee","ফি পরিশোধ"],["contact","যোগাযোগ"],["login","Login"]];
 var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",login:"🔐"};
@@ -1983,8 +2032,9 @@ var COLS={
    ["code","Code (বিষয় কোড — খালি রাখা যাবে)","text"]],
   line:function(x){return[(x.group||"Science")+" Group • নবম-দশম শ্রেণি • ক্রমিক "+
    bnNum(x.serial||"—")+" • Code: "+(x.code||"—")]}},
- classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["section","শাখা (Section)","text"]],
-  line:function(x){return["শাখা: "+(x.section||"—")]}},
+ classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"]],
+  line:function(x){var lv=classLevel(x.name);
+   return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—")]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কোন শ্রেণির জন্য","classAll"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
    title:"title",line:function(x){return[(x.date||"")+" • "+(!x.classId||x.classId==="all"?"সবার জন্য":className(x.classId)),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["body","লেখা","textarea"]],
@@ -2196,6 +2246,7 @@ function fieldHtml(f,val,item){
   [6,7,8,9].map(function(lv){return '<option value="'+lv+'"'+(Number(val)===lv?" selected":"")+">"+bookClassLabel(lv)+"</option>"}).join("")+"</select></label>";
  if(type==="class")return '<label class="f">'+label+'<select name="'+name+'">'+classOptions(val)+"</select></label>";
  if(type==="department")return deptFieldHtml(val,item&&item.classId?item.classId:(DB.classes.length?DB.classes[0].id:""));
+ if(type==="classgroup")return classGroupFieldHtml(val,item?item.name:"");
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
  if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
   (type==="studentOpt"?'<option value="">— কেউ নির্দিষ্ট নয় —</option>':"")+
@@ -2368,7 +2419,7 @@ function saveMarksFromForm(form,goNext){
  return true}
 function bindForms(){
  var f;
- bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));
+ bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));
  var ss=$("shopSearch");
  if(ss)ss.oninput=function(){shopQuery=ss.value;var el=$("shopList");if(el)el.innerHTML=shopListHtml()};
  var oq=$("orderQty");
@@ -2460,6 +2511,9 @@ function bindForms(){
    toast(ok?"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।"
            :"সেটিংস এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
+  if(key==="classes"){var clv=classLevel(d.name);
+   if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
+    toast("নতুন গ্রুপের নাম লিখুন।");return}}
   var item;
   if(id){item=DB[key].find(function(x){return x.id===id});Object.assign(item,d)}
   else{d.id=uid(key);DB[key].unshift(d);item=d}
@@ -2468,6 +2522,18 @@ function bindForms(){
    else if(item.department==null)item.department="";
    item.studentId=uniqueStudentId(item.studentId||("AURA"+(item.roll||"")),item.id);
    if(item.password===item.studentId)item.password=""}
+  if(key==="classes"){
+   item.name=String(item.name||"").trim();
+   item.section=String(item.section||"").trim();
+   var lv2=classLevel(item.name);
+   if(lv2!=null&&lv2<9)item.group=""; /* shostho-soptom-oshtome group nei */
+   else if(d.group==="__new__"){
+    item.group=String(d.newGroup||"").trim();
+    /* notun group bibhag talikateo thakbe, tai pore option hishebe ashe */
+    if(item.group&&!DB.departments.some(function(x){return x.name===item.group}))
+     DB.departments.push({id:uid("dept"),name:item.group})}
+   else item.group=String(d.group||"").trim();
+   delete item.newGroup}
   if(key==="payments"&&item.studentId){var pst=DB.students.find(function(x){return x.id===item.studentId});
    if(pst){item.studentName=pst.name;item.roll=pst.roll}}
   if((key==="notes"||key==="attendance"||key==="notices")&&!item.date)item.date=todayStr();
