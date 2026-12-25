@@ -573,6 +573,8 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .marksubhead span{color:var(--dim);font-weight:700;font-size:13px}
 .markparts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .markparts.one{grid-template-columns:1fr}
+.markparts.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.markparts.three{gap:8px}}
 .markparts label.f{margin-bottom:11px}
 .legacynote{display:block;color:var(--dim);font-size:13px;margin:-4px 0 11px}
 .subfull .fullstatic{display:flex;align-items:center;width:100%;margin-top:5px;padding:9px 10px;min-height:48px;
@@ -1018,6 +1020,14 @@ function seedTextbooks(){var out=[];
   out.push({id:"tb"+lv+"-"+(i+1),classLevel:lv,serial:i+1,bnName:nm[0],bnLink1:"",bnLink2:"",
    enName:nm[1],enLink1:"",enLink2:""})})});
  return out.concat(seedTextbooks910())}
+/* Saved data-te classLevel 10 ba "9-10"/"নবম-দশম" thakle sheta
+   nobom-doshom (9) — bhul kore shostho shreni (6) hobe na. */
+function normBookClass(v){var n=Number(v),s=String(v==null?"":v);
+ if([6,7,8,9].indexOf(n)>-1)return n;
+ if(n===10||/9|10|নবম|দশম/.test(s))return 9;
+ if(/7|সপ্তম/.test(s))return 7;
+ if(/8|অষ্টম/.test(s))return 8;
+ return 6}
 /* Nobom-doshom shrenir bishoy kathamo (class 9-10):
    Compulsory = sob group-er jonno badhyotamulok bishoy,
    Science / Commerce (Business Studies) / Arts (Humanities) =
@@ -1255,7 +1265,7 @@ function migrate(){
  if(!Array.isArray(DB.products))DB.products=seed().products; /* purono data-te shop na thakle nomuna ponno boshe */
  if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
-  b.classLevel=[6,7,8,9].indexOf(Number(b.classLevel))>-1?Number(b.classLevel):6;
+  b.classLevel=normBookClass(b.classLevel);
   b.serial=Number(b.serial)||0;
   ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
    if(b[k]==null)b[k]=""})});
@@ -1270,6 +1280,56 @@ function migrate(){
       bnLink1:"",bnLink2:"",enName:b[1],enLink1:"",enLink2:""})})});
   if(!DB.textbooks.some(function(b){return b.classLevel===9}))
    DB.textbooks=DB.textbooks.concat(seedTextbooks910())}
+ if(!DB.nctbBooksV2){DB.nctbBooksV2=1;
+  /* Ekbar porishkar: nobom-doshomer boi (id tb9- ba shudhu 9-10 er
+     naam) bhul kore shostho shrenite dhuke 55ta hoye gechilo —
+     shegulo 9-10-e ferot jabe, proti shrenite ek naam-er duplicate
+     bad jabe, hariye jawa seed boi abar boshe. Shesh fol:
+     6/7/8 = 22ta kore, 9-10 = 33ta. Admin-er nijer jog kora boi
+     (seed talikay nei emon naam) jemon ache temon-i thake. */
+  var seedNames={6:{},7:{},8:{},9:{}},seedOrder={6:{},7:{},8:{},9:{}};
+  [6,7,8].forEach(function(lv){TEXTBOOK_SEED.forEach(function(b,i){
+   var nm=i===0?TEXTBOOK_FIRST[lv][0]:b[0];
+   seedNames[lv][nm]=1;seedOrder[lv][nm]=i+1})});
+  TEXTBOOK_SEED_910.forEach(function(b,i){
+   seedNames[9][b[0]]=1;seedOrder[9][b[0]]=i+1});
+  var only910={};
+  Object.keys(seedNames[9]).forEach(function(nm){
+   if(!seedNames[6][nm]&&!seedNames[7][nm]&&!seedNames[8][nm])only910[nm]=1});
+  DB.textbooks.forEach(function(b){
+   var nm=String(b.bnName||"").trim(),
+    m=/^tb(6|7|8|9)-\d+$/.exec(String(b.id||""));
+   if(m)b.classLevel=Number(m[1]); /* seed boi jar shrenir, shekhanei */
+   else if(b.classLevel!==9&&only910[nm])b.classLevel=9});
+  /* Duplicate bad: ek shrenite ek naam ekbar-i thakbe;
+     download link thaka copy-ta age rakha hoy. */
+  var seenBook={},keptBooks=[];
+  DB.textbooks.slice().sort(function(a,b){
+   var la=[a.bnLink1,a.bnLink2,a.enLink1,a.enLink2].filter(Boolean).length,
+    lb=[b.bnLink1,b.bnLink2,b.enLink1,b.enLink2].filter(Boolean).length;
+   return lb-la}).forEach(function(b){
+   var key=b.classLevel+"|"+String(b.bnName||b.enName||"").trim().toLowerCase();
+   if(seenBook[key]){ /* bad jawa copy-r link thakle rakha copy-te boshe */
+    var keep=seenBook[key];
+    ["bnLink1","bnLink2","enLink1","enLink2"].forEach(function(k){
+     if(!keep[k]&&b[k])keep[k]=b[k]});
+    return}
+   seenBook[key]=b;keptBooks.push(b)});
+  DB.textbooks=keptBooks;
+  /* Hariye jawa seed boi abar boshe (duplicate sorate giye faka hole) */
+  seedTextbooks().forEach(function(sb){
+   if(!DB.textbooks.some(function(b){
+     return b.classLevel===sb.classLevel&&
+      String(b.bnName||"").trim()===sb.bnName}))
+    DB.textbooks.push(sb)});
+  /* Kromik abar 1 theke: seed boi seed krome, admin-er boi sheshe */
+  [6,7,8,9].forEach(function(lv){
+   DB.textbooks.filter(function(b){return b.classLevel===lv})
+   .sort(function(a,b){
+    var oa=seedOrder[lv][String(a.bnName||"").trim()]||1000+(Number(a.serial)||0),
+     ob=seedOrder[lv][String(b.bnName||"").trim()]||1000+(Number(b.serial)||0);
+    return oa-ob})
+   .forEach(function(b,i){b.serial=i+1})})}
  if(!Array.isArray(DB.groupSubjects))DB.groupSubjects=seedGroupSubjects();
  if(!DB.subjects910V1){DB.subjects910V1=1;
   /* Ekbar: ager nomuna talika (Physics, Chemistry...) thakle notun
@@ -1814,8 +1874,9 @@ function examSubjects(exam){
    bibhajon (subjectPattern) — ICT (154) MCQ 25 + byaboharik 25 = 50,
    Sharirik Shikkha (147) o Career Shikkha (156) mot 50, baki bishoy
    mot 100. Podartho/Rasayan/Jibobiggan/Uccotoro Gonit (136/137/138/126),
-   Krishi (134), Garhostho (151) o Charu o Karukola: totteyo 75 +
-   byaboharik 25. Ingreji 1st (107) Reading 70 + Writing 30, Ingreji
+   Krishi (134), Garhostho (151) o Charu o Karukola: totteyo 75
+   (srijonshil CQ 50 + MCQ 25) + byaboharik 25 — 3 ongsho, prottektite
+   alada 33% pass. Ingreji 1st (107) Reading 70 + Writing 30, Ingreji
    2nd (108) Grammar 60 + Writing 40 — shudhu mot 100, alada ongsho
    nei. Songit o Arabi/Sanskrit/Pali NCTB nirdeshona onujayi shudhu
    mot 100. Baki bishoye MCQ 30 + CQ 70 (bibhajon pattern-e lekha).
@@ -1844,13 +1905,14 @@ function subjectPattern(sub,lv){
   {key:"cq",label:"CQ",short:"CQ",full:70}]}}
  function totalOnly(full,text){return{full:full,text:text,parts:[]}}
  function theoryPrac(text){return{full:100,text:text,parts:[
-  {key:"theory",label:"তত্ত্বীয় (Theory)",short:"তত্ত্বীয়",full:75},
+  {key:"cq",label:"সৃজনশীল (CQ)",short:"সৃজনশীল",full:50},
+  {key:"mcq",label:"MCQ",short:"MCQ",full:25},
   {key:"practical",label:"ব্যবহারিক (Practical)",short:"ব্যবহারিক",full:25}]}}
  function ictPat(){return{full:50,text:"MCQ ২৫ + ব্যবহারিক ২৫ = ৫০",parts:[
   {key:"mcq",label:"MCQ",short:"MCQ",full:25},
   {key:"practical",label:"ব্যবহারিক (Practical)",short:"ব্যবহারিক",full:25}]}}
  var std="সৃজনশীল ৫০ + সংক্ষিপ্ত ২০ + MCQ ৩০ = ১০০";
- var sci="তত্ত্বীয় ৭৫ (সৃজনশীল ৪০ + সংক্ষিপ্ত ১০ + MCQ ২৫) + ব্যবহারিক ২৫ = ১০০";
+ var sci="তত্ত্বীয় ৭৫ (সৃজনশীল (CQ) ৫০ + MCQ ২৫) + ব্যবহারিক ২৫ = ১০০";
  var fifty="মোট ৫০ (স্কুলে ধারাবাহিক মূল্যায়ন)";
  if(lv!=null&&lv<9)return isEnglishSubject(sub)
   ?totalOnly(100,"শুধু মোট ১০০"):mcqCq("MCQ ৩০ + CQ ৭০ = ১০০");
@@ -1872,7 +1934,7 @@ function subjectPattern(sub,lv){
  if(["152","150","143","127","153","110","141","140"].indexOf(code)>-1)
   return mcqCq(std);
  if(code==="134"||code==="151")
-  return theoryPrac("তত্ত্বীয় ৭৫ + ব্যবহারিক ২৫ = ১০০");
+  return theoryPrac(sci);
  if(code==="149")return totalOnly(100,
   "তত্ত্বীয় ও ব্যবহারিক NCTB নির্দেশনা অনুযায়ী = শুধু মোট ১০০");
  /* code na thakle naam diye chena hoy */
@@ -1891,9 +1953,9 @@ function subjectPattern(sub,lv){
  if(has("পদার্থ","physics","রসায়ন","chemistry","জীববিজ্ঞান","biology",
   "উচ্চতর গণিত","higher math"))return theoryPrac(sci);
  if(has("কৃষি","agriculture","গার্হস্থ্য","home science"))
-  return theoryPrac("তত্ত্বীয় ৭৫ + ব্যবহারিক ২৫ = ১০০");
+  return theoryPrac(sci);
  if(has("চারু","arts and crafts"))
-  return theoryPrac("তত্ত্বীয় ৭৫ (অঙ্কন ও লিখিত) + ব্যবহারিক ২৫ = ১০০");
+  return theoryPrac(sci);
  if(has("সংগীত","সঙ্গীত","music"))return totalOnly(100,
   "তত্ত্বীয় ও ব্যবহারিক NCTB নির্দেশনা অনুযায়ী = শুধু মোট ১০০");
  if(has("আরবি","arabic","সংস্কৃত","sanskrit","পালি","pali"))
@@ -2006,17 +2068,23 @@ function resultHtml(r){
   return pass==null?"":pass
    ?'<span class="tag ok parttag">পাস</span>'
    :'<span class="tag bad parttag">ফেল</span>'}
+ /* Theory 75 bishoye 3 ongsho (CQ 50 + MCQ 25 + byaboharik 25) —
+    table-e ongsho column toto-tai hobe, kom ongsho-r row-te faka cell */
+ var maxParts=2;
+ calc.rows.forEach(function(row){
+  if(row.pattern.parts.length>maxParts)maxParts=row.pattern.parts.length});
  var rows=calc.rows.map(function(row){
   var partCells;
   if(row.totalOnly)
-   partCells='<td colspan="2"><span class="tag">শুধু মোট নম্বর</span></td>';
+   partCells='<td colspan="'+maxParts+'"><span class="tag">শুধু মোট নম্বর</span></td>';
   else if(row.legacy!=null)
-   partCells='<td colspan="2"><span class="tag">আগের মোট নম্বর</span></td>';
-  else partCells=row.pattern.parts.map(function(pt,i){
+   partCells='<td colspan="'+maxParts+'"><span class="tag">আগের মোট নম্বর</span></td>';
+  else{partCells=row.pattern.parts.map(function(pt,i){
    var v=row.parts[pt.key];
    return "<td>"+(v==null?"—":
     '<small style="color:var(--dim);font-weight:700">'+esc(pt.short)+
     " </small><b>"+v+"</b>"+passTag(row.partPasses[i]))+"</td>"}).join("");
+   for(var pi=row.pattern.parts.length;pi<maxParts;pi++)partCells+="<td>—</td>"}
   return "<tr><td>"+esc(row.sub.name)+
    (row.sub.code?' <span class="tag">'+esc(row.sub.code)+"</span>":"")+
    (row.optional?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
@@ -2034,7 +2102,9 @@ function resultHtml(r){
  '<p>রোল: <b>'+esc(stu.roll)+'</b> • '+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+
  '<br>'+esc(exam.name)+(exam.group?" • "+esc(examGroupLabel(exam.group)):"")+'</p>'+
  '<div class="tblwrap" style="margin:14px 0;padding:6px 8px"><table class="resulttbl"><tr><th>বিষয়</th>'+
- '<th>অংশ ১</th><th>অংশ ২</th><th>মোট</th><th>গ্রেড</th><th>ফলাফল</th></tr>'+
+ (function(){var h="";for(var hi=0;hi<maxParts;hi++)
+   h+="<th>অংশ "+bnNum(hi+1)+"</th>";return h})()+
+ '<th>মোট</th><th>গ্রেড</th><th>ফলাফল</th></tr>'+
  rows+"</table></div>"+
  '<div class="stats resultstats">'+
  '<div class="stat"><b>'+calc.total+" / "+calc.fullTotal+'</b><span>মোট নম্বর</span></div>'+
@@ -2683,20 +2753,6 @@ function openMarksForm(examId,studentId){
  openModal("<h3>নম্বর দিন — "+esc(exam.name)+
   ' <span class="tag '+(exam.published?"ok":"warn")+'">'+
   (exam.published?"প্রকাশিত":"খসড়া • অপ্রকাশিত")+'</span></h3>'+
-  '<p class="examhint">'+esc(className(exam.classId))+
-  (exam.group?" • "+esc(examGroupLabel(exam.group)):"")+" • "+bnNum(subs.length)+
-  "টি বিষয়"+(exam.published
-   ?" — সেভ করলেই প্রকাশিত রেজাল্ট আপডেট হবে।"
-   :" — খসড়া সেভ করে প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা রেজাল্ট দেখতে পাবে না।")+"</p>"+
-  '<p class="examhint">'+(lv==null||lv>=9
-   ?"প্রতিটি বিষয়ের নম্বর বিভাজন বিষয়ের নামের নিচে দেওয়া আছে — সেই অনুযায়ী অংশে অংশে নম্বর বসান। "+
-    "<b>ICT, শারীরিক শিক্ষা ও ক্যারিয়ার শিক্ষা মোট ৫০</b>, বাকি বিষয় মোট ১০০। "+
-    "পাস নম্বর ৩৩% — অংশ থাকলে প্রতিটি অংশে আলাদা আলাদা পাস করতে হবে। "
-   :"<b>ইংরেজিতে শুধু মোট ১০০</b> নম্বর বসান — MCQ/CQ আলাদা অপশন নেই, পাস নম্বর ৩৩। "+
-    "বাকি প্রতিটি বিষয়ে <b>MCQ ৩০</b> ও <b>CQ ৭০</b> আলাদা আলাদা বসান — "+
-    "পাস নম্বর ৩৩%: MCQ-তে কমপক্ষে ৯.৯ (পূর্ণ নম্বরে ১০) ও CQ-তে কমপক্ষে ২৩.১ (পূর্ণ নম্বরে ২৪) পেতে হবে। ")+
-  "বাধ্যতামূলক/গ্রুপ বিষয়ের একটিতে বা একটি অংশে ফেল করলেই মোট ফলাফল FAIL (GPA 0)। "+
-  "ঐচ্ছিক (৪র্থ) বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না — গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ GPA-তে বোনাস যোগ হবে।</p>"+
   '<form id="marksForm" data-exam="'+examId+'">'+
   '<label class="f">শিক্ষার্থী<select name="studentId" id="marksStudent">'+studs.map(function(s){
     var done=DB.results.some(function(r){
@@ -2724,7 +2780,7 @@ function openMarksForm(examId,studentId){
      (p.totalOnly
       ?'<div class="markparts one">'+
        partInput("total","মোট নম্বর",pat.full,p.total,true)+"</div>"
-      :'<div class="markparts">'+pat.parts.map(function(pt,i){
+      :'<div class="markparts'+(pat.parts.length===3?" three":"")+'">'+pat.parts.map(function(pt,i){
          return partInput(pt.key,pt.label,pt.full,p.parts[pt.key],i===0)
         }).join("")+"</div>"+
        (p.legacy!=null?'<small class="legacynote">আগের মোট নম্বর: <b>'+p.legacy+
@@ -2932,7 +2988,7 @@ function bindForms(){
    if(pst){item.studentName=pst.name;item.roll=pst.roll}}
   if((key==="notes"||key==="attendance"||key==="notices")&&!item.date)item.date=todayStr();
   if(key==="textbooks"){
-   item.classLevel=[6,7,8,9].indexOf(Number(item.classLevel))>-1?Number(item.classLevel):6;
+   item.classLevel=normBookClass(item.classLevel);
    item.serial=Number(item.serial)||booksFor(item.classLevel).length+1;
    ["bnName","enName"].forEach(function(k){
     item[k]=String(item[k]==null?"":item[k]).trim()});
