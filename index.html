@@ -215,7 +215,7 @@ nav.main .navpill.studentbtn.on,nav.main .navpill.adminbtn.on{
  text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
 .offlinebar.show{display:block}
 @media(prefers-color-scheme:dark){.offlinebar{background:#3a1714;border-color:#6e2b25;color:#f5b3ad}}
-@media(min-width:1120px){nav.main{display:flex}.burger{display:none}.mobilemenu{display:none!important}}
+@media(min-width:1260px){nav.main{display:flex}.burger{display:none}.mobilemenu{display:none!important}}
 @media(max-width:640px){.installbtn{width:46px;height:46px;padding:0;justify-content:center;font-size:19px;border-radius:14px}.installbtn .installtxt{display:none}
  .brand b{font-size:17px}.brand small{font-size:11.5px}
  .logo{width:43px;height:43px;border-radius:12px}.headrow{gap:7px}}
@@ -521,7 +521,7 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 .orderprod small{color:var(--dim);display:block}
 @media(max-width:560px){.shopmedia{height:150px}.shopbanner{padding:22px 18px}}
 
-/* textbooks (class 6-8 only) */
+/* textbooks (class 6, 7, 8 + 9-10, NCTB download links) */
 .btn.bookbtn{background:linear-gradient(135deg,#1d4e79,#0e7c7b);color:#fff;
  box-shadow:0 10px 22px rgba(14,124,123,.32)}
 @media(hover:hover){.btn.bookbtn:hover{filter:brightness(1.08)}}
@@ -538,6 +538,28 @@ nav.main .navpill.bookbtn.on{outline:2px solid var(--gold);outline-offset:2px;
 .qlink.textbooks{background:linear-gradient(120deg,rgba(29,78,121,.55),rgba(14,124,123,.42));
  border-color:rgba(120,220,210,.55);color:#fff}
 .qlink.textbooks .qic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+
+/* fee payment (numbers shown only on the payfee page) */
+.btn.paybtn{background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff;
+ box-shadow:0 10px 22px rgba(109,40,217,.32)}
+@media(hover:hover){.btn.paybtn:hover{filter:brightness(1.08)}}
+nav.main .navpill.paybtn{background:linear-gradient(120deg,#6d28d9,#7c3aed);color:#fff;
+ padding:8px 12px;box-shadow:0 8px 18px rgba(109,40,217,.30)}
+nav.main .navpill.paybtn.on{outline:2px solid var(--gold);outline-offset:2px;
+ box-shadow:inset 0 -3px 0 rgba(255,255,255,.55)}
+@media(hover:hover){nav.main .navpill.paybtn:hover{filter:brightness(1.08);color:#fff}}
+@media(max-width:1439px){nav.main .navpill.paybtn .nic{display:inline}}
+.menugrid .navpill.paybtn{background:linear-gradient(120deg,#6d28d9,#7c3aed);color:#fff;
+ border-color:transparent;box-shadow:0 10px 22px rgba(109,40,217,.30)}
+.menugrid .navpill.paybtn .nic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.qlink.payfee{background:linear-gradient(120deg,rgba(109,40,217,.55),rgba(124,58,237,.42));
+ border-color:rgba(196,181,253,.55);color:#fff}
+.qlink.payfee .qic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.paybanner{border-radius:22px;color:#fff;padding:26px 24px;margin-bottom:18px;
+ background:linear-gradient(115deg,#4c1d95,#6d28d9 52%,#7c3aed);box-shadow:var(--shadow)}
+.paybanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
+.paybanner p{margin:0;color:#e9e2fb;font-size:16.5px;max-width:680px}
+.paysteps{margin:0;padding-left:22px;line-height:1.9}
 .bookbanner{border-radius:22px;color:#fff;padding:26px 24px;margin-bottom:18px;
  background:linear-gradient(115deg,var(--navydeep),#1d4e79 52%,#0e7c7b);box-shadow:var(--shadow)}
 .bookbanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
@@ -546,6 +568,13 @@ nav.main .navpill.bookbtn.on{outline:2px solid var(--gold);outline-offset:2px;
 .tabs.booktabs button{flex:1 1 0;min-height:54px;font-size:17px;border-radius:15px;padding:10px 8px}
 .tabs.booktabs button.on{background:linear-gradient(120deg,#1d4e79,#0e7c7b);border-color:transparent;
  box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(14,124,123,.28)}
+.nctbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.btn.nctbbtn{flex:1 1 300px;min-height:58px;font-size:18px;border-radius:15px;
+ background:linear-gradient(120deg,#b45309,#f59e0b);color:#fff;
+ box-shadow:0 10px 24px rgba(245,158,11,.38)}
+@media(hover:hover){.btn.nctbbtn:hover{filter:brightness(1.07)}}
+@media(max-width:560px){.tabs.booktabs button{font-size:15px;padding:10px 4px}
+ .btn.nctbbtn{font-size:16.5px}}
 .booktablewrap{background:var(--surface);border:1px solid var(--border);border-radius:18px;
  box-shadow:var(--shadow-sm);overflow:hidden}
 table.booktable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:14px 12px}
@@ -558,7 +587,7 @@ table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:1
 .bookdls .btn{min-height:42px;padding:7px 13px;font-size:14px;border-radius:11px;white-space:nowrap}
 .bookdls .booksoon{background:var(--alt);color:var(--dim);border:1.5px dashed var(--border);
  box-shadow:none;cursor:not-allowed}
-.bookhome{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.bookhome{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
 .bookhome button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 10px;
  border-radius:18px;border:1.5px solid var(--border);background:var(--surface);box-shadow:var(--shadow-sm);
  font-weight:800;font-size:19px;color:var(--text)}
@@ -582,8 +611,8 @@ table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:1
  table.booktable td.bookdlcell::before{margin-top:5px}
  .bookdls .btn{flex:1 1 calc(50% - 4px)}
 }
-@media(max-width:420px){.bookhome{grid-template-columns:1fr}
- .bookhome button{flex-direction:row;justify-content:center;padding:15px 10px}}
+@media(max-width:640px){.bookhome{grid-template-columns:repeat(2,1fr)}
+ .bookhome button{padding:16px 8px;font-size:17.5px}}
 
 /* group subjects (class 9-10 Science / Commerce / Arts) */
 .tabs.subjtabs{margin:0 0 16px}
@@ -655,9 +684,18 @@ table.subjtable th.codecell{text-align:center}
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-/* Pathyopustok shudhu shostho, soptom o oshtom shrenir (class 6, 7, 8) jonno.
-   Prottek shrenite eki 18-ti boi; download link khali thake — Admin Panel theke
-   link bosalei "শীঘ্রই আসছে" bodle download button chalu hobe. */
+/* Pathyopustok: shostho, soptom, oshtom o nobom-doshom shreni.
+   Prothom boi shreni onujayi alada (6: Charupath, 7: Saptabarna,
+   8: Sahitya-Kanika). Download link khali thakle NCTB-r official
+   page-e jabe; Admin Panel-e nijossho link bosale shetai age thakbe. */
+var NCTB_BOOK_URLS={
+ 6:"https://nctb.gov.bd/pages/static-pages/695b987ac4774958d7b7040b",
+ 7:"https://nctb.gov.bd/pages/static-pages/695b9aeec4774958d7b70908",
+ 8:"https://nctb.gov.bd/pages/static-pages/695b9858c4774958d7b703d8",
+ 9:"https://nctb.gov.bd/pages/static-pages/695b99afc4774958d7b70612"};
+var NCTB_INDEX_URL="https://nctb.gov.bd/pages/static-pages/695b98afc4774958d7b7044c";
+var TEXTBOOK_FIRST={6:["চারুপাঠ","চারুপাঠ"],7:["সপ্তবর্ণা","সপ্তবর্ণা"],
+ 8:["সাহিত্য-কণিকা","সাহিত্য-কণিকা"]};
 var TEXTBOOK_SEED=[
  ["সাহিত্য-কণিকা","সাহিত্য-কণিকা"],
  ["আনন্দপাঠ","আনন্দপাঠ"],
@@ -676,12 +714,54 @@ var TEXTBOOK_SEED=[
  ["ইসলাম শিক্ষা","Islamic Studies"],
  ["হিন্দুধর্ম শিক্ষা","Hindu Religion Studies"],
  ["খ্রীষ্টধর্ম শিক্ষা","Christian Religion Studies"],
- ["বৌদ্ধধর্ম শিক্ষা","Buddhist Religion Studies"]];
+ ["বৌদ্ধধর্ম শিক্ষা","Buddhist Religion Studies"],
+ ["আরবি পাঠ","Arabic"],
+ ["সংস্কৃত","Sanskrit"],
+ ["পালি","Pali"],
+ ["সংগীত","Music"]];
+var TEXTBOOK_SEED_910=[
+ ["বাংলা সাহিত্য","বাংলা সাহিত্য"],
+ ["বাংলা সহপাঠ","বাংলা সহপাঠ"],
+ ["বাংলা ব্যাকরণ ও নির্মিতি","বাংলা ব্যাকরণ ও নির্মিতি"],
+ ["English For Today","English For Today"],
+ ["English Grammar and Composition","English Grammar and Composition"],
+ ["গণিত","Mathematics"],
+ ["তথ্য ও যোগাযোগ প্রযুক্তি","Information and Communication Technology"],
+ ["বিজ্ঞান","Science"],
+ ["বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা","History of Bangladesh and World Civilization"],
+ ["ভূগোল ও পরিবেশ","Geography and Environment"],
+ ["অর্থনীতি","Economics"],
+ ["পৌরনীতি ও নাগরিকতা","Civics and Citizenship"],
+ ["বাংলাদেশ ও বিশ্বপরিচয়","Bangladesh and Global Studies"],
+ ["পদার্থবিজ্ঞান","Physics"],
+ ["রসায়ন","Chemistry"],
+ ["জীববিজ্ঞান","Biology"],
+ ["উচ্চতর গণিত","Higher Mathematics"],
+ ["কৃষিশিক্ষা","Agriculture Studies"],
+ ["গার্হস্থ্যবিজ্ঞান","Home Science"],
+ ["ফিন্যান্স ও ব্যাংকিং","Finance and Banking"],
+ ["ব্যবসায় উদ্যোগ","Business Entrepreneurship"],
+ ["হিসাববিজ্ঞান","Accounting"],
+ ["শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা","Physical Education, Health Science and Sports"],
+ ["ক্যারিয়ার শিক্ষা","Career Education"],
+ ["চারু ও কারুকলা","Arts and Crafts"],
+ ["ইসলাম শিক্ষা","Islamic Studies"],
+ ["হিন্দুধর্ম শিক্ষা","Hindu Religion Studies"],
+ ["খ্রীষ্টধর্ম শিক্ষা","Christian Religion Studies"],
+ ["বৌদ্ধধর্ম শিক্ষা","Buddhist Religion Studies"],
+ ["আরবি","Arabic"],
+ ["সংস্কৃত","Sanskrit"],
+ ["পালি","Pali"],
+ ["সংগীত","Music"]];
+function seedTextbooks910(){return TEXTBOOK_SEED_910.map(function(b,i){
+ return {id:"tb9-"+(i+1),classLevel:9,serial:i+1,bnName:b[0],bnLink1:"",bnLink2:"",
+  enName:b[1],enLink1:"",enLink2:""}})}
 function seedTextbooks(){var out=[];
  [6,7,8].forEach(function(lv){TEXTBOOK_SEED.forEach(function(b,i){
-  out.push({id:"tb"+lv+"-"+(i+1),classLevel:lv,serial:i+1,bnName:b[0],bnLink1:"",bnLink2:"",
-   enName:b[1],enLink1:"",enLink2:""})})});
- return out}
+  var nm=i===0?TEXTBOOK_FIRST[lv]:b;
+  out.push({id:"tb"+lv+"-"+(i+1),classLevel:lv,serial:i+1,bnName:nm[0],bnLink1:"",bnLink2:"",
+   enName:nm[1],enLink1:"",enLink2:""})})});
+ return out.concat(seedTextbooks910())}
 /* Nobom-doshom shrenir group-bhittik bishoy o bishoy code.
    Science Group-e Home Science-er code khali rakha hoyeche —
    Admin Panel-er "গ্রুপের বিষয়" tab theke code bosano, bishoy
@@ -730,7 +810,7 @@ function seed(){return {
   {id:"b2",title:"অভিভাবকদের জন্য: সন্তানের পড়াশোনায় পাশে থাকুন",date:"2026-12-05",body:"সন্তানের প্রতিদিনের পড়ার খোঁজ নিন, শিক্ষকদের সঙ্গে যোগাযোগ রাখুন এবং ছোট সাফল্যেও উৎসাহ দিন।"}],
  faqs:[
   {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Tracking ID পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
-  {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"বিকাশ / নগদ / রকেট নম্বরে ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
+  {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
   {id:"f4",q:"Student Login কীভাবে করব?",a:"Student Login বাটনে চাপ দিয়ে আপনার Student ID দিন। প্রথম পাসওয়ার্ডও আপনার Student ID-ই। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
   {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"Result পেজে পরীক্ষা বেছে নিয়ে রোল নম্বর দিন। শুধু প্রকাশিত (published) পরীক্ষার ফলাফলই দেখা যাবে।"}],
   products:[
@@ -899,12 +979,23 @@ function migrate(){
   .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email);
  if(DB.settings.adminPassword==="admin123")DB.settings.adminPassword=""; /* jana default password bondho — prothombar nije set korte hobe */
  if(!Array.isArray(DB.products))DB.products=seed().products; /* purono data-te shop na thakle nomuna ponno boshe */
- if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-8 er 18-ti boi boshe */
+ if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
-  b.classLevel=[6,7,8].indexOf(Number(b.classLevel))>-1?Number(b.classLevel):6;
+  b.classLevel=[6,7,8,9].indexOf(Number(b.classLevel))>-1?Number(b.classLevel):6;
   b.serial=Number(b.serial)||0;
   ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
    if(b[k]==null)b[k]=""})});
+ if(!DB.nctbBooksV1){DB.nctbBooksV1=1; /* ekbar: prothom boi thik, 19-22 no. boi o 9-10 er talika jog */
+  [6,7,8].forEach(function(lv){
+   var first=DB.textbooks.find(function(b){return b.classLevel===lv&&Number(b.serial)===1});
+   if(first&&first.bnName==="সাহিত্য-কণিকা"&&lv!==8){
+    first.bnName=TEXTBOOK_FIRST[lv][0];first.enName=TEXTBOOK_FIRST[lv][1]}
+   TEXTBOOK_SEED.slice(18).forEach(function(b,i){
+    if(!DB.textbooks.some(function(x){return x.classLevel===lv&&x.bnName===b[0]}))
+     DB.textbooks.push({id:"tb"+lv+"-"+(19+i),classLevel:lv,serial:19+i,bnName:b[0],
+      bnLink1:"",bnLink2:"",enName:b[1],enLink1:"",enLink2:""})})});
+  if(!DB.textbooks.some(function(b){return b.classLevel===9}))
+   DB.textbooks=DB.textbooks.concat(seedTextbooks910())}
  if(!Array.isArray(DB.groupSubjects))DB.groupSubjects=seedGroupSubjects(); /* purono data-te group-er bishoy na thakle Science, Commerce o Arts-er talika boshe */
  DB.groupSubjects.forEach(function(s){
   if(["Science","Commerce","Arts"].indexOf(s.group)===-1)s.group="Science";
@@ -928,7 +1019,7 @@ function migrate(){
 }
 migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
 var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,appFilter="all";
-var bookClass=6,adminBookClass=6; /* pathyopustok shudhu class 6, 7, 8 */
+var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane nobom-doshom) */
 var subjectGroup="Science"; /* nobom-doshom group-er bishoy: Science / Commerce / Arts tab */
 var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="";
 var currentStudentId=null;
@@ -986,8 +1077,8 @@ function bindDeptToggle(form){
   if(row&&row.classList.contains("row"))row.style.gridTemplateColumns=show?"":"1fr"}
  cls.addEventListener("change",sync);sync()}
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
-var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["faq","জিজ্ঞাসা"],["textbooks","পাঠ্যপুস্তক"],["shop","শপ"],["contact","যোগাযোগ"],["student","Student Login"],["admin","Admin Login"]];
-var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",faq:"💬",textbooks:"📚",shop:"🛍️",contact:"📞",student:"🎓",admin:"🔐"};
+var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["faq","জিজ্ঞাসা"],["textbooks","পাঠ্যপুস্তক"],["shop","শপ"],["payfee","ফি পরিশোধ"],["contact","যোগাযোগ"],["student","Student Login"],["admin","Admin Login"]];
+var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",student:"🎓",admin:"🔐"};
 
 function taglineFull(s){s=s||DB.settings;var x=String(s.tagline||"").trim();
  if(!x)return s.name;return x.indexOf(s.name)>-1?x:s.name+" - "+x}
@@ -1033,7 +1124,7 @@ function renderChrome(){
  document.title=taglineFull(s);
  var md=document.querySelector('meta[name="description"]');
  if(md)md.setAttribute("content",taglineFull(s)+" "+(s.about||""));
- var navHtml=NAV.map(function(n){var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="student"?" studentbtn":n[0]==="admin"?" adminbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":"");
+ var navHtml=NAV.map(function(n){var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="student"?" studentbtn":n[0]==="admin"?" adminbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
   return '<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
   '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+n[1]+"</span></button>"}).join("");
  $("mainNav").innerHTML=navHtml;
@@ -1050,7 +1141,7 @@ function renderChrome(){
   '<p style="font-size:13px;opacity:.85;margin:10px 0 0">মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
   '<div class="footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
   NAV.filter(function(n){return n[0]!=="student"&&n[0]!=="admin"}).map(function(n){
-   return '<button class="qlink'+(n[0]==="shop"?" shop":n[0]==="textbooks"?" textbooks":"")+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+'<span class="qchev">›</span></button>'}).join("")+
+   return '<button class="qlink'+(n[0]==="shop"?" shop":n[0]==="textbooks"?" textbooks":n[0]==="payfee"?" payfee":"")+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+'<span class="qchev">›</span></button>'}).join("")+
   '</div><div class="qlogins">'+
   NAV.filter(function(n){return n[0]==="student"||n[0]==="admin"}).map(function(n){
    return '<button class="qlogin '+n[0]+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+"</button>"}).join("")+
@@ -1062,8 +1153,11 @@ function renderChrome(){
 function go(v){view=v;$("mobileMenu").classList.remove("open");
  var bg=$("burger");if(bg){bg.textContent="☰";bg.setAttribute("aria-expanded","false")}
  render();window.scrollTo(0,0)}
-function payCards(){var s=DB.settings;return '<div class="paygrid">'+
- [["বিকাশ (bKash)",s.bkash],["নগদ (Nagad)",s.nagad],["রকেট (Rocket)",s.rocket]].map(function(p){
+function payCards(){var s=DB.settings;
+ var list=[["বিকাশ (bKash)",s.bkash],["নগদ (Nagad)",s.nagad],["রকেট (Rocket)",s.rocket]]
+  .filter(function(p){return String(p[1]||"").trim()});
+ if(!list.length)return '<div class="empty">ফি পাঠানোর নম্বর এখনো দেওয়া হয়নি। অনুগ্রহ করে স্কুল অফিসে যোগাযোগ করুন: '+esc(s.phone)+'</div>';
+ return '<div class="paygrid">'+list.map(function(p){
   return '<div class="card pay"><p>'+p[0]+'</p><b>'+esc(p[1])+'</b><br><button class="btn ghost small" data-copy="'+esc(p[1])+'">নম্বর কপি করুন</button></div>'}).join("")+"</div>"}
 function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(function(n){
  return '<article class="card"><span class="date">'+esc(n.date)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p></article>'}).join("")+"</div>"
@@ -1085,7 +1179,7 @@ function vHome(){var s=DB.settings;
   [["📝","ভর্তি আবেদন","ফর্ম পূরণ করলেই Tracking ID পাবেন।","admission","আবেদন করুন"],
    ["🏆","রেজাল্ট","প্রকাশিত পরীক্ষার ফলাফল রোল দিয়ে দেখুন।","result","রেজাল্ট দেখুন"],
    ["📢","নোটিশ বোর্ড","স্কুলের সব গুরুত্বপূর্ণ ঘোষণা।","notices","নোটিশ দেখুন"],
-   ["💳","ফি পরিশোধ","বিকাশ / নগদ / রকেট নম্বর এখানে।","contact","নম্বর দেখুন"],
+   ["💳","ফি পরিশোধ","বিকাশ / নগদ / রকেট নম্বর এখানে।","payfee","নম্বর দেখুন"],
    ["❓","সাধারণ জিজ্ঞাসা","ভর্তি ও ফি নিয়ে সাধারণ প্রশ্নের উত্তর।","faq","উত্তর দেখুন"],
    ["🎓","Student Login","নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখুন।","student","লগইন করুন"]].map(function(q){
    return '<div class="card quick"><span class="ic">'+q[0]+'</span><h3>'+q[1]+'</h3><p>'+q[2]+'</p><button class="btn ghost small" data-go="'+q[3]+'">'+q[4]+"</button></div>"}).join("")+
@@ -1120,7 +1214,8 @@ function vAdmission(){var s=DB.settings;
  '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div>'+
- '<h3 style="margin:0 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+'</div></div></section></div>'}
+ '<div class="card"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি উপরের ফর্মে দিন (পরে দিলেও চলবে)।</p>'+
+ '<button class="btn paybtn" data-go="payfee" style="width:100%">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div></section></div>'}
 function statusTag(st){var m={pending:["অপেক্ষমাণ","warn"],admitted:["ভর্তি নিশ্চিত","ok"],rejected:["বাতিল","bad"],paid:["পরিশোধিত","ok"],unpaid:["অপরিশোধিত","warn"],"স্টকে আছে":["স্টকে আছে","ok"],"স্টক শেষ":["স্টক শেষ","bad"],"শীঘ্রই আসছে":["শীঘ্রই আসছে","warn"]};
  var x=m[st]||[st,""];return '<span class="tag '+x[1]+'">'+x[0]+"</span>"}
 
@@ -1147,8 +1242,9 @@ function shopListHtml(){
    (!q||JSON.stringify(p).toLowerCase().indexOf(q)>-1)});
  return list.length?'<div class="shopgrid">'+list.map(productCard).join("")+"</div>"
   :'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
-/* ===== পাঠ্যপুস্তক (শুধু ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণি — class 6, 7, 8) ===== */
-function bookClassLabel(lv){return lv===6?"ষষ্ঠ শ্রেণি":lv===7?"সপ্তম শ্রেণি":"অষ্টম শ্রেণি"}
+/* ===== পাঠ্যপুস্তক (ষষ্ঠ, সপ্তম, অষ্টম ও নবম-দশম শ্রেণি) ===== */
+function bookClassLabel(lv){return lv===6?"ষষ্ঠ শ্রেণি":lv===7?"সপ্তম শ্রেণি":
+ lv===8?"অষ্টম শ্রেণি":"নবম-দশম শ্রেণি"}
 function booksFor(lv){return (DB.textbooks||[]).filter(function(b){return Number(b.classLevel)===lv})
  .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
   String(a.bnName||"").localeCompare(String(b.bnName||""))})}
@@ -1156,46 +1252,51 @@ function safeBookUrl(u){u=String(u||"").trim();if(!u)return "";
  if(/^https?:\/\//i.test(u))return u;
  if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return "https://"+u;
  return ""}
-function bookDlBtn(url,label,bookName){
- var u=safeBookUrl(url);
+function bookDlBtn(url,label,bookName,fallbackUrl){
+ var u=safeBookUrl(url)||fallbackUrl||"";
  if(!u)return '<button type="button" class="btn booksoon" disabled aria-disabled="true" title="ডাউনলোড লিংক শীঘ্রই যোগ করা হবে">শীঘ্রই আসছে</button>';
  return '<a class="btn bookbtn" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="'+
   esc(bookName+" — "+label)+'">⬇️ '+label+"</a>"}
 function bookClassTabs(attr,cur){
  return '<div class="tabs booktabs" role="tablist" aria-label="শ্রেণি বেছে নিন">'+
- [6,7,8].map(function(lv){
+ [6,7,8,9].map(function(lv){
   return '<button type="button" role="tab" aria-selected="'+(cur===lv)+'" data-'+attr+'="'+lv+
-   '" class="'+(cur===lv?"on":"")+'">'+bnNum(lv)+(lv===6?"ষ্ঠ":lv===7?"ম":"ম")+" শ্রেণি</button>"}).join("")+"</div>"}
+   '" class="'+(cur===lv?"on":"")+'">'+(lv===9?"৯ম-১০ম শ্রেণি":
+   bnNum(lv)+(lv===6?"ষ্ঠ":"ম")+" শ্রেণি")+"</button>"}).join("")+"</div>"}
 function vTextbooks(){
- var list=booksFor(bookClass);
+ var list=booksFor(bookClass),nctbUrl=NCTB_BOOK_URLS[bookClass]||NCTB_INDEX_URL;
  var rows=list.map(function(b){
   return "<tr>"+
   '<td class="serial">'+bnNum(b.serial||"—")+"</td>"+
   '<td data-label="পাঠ্যপুস্তকের নাম (বাংলা ভার্সন)"><span class="bookname">'+esc(b.bnName||"—")+"</span></td>"+
   '<td class="bookdlcell" data-label="ডাউনলোড লিংক (বাংলা ভার্সন)"><div class="bookdls">'+
-   bookDlBtn(b.bnLink1,"ডাউনলোড লিংক-১",b.bnName)+bookDlBtn(b.bnLink2,"ডাউনলোড লিংক-২",b.bnName)+"</div></td>"+
+   bookDlBtn(b.bnLink1,"ডাউনলোড লিংক-১",b.bnName,nctbUrl)+bookDlBtn(b.bnLink2,"ডাউনলোড লিংক-২",b.bnName)+"</div></td>"+
   '<td data-label="পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)"><span class="bookname">'+esc(b.enName||"—")+"</span></td>"+
   '<td class="bookdlcell" data-label="ডাউনলোড লিংক (ইংরেজি ভার্সন)"><div class="bookdls">'+
-   bookDlBtn(b.enLink1,"ডাউনলোড লিংক-১",b.enName)+bookDlBtn(b.enLink2,"ডাউনলোড লিংক-২",b.enName)+"</div></td>"+
+   bookDlBtn(b.enLink1,"ডাউনলোড লিংক-১",b.enName,nctbUrl)+bookDlBtn(b.enLink2,"ডাউনলোড লিংক-২",b.enName)+"</div></td>"+
   "</tr>"}).join("");
  return '<div class="wrap"><section class="block">'+
   '<div class="bookbanner"><h2>📚 পাঠ্যপুস্তক</h2>'+
-  '<p>ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণির সব পাঠ্যপুস্তক এক জায়গায় — বাংলা ভার্সন ও ইংরেজি ভার্সন, দুটোই। '+
-  'শ্রেণি বেছে নিয়ে বইয়ের ডাউনলোড লিংকে চাপ দিন।</p></div>'+
+  '<p>ষষ্ঠ থেকে দশম শ্রেণির সব পাঠ্যপুস্তক এক জায়গায় — বাংলা ভার্সন ও ইংরেজি ভার্সন, দুটোই। '+
+  'শ্রেণি বেছে নিয়ে NCTB-র অফিসিয়াল পেজ থেকে বই ডাউনলোড করুন।</p></div>'+
   bookClassTabs("bookclass",bookClass)+
+  '<div class="nctbbar"><a class="btn nctbbtn" href="'+nctbUrl+'" target="_blank" rel="noopener" '+
+  'aria-label="NCTB থেকে '+bookClassLabel(bookClass)+'র সব বই ডাউনলোড করো">📥 NCTB থেকে সব বই ডাউনলোড করো</a></div>'+
   "<h3 style=\"margin:0 0 12px\">"+bookClassLabel(bookClass)+" — পাঠ্যপুস্তকের তালিকা ("+bnNum(list.length)+"টি বই)</h3>"+
   (list.length
    ?'<div class="booktablewrap"><table class="booktable"><thead><tr>'+
      "<th>ক্রমিক</th><th>পাঠ্যপুস্তকের নাম<br>(বাংলা ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
      "<th>পাঠ্যপুস্তকের নাম<br>(ইংরেজি ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
-   :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি।</div>')+
-  '<p class="sub" style="margin-top:16px">যে বইয়ের পাশে <b>শীঘ্রই আসছে</b> লেখা আছে, সেই বইয়ের ডাউনলোড লিংক এখনো যোগ করা হয়নি — লিংক যোগ হলেই ডাউনলোড বাটন চালু হয়ে যাবে।</p>'+
+   :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি। উপরের বাটনে NCTB থেকে সব বই ডাউনলোড করা যাবে।</div>')+
+  '<p class="sub" style="margin-top:16px">প্রতিটি বইয়ের <b>ডাউনলোড লিংক-১</b> বাটনে চাপ দিলে NCTB (জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড)-এর '+
+  bookClassLabel(bookClass)+'র অফিসিয়াল ডাউনলোড পেজ খুলবে — সেখান থেকে বইটি ডাউনলোড করুন। '+
+  'মাধ্যমিক স্তরের সব শ্রেণির বই একসাথে দেখতে <a href="'+NCTB_INDEX_URL+'" target="_blank" rel="noopener">NCTB-র মাধ্যমিক স্তরের পেজ</a> দেখুন।</p>'+
   "</section></div>"}
 function homeTextbooksHtml(){
  return '<section class="block"><h2 class="sec">📚 পাঠ্যপুস্তক</h2>'+
-  '<p class="sub">ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণির বাংলা ও ইংরেজি ভার্সনের সব পাঠ্যপুস্তক — শ্রেণিতে চাপ দিলেই তালিকা খুলবে।</p>'+
-  '<div class="bookhome">'+[6,7,8].map(function(lv){
+  '<p class="sub">ষষ্ঠ থেকে দশম শ্রেণির বাংলা ও ইংরেজি ভার্সনের সব পাঠ্যপুস্তক — শ্রেণিতে চাপ দিলেই তালিকা ও NCTB ডাউনলোড লিংক খুলবে।</p>'+
+  '<div class="bookhome">'+[6,7,8,9].map(function(lv){
    return '<button type="button" data-bookclass="'+lv+'"><span class="bic2" aria-hidden="true">📚</span>'+
     bookClassLabel(lv)+"<small>"+bnNum(booksFor(lv).length)+"টি বই • বাংলা + ইংরেজি ভার্সন</small></button>"}).join("")+
   "</div></section>"}
@@ -1241,8 +1342,8 @@ function vShop(){var s=DB.settings;
    return '<button data-shopcat="'+esc(c)+'" class="'+(shopCat===c?"on":"")+'">'+(c==="all"?"সব পণ্য":esc(c))+"</button>"}).join("")+"</div>"+
   '<div id="shopList">'+shopListHtml()+"</div>"+
   '<section class="block"><h2 class="sec">কীভাবে অর্ডার করবেন?</h2>'+
-  '<p class="sub">১) পণ্যের নিচে <b>অর্ডার করুন</b> চাপ দিন → ২) নাম, মোবাইল নম্বর ও ঠিকানা লিখুন → ৩) WhatsApp-এ অর্ডার পাঠান। আমরা কল করে নিশ্চিত করব। পেমেন্ট পাঠাতে পারেন:</p>'+
-  payCards()+"</section></section></div>"}
+  '<p class="sub">১) পণ্যের নিচে <b>অর্ডার করুন</b> চাপ দিন → ২) নাম, মোবাইল নম্বর ও ঠিকানা লিখুন → ৩) WhatsApp-এ অর্ডার পাঠান। আমরা কল করে নিশ্চিত করব। পেমেন্টের নম্বর দেখতে:</p>'+
+  '<button class="btn paybtn" data-go="payfee">💳 ফি পরিশোধ — পেমেন্ট নম্বর দেখুন</button></section></section></div>'}
 function homeShopHtml(){
  var list=(DB.products||[]).slice(0,3);
  return '<section class="block"><h2 class="sec">🛍️ আমাদের শপ</h2>'+
@@ -1314,8 +1415,20 @@ function vContact(){var s=DB.settings;
  '<div class="grid c2"><div class="card">'+logoImg("contactlogo logoinline")+'<h3>'+esc(s.name)+'</h3><p>📍 '+esc(s.address)+'<br>📞 <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a><br>✉️ <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a></p>'+
  '<div class="actions" style="margin-top:14px"><a class="btn" href="tel:'+esc(s.phone)+'">কল করুন</a>'+
  '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/88'+esc(String(s.phone).replace(/\D/g,""))+'">WhatsApp</a>'+installBtn("btn gold")+'</div></div>'+
- '<div><h3 style="margin:0 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
- '<p class="sub" style="margin-top:12px">ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে বা আবেদন ফর্মে জানান।</p></div></div>'+'</section></div>'}
+ '<div class="card"><h3>💳 ফি পরিশোধ</h3><p>বিকাশ / নগদ / রকেটে ফি পাঠাতে চাইলে ফি পরিশোধ অপশনে ক্লিক করুন — সেখানেই নম্বরগুলো দেখতে পাবেন।</p>'+
+ '<div class="actions" style="margin-top:14px"><button class="btn paybtn" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div>'+'</section></div>'}
+function vPayFee(){var s=DB.settings;
+ return '<div class="wrap"><section class="block">'+
+ '<div class="paybanner"><h2>💳 ফি পরিশোধ</h2>'+
+ '<p>বিকাশ / নগদ / রকেট — যেকোনো একটি নম্বরে ফি পাঠান। নম্বর কপি করে সরাসরি অ্যাপে বসাতে পারবেন।</p></div>'+
+ '<h3 style="margin:0 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
+ '<div class="card" style="margin-top:16px"><h3>কীভাবে ফি পাঠাবেন?</h3><ol class="paysteps">'+
+ '<li>উপরের যেকোনো একটি নম্বর কপি করুন।</li>'+
+ '<li>বিকাশ / নগদ / রকেট অ্যাপ থেকে ওই নম্বরে ফি পাঠান (Send Money)।</li>'+
+ '<li>পাঠানোর পর Transaction ID-টি স্কুল অফিসে জানান — কল বা WhatsApp-এ: <a href="tel:'+esc(String(s.phone).replace(/\D/g,""))+'">'+esc(s.phone)+'</a>। ভর্তির আবেদন করে থাকলে আবেদন ফর্মেও Transaction ID দেওয়া যাবে।</li>'+
+ '<li>যাচাই শেষ হলে Student Login-এর পেমেন্ট অংশে Paid দেখাবে।</li></ol></div>'+
+ '<p class="sub" style="margin-top:14px">কোনো সমস্যা হলে <button class="btn ghost small" data-go="contact">যোগাযোগ পেজ</button> থেকে অফিসে যোগাযোগ করুন।</p>'+
+ '</section></div>'}
 /* ===== Student Login & Dashboard ===== */
 function me(){return DB.students.find(function(x){return x.id===currentStudentId})||null}
 function studentByLogin(id){id=String(id||"").trim().toUpperCase();
@@ -1408,8 +1521,8 @@ function vStudent(){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(p.type||"ফি")+" — ৳"+esc(p.amount)+" "+statusTag(p.status)+"</b>"+
      "<small>"+esc(p.date||"")+" • "+esc(p.method||"")+(p.trx?" • Trx: "+esc(p.trx):"")+"</small></div></div>"}).join("")
     :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই।</div>')+
-   '<h3 style="margin:22px 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
-   '<p class="sub" style="margin-top:12px">ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে জানান। যাচাই শেষে এখানে Paid দেখাবে।</p>';
+   '<div class="card" style="margin-top:22px"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি স্কুল অফিসে জানান। যাচাই শেষে এখানে Paid দেখাবে।</p>'+
+   '<button class="btn paybtn" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></div>';
  }else if(studentTab==="attendance"){
   var at=attendanceFor(stu).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
   var present=at.filter(function(a){return a.status==="উপস্থিত"||a.status==="দেরি"}).length;
@@ -1469,6 +1582,7 @@ function vStudent(){
   logoImg("dashlogo logoinline")+
   '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(stu.name)+'</h2>'+
   installBtn("btn gold small")+
+  '<button class="btn paybtn small" data-go="payfee">💳 ফি পরিশোধ</button>'+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
   (!stu.password||stu.password===stu.studentId?'<div class="noticebar" style="margin:0 0 14px">🔐 আপনার পাসওয়ার্ড এখনো Student ID-ই আছে। নিরাপত্তার জন্য <b>পাসওয়ার্ড</b> ট্যাব থেকে বদলে নিন।</div>':"")+
@@ -1583,16 +1697,16 @@ var COLS={
     String(x.description||"").slice(0,90)]},
    tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
  textbooks:{label:"পাঠ্যপুস্তক",title:"bnName",
-  fields:[["classLevel","শ্রেণি (শুধু ষষ্ঠ, সপ্তম, অষ্টম)","bookclass"],["serial","ক্রমিক","number",1],
+  fields:[["classLevel","শ্রেণি (ষষ্ঠ, সপ্তম, অষ্টম, নবম-দশম)","bookclass"],["serial","ক্রমিক","number",1],
    ["bnName","পাঠ্যপুস্তকের নাম (বাংলা ভার্সন)","text",1],
-   ["bnLink1","বাংলা ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"],
+   ["bnLink1","বাংলা ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে NCTB পেজে যাবে)","text"],
    ["bnLink2","বাংলা ভার্সন — ডাউনলোড লিংক-২ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"],
    ["enName","পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)","text",1],
-   ["enLink1","ইংরেজি ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"],
+   ["enLink1","ইংরেজি ভার্সন — ডাউনলোড লিংক-১ (খালি রাখলে NCTB পেজে যাবে)","text"],
    ["enLink2","ইংরেজি ভার্সন — ডাউনলোড লিংক-২ (খালি রাখলে ‘শীঘ্রই আসছে’ দেখাবে)","text"]],
   line:function(x){var n=[x.bnLink1,x.bnLink2,x.enLink1,x.enLink2].filter(function(u){return safeBookUrl(u)}).length;
    return[bookClassLabel(Number(x.classLevel))+" • ক্রমিক "+bnNum(x.serial||"—")+" • ইংরেজি ভার্সন: "+(x.enName||"—"),
-    n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"কোনো ডাউনলোড লিংক নেই — ওয়েবসাইটে ‘শীঘ্রই আসছে’ দেখাবে"]}},
+    n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে"]}},
  attendance:{label:"হাজিরা",fields:[["studentId","শিক্ষার্থী","student"],["date","তারিখ","date"],["status","অবস্থা","select:উপস্থিত,অনুপস্থিত,দেরি,ছুটি"],["note","মন্তব্য","text"]],
    title:function(x){return studentLabel(x.studentId)},
    line:function(x){return[(x.date||"")+" • "+(x.status||""),x.note||""]}}
@@ -1697,7 +1811,7 @@ function collectionRows(key,q){
    '<button class="btn danger small" data-del="'+key+'" data-id="'+x.id+'">মুছুন</button></div></div>'}).join("")}
 function vTextbooksAdmin(){
  var list=booksFor(adminBookClass);
- return '<div class="noticebar" style="margin:0 0 14px">📚 পাঠ্যপুস্তক শুধু <b>ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণির</b> জন্য। শ্রেণি বেছে নিয়ে সেই শ্রেণির বই যোগ, সম্পাদনা ও মুছতে পারবেন। ডাউনলোড লিংকের ঘরে বইয়ের PDF/ডাউনলোড লিংক বসালে ওয়েবসাইটে ডাউনলোড বাটন চালু হবে; খালি রাখলে <b>শীঘ্রই আসছে</b> দেখাবে।</div>'+
+ return '<div class="noticebar" style="margin:0 0 14px">📚 পাঠ্যপুস্তক <b>ষষ্ঠ, সপ্তম, অষ্টম ও নবম-দশম শ্রেণির</b> জন্য। শ্রেণি বেছে নিয়ে সেই শ্রেণির বই যোগ, সম্পাদনা ও মুছতে পারবেন। ডাউনলোড লিংক-১ খালি রাখলে বাটনটি NCTB-র অফিসিয়াল পেজে যাবে; নিজের PDF/ডাউনলোড লিংক বসালে সেটাই আগে খুলবে। লিংক-২ খালি রাখলে <b>শীঘ্রই আসছে</b> দেখাবে।</div>'+
  bookClassTabs("adminbookclass",adminBookClass)+
  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+
   bookClassLabel(adminBookClass)+" — পাঠ্যপুস্তক ("+bnNum(list.length)+')</h3>'+
@@ -1706,7 +1820,7 @@ function vTextbooksAdmin(){
    var n=[b.bnLink1,b.bnLink2,b.enLink1,b.enLink2].filter(function(u){return safeBookUrl(u)}).length;
    return '<div class="itemrow"><div class="grow"><b class="t">'+bnNum(b.serial||"—")+". "+esc(b.bnName||"—")+"</b>"+
    "<small>ইংরেজি ভার্সন: "+esc(b.enName||"—")+"</small>"+
-   "<small>"+(n?"ডাউনলোড লিংক: "+bnNum(n)+"/৪টি যোগ করা হয়েছে":"কোনো ডাউনলোড লিংক নেই — ‘শীঘ্রই আসছে’ দেখাচ্ছে")+"</small></div>"+
+   "<small>"+(n?"ডাউনলোড লিংক: "+bnNum(n)+"/৪টি যোগ করা হয়েছে":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে")+"</small></div>"+
    '<div class="actions"><button class="btn ghost small" data-edit="textbooks" data-id="'+b.id+'">সম্পাদনা</button>'+
    '<button class="btn danger small" data-del="textbooks" data-id="'+b.id+'">মুছুন</button></div></div>'}).join("")
   :'<div class="empty">এই শ্রেণিতে কোনো পাঠ্যপুস্তক নেই। উপরের বাটন দিয়ে বই যোগ করুন।</div>')}
@@ -1771,7 +1885,7 @@ function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
  if(type==="textarea")return '<label class="f">'+label+'<textarea name="'+name+'"'+req+">"+esc(val||"")+"</textarea></label>";
  if(type==="bookclass")return '<label class="f">'+label+'<select name="'+name+'">'+
-  [6,7,8].map(function(lv){return '<option value="'+lv+'"'+(Number(val)===lv?" selected":"")+">"+bookClassLabel(lv)+"</option>"}).join("")+"</select></label>";
+  [6,7,8,9].map(function(lv){return '<option value="'+lv+'"'+(Number(val)===lv?" selected":"")+">"+bookClassLabel(lv)+"</option>"}).join("")+"</select></label>";
  if(type==="class")return '<label class="f">'+label+'<select name="'+name+'">'+classOptions(val)+"</select></label>";
  if(type==="department")return deptFieldHtml(val,item&&item.classId?item.classId:(DB.classes.length?DB.classes[0].id:""));
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
@@ -1819,7 +1933,7 @@ function render(){
  renderChrome();
  var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
   view==="blog"?vBlog():view==="result"?vResult():view==="faq"?vFaq():
-  view==="contact"?vContact():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="student"?vStudent():vAdmin();
+  view==="contact"?vContact():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="student"?vStudent():vAdmin();
  $("app").innerHTML=html;
  bindForms();
  if(window.updateInstallBtns)updateInstallBtns();
@@ -1919,7 +2033,7 @@ function bindForms(){
    if(pst){item.studentName=pst.name;item.roll=pst.roll}}
   if((key==="notes"||key==="attendance"||key==="notices")&&!item.date)item.date=todayStr();
   if(key==="textbooks"){
-   item.classLevel=[6,7,8].indexOf(Number(item.classLevel))>-1?Number(item.classLevel):6;
+   item.classLevel=[6,7,8,9].indexOf(Number(item.classLevel))>-1?Number(item.classLevel):6;
    item.serial=Number(item.serial)||booksFor(item.classLevel).length+1;
    ["bnName","bnLink1","bnLink2","enName","enLink1","enLink2"].forEach(function(k){
     item[k]=String(item[k]==null?"":item[k]).trim()});
