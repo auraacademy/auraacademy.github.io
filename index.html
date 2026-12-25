@@ -1931,6 +1931,10 @@ function migrate(){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
   if(!Array.isArray(t.assignments))t.assignments=[];
   t.assignments=t.assignments.filter(function(a){return a&&a.classId&&a.subject})});
+ DB.classes.forEach(function(c){
+  if(!c.classTeacherId||
+   !DB.teachers.some(function(t){return t.id===c.classTeacherId}))
+   c.classTeacherId=""});
  /* Hajira calendar: Admin on-day/off-day (chhuti/weekend) set koren.
     Off day Classes Held/Present/Absent-e count hobe na; on day
     Classes Held-e count hobe. Saptahik chhuti settings-e thake. */
@@ -2317,6 +2321,23 @@ function signData(key){var s=DB.settings||{};
   text:String(s[key+"SignText"]||"").trim(),
   designation:String(s[key+"SignDesignation"]||"").trim(),
   style:signStyleOf(s[key+"SignStyle"])}}
+/* Shreni shikkhok: Admin -> Shreni -> Sompadona theke select kora
+   hoy (class.classTeacherId). Oi teacher Teacher Login theke oi
+   shrenir hajira dite paren, ar result card/chithite shreni
+   shikkhoker shakkhor-e tar naam-i dekhay. */
+function classTeacherOf(classId){
+ var c=(DB.classes||[]).find(function(x){return x.id===classId});
+ if(!c||!c.classTeacherId)return null;
+ return (DB.teachers||[]).find(function(x){
+  return x.id===c.classTeacherId})||null}
+function classTeacherClassIds(t){
+ if(!t)return[];
+ return (DB.classes||[]).filter(function(c){
+  return c.classTeacherId===t.id}).map(function(c){return c.id})}
+function teacherSignData(classId){
+ var d=signData("teacher"),ct=classTeacherOf(classId);
+ if(ct&&String(ct.name||"").trim())d.text=String(ct.name).trim();
+ return d}
 function signatureBlockHtml(d,fallback,ink,width){
  ink=ink||"#14365e";width=width||200;
  var top;
@@ -3814,9 +3835,9 @@ function rowGp(row){
  if(row.complete&&row.mark!=null)
   return grade(row.mark/row.full*100)[1];
  return null}
-function tsSignHtml(key,label,published){
+function tsSignHtml(key,label,published,classId){
  var top="",small="";
- if(key){var d=signData(key);
+ if(key){var d=key==="teacher"?teacherSignData(classId):signData(key);
   if(d.image)top='<img src="'+esc(d.image)+'" alt="স্বাক্ষর">';
   else if(d.text){var fs=d.text.length<=13?34:d.text.length<=18?29:
     d.text.length<=24?24:20;
@@ -3897,7 +3918,7 @@ function resultHtml(r){
  "</table><div>"+
  '<div class="ts-comments"><b>Teacher\'s Comments</b><div>'+esc(t.comment)+'</div></div>'+
  '<div class="ts-signs">'+
- tsSignHtml("teacher","Class Teacher's Signature",t.published)+
+ tsSignHtml("teacher","Class Teacher's Signature",t.published,stu.classId)+
  tsSignHtml("principal","Principal's Signature",t.published)+
  tsSignHtml("","Guardian's Signature")+
  "</div></div></div>"+
@@ -4284,7 +4305,8 @@ function downloadResultCard(r){
    cell(sx,signY+44,signW,signH-44,"rgba(255,255,255,.6)");
    ctext(label,sx,signY+9,signW,20,700);
    if(!key)return;
-   var d=signData(key),img=signImgs[key],scx=sx+signW/2;
+   var d=key==="teacher"?teacherSignData(stu.classId):signData(key),
+    img=signImgs[key],scx=sx+signW/2;
    var lines=[];
    if(img&&d.text)lines.push([d.text,700,20,ink]);
    if(d.designation)lines.push([d.designation,400,19,dim]);
@@ -4739,7 +4761,9 @@ function attendanceFormHtml(opts){
   '<label class="f">শ্রেণি<select name="attClass">'+
    opts.classes.map(function(id){
     return '<option value="'+esc(id)+'"'+(id===opts.classId?" selected":"")+
-     ">"+esc(className(id))+"</option>"}).join("")+"</select></label></div>"+
+     ">"+esc(className(id))+
+     (opts.labels&&opts.labels[id]?" — "+esc(opts.labels[id]):"")+
+     "</option>"}).join("")+"</select></label></div>"+
   (off?'<div class="noticebar att-off">🏖️ <b>'+fmtDate(opts.date)+
    " ("+WEEKDAY_BN[attWeekday(opts.date)]+") — "+
    esc(attDayLabel(opts.date,opts.classId))+"</b><br>"+
@@ -4797,7 +4821,7 @@ function subjectOptionsForClass(classId){
 function teacherAssignHtml(item){
  var mine=teacherAssignments(item);
  return '<div class="assignbox"><h4>👩‍🏫 Teacher Login — ক্লাস ও বিষয় assign করুন</h4>'+
-  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে।</p>'+
+  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে। শ্রেণি শিক্ষক হিসেবে assign করতে Admin → শ্রেণি → সম্পাদনা থেকে এই শিক্ষককে বেছে দিন — তাহলেও ওই শ্রেণির হাজিরা দিতে পারবেন, আর রেজাল্ট কার্ডে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে।</p>'+
   DB.classes.map(function(c){
    var opts=subjectOptionsForClass(c.id);
    mine.filter(function(a){return a.classId===c.id}).forEach(function(a){
@@ -4867,13 +4891,16 @@ function vTeacher(){
  var tabs=[["marks","📝 আমার বিষয়ের নম্বর"],["attendance","✅ হাজিরা"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
  var inner="";
  if(teacherTab==="attendance"){
-  var attClassIds=[],seenAttC={};
+  var attClassIds=[],seenAttC={},attLabels={};
+  classTeacherClassIds(t).forEach(function(id){
+   if(!seenAttC[id]){seenAttC[id]=1;attClassIds.push(id);
+    attLabels[id]="শ্রেণি শিক্ষক"}});
   teacherAssignments(t).forEach(function(a){
    if(!seenAttC[a.classId]&&DB.classes.some(function(c){return c.id===a.classId})){
     seenAttC[a.classId]=1;attClassIds.push(a.classId)}});
   if(!attClassIds.length){
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ক্লাস assign করে দিতে — তারপর সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
+    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ক্লাস assign করে দিতে, অথবা Admin → শ্রেণি → সম্পাদনা থেকে আপনাকে শ্রেণি শিক্ষক করে দিতে — তারপর সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
   }else{
    if(!teacherAttClassId||attClassIds.indexOf(teacherAttClassId)===-1)
     teacherAttClassId=attClassIds[0];
@@ -4881,7 +4908,7 @@ function vTeacher(){
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
     '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Classes Held / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
     attendanceFormHtml({formId:"teacherAttForm",classId:teacherAttClassId,
-     date:teacherAttDate,classes:attClassIds,
+     date:teacherAttDate,classes:attClassIds,labels:attLabels,
      submitLabel:"✅ Admin-এর কাছে হাজিরা জমা দিন"})+
     teacherAttHistoryHtml(t);
   }
@@ -4969,7 +4996,7 @@ function docFragment(type,stu){
   '<div style="font-size:24px;font-weight:700;color:#0d3a56;margin-top:6px">'+esc(s.name)+'</div>'+
   '<div style="color:#5b6b7c;font-size:14px">'+esc(s.tagline)+"<br>"+esc(s.address)+" • 📞 "+esc(s.phone)+" • ✉️ "+esc(s.email)+"</div></div>";
  var sign='<div style="display:flex;justify-content:space-between;gap:20px;margin-top:36px;flex-wrap:wrap">'+
-  signatureHtml("teacher","শ্রেণি শিক্ষকের স্বাক্ষর","#14365e",200)+
+  signatureBlockHtml(teacherSignData(stu.classId),"শ্রেণি শিক্ষকের স্বাক্ষর","#14365e",200)+
   signatureHtml("principal","প্রধান শিক্ষকের স্বাক্ষর ও সিল","#14365e",200)+"</div>";
  var rows=[["নাম",stu.name],["Student ID",stu.studentId],["রোল নম্বর",stu.roll],
   ["শ্রেণি",className(stu.classId)]]
@@ -5043,9 +5070,12 @@ var COLS={
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(x.password||x.studentId||"—")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code: "+x.recoveryCode:"")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login পাসওয়ার্ড (শিক্ষককে জানিয়ে দিন)","text"]],
-  line:function(x){return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
+  line:function(x){var ctc=classTeacherClassIds(x);
+   return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
    x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password||"—"):"🔐 Teacher Login দেওয়া হয়নি — সম্পাদনা করে ইমেইল ও পাসওয়ার্ড দিন",
-   "Assign: "+assignmentLabel(x)]}},
+   "Assign: "+assignmentLabel(x)].concat(ctc.length?
+    ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
+      return className(id)}).join(", ")]:[])}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"],
    ["classLevel","শ্রেণি","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"]],
@@ -5060,9 +5090,11 @@ var COLS={
   line:function(x){return[groupSubjectCatLabel(x.group||"Science")+
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
    " • Code: "+(x.code||"—")]}},
- classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"]],
-  line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv);
-   return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—"),
+ classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"]],
+  line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv),
+   ct=classTeacherOf(x.id);
+   return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—")+
+    " • শ্রেণি শিক্ষক: "+(ct?ct.name:"নির্ধারণ করা হয়নি"),
     "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
      discountLabel(cd.type,cd.value)+" (💳 মাসিক বেতন ও ছাড় থেকে বদলানো যাবে)"]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কোন শ্রেণির জন্য","classAll"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
@@ -5454,6 +5486,13 @@ function fieldHtml(f,val,item){
  if(type==="class")return '<label class="f">'+label+'<select name="'+name+'">'+classOptions(val)+"</select></label>";
  if(type==="department")return deptFieldHtml(val,item&&item.classId?item.classId:(DB.classes.length?DB.classes[0].id:""));
  if(type==="classgroup")return classGroupFieldHtml(val,item?item.name:"");
+ if(type==="classteacher")return '<label class="f">'+label+'<select name="'+name+'">'+
+  '<option value=""'+(!val?" selected":"")+'>— শ্রেণি শিক্ষক নির্ধারণ করা হয়নি —</option>'+
+  (DB.teachers.length?DB.teachers.map(function(t){
+    return '<option value="'+esc(t.id)+'"'+(t.id===val?" selected":"")+">"+
+     esc(t.name)+(t.subject?" ("+esc(t.subject)+")":"")+"</option>"}).join("")
+   :'<option value="" disabled>আগে Admin → শিক্ষক থেকে শিক্ষক যোগ করুন</option>')+
+  "</select></label>";
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
  if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
   (type==="studentOpt"?'<option value="">— কেউ নির্দিষ্ট নয় —</option>':"")+
@@ -5477,7 +5516,7 @@ function openItemForm(key,id){
   (key==="teachers"?teacherAssignHtml(item):
    key==="payments"?'<div class="paybreak" id="payFeeHint" hidden></div>':
    key==="students"?'<p class="feehint">ছাড় শুধু মাসিক বেতনে প্রযোজ্য। শ্রেণির বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করা যায়; বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে।</p>':
-   key==="classes"?'<p class="feehint">এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
+   key==="classes"?'<p class="feehint">শ্রেণি শিক্ষক বেছে দিলে ওই শিক্ষক Teacher Login থেকে এই শ্রেণির হাজিরা (Present/Absent) দিতে পারবেন, আর রেজাল্ট কার্ড ও চিঠিতে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
    key==="subjects"?'<p class="feehint">শ্রেণি বেছে নিন — নবম শ্রেণি থেকে গ্রুপও বেছে নেওয়া যাবে। সেভ করলেই ঐ শ্রেণি/গ্রুপের নতুন পরীক্ষায় বিষয়টি অটো আসবে।</p>':"")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
@@ -5950,7 +5989,9 @@ function bindForms(){
     if(item.group&&!DB.departments.some(function(x){return x.name===item.group}))
      DB.departments.push({id:uid("dept"),name:item.group})}
    else item.group=String(d.group||"").trim();
-   delete item.newGroup}
+   delete item.newGroup;
+   if(!DB.teachers.some(function(t){return t.id===item.classTeacherId}))
+    item.classTeacherId=""}
   if(key==="students")syncUnpaidMonthlyPayments(item.id);
   if(key==="classes")syncUnpaidMonthlyPayments();
   if(key==="payments"){
@@ -6134,7 +6175,8 @@ function bindForms(){
    var meta;
    if(isTeacherForm){
     var tt=meTeacher();if(!tt)return;
-    if(!teacherAssignments(tt).some(function(a){return a.classId===classId})){
+    if(!teacherAssignments(tt).some(function(a){return a.classId===classId})&&
+     classTeacherClassIds(tt).indexOf(classId)===-1){
      toast("শুধু আপনার assign করা শ্রেণির হাজিরা দিতে পারবেন।");return}
     meta={source:"teacher",teacherId:tt.id,teacherName:tt.name};
    }else{
