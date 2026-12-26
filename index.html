@@ -2590,7 +2590,6 @@ function signSettingsHtml(key,title,desPlaceholder,s){
   "</select></label>"+
   '<label class="f">স্বাক্ষরের ছবি আপলোড করুন (ঐচ্ছিক)<input class="signfile" id="signFile-'+key+'" type="file" accept="image/*"></label></div>'+
   '<input name="'+key+'SignImage" type="hidden" value="'+esc(s[key+"SignImage"]||"")+'">'+
-  '<small class="edu-hint" style="display:block;margin:0 0 6px">Preview — Style বদলালে এখানে সাথে সাথে দেখা যাবে। ছবি আপলোড থাকলে ছবিটাই স্বাক্ষর হবে, Style তখন লেখা নামের জন্য কাজ করবে না।</small>'+
   '<div class="signprev" id="signPrev-'+key+'"></div>'+
   '<div class="actions" style="margin-bottom:12px"><button class="btn danger small" type="button" id="signRemove-'+key+'">স্বাক্ষরের ছবি মুছুন</button></div></div>'}
 function bindSignSettings(form){
@@ -5362,11 +5361,6 @@ function vSettings(){var s=DB.settings;
  '<h3 style="margin-top:8px">📝 Self Test (পরীক্ষা)</h3>'+
  '<label class="f">Self Test লিংক<input name="selfTestLink" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com/self-test" value="'+esc(s.selfTestLink||"")+'"></label>'+
  (selfTestUrl()?'<p class="feehint">বর্তমান লিংক: <a href="'+esc(selfTestUrl())+'" target="_blank" rel="noopener">'+esc(selfTestUrl())+'</a></p>':"")+
- '<h3 style="margin-top:8px">🔎 Google Index / Verification</h3>'+
- '<label class="f">Google Site Verification কোড (HTML tag)<input name="googleSiteVerification" type="text" autocomplete="off" spellcheck="false" placeholder="Search Console-এর HTML tag-এর content কোড, বা পুরো tag-টাই বসান" value="'+esc(s.googleSiteVerification||"")+'"></label>'+
- '<label class="f">Google Analytics ID<input name="googleAnalyticsId" type="text" autocomplete="off" spellcheck="false" placeholder="G-XXXXXXXXXX" value="'+esc(s.googleAnalyticsId||"")+'"></label>'+
- '<label class="f">Google Tag Manager ID<input name="googleTagManagerId" type="text" autocomplete="off" spellcheck="false" placeholder="GTM-XXXXXXX" value="'+esc(s.googleTagManagerId||"")+'"></label>'+
- '<p class="feehint">কোড/ID বসিয়ে সেভ করলেই verification meta tag ও Analytics/Tag Manager script পেজে যোগ হয়ে যাবে। HTML file পদ্ধতিতে Search Console-এর দেওয়া ফাইলটি GitHub repo-তে upload করতে হয়, আর Domain name provider পদ্ধতিতে DNS-এ TXT record বসাতে হয় — ওই দুটো এখান থেকে হয় না।</p>'+
  '<h3 style="margin-top:8px">✍️ স্বাক্ষর (Principal ও Teacher)</h3>'+
  signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
