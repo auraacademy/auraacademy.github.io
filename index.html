@@ -2211,7 +2211,9 @@ function normBookClass(v){var n=Number(v),s=String(v==null?"":v);
    Christian / Buddhist — jaar ja, porikkhay naam bodle neya jabe).
    Jana code bosano ache, na-jana code khali — Admin Panel-er
    "বিষয় (৯ম-১০ম)" tab theke code bosano, bishoy jog, sompadona
-   o muchha jabe, porikkhar auto-load-e shetai asbe. */
+   o muchha jabe, porikkhar auto-load-e shetai asbe.
+   Bangladesh o Bishwoporichoy (150) shudhu Science group-er
+   bishoy — Business Studies / Humanities-e thakbe na. */
 var SUBJECTS_910={
  Compulsory:[["বাংলা সাহিত্য","101"],["বাংলা সহপাঠ",""],
   ["বাংলা ভাষার ব্যাকরণ ও নির্মিতি","102"],["English for Today","107"],
@@ -2221,7 +2223,7 @@ var SUBJECTS_910={
  Science:[["পদার্থবিজ্ঞান","136"],["রসায়ন","137"],["জীববিজ্ঞান","138"],
   ["উচ্চতর গণিত","126"],["বাংলাদেশ ও বিশ্বপরিচয়","150"]],
  Commerce:[["হিসাববিজ্ঞান","146"],["ফিন্যান্স ও ব্যাংকিং","152"],
-  ["ব্যবসায় উদ্যোগ","143"],["বিজ্ঞান","127"],["বাংলাদেশ ও বিশ্বপরিচয়","150"]],
+  ["ব্যবসায় উদ্যোগ","143"],["বিজ্ঞান","127"]],
  Arts:[["ভূগোল ও পরিবেশ","110"],["অর্থনীতি","141"],
   ["পৌরনীতি ও নাগরিকতা","140"],["বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা","153"],
   ["বিজ্ঞান","127"]],
@@ -2857,6 +2859,25 @@ function migrate(){
   seedClassSubjects().forEach(function(x){
    if(!haveSub[x.classLevel+"|"+x.group+"|"+x.name.toLowerCase()])
     DB.subjects.push(x)})}
+ /* Bangladesh o Bishwoporichoy (150) class 9-10-e shudhu Science
+    group-er bishoy. Purono data-te Business Studies (Commerce),
+    Humanities (Arts), Compulsory ba Optional talikay thakle
+    soriye deoya hoy — tai Business result-e ar ashbe na.
+    Science-e jemon ache temon-i thake, class 6-8-er sadharon
+    bishoy hishebeo thake. Purono Business/Humanities porikkhay
+    150 thakle soft-hide hoy: result, mot nombor o GPA theke
+    bad jay (hisab auto notun kore hoy), deya nombor muche jay na. */
+ DB.groupSubjects=DB.groupSubjects.filter(function(s){
+  return s.group==="Science"||!isBgs150(s)});
+ DB.subjects=DB.subjects.filter(function(x){
+  var lv=Number(x.classLevel);
+  return !((lv===9||lv===10)&&x.group!=="Science"&&isBgs150(x))});
+ DB.exams.forEach(function(e){
+  if(e.group!=="Commerce"&&e.group!=="Arts")return;
+  var lv=classLevel(e.classId);
+  if(lv!=null&&lv!==9&&lv!==10)return;
+  (Array.isArray(e.subjects)?e.subjects:[]).forEach(function(s){
+   if(isBgs150(s)){s.hidden=1;s.hiddenBy="admin";s.src="admin"}})});
  /* Shrenir group: nobom theke upore Science/Commerce/Arts ba admin-er
     jog kora notun group thakte pare; shostho-soptom-oshtome group nei. */
  DB.classes.forEach(function(c){
@@ -4327,7 +4348,8 @@ function vTextbooks(){
   "</section></div>"}
 /* ===== বিষয়সমূহ: নবম-দশম শ্রেণির Science / Commerce / Arts Group ===== */
 function groupSubjectsFor(group){
- return (DB.groupSubjects||[]).filter(function(s){return s.group===group})
+ return (DB.groupSubjects||[]).filter(function(s){
+  return s.group===group&&(group==="Science"||!isBgs150(s))})
   .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
    String(a.name||"").localeCompare(String(b.name||""))})}
 function groupSubjectsHtml(){
@@ -4427,7 +4449,9 @@ function subKindLabel(kind){
 function optionalSubjects910(lv){ /* oicchik (4th) bishoy: oi class-er talika theke */
  var out=[],seen={};
  function add(name,code){name=String(name||"").trim();
-  if(!name||seen[name.toLowerCase()])return;seen[name.toLowerCase()]=1;
+  if(!name||seen[name.toLowerCase()])return;
+  if((lv===9||lv===10)&&isBgs150({name:name,code:code}))return;
+  seen[name.toLowerCase()]=1;
   out.push({name:name,code:String(code==null?"":code).trim()})}
  (DB.subjects||[]).filter(function(x){
   return Number(x.classLevel)===lv&&x.group==="Optional"})
@@ -4444,6 +4468,7 @@ function subjectsForClassGroup(lv,group){
     oicchik auto ashe na, porikkha form theke jog korte hoy. */
  return (DB.subjects||[]).filter(function(x){
   if(Number(x.classLevel)!==lv)return false;
+  if((lv===9||lv===10)&&x.group!=="Science"&&isBgs150(x))return false;
   if(lv<9)return true;
   if(x.group==="Compulsory")return true;
   return ["Science","Commerce","Arts"].indexOf(group)>-1&&x.group===group})
@@ -4458,6 +4483,7 @@ function autoExamSubjects(classId,group){
  function push(name,code,kind,src){
   name=String(name||"").trim();code=String(code==null?"":code).trim();
   if(!name)return;
+  if(bgsWrongGroup(group,lv,{name:name,code:code}))return;
   var nk=name.toLowerCase();
   if(seenName[nk])return; /* ek-i bishoy duibar noy; code ek holeo alada bishoy thakbe */
   seenName[nk]=1;
@@ -4517,8 +4543,25 @@ function subMatch(a,b){if(!a||!b)return false;
  if(an&&an===bn)return true;
  var ac=subCodeKey(a.code),bc=subCodeKey(b.code);
  return !!ac&&ac===bc}
+/* Bangladesh o Bishwoporichoy (150): class 9-10-e shudhu Science
+   group-er bishoy. Code 150 ba naam diye chena hoy (purono
+   "Somaj Biggan" naam-o eki bishoy). Business Studies /
+   Humanities porikkhay thakle result-e kokhonoi dekhabe na —
+   mot nombor, GPA, position sob hisab thekei bad. */
+function isBgs150(sub){if(!sub)return false;
+ if(subCodeKey(sub.code)==="150")return true;
+ var n=subNameKey(sub.name);
+ return n==="বাংলাদেশ ও বিশ্বপরিচয়"||n==="সমাজ বিজ্ঞান"||
+  n==="bangladesh and global studies"||
+  n==="bangladesh & global studies"||
+  n==="bangladesh and world introduction"||
+  n==="bangladesh & world"}
+function bgsWrongGroup(group,lv,sub){
+ return (group==="Commerce"||group==="Arts")&&
+  (lv==null||lv===9||lv===10)&&isBgs150(sub)}
 function subjectActiveInAdmin(exam,sub){
  var lv=classLevel(exam?exam.classId:"");
+ if(bgsWrongGroup(exam?exam.group:"",lv,sub))return false;
  if(lv==null)return null; /* shreni jana na gele lukano hobe na */
  var list=[];
  if(sub&&sub.kind==="optional")list=optionalSubjects910(lv);
@@ -4539,6 +4582,8 @@ function subjectActiveInAdmin(exam,sub){
  return list.some(function(x){return subMatch(x,sub)})}
 function examSubjectVisible(exam,sub){
  if(!sub||sub.hidden)return false;
+ if(bgsWrongGroup(exam?exam.group:"",
+   classLevel(exam?exam.classId:""),sub))return false;
  if(sub.src!=="admin")return true;
  return subjectActiveInAdmin(exam,sub)!==false}
 function examSubjects(exam){
@@ -4572,6 +4617,7 @@ function unhideExamSubjectsForAdminSubject(item,source){
  (DB.exams||[]).forEach(function(e){
   (e.subjects||[]).forEach(function(s){
    if(!subMatch(s,item))return;
+   if(bgsWrongGroup(e.group,classLevel(e.classId),s))return;
    if(!adminSubjectExamScope(item,source,e,s))return;
    if(s.hidden&&s.hiddenBy==="exam")return; /* porikkha theke
     remove kora bishoy shudhu porikkhay abar add korlei firbe */
