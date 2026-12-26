@@ -1028,6 +1028,7 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 .shopbody h3{margin:0}
 .shopcat{color:var(--goldink);font-weight:800;font-size:13px;letter-spacing:.2px}
 .shopprice{font-size:25px;font-weight:800;color:var(--navy);line-height:1.2}
+.shopprice.noprice{font-size:17px;line-height:1.35}
 @media(prefers-color-scheme:dark){.shopprice{color:var(--accent)}}
 .shopbody .btn{margin-top:auto;width:100%}
 .shopmore{display:flex;justify-content:center;margin-top:18px}
@@ -1732,7 +1733,8 @@ var SIGN_SETTING_KEYS=["principalSignText","principalSignImage",
  "teacherSignDesignation","teacherSignEducation",
  "teacherSignStyle"];
 var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1",
- "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1"];
+ "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1",
+ "sscSuggestionShopV1"];
 function splitPublic(db){
  var pub={settings:{},departments:cloneJson(db.departments||[]),
   classes:cloneJson(db.classes||[]),
@@ -2415,8 +2417,28 @@ function cleanupExamSubjects(){
      return subNameKey(x.name)===subNameKey(sub.name)&&x.code});
     if(ghit)code=ghit.code}
    if(code)sub.code=code})})}
+/* Shop-er SSC 2027 sajeshon boi 4ti. Dam ekhono deya hoyni bole
+   price 0 — page-e "দাম জানতে কল করুন" dekhay; Admin Panel >
+   শপের পণ্য theke dam bosalei asol dam dekhabe. */
+function seedShopProducts(){return [
+ {id:"ssc2027-common",name:"SSC সাজেশন বই ২০২৭ আবশ্যিক বিষয়",
+  category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+  description:"SSC ২০২৭ পরীক্ষার আবশ্যিক বিষয়ের সাজেশন বই।",
+  stock:"স্টকে আছে"},
+ {id:"ssc2027-science",name:"SSC সাজেশন বই ২০২৭ বিজ্ঞান বিষয়",
+  category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+  description:"SSC ২০২৭ পরীক্ষার বিজ্ঞান বিষয়ের সাজেশন বই।",
+  stock:"স্টকে আছে"},
+ {id:"ssc2027-business",name:"SSC সাজেশন বই ২০২৭ ব্যবসা বিষয়",
+  category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+  description:"SSC ২০২৭ পরীক্ষার ব্যবসা বিষয়ের সাজেশন বই।",
+  stock:"স্টকে আছে"},
+ {id:"ssc2027-arts",name:"SSC সাজেশন বই ২০২৭ মানবিক বিষয়",
+  category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+  description:"SSC ২০২৭ পরীক্ষার মানবিক বিষয়ের সাজেশন বই।",
+  stock:"স্টকে আছে"}]}
 function seed(){return {
- subjects910V1:1,subjectsAllClassesV1:1,
+ subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,
  settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
@@ -2444,7 +2466,7 @@ function seed(){return {
   {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
   {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে চাপ দিয়ে Student Login ট্যাব থেকে আপনার Student ID দিন। প্রথম পাসওয়ার্ডও আপনার Student ID-ই। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
   {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"Result পেজে পরীক্ষা বেছে নিয়ে রোল নম্বর দিন। শুধু প্রকাশিত (published) পরীক্ষার ফলাফলই দেখা যাবে।"}],
-  products:[],
+  products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
   applications:[],payments:[
@@ -2839,6 +2861,19 @@ function migrate(){
   if(["percent","amount"].indexOf(cd.type)===-1)cd.type="none";
   if(cd.value==null)cd.value="0"});
  if(!Array.isArray(DB.products))DB.products=[];
+ if(!DB.sscSuggestionShopV1){DB.sscSuggestionShopV1=1;
+  /* Ekbar: SSC 2027 sajeshon boi 4ti shop-e jog hobe, jodi age
+     thekei na thake (id ba naam mile gele duplicate hobe na).
+     Admin pore dam/naam bodlate ba muchhte parben — muche
+     felle abar nije nije fire asbe na. */
+  seedShopProducts().forEach(function(sp){
+   var key=String(sp.name).trim().toLowerCase()
+    .replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ");
+   if(!DB.products.some(function(p){
+     return p.id===sp.id||
+      String(p.name||"").trim().toLowerCase()
+       .replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ")===key}))
+    DB.products.push(sp)})}
  if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
   b.classLevel=normBookClass(b.classLevel);
@@ -4407,13 +4442,16 @@ function waNumber(){var d=String(DB.settings.phone||"").replace(/\D/g,"");
  if(d.indexOf("880")===0)return d;if(d.charAt(0)==="0")return "88"+d;return d}
 function productImg(p){var u=String(p.image||"").trim();
  return /^https?:\/\//i.test(u)?'<img src="'+esc(u)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.remove()">':""}
+function productPriceText(p){var pr=Number(p.price)||0;
+ return pr>0?"৳"+bnNum(pr):"দাম জানতে কল করুন"}
 function productCard(p){
  var stock=p.stock||"স্টকে আছে",canOrder=stock==="স্টকে আছে";
  return '<article class="card shopcard"><div class="shopmedia"><span aria-hidden="true">'+esc(p.emoji||"🛍️")+'</span>'+productImg(p)+
   '<span class="tag stocktag '+(canOrder?"ok":stock==="স্টক শেষ"?"bad":"warn")+'">'+esc(stock)+'</span></div>'+
   '<div class="shopbody">'+(p.category?'<span class="shopcat">'+esc(p.category)+'</span>':"")+
   '<h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':"")+
-  '<div class="shopprice">৳'+bnNum(Number(p.price)||0)+'</div>'+
+  '<div class="shopprice'+((Number(p.price)||0)>0?"":" noprice")+'">'+
+  productPriceText(p)+'</div>'+
   (canOrder?'<button class="btn shopbtn" data-order="'+p.id+'">🛍️ অর্ডার করুন</button>'
            :'<button class="btn ghost" disabled>'+esc(stock)+'</button>')+
   '</div></article>'}
@@ -4528,12 +4566,12 @@ function openOrderForm(id){
  var p=DB.products.find(function(x){return x.id===id});if(!p)return;
  openModal("<h3>🛍️ অর্ডার করুন</h3>"+
   '<div class="orderprod"><span class="oemoji"><span aria-hidden="true">'+esc(p.emoji||"🛍️")+"</span>"+productImg(p)+"</span>"+
-  "<div><b>"+esc(p.name)+"</b><small>"+(p.category?esc(p.category)+" • ":"")+"দাম: ৳"+bnNum(Number(p.price)||0)+"</small></div></div>"+
+  "<div><b>"+esc(p.name)+"</b><small>"+(p.category?esc(p.category)+" • ":"")+"দাম: "+productPriceText(p)+"</small></div></div>"+
   '<form id="orderForm" data-id="'+p.id+'">'+
   '<label class="f">আপনার নাম *<input name="name" required placeholder="যেমন: আরিফ হোসেন"></label>'+
   '<label class="f">মোবাইল নম্বর *<input name="phone" type="tel" required placeholder="01XXXXXXXXX"></label>'+
   '<div class="row c2"><label class="f">পরিমাণ<input name="qty" id="orderQty" type="number" min="1" max="99" value="1"></label>'+
-  '<label class="f">মোট দাম<input id="orderTotal" value="৳'+bnNum(Number(p.price)||0)+'" readonly tabindex="-1"></label></div>'+
+  '<label class="f">মোট দাম<input id="orderTotal" value="'+productPriceText(p)+'" readonly tabindex="-1"></label></div>'+
   '<label class="f">ঠিকানা / নোট<textarea name="address" placeholder="বাসা/এলাকা, শ্রেণি বা অন্য কিছু লিখুন"></textarea></label>'+
   '<div class="actions"><button class="btn shopbtn" type="submit" style="flex:1">💬 WhatsApp-এ অর্ডার পাঠান</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div>'+
@@ -6366,8 +6404,8 @@ var COLS={
    title:"title",line:function(x){return[(x.subject?x.subject+" • ":"")+(x.date||"")+" • "+
     (x.studentId?"শুধু: "+studentLabel(x.studentId):(!x.classId||x.classId==="all"?"সব শিক্ষার্থী":className(x.classId))),
     String(x.body||"").slice(0,90)]}},
- products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳)","number",1],["emoji","ইমোজি (ছবি না থাকলে দেখাবে)","text"],["image","ছবির লিংক (Image URL, ঐচ্ছিক)","text"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
-   line:function(x){return[(x.category||"")+" • ৳"+(x.price||0)+" • "+(x.stock||"স্টকে আছে"),
+ products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["emoji","ইমোজি (ছবি না থাকলে দেখাবে)","text"],["image","ছবির লিংক (Image URL, ঐচ্ছিক)","text"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
+   line:function(x){return[(x.category||"")+" • "+productPriceText(x)+" • "+(x.stock||"স্টকে আছে"),
     String(x.description||"").slice(0,90)]},
    tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
  textbooks:{label:"পাঠ্যপুস্তক",title:"bnName",
@@ -7093,12 +7131,16 @@ function bindForms(){
  if(ss)ss.oninput=function(){shopQuery=ss.value;var el=$("shopList");if(el)el.innerHTML=shopListHtml()};
  var oq=$("orderQty");
  if(oq)oq.oninput=function(){var of=$("orderForm"),pr=of?DB.products.find(function(x){return x.id===of.dataset.id}):null;
-  var tot=$("orderTotal");if(pr&&tot)tot.value="৳"+bnNum((Number(pr.price)||0)*Math.max(1,Number(oq.value)||1))};
+  var tot=$("orderTotal");if(pr&&tot)tot.value=(Number(pr.price)||0)>0
+   ?"৳"+bnNum((Number(pr.price)||0)*Math.max(1,Number(oq.value)||1))
+   :"দাম জানতে কল করুন"};
  if(f=$("orderForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   var p=DB.products.find(function(x){return x.id===e.target.dataset.id});if(!p)return;
   var qty=Math.max(1,Number(d.qty)||1),total=(Number(p.price)||0)*qty;
   var lines=["🛍️ নতুন অর্ডার — "+DB.settings.name+" শপ","পণ্য: "+p.name,
-   "দাম: ৳"+(Number(p.price)||0)+" × "+qty+" = ৳"+total,
+   (Number(p.price)||0)>0
+    ?"দাম: ৳"+(Number(p.price)||0)+" × "+qty+" = ৳"+total
+    :"দাম: জানতে কল করুন (পরিমাণ: "+qty+"টি)",
    "নাম: "+d.name,"মোবাইল: "+d.phone];
   if(String(d.address||"").trim())lines.push("ঠিকানা/নোট: "+String(d.address).trim());
   window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
