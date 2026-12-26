@@ -479,20 +479,6 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
  .warnbar h3{color:#fca5a5}}
 @media(max-width:560px){.warnbar{padding:14px}.warnbar .btn{width:100%}}
 
-/* install app card */
-.appcard{margin-top:34px;border-radius:22px;color:#fff;overflow:hidden;position:relative;
- background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2));
- padding:26px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
-.appcard .phone{font-size:44px;width:78px;height:78px;flex:none;display:grid;place-items:center;
- background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);border-radius:22px}
-.appcard img.applogo,.appcard span.applogo{width:84px;height:84px;border-radius:22px;object-fit:cover;flex:none;
- border:2px solid rgba(255,255,255,.45);box-shadow:0 10px 26px rgba(0,0,0,.3);background:var(--navydeep)}
-.appcard span.applogo{display:grid;place-items:center;color:#fff;
- font-family:"Baloo Da 2",sans-serif;font-weight:800;
- background:linear-gradient(140deg,var(--navy),var(--accent))}
-.appcard .grow{flex:1;min-width:min(260px,100%)}
-.appcard h3{margin:0 0 4px;font-size:22px;color:#fff}
-.appcard p{margin:0;color:#dbe7f3}
 
 /* forms */
 form .row{display:grid;gap:0 12px}
@@ -1326,7 +1312,6 @@ section.block{padding:36px 0 6px}
 .itemrow .actions{align-items:center}
 .profilehead>div{min-width:0;overflow-wrap:anywhere}
 .teacher{flex-wrap:wrap}
-.appcard .btn{flex:none}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table th,table td{overflow-wrap:anywhere}
 details.faq summary{display:flex;align-items:center;gap:8px}
@@ -1351,9 +1336,6 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  .tabs button{padding:9px 11px;font-size:14.5px}
  .avatar{width:62px;height:62px;font-size:26px}
  .codebox{font-size:25px;letter-spacing:5px;padding:12px 6px}
- .appcard{padding:22px 18px;gap:14px}
- .appcard .btn{width:100%}
- .appcard img.applogo,.appcard span.applogo{width:68px;height:68px;border-radius:18px}
  .sloganbox,.featurecard{padding:18px}
  .featurelist li{font-size:15.5px}
  .shopbanner,.paybanner,.bookbanner{padding:22px 18px;border-radius:19px}
@@ -4452,11 +4434,6 @@ function vHome(){var s=DB.settings;
      var ph=String(t.phone||"").replace(/\D/g,"");
      return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+(t.education?'<br>🎓 '+esc(t.education):"")+(ph&&ph!=="01700000000"?'<br>📞 '+esc(t.phone):"")+'</p></div></div>'}).join("")+'</div>'
     :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+'</section>'+
- /* app download: home page-er ekdom seshe, footer-er thik upore */
- '<section class="appcard" aria-label="অ্যাপ ডাউনলোড">'+logoImg("applogo")+'<div class="grow">'+
- '<h3>'+esc(s.name)+' অ্যাপ ডাউনলোড করো</h3>'+
- '<p>মোবাইলের হোম স্ক্রিনে ইনস্টল করে অ্যাপের মতো চালান — অফলাইনেও খুলবে, আর অফলাইনে যা পরিবর্তন করবেন ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div>'+
- installBtn("btn gold")+'</section>'+
  '</div>'}
 function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
 function vAdmission(){var s=DB.settings;
