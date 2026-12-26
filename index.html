@@ -1405,6 +1405,28 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 @media(max-width:380px){.footlinks .qlogin .qic{width:32px;height:32px}}
 /* home page-e footer-e druto link nei — brand + follow 2 column-e */
 @media(min-width:1024px){.foot.footnolinks{grid-template-columns:1.15fr 1fr}}
+/* fix (2026-12-26): mobile-e App button lekha dhakbe na (chhoto gol
+   icon button + footer-er sesh lekha button-er niche jabe na),
+   tablet menu 3 column, PC menu bar-e faka jayga thakbe na
+   (brand bame, menu dane — ek sarite) */
+@media(max-width:1023px){footer.site{padding-bottom:58px}}
+@media(max-width:640px){
+ .floatinstall{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;
+  right:10px;border-radius:50%;font-size:19px;
+  bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .floatinstall .fitext{display:none}}
+@media(min-width:641px) and (max-width:1023px){
+ .floatinstall{padding:7px 11px;min-height:38px;font-size:13px}}
+@media(min-width:640px) and (max-width:1023px){
+ .menugrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .menugrid .navpill.loginbtn{grid-column:auto;justify-content:flex-start;min-height:60px}
+ .menugrid .navpill.loginbtn .nic{width:38px;height:38px;border-radius:12px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}}
+@media(min-width:1024px) and (max-width:1519px){
+ .headrow{flex-wrap:nowrap;justify-content:space-between;padding:10px 0}
+ nav.main{order:0;flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}}
+@media(min-width:1024px) and (max-width:1199px){
+ nav.main .navpill{padding:8px 9px;font-size:14.5px}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
 </style>
@@ -1428,7 +1450,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — তোমার পড়াশোনার সেরা সঙ্গী!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#result">রেজাল্ট</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#shop">শপ</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
 <nav class="bottomnav" id="bottomNav" aria-label="মোবাইল মেনু"></nav>
-<button class="floatinstall" data-act="installApp" data-install-btn aria-label="অ্যাপ ডাউনলোড করো" title="অ্যাপ ডাউনলোড করো">📱 অ্যাপ</button>
+<button class="floatinstall" data-act="installApp" data-install-btn aria-label="অ্যাপ ডাউনলোড করো" title="অ্যাপ ডাউনলোড করো"><span aria-hidden="true">📱</span><span class="fitext">অ্যাপ</span></button>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
