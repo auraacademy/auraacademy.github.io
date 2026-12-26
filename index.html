@@ -1731,7 +1731,11 @@ function splitPublic(db){
   notices:cloneJson((db.notices||[]).filter(isAllClassNotice)),
   exams:[],results:[],students:[],teachers:[],attSummary:{}};
  Object.keys(db.settings||{}).forEach(function(k){
-  if(k!=="adminPassword"&&SIGN_SETTING_KEYS.indexOf(k)===-1)
+  /* Shakkhorer naam/chhobi/style/podobi public result card-eo
+     lagbe, tai public payload-e thake (shudhu shikkhagoto
+     joggota Admin-er kachei thake, public-e jay na). */
+  if(k!=="adminPassword"&&k!=="principalSignEducation"&&
+     k!=="teacherSignEducation")
    pub.settings[k]=cloneJson(db.settings[k])});
  PUBLIC_FLAGS.forEach(function(k){if(db[k]!=null)pub[k]=db[k]});
  var pubExamIds={};
@@ -2448,7 +2452,7 @@ function addMissingShopProducts(list){
    DB.products.push(sp)})}
 function seed(){return {
  subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
@@ -2856,7 +2860,14 @@ function migrate(){
   "googleSiteVerification","googleAnalyticsId","googleTagManagerId"].forEach(function(k){
   if(typeof DB.settings[k]!=="string")DB.settings[k]=""});
  ["principalSignDesignation","teacherSignDesignation"].forEach(function(k){
-  if(typeof DB.settings[k]!=="string")DB.settings[k]=sd[k]});
+  if(typeof DB.settings[k]!=="string"||
+     !DB.settings[k].trim())DB.settings[k]=sd[k]});
+ /* Principal-er shakkhorer naam Settings-e na thakle default
+    "Abu Hasan" boshe — result card, ID card, chithi o receipt-e
+    podobi-r upore shakkhor hishebe dekhabe. Admin Settings theke
+    naam bodlate parben, shetai save/sync hobe. */
+ if(!String(DB.settings.principalSignText||"").trim())
+  DB.settings.principalSignText="Abu Hasan";
  /* Shreni onujayi masik beton o chhar: purono data-te na thakle ager
     sadharon monthlyFee-i sob shrenite (6-12) boshe, chhar 0 thake —
     tai purono hisab bodlay na. */
@@ -3513,9 +3524,14 @@ function signFontLoads(){
    return document.fonts.load((st.italic?"italic ":"")+
     st.weight+' 40px "'+st.font+'"')})})}
 function signData(key){var s=DB.settings||{};
+ var text=String(s[key+"SignText"]||"").trim();
+ /* Principal-er naam set na thakle default Abu Hasan — chhobi
+    upload thakleo naam podobi-r upore line-e dekhabe. */
+ if(key==="principal"&&!text)text="Abu Hasan";
  return{image:String(s[key+"SignImage"]||""),
-  text:String(s[key+"SignText"]||"").trim(),
-  designation:String(s[key+"SignDesignation"]||"").trim(),
+  text:text,
+  designation:String(s[key+"SignDesignation"]||"").trim()||
+   (key==="principal"?"অধ্যক্ষ":"শ্রেণি শিক্ষক"),
   style:signStyleOf(s[key+"SignStyle"])}}
 /* Shreni shikkhok: Admin -> Shreni -> Sompadona theke select kora
    hoy (class.classTeacherId). Oi teacher Teacher Login theke oi
