@@ -3475,8 +3475,15 @@ function payCards(){var s=DB.settings;
  if(!list.length)return '<div class="empty">ফি পাঠানোর নম্বর এখনো দেওয়া হয়নি। অনুগ্রহ করে স্কুল অফিসে যোগাযোগ করুন: '+esc(s.phone)+'</div>';
  return '<div class="paygrid">'+list.map(function(p){
   return '<div class="card pay"><p>'+p[0]+'</p><b>'+esc(p[1])+'</b><br><button class="btn ghost small" data-copy="'+esc(p[1])+'">নম্বর কপি করুন</button></div>'}).join("")+"</div>"}
+/* Notice audience: classId "all"/khaali = sokol shreni (public notice board
+   + home); nirdishto classId = shudhu oi class-er student-der login
+   dashboard-er notice board-e dekhabe, public-e na. */
+function isAllClassNotice(n){return !n.classId||n.classId==="all"}
+function publicNotices(){return DB.notices.filter(isAllClassNotice)}
 function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(function(n){
- return '<article class="card"><span class="date">'+esc(n.date)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p></article>'}).join("")+"</div>"
+ return '<article class="card"><span class="date">'+esc(n.date)+'</span>'+
+ (isAllClassNotice(n)?'':' <span class="tag ok">শুধু '+esc(className(n.classId))+'-এর জন্য</span>')+
+ '<h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p></article>'}).join("")+"</div>"
  :'<div class="empty">কোনো নোটিশ নেই।</div>'}
 function vHome(){var s=DB.settings;
  var feats=String(s.features||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
@@ -3497,7 +3504,7 @@ function vHome(){var s=DB.settings;
   '<h2>📝 Self Test</h2><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও — '+(selfTestUrl()?'বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'Self Test শীঘ্রই আসছে।')+'</p>'+
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
   selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'+
- '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(DB.notices.slice(0,4))+'</section>'+
+ '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().slice(0,4))+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
    (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
      var ph=String(t.phone||"").replace(/\D/g,"");
@@ -3673,7 +3680,7 @@ function openOrderForm(id){
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div>'+
   '<p style="color:var(--dim);font-size:13.5px;margin:12px 0 0">WhatsApp না থাকলে কল করুন: <a href="tel:'+esc(String(DB.settings.phone).replace(/\D/g,""))+'">'+esc(DB.settings.phone)+"</a></p></form>")}
 
-function vNotices(){return '<div class="wrap"><section class="block"><h2 class="sec">নোটিশ বোর্ড</h2><p class="sub">স্কুলের সব ঘোষণা এক জায়গায়।</p>'+noticeCards(DB.notices)+"</section></div>"}
+function vNotices(){return '<div class="wrap"><section class="block"><h2 class="sec">নোটিশ বোর্ড</h2><p class="sub">স্কুলের সব ঘোষণা এক জায়গায়।</p>'+noticeCards(publicNotices())+"</section></div>"}
 function vBlog(){
  if(blogOpen){var b=DB.blog.find(function(x){return x.id===blogOpen});
   if(b)return '<div class="wrap"><section class="block"><button class="btn ghost small" data-act="blogBack">← সব লেখা</button>'+
@@ -4704,7 +4711,7 @@ function studentLabel(id){var st=DB.students.find(function(x){return x.id===id})
 function notesFor(stu){return DB.notes.filter(function(n){
  return n.studentId===stu.id||(!n.studentId&&(n.classId==="all"||!n.classId||n.classId===stu.classId))})}
 function noticesFor(stu){return DB.notices.filter(function(n){
- return !n.classId||n.classId==="all"||n.classId===stu.classId})}
+ return isAllClassNotice(n)||n.classId===stu.classId})}
 function paymentsFor(stu){return DB.payments.filter(function(p){
  return p.studentId===stu.id||(!p.studentId&&String(p.roll)===String(stu.roll)&&p.studentName===stu.name)})}
 function attendanceFor(stu){return DB.attendance.filter(function(a){return a.studentId===stu.id})}
@@ -4792,7 +4799,9 @@ function vStudent(){
      (n.studentId?' <span class="tag ok">শুধু আপনার জন্য</span>':"")+
      '<h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+"</p></article>"}).join("")+"</div>"
     :'<div class="empty">আপনার জন্য এখনো কোনো নোট দেওয়া হয়নি।</div>')+
-   '<h3 style="margin-top:26px">নোটিশ</h3>'+noticeCards(nt);
+   '<h3 style="margin-top:26px">📢 নোটিশ বোর্ড</h3>'+
+   '<p class="sub">সকল শ্রেণির নোটিশ ও শুধু আপনার শ্রেণির ('+esc(className(stu.classId))+') নোটিশ এখানে দেখাবে।</p>'+
+   noticeCards(nt);
  }else if(studentTab==="payments"){
    var ps=paymentsFor(stu);
    var due=ps.filter(function(p){return p.status==="unpaid"})
@@ -5177,10 +5186,10 @@ function vTeacher(){
   teacherAssignments(t).forEach(function(a){
    if(!seenC[a.classId]){seenC[a.classId]=1;myClasses.push(a.classId)}});
   var mine=DB.notices.filter(function(n){return n.authorTeacherId===t.id});
-  inner='<h3>নোটিশ দিন</h3><p class="sub">নোটিশটি নোটিশ বোর্ডে ও শিক্ষার্থীদের ড্যাশবোর্ডে দেখাবে।</p>'+
+  inner='<h3>নোটিশ দিন</h3><p class="sub">সকল শ্রেণির নোটিশ পাবলিক নোটিশ বোর্ডে দেখাবে। নির্দিষ্ট শ্রেণির নোটিশ পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</p>'+
    '<div class="card" style="margin-bottom:18px"><form id="teacherNoticeForm">'+
    '<label class="f">শিরোনাম *<input name="title" required placeholder="নোটিশের শিরোনাম"></label>'+
-   '<label class="f">কোন শ্রেণির জন্য<select name="classId"><option value="all">সব শ্রেণি</option>'+
+   '<label class="f">কার জন্য (Audience)<select name="classId"><option value="all">সকল শ্রেণি — পাবলিক নোটিশ বোর্ডে দেখাবে</option>'+
    myClasses.map(function(id){return '<option value="'+esc(id)+'">'+esc(className(id))+"</option>"}).join("")+
    '</select></label>'+
    '<label class="f">বিবরণ<textarea name="body" placeholder="নোটিশের বিবরণ লিখুন"></textarea></label>'+
@@ -5188,7 +5197,7 @@ function vTeacher(){
    '<h3>আমার দেওয়া নোটিশ ('+bnNum(mine.length)+')</h3>'+
    (mine.length?mine.slice().reverse().map(function(n){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(n.title)+'</b>'+
-     '<small>'+esc(n.date||"")+" • "+(!n.classId||n.classId==="all"?"সবার জন্য":esc(className(n.classId)))+'</small>'+
+     '<small>'+esc(n.date||"")+" • "+(isAllClassNotice(n)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":esc(className(n.classId))+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+'</small>'+
      '<small>'+esc(String(n.body||"").slice(0,120))+'</small></div>'+
      '<div class="actions"><button class="btn danger small" data-tnoticedel="'+n.id+'">মুছুন</button></div></div>'}).join("")
     :'<div class="empty">আপনি এখনো কোনো নোটিশ দেননি।</div>');
@@ -5361,8 +5370,8 @@ var COLS={
     " • শ্রেণি শিক্ষক: "+(ct?ct.name:"নির্ধারণ করা হয়নি"),
     "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
      discountLabel(cd.type,cd.value)+" (💳 মাসিক বেতন ও ছাড় থেকে বদলানো যাবে)"]}},
- notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কোন শ্রেণির জন্য","classAll"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
-   title:"title",line:function(x){return[(x.date||"")+" • "+(!x.classId||x.classId==="all"?"সবার জন্য":className(x.classId))+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
+ notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কার জন্য (Audience)","noticeAudience"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
+   title:"title",line:function(x){return[(x.date||"")+" • "+(isAllClassNotice(x)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":className(x.classId)+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["body","লেখা","textarea"]],
   title:"title",line:function(x){return[x.date||"",String(x.body||"").slice(0,90)]}},
  faqs:{label:"জিজ্ঞাসা (FAQ)",fields:[["q","প্রশ্ন","text",1],["a","উত্তর","textarea"]],
@@ -5760,6 +5769,7 @@ function fieldHtml(f,val,item){
    :'<option value="" disabled>আগে Admin → শিক্ষক থেকে শিক্ষক যোগ করুন</option>')+
   "</select></label>";
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
+ if(type==="noticeAudience")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সকল শ্রেণি — পাবলিক নোটিশ বোর্ড ও হোম পেজে দেখাবে</option>'+classOptions(val)+'</select><span class="feehint" style="display:block;margin:6px 0 0;font-weight:400">নির্দিষ্ট শ্রেণি বেছে নিলে নোটিশটি পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</span></label>';
  if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
   (type==="studentOpt"?'<option value="">— কেউ নির্দিষ্ট নয় —</option>':"")+
   DB.students.map(function(st){return '<option value="'+st.id+'"'+(st.id===val?" selected":"")+">"+esc(st.studentId||"")+" — "+esc(st.name)+" (রোল "+esc(st.roll)+", "+esc(className(st.classId))+(deptOf(st)?", "+esc(deptOf(st)):"")+")</option>"}).join("")+"</select></label>";
@@ -6429,7 +6439,8 @@ function bindForms(){
    date:todayStr(),body:String(d.body||"").trim(),
    author:t.name,authorTeacherId:t.id});
   save();render();window.scrollTo(0,0);
-  toast("📢 নোটিশ প্রকাশ হয়েছে ✅ নোটিশ বোর্ডে দেখা যাবে।")};
+  toast(d.classId==="all"?"📢 নোটিশ প্রকাশ হয়েছে ✅ পাবলিক নোটিশ বোর্ডে দেখা যাবে।"
+   :"📢 নোটিশ প্রকাশ হয়েছে ✅ শুধু "+className(d.classId)+" শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডে দেখা যাবে।")};
  /* Hajira form: tarikh/shreni bodlale oi diner joma deya hajira
     prefill hoye ashe; submit-e Admin-e joma hoy */
  [["teacherAttForm",true],["adminAttForm",false]].forEach(function(pair){
