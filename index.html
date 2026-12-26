@@ -1825,7 +1825,7 @@ function splitPublic(db){
    admissionDate:st.admissionDate||""}});
  pub.teachers=(db.teachers||[]).map(function(t){
   return{id:t.id,name:t.name,subject:t.subject||"",
-   education:t.education||""}});
+   education:t.education||"",photo:studentPhoto(t)}});
  return pub}
 function expandPublic(pub){
  var db=cloneJson(pub||{});
@@ -3749,10 +3749,10 @@ function processSignImage(file,done){
 function studentPhoto(person){
  var u=person?String(person.photo||""):"";
  return /^data:image\/(jpeg|png|webp);base64,/.test(u)?u:""}
-function processStudentPhoto(file,done){
+function processStudentPhoto(file,done,who){
  if(!file)return;
  if(file.type&&file.type.indexOf("image/")!==0){
-  toast("শিক্ষার্থীর ছবি (JPG/PNG) বেছে নিন।");return}
+  toast((who||"শিক্ষার্থীর")+" ছবি (JPG/PNG) বেছে নিন।");return}
  if(file.size>15*1024*1024){
   toast("ছবিটি অনেক বড় — 15MB-এর ছোট ছবি দিন।");return}
  var url=URL.createObjectURL(file),img=new Image();
@@ -3782,33 +3782,37 @@ function processStudentPhoto(file,done){
  img.onerror=function(){URL.revokeObjectURL(url);
   toast("ছবিটি পড়া যায়নি — JPG/PNG ছবি দিয়ে আবার চেষ্টা করুন।")};
  img.src=url}
-function photoFieldHtml(name,label,val){
+function photoFieldHtml(name,label,val,hint){
  return '<div class="photo-field"><span class="photo-label">'+label+'</span>'+
   '<input class="photofile" type="file" accept="image/*" data-photo-file="'+name+'">'+
   '<input type="hidden" name="'+name+'" value="'+esc(studentPhoto({photo:val}))+'">'+
   '<div class="photoprev" data-photo-prev="'+name+'"></div>'+
   '<div class="actions"><button class="btn danger small" type="button" data-photo-remove="'+name+'">ছবি মুছুন</button></div>'+
-  '<small class="photo-hint">পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি রেজাল্ট কার্ড, ID কার্ড ও প্রোফাইলে দেখাবে।</small></div>'}
+  '<small class="photo-hint">'+(hint||"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি রেজাল্ট কার্ড, ID কার্ড ও প্রোফাইলে দেখাবে।")+'</small></div>'}
 function bindPhotoFields(form){
  if(!form)return;
  form.querySelectorAll("[data-photo-file]").forEach(function(fileInp){
   if(fileInp.dataset.photoBound)return;
   fileInp.dataset.photoBound="1";
   var name=fileInp.dataset.photoFile;
+  var who=(fileInp.closest(".photo-field")&&
+   fileInp.closest(".photo-field").querySelector(".photo-label")&&
+   fileInp.closest(".photo-field").querySelector(".photo-label")
+    .textContent.indexOf("শিক্ষকের")>-1)?"শিক্ষকের":"শিক্ষার্থীর";
   var hidden=form.querySelector('input[type="hidden"][name="'+name+'"]'),
    prev=form.querySelector('[data-photo-prev="'+name+'"]'),
    rmBtn=form.querySelector('[data-photo-remove="'+name+'"]');
   if(!hidden||!prev)return;
   function update(){
    prev.innerHTML=hidden.value
-    ?'<img src="'+esc(hidden.value)+'" alt="শিক্ষার্থীর ছবি">'
+    ?'<img src="'+esc(hidden.value)+'" alt="'+who+' ছবি">'
     :'<span class="nophoto">ছবি নেই</span>';
    if(rmBtn)rmBtn.style.display=hidden.value?"":"none"}
   fileInp.addEventListener("change",function(){
    var file=fileInp.files&&fileInp.files[0];if(!file)return;
    processStudentPhoto(file,function(dataUrl){
     hidden.value=dataUrl;update();
-    toast("শিক্ষার্থীর ছবি বসেছে ✅ ফর্মটি সেভ/জমা দিলেই ছবি সেভ হবে।")});
+    toast(who+" ছবি বসেছে ✅ ফর্মটি সেভ/জমা দিলেই ছবি সেভ হবে।")},who);
    fileInp.value=""});
   if(rmBtn)rmBtn.addEventListener("click",function(){
    hidden.value="";update();
@@ -4527,7 +4531,9 @@ function vHome(){var s=DB.settings;
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
    (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
      var ph=String(t.phone||"").replace(/\D/g,"");
-     return '<div class="card teacher"><div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div><div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+(t.education?'<br>🎓 '+esc(t.education):"")+(ph&&ph!=="01700000000"?'<br>📞 '+esc(t.phone):"")+'</p></div></div>'}).join("")+'</div>'
+     return '<div class="card teacher">'+(studentPhoto(t)
+      ?'<img class="avatar avatar-photo" src="'+esc(t.photo)+'" alt="শিক্ষকের ছবি">'
+      :'<div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div>')+'<div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+(t.education?'<br>🎓 '+esc(t.education):"")+(ph&&ph!=="01700000000"?'<br>📞 '+esc(t.phone):"")+'</p></div></div>'}).join("")+'</div>'
     :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+'</section>'+
  '</div>'}
 function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
@@ -6173,12 +6179,6 @@ function attendanceFormHtml(opts){
      ">"+esc(className(id))+
      (opts.labels&&opts.labels[id]?" — "+esc(opts.labels[id]):"")+
      "</option>"}).join("")+"</select></label></div>"+
-  (off?'<div class="noticebar att-off">🏖️ <b>'+fmtDate(opts.date)+
-   " ("+WEEKDAY_BN[attWeekday(opts.date)]+") — "+
-   esc(attDayLabel(opts.date,opts.classId))+"</b><br>"+
-   "Admin এই দিনটি off day দিয়েছেন, তাই এই দিনের হাজিরা Classes Held / "+
-   "Present / Absent-এ count হবে না। ওই দিন ক্লাস হলে Admin-কে বলুন "+
-   "দিনটিকে On day করে দিতে।</div>":"")+
   (existing?'<p class="feehint" style="margin:0 0 12px">✅ এই তারিখে '+
    esc(className(opts.classId))+"-এর হাজিরা আগেই জমা আছে ("+
    bnNum(existing)+" জন"+(submittedBy?" • দিয়েছেন: "+esc(submittedBy):"")+
@@ -6482,7 +6482,7 @@ var COLS={
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID-ই (এখনো বদলানো হয়নি)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
    x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"—"):"🔐 Teacher Login দেওয়া হয়নি — সম্পাদনা করে ইমেইল ও পাসওয়ার্ড দিন",
@@ -6682,8 +6682,8 @@ function collectionRows(key,q){
  if(!list.length)return '<div class="empty">কিছু পাওয়া যায়নি।</div>';
  return list.map(function(x){
   var title=(typeof c.title==="function"?c.title(x):x[c.title||"name"])||"—";
-  return '<div class="itemrow">'+(key==="students"&&studentPhoto(x)
-   ?'<img class="rowphoto" src="'+esc(x.photo)+'" alt="শিক্ষার্থীর ছবি">':"")+
+  return '<div class="itemrow">'+((key==="students"||key==="teachers")&&studentPhoto(x)
+   ?'<img class="rowphoto" src="'+esc(x.photo)+'" alt="'+(key==="teachers"?"শিক্ষকের":"শিক্ষার্থীর")+' ছবি">':"")+
    '<div class="grow"><b class="t">'+esc(title)+(c.tag?" "+c.tag(x):"")+'</b>'+
    c.line(x).filter(Boolean).map(function(l){return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
    '<div class="actions">'+
@@ -6772,8 +6772,7 @@ function vSettings(){var s=DB.settings;
   problemStatusHtml()+
   '<details><summary>Supabase Auth + RLS guide ও SQL</summary><pre>'+esc(securitySqlText())+'</pre></details>'+
   '<div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="downloadSql">⬇️ Security SQL / Guide ডাউনলোড</button></div></div>'+
- '<div class="card"><h3 style="margin-bottom:12px">নমুনা ডেটা</h3>'+
- '<button class="btn danger" data-act="reset">সব রিসেট করুন</button></div></div></div>'}
+ '</div></div>'}
 function vFees(){
  function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
  return '<div class="card"><h3>💳 শ্রেণি অনুযায়ী মাসিক বেতন ও ছাড়</h3>'+
@@ -6800,11 +6799,6 @@ function vAttendanceAdmin(){
   return String(b.date).localeCompare(String(a.date))||
    String(a.classId||"").localeCompare(String(b.classId||""))});
  return '<div class="card attcal"><h3>🗓️ On Day / Off Day ক্যালেন্ডার</h3>'+
-  '<p class="feehint" style="margin:0 0 12px">Off day (ছুটি / সাপ্তাহিক বন্ধ) '+
-  'Classes Held, Present, Absent — কোথাও count হবে না। On day (ক্লাসের দিন) '+
-  'Classes Held-এ count হবে। শ্রেণি শিক্ষকের দেওয়া হাজিরা নিচে জমা হয়; '+
-  'রেজাল্ট কার্ডের Section Position, Class Position, Classes Held, Present, '+
-  'Absent ও Result Published — সবই Admin Panel-এর ডেটা থেকে আসে।</p>'+
   '<form id="weekendForm"><span style="font-weight:700;font-size:14.5px">'+
   'সাপ্তাহিক ছুটির দিন (প্রতি সপ্তাহে off day)</span>'+
   '<div class="edu-chips" style="margin:8px 0 12px">'+
@@ -6828,8 +6822,6 @@ function vAttendanceAdmin(){
   "</select></label></div>"+
   '<label class="f">কারণ / নোট (ঐচ্ছিক)<input name="note" placeholder="যেমন: শীতকালীন ছুটি / ঈদের ছুটি / বিশেষ ক্লাস"></label>'+
   '<button class="btn" type="submit" style="width:100%">+ On / Off Day যোগ করুন</button>'+
-  '<p class="feehint" style="margin:8px 0 0">একদিনের জন্য শুধু প্রথম তারিখটি দিন। '+
-  'লম্বা ছুটির জন্য থেকে–পর্যন্ত দুটো তারিখই দিন। একই তারিখে আবার যোগ করলে আগেরটাই বদলে যাবে।</p>'+
   "</form></div>"+
   '<div class="attsep"><h3 style="margin:0 0 12px">ক্যালেন্ডারে দেওয়া দিন ('+
   bnNum(days.length)+")</h3>"+
@@ -6845,8 +6837,6 @@ function vAttendanceAdmin(){
    :'<div class="empty">ক্যালেন্ডারে এখনো কোনো on/off day দেওয়া হয়নি। উপরে থেকে ছুটির দিন (off day) ও ক্লাসের দিন (on day) যোগ করুন।</div>')+
   "</div></div>"+
   '<div class="card" style="margin-bottom:16px"><h3>✅ দৈনিক হাজিরা — দেখুন / বদলান</h3>'+
-  '<p class="feehint" style="margin:0 0 12px">শ্রেণি শিক্ষক হাজিরা জমা দিলে এখানে দেখা যাবে। '+
-  'Admin নিজেও হাজিরা দিতে বা বদলাতে পারবেন — সেভ করলেই রেজাল্ট কার্ডে আপডেট হয়ে যাবে।</p>'+
   (DB.classes.length
    ?attendanceFormHtml({formId:"adminAttForm",classId:adminAttClassId,
      date:adminAttDate,classes:DB.classes.map(function(c){return c.id}),
@@ -6877,7 +6867,7 @@ function closeModal(){$("modal").classList.remove("open")}
 function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
  if(type==="education")return educationPickerHtml(name,label,val);
- if(type==="photo")return photoFieldHtml(name,label,val);
+ if(type==="photo")return photoFieldHtml(name,label,val,f[4]);
  if(type==="textarea")return '<label class="f">'+label+'<textarea name="'+name+'"'+req+">"+esc(val||"")+"</textarea></label>";
  if(type==="subjectclass"){
   if(item&&item._multi)return '<div class="edu-field"><span class="edu-label">'+label+'</span>'+
@@ -7612,6 +7602,7 @@ function bindForms(){
     if(!item.password&&prev&&prev.password)item.password=prev.password;
     else if(item.password)item.password=hashPw(item.password);
    if(item.password===item.studentId)item.password=""}
+  if(key==="teachers")item.photo=studentPhoto(item);
   if(key==="classes"){
    item.name=String(item.name||"").trim();
    item.section=String(item.section||"").trim();
