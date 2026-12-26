@@ -2215,11 +2215,11 @@ function normBookClass(v){var n=Number(v),s=String(v==null?"":v);
    Bangladesh o Bishwoporichoy (150) shudhu Science group-er
    bishoy — Business Studies / Humanities-e thakbe na. */
 var SUBJECTS_910={
- Compulsory:[["বাংলা সাহিত্য","101"],["বাংলা সহপাঠ",""],
+ Compulsory:[["বাংলা সাহিত্য","101"],["বাংলা সহপাঠ","103"],
   ["বাংলা ভাষার ব্যাকরণ ও নির্মিতি","102"],["English for Today","107"],
   ["English Grammar and Composition","108"],["গণিত","109"],
-  ["তথ্য ও যোগাযোগ প্রযুক্তি (ICT)","154"],["ক্যারিয়ার শিক্ষা",""],
-  ["শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা",""],["ধর্ম শিক্ষা",""]],
+  ["তথ্য ও যোগাযোগ প্রযুক্তি (ICT)","154"],["ক্যারিয়ার শিক্ষা","156"],
+  ["শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা","147"],["ধর্ম শিক্ষা","111"]],
  Science:[["পদার্থবিজ্ঞান","136"],["রসায়ন","137"],["জীববিজ্ঞান","138"],
   ["উচ্চতর গণিত","126"],["বাংলাদেশ ও বিশ্বপরিচয়","150"]],
  Commerce:[["হিসাববিজ্ঞান","146"],["ফিন্যান্স ও ব্যাংকিং","152"],
@@ -2228,8 +2228,8 @@ var SUBJECTS_910={
   ["পৌরনীতি ও নাগরিকতা","140"],["বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা","153"],
   ["বিজ্ঞান","127"]],
  Optional:[["কৃষি শিক্ষা","134"],["গার্হস্থ্যবিজ্ঞান","151"],
-  ["উচ্চতর গণিত","126"],["চারু ও কারুকলা",""],["আরবি",""],
-  ["সংস্কৃত",""],["পালি",""],["সংগীত","149"]]};
+  ["উচ্চতর গণিত","126"],["চারু ও কারুকলা","148"],["আরবি","121"],
+  ["সংস্কৃত","122"],["পালি","123"],["সংগীত","149"]]};
 var GROUP_SUBJECT_CATS=["Compulsory","Science","Commerce","Arts","Optional"];
 function groupSubjectCatLabel(cat){
  return cat==="Compulsory"?"বাধ্যতামূলক (সব গ্রুপ)":
@@ -2263,27 +2263,42 @@ var SUBJECTS_1112={
  Compulsory:[["বাংলা ১ম পত্র","101"],["বাংলা ২য় পত্র","102"],
   ["English 1st Paper","107"],["English 2nd Paper","108"],
   ["তথ্য ও যোগাযোগ প্রযুক্তি (ICT)","275"]],
- Science:[["পদার্থবিজ্ঞান ১ম পত্র",""],["পদার্থবিজ্ঞান ২য় পত্র",""],
-  ["রসায়ন ১ম পত্র",""],["রসায়ন ২য় পত্র",""],
-  ["জীববিজ্ঞান ১ম পত্র",""],["জীববিজ্ঞান ২য় পত্র",""],
-  ["উচ্চতর গণিত ১ম পত্র",""],["উচ্চতর গণিত ২য় পত্র",""]],
- Commerce:[["হিসাববিজ্ঞান ১ম পত্র",""],["হিসাববিজ্ঞান ২য় পত্র",""],
-  ["ফিন্যান্স, ব্যাংকিং ও বীমা ১ম পত্র",""],["ফিন্যান্স, ব্যাংকিং ও বীমা ২য় পত্র",""],
-  ["ব্যবসায় সংগঠন ও ব্যবস্থাপনা ১ম পত্র",""],["ব্যবসায় সংগঠন ও ব্যবস্থাপনা ২য় পত্র",""],
-  ["উৎপাদন ব্যবস্থাপনা ও বিপণন ১ম পত্র",""],["উৎপাদন ব্যবস্থাপনা ও বিপণন ২য় পত্র",""]],
- Arts:[["পৌরনীতি ও সুশাসন ১ম পত্র",""],["পৌরনীতি ও সুশাসন ২য় পত্র",""],
-  ["অর্থনীতি ১ম পত্র",""],["অর্থনীতি ২য় পত্র",""],
-  ["যুক্তিবিদ্যা ১ম পত্র",""],["যুক্তিবিদ্যা ২য় পত্র",""],
-  ["সমাজকর্ম ১ম পত্র",""],["সমাজকর্ম ২য় পত্র",""],
-  ["ভূগোল ১ম পত্র",""],["ভূগোল ২য় পত্র",""]],
- Optional:[["কৃষি শিক্ষা ১ম পত্র",""],["কৃষি শিক্ষা ২য় পত্র",""],
-  ["গার্হস্থ্য বিজ্ঞান ১ম পত্র",""],["গার্হস্থ্য বিজ্ঞান ২য় পত্র",""],
-  ["মনোবিজ্ঞান ১ম পত্র",""],["মনোবিজ্ঞান ২য় পত্র",""]]};
+ Science:[["পদার্থবিজ্ঞান ১ম পত্র","174"],["পদার্থবিজ্ঞান ২য় পত্র","175"],
+  ["রসায়ন ১ম পত্র","176"],["রসায়ন ২য় পত্র","177"],
+  ["জীববিজ্ঞান ১ম পত্র","178"],["জীববিজ্ঞান ২য় পত্র","179"],
+  ["উচ্চতর গণিত ১ম পত্র","265"],["উচ্চতর গণিত ২য় পত্র","266"]],
+ Commerce:[["হিসাববিজ্ঞান ১ম পত্র","253"],["হিসাববিজ্ঞান ২য় পত্র","254"],
+  ["ফিন্যান্স, ব্যাংকিং ও বীমা ১ম পত্র","292"],["ফিন্যান্স, ব্যাংকিং ও বীমা ২য় পত্র","293"],
+  ["ব্যবসায় সংগঠন ও ব্যবস্থাপনা ১ম পত্র","277"],["ব্যবসায় সংগঠন ও ব্যবস্থাপনা ২য় পত্র","278"],
+  ["উৎপাদন ব্যবস্থাপনা ও বিপণন ১ম পত্র","286"],["উৎপাদন ব্যবস্থাপনা ও বিপণন ২য় পত্র","287"]],
+ Arts:[["পৌরনীতি ও সুশাসন ১ম পত্র","269"],["পৌরনীতি ও সুশাসন ২য় পত্র","270"],
+  ["অর্থনীতি ১ম পত্র","109"],["অর্থনীতি ২য় পত্র","110"],
+  ["যুক্তিবিদ্যা ১ম পত্র","121"],["যুক্তিবিদ্যা ২য় পত্র","122"],
+  ["সমাজকর্ম ১ম পত্র","271"],["সমাজকর্ম ২য় পত্র","272"],
+  ["ভূগোল ১ম পত্র","125"],["ভূগোল ২য় পত্র","126"]],
+ Optional:[["কৃষি শিক্ষা ১ম পত্র","239"],["কৃষি শিক্ষা ২য় পত্র","240"],
+  ["গার্হস্থ্য বিজ্ঞান ১ম পত্র","273"],["গার্হস্থ্য বিজ্ঞান ২য় পত্র","274"],
+  ["মনোবিজ্ঞান ১ম পত্র","123"],["মনোবিজ্ঞান ২য় পত্র","124"]]};
+/* Shostho-oshtom shrenir bishoy code: procholito board code
+   jekhane ache shetai, bakigulo kromik code — proti bishoyer-i
+   code thakbe, "কোড: —" kothao dekhabe na. */
+var SUBJECT_CODES_678={"চারুপাঠ":"101","সপ্তবর্ণা":"101",
+ "সাহিত্য-কণিকা":"101","আনন্দপাঠ":"102",
+ "বাংলা ব্যাকরণ ও নির্মিতি":"103","English For Today":"107",
+ "English Grammar and Composition":"108","গণিত":"109",
+ "তথ্য ও যোগাযোগ প্রযুক্তি":"154","বাংলাদেশ ও বিশ্বপরিচয়":"150",
+ "বিজ্ঞান":"127","শারীরিক শিক্ষা ও স্বাস্থ্য":"147",
+ "কর্ম ও জীবনমুখী শিক্ষা":"156","কৃষিশিক্ষা":"134",
+ "গার্হস্থ্যবিজ্ঞান":"151","চারু ও কারুকলা":"148",
+ "ইসলাম শিক্ষা":"111","হিন্দুধর্ম শিক্ষা":"112",
+ "খ্রীষ্টধর্ম শিক্ষা":"113","বৌদ্ধধর্ম শিক্ষা":"114",
+ "আরবি পাঠ":"121","সংস্কৃত":"122","পালি":"123","সংগীত":"149"};
 function classSubjectSeedList(){
  var out=[];
  [6,7,8].forEach(function(lv){TEXTBOOK_SEED.forEach(function(b,i){
+  var nm=i===0?TEXTBOOK_FIRST[lv][0]:b[0];
   out.push({classLevel:lv,group:"",serial:i+1,
-   name:i===0?TEXTBOOK_FIRST[lv][0]:b[0],code:""})})});
+   name:nm,code:SUBJECT_CODES_678[nm]||""})});});
  [9,10].forEach(function(lv){GROUP_SUBJECT_CATS.forEach(function(cat){
   SUBJECTS_910[cat].forEach(function(x,i){
    out.push({classLevel:lv,group:cat,serial:i+1,name:x[0],code:x[1]})})})});
@@ -2296,6 +2311,110 @@ function seedClassSubjects(){
   return{id:"cs"+x.classLevel+"-"+(x.group||"all")+"-"+x.serial,
    name:x.name,code:x.code,classLevel:x.classLevel,group:x.group,
    serial:x.serial}})}
+/* Jana bishoy code: class onujayi seed talika theke. Dhormo
+   bishoy alada kore thakle Islam 111, Hindu 112, Khrishto 113,
+   Bouddho 114. Jana na thakle khali — cleanup-e kromik code boshe. */
+function knownSubjectCode(lv,name){
+ var nk=subNameKey(name),code="";
+ function scan(list){list.forEach(function(x){
+  if(!code&&subNameKey(x[0])===nk)code=x[1]})}
+ if(lv>=6&&lv<=8){
+  Object.keys(SUBJECT_CODES_678).forEach(function(nm){
+   if(!code&&subNameKey(nm)===nk)code=SUBJECT_CODES_678[nm]})}
+ else if(lv===9||lv===10){
+  GROUP_SUBJECT_CATS.forEach(function(cat){scan(SUBJECTS_910[cat])});
+  var rel={"ইসলাম শিক্ষা":"111","হিন্দুধর্ম শিক্ষা":"112",
+   "খ্রীষ্টধর্ম শিক্ষা":"113","খ্রিস্টধর্ম শিক্ষা":"113",
+   "বৌদ্ধধর্ম শিক্ষা":"114","ধর্ম ও নৈতিক শিক্ষা":"111"};
+  Object.keys(rel).forEach(function(nm){
+   if(!code&&subNameKey(nm)===nk)code=rel[nm]})}
+ else if(lv===11||lv===12){
+  GROUP_SUBJECT_CATS.forEach(function(cat){scan(SUBJECTS_1112[cat])})}
+ return code||""}
+/* Ek bishoy ekbar-i: ek-i class+group-e ek naam duibar thakbe
+   na (code thaka copy-ta thake), purono "সব শ্রেণি" sadharon
+   duplicate (ইংরেজি 107, গণিত 109, ধর্ম 111, বাংলা 101,
+   বিজ্ঞান 127, সমাজ বিজ্ঞান 150) bad jay — class-wise bishoy
+   talikay achei. Proti bishoyer code thakbei: jana code boshe,
+   na-jana (Admin-er nijer bishoy) hole oi class+group-e
+   kromik porer code auto boshe. Nombor/marks-e haat pore na. */
+function cleanupSubjects(){
+ if(!Array.isArray(DB.subjects))DB.subjects=[];
+ if(!Array.isArray(DB.groupSubjects))DB.groupSubjects=[];
+ var genericDup={"ইংরেজি|107":1,"গণিত|109":1,
+  "ধর্ম ও নৈতিক শিক্ষা|111":1,"ধর্ম শিক্ষা|111":1,"বাংলা|101":1,
+  "বিজ্ঞান|127":1,"সমাজ বিজ্ঞান|150":1};
+ DB.subjects=DB.subjects.filter(function(x){
+  if(x.classLevel!==""&&x.classLevel!=null)return true;
+  return !genericDup[subNameKey(x.name)+"|"+subCodeKey(x.code)]});
+ function dedupe(list,keyOf){
+  var seen={},out=[];
+  list.slice().sort(function(a,b){
+   return (b.code?1:0)-(a.code?1:0)}).forEach(function(x){
+   var k=keyOf(x);
+   if(seen[k]){if(!seen[k].code&&x.code)seen[k].code=x.code;return}
+   seen[k]=x;out.push(x)});
+  return out}
+ DB.subjects=dedupe(DB.subjects,function(x){
+  return (x.classLevel||"")+"|"+(x.group||"")+"|"+subNameKey(x.name)});
+ DB.groupSubjects=dedupe(DB.groupSubjects,function(x){
+  return (x.group||"")+"|"+subNameKey(x.name)});
+ function fillCodes(list,lvOf,scopeOf){
+  var taken={};
+  list.forEach(function(x){
+   var sc=scopeOf(x);
+   taken[sc]=taken[sc]||{};
+   if(x.code)taken[sc][subCodeKey(x.code)]=1});
+  list.forEach(function(x){
+   if(x.code)return;
+   var sc=scopeOf(x);
+   var code=knownSubjectCode(lvOf(x),x.name);
+   if(code&&taken[sc][subCodeKey(code)])code="";
+   if(!code){
+    var n=0;
+    Object.keys(taken[sc]).forEach(function(c){
+     var v=parseInt(c,10);if(!isNaN(v)&&v>n)n=v});
+    n=Math.max(n+1,(Number(lvOf(x))||9)*100+1);
+    while(taken[sc][String(n)])n++;
+    code=String(n)}
+   x.code=code;taken[sc][subCodeKey(code)]=1})}
+ fillCodes(DB.subjects,function(x){return Number(x.classLevel)||0},
+  function(x){return (x.classLevel||"")+"|"+(x.group||"")});
+ fillCodes(DB.groupSubjects,function(){return 9},
+  function(x){return x.group||""})}
+/* Porikkhar vitoreo ek bishoy ekbar-i: duplicate thakle
+   deya nombor rakha copy-te chole jay, marks muche na.
+   Code khali thakle jana/Admin talikar code boshe. */
+function cleanupExamSubjects(){
+ (DB.exams||[]).forEach(function(e){
+  if(!Array.isArray(e.subjects))return;
+  var lv=classLevel(e.classId),seen={},out=[];
+  e.subjects.slice().sort(function(a,b){
+   return (a.hidden?1:0)-(b.hidden?1:0)}).forEach(function(sub){
+   var k=subNameKey(sub.name);
+   if(seen[k]){
+    var keep=seen[k];
+    if(!keep.code&&sub.code)keep.code=sub.code;
+    (DB.results||[]).filter(function(r){return r.examId===e.id})
+     .forEach(function(r){
+      if(r.marks&&r.marks[sub.id]!=null&&r.marks[keep.id]==null){
+       r.marks[keep.id]=r.marks[sub.id];delete r.marks[sub.id]}});
+    return}
+   seen[k]=sub;out.push(sub)});
+  e.subjects=out;
+  e.subjects.forEach(function(sub){
+   if(sub.code)return;
+   var code=lv?knownSubjectCode(lv,sub.name):"";
+   if(!code){
+    var hit=(DB.subjects||[]).find(function(x){
+     return subNameKey(x.name)===subNameKey(sub.name)&&x.code&&
+      (lv==null||Number(x.classLevel)===lv||!x.classLevel)});
+    if(hit)code=hit.code}
+   if(!code&&(lv===9||lv===10)){
+    var ghit=(DB.groupSubjects||[]).find(function(x){
+     return subNameKey(x.name)===subNameKey(sub.name)&&x.code});
+    if(ghit)code=ghit.code}
+   if(code)sub.code=code})})}
 function seed(){return {
  subjects910V1:1,subjectsAllClassesV1:1,
  settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
@@ -2872,6 +2991,10 @@ function migrate(){
  DB.subjects=DB.subjects.filter(function(x){
   var lv=Number(x.classLevel);
   return !((lv===9||lv===10)&&x.group!=="Science"&&isBgs150(x))});
+ /* Ek bishoy ekbar-i + proti bishoyer code: duplicate o purono
+    "সব শ্রেণি" sadharon bishoy bad, khali code-e jana/kromik
+    code boshe (live data-teo protibar migrate-e thik hoy). */
+ cleanupSubjects();
  DB.exams.forEach(function(e){
   if(e.group!=="Commerce"&&e.group!=="Arts")return;
   var lv=classLevel(e.classId);
@@ -2917,6 +3040,7 @@ function migrate(){
   e.subjects.forEach(function(s){
    if(!s.src)s.src=subjectActiveInAdmin(e,s)===true
     ?"admin":"custom"})});
+ cleanupExamSubjects();
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
  DB.students.forEach(function(st){
   if(!hasDepartment(st.classId))st.department="";
@@ -6207,8 +6331,8 @@ var COLS={
     ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
       return className(id)}).join(", ")]:[])}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
- subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text"],
-   ["classLevel","শ্রেণি","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"]],
+ subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড (অবশ্যই দিতে হবে)","text",1],
+   ["classLevel","শ্রেণি — একসাথে একাধিক শ্রেণিতে যোগ করতে টিক দিন","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"]],
   line:function(x){var lv=Number(x.classLevel);
    return["কোড: "+(x.code||"—")+" • "+subjectClassLabel(lv)+
     (lv>=9?" • গ্রুপ: "+subjectGroupLabel(x.group||"Compulsory"):"")]}},
@@ -6216,7 +6340,7 @@ var COLS={
   fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
    ["serial","ক্রমিক","number",1],
    ["name","বিষয়ের নাম","text",1],
-   ["code","Code (বিষয় কোড — খালি রাখা যাবে)","text"]],
+   ["code","Code (বিষয় কোড — অবশ্যই দিতে হবে)","text",1]],
   line:function(x){return[groupSubjectCatLabel(x.group||"Science")+
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
    " • Code: "+(x.code||"—")]}},
@@ -6596,14 +6720,20 @@ function fieldHtml(f,val,item){
  if(type==="education")return educationPickerHtml(name,label,val);
  if(type==="photo")return photoFieldHtml(name,label,val);
  if(type==="textarea")return '<label class="f">'+label+'<textarea name="'+name+'"'+req+">"+esc(val||"")+"</textarea></label>";
- if(type==="subjectclass")return '<label class="f">'+label+'<select name="'+name+'">'+
-  '<option value=""'+(!val?" selected":"")+'>সব শ্রেণি (সাধারণ)</option>'+
+ if(type==="subjectclass"){
+  if(item&&item._multi)return '<div class="edu-field"><span class="edu-label">'+label+'</span>'+
+   '<div class="edu-chips">'+SUBJECT_CLASS_LEVELS.map(function(lv){
+    return '<label class="edu-chip"><input type="checkbox" name="classLevels" value="'+lv+'"'+
+     (lv===6?" checked":"")+'><span>'+subjectClassLabel(lv)+" (Class "+bnNum(lv)+")</span></label>"}).join("")+
+   '</div><span class="edu-hint">একই বিষয় একসাথে যত শ্রেণিতে চান টিক দিন — প্রতি শ্রেণিতে আলাদা করে যোগ হবে। যে শ্রেণিতে বিষয়টি আগেই আছে, সেখানে আবার যোগ হবে না।</span></div>';
+  return '<label class="f">'+label+'<select name="'+name+'">'+
+  (!val?'<option value="" selected>সব শ্রেণি (সাধারণ)</option>':"")+
   SUBJECT_CLASS_LEVELS.map(function(lv){
    return '<option value="'+lv+'"'+(Number(val)===lv?" selected":"")+">"+
     subjectClassLabel(lv)+" (Class "+bnNum(lv)+")</option>"}).join("")+
-  "</select></label>";
+  "</select></label>"}
  if(type==="subjectgroup"){var slv=item?Number(item.classLevel):0;
-  var sshow=slv>=9;
+  var sshow=(item&&item._multi)?false:slv>=9;
   return '<label class="f" data-subjectgroup-field'+(sshow?"":" hidden")+">"+label+
    '<select name="'+name+'"'+(sshow?"":" disabled")+">"+
    SUBJECT_GROUP_OPTS.map(function(o){
@@ -6642,7 +6772,7 @@ function openItemForm(key,id){
   item={classLevel:adminBookClass,serial:cur.length?Math.max.apply(null,cur.map(function(b){return Number(b.serial)||0}))+1:1}}
  if((key==="teachers"||key==="students")&&item)item=Object.assign({},item,{password:""});
  if(key==="payments"&&!id)item={type:"মাসিক বেতন",status:"unpaid",date:todayStr()};
- if(key==="subjects"&&!id)item={name:"",code:"",classLevel:6,group:"Compulsory"};
+ if(key==="subjects"&&!id)item={name:"",code:"",classLevel:6,group:"Compulsory",_multi:1};
  if(key==="groupSubjects"&&!id){var gcur=groupSubjectsFor(subjectGroup);
   item={group:subjectGroup,serial:gcur.length?Math.max.apply(null,gcur.map(function(s){return Number(s.serial)||0}))+1:1,name:"",code:""}}
  openModal("<h3>"+(id?"সম্পাদনা: ":"নতুন ")+c.label+'</h3><form id="itemForm" data-key="'+key+'" data-id="'+(id||"")+'">'+
@@ -6651,7 +6781,7 @@ function openItemForm(key,id){
    key==="payments"?'<div class="paybreak" id="payFeeHint" hidden></div>':
    key==="students"?'<p class="feehint">ছাড় শুধু মাসিক বেতনে প্রযোজ্য। শ্রেণির বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করা যায়; বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে।</p>':
    key==="classes"?'<p class="feehint">শ্রেণি শিক্ষক বেছে দিলে ওই শিক্ষক Teacher Login থেকে এই শ্রেণির হাজিরা (Present/Absent) দিতে পারবেন, আর রেজাল্ট কার্ড ও চিঠিতে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
-   key==="subjects"?'<p class="feehint">শ্রেণি বেছে নিন — নবম শ্রেণি থেকে গ্রুপও বেছে নেওয়া যাবে। সেভ করলেই ঐ শ্রেণি/গ্রুপের নতুন পরীক্ষায় বিষয়টি অটো আসবে, আর আগে মুছে ফেলা বিষয় আবার যোগ করলে রেজাল্টেও আগের নম্বরসহ ফিরে আসবে। বিষয় মুছলে রেজাল্ট থেকেও বাদ যাবে (নম্বর মুছবে না)।</p>':"")+
+   key==="subjects"?'<p class="feehint">বিষয়ের নাম ও কোড অবশ্যই দিন। নতুন বিষয় একসাথে একাধিক শ্রেণিতে যোগ করা যাবে — শ্রেণিতে টিক দিন, নবম শ্রেণি থেকে গ্রুপও বেছে নিন (ষষ্ঠ-অষ্টমে গ্রুপ নেই)। একই শ্রেণি+গ্রুপে একই বিষয় দুইবার যোগ হবে না। সেভ করলেই ঐ শ্রেণি/গ্রুপের নতুন পরীক্ষায় বিষয়টি অটো আসবে, আর আগে মুছে ফেলা বিষয় আবার যোগ করলে রেজাল্টেও আগের নম্বরসহ ফিরে আসবে। বিষয় মুছলে রেজাল্ট থেকেও বাদ যাবে (নম্বর মুছবে না)।</p>':"")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
 function openExamForm(id){
@@ -6939,14 +7069,19 @@ function bindPaymentFeeForm(form){
 function bindSubjectGroupToggle(form){
  if(!form)return;
  var cls=form.querySelector('select[name="classLevel"]');
+ var boxes=form.querySelectorAll('input[name="classLevels"]');
  var wrap=form.querySelector("[data-subjectgroup-field]");
- if(!cls||!wrap)return;
+ if((!cls&&!boxes.length)||!wrap)return;
  var sel=wrap.querySelector('select[name="group"]');
  function sync(){
-  var show=Number(cls.value)>=9;
+  var show=cls?Number(cls.value)>=9:
+   Array.prototype.some.call(boxes,function(b){
+    return b.checked&&Number(b.value)>=9});
   wrap.hidden=!show;
   if(sel)sel.disabled=!show}
- cls.addEventListener("change",sync);sync()}
+ if(cls)cls.addEventListener("change",sync);
+ boxes.forEach(function(b){b.addEventListener("change",sync)});
+ sync()}
 function bindForms(){
  var f;
  bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));bindSubjectGroupToggle($("itemForm"));
@@ -7163,6 +7298,80 @@ function bindForms(){
   if(key==="classes"){var clv=classLevel(d.name);
    if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
     toast("নতুন গ্রুপের নাম লিখুন।");return}}
+  /* Bishoy: code obosshoi, ek-i class+group-e ek bishoy ekbar-i.
+     Notun bishoy eksathe ekadhik shrenite jog hoy — proti
+     shrenite alada entry, jekhane agei ache shekhane bad. */
+  if(key==="subjects"||key==="groupSubjects"){
+   var sName=String(d.name||"").trim(),sCode=String(d.code||"").trim();
+   if(!sName){toast("বিষয়ের নাম দিন।");return}
+   if(!sCode){toast("বিষয়ের কোড অবশ্যই দিন — কোড ছাড়া বিষয় সেভ হবে না।");return}
+   d.name=sName;d.code=sCode;
+   function subDup(lv,grp){
+    return DB.subjects.some(function(x){
+     return x.id!==id&&Number(x.classLevel)===lv&&
+      (x.group||"")===(grp||"")&&
+      (subNameKey(x.name)===subNameKey(sName)||
+       subCodeKey(x.code)===subCodeKey(sCode))})}
+   if(key==="groupSubjects"){
+    var gGrp=GROUP_SUBJECT_CATS.indexOf(d.group)>-1?d.group:"Science";
+    if((gGrp!=="Science")&&isBgs150({name:sName,code:sCode})){
+     toast("বাংলাদেশ ও বিশ্বপরিচয় (150) নবম-দশমে শুধু Science গ্রুপের বিষয় — অন্য গ্রুপে যোগ করা যাবে না।");return}
+    if(DB.groupSubjects.some(function(x){
+      return x.id!==id&&x.group===gGrp&&
+       (subNameKey(x.name)===subNameKey(sName)||
+        subCodeKey(x.code)===subCodeKey(sCode))})){
+     toast("এই গ্রুপে এই বিষয়/কোড আগেই আছে — একই বিষয় দুইবার যোগ হবে না।");return}}
+   else if(!id){
+    var levels=[];
+    e.target.querySelectorAll('input[name="classLevels"]:checked')
+     .forEach(function(cb){levels.push(Number(cb.value))});
+    levels=levels.filter(function(lv,i){
+     return SUBJECT_CLASS_LEVELS.indexOf(lv)>-1&&levels.indexOf(lv)===i})
+     .sort(function(a,b){return a-b});
+    if(!levels.length){
+     toast("কোন শ্রেণিতে যোগ হবে অন্তত একটি শ্রেণিতে টিক দিন।");return}
+    var added=[],skipped=[],revived=0;
+    levels.forEach(function(lv){
+     var grp=lv>=9?(GROUP_SUBJECT_CATS.indexOf(d.group)>-1?
+      d.group:"Compulsory"):"";
+     if((lv===9||lv===10)&&grp!=="Science"&&
+       isBgs150({name:sName,code:sCode})){
+      skipped.push(subjectClassLabel(lv)+" (150 শুধু Science গ্রুপে)");return}
+     if(subDup(lv,grp)){
+      skipped.push(subjectClassLabel(lv)+" (আগেই আছে)");return}
+     var serial=1;
+     DB.subjects.forEach(function(x){
+      if(Number(x.classLevel)===lv&&(x.group||"")===grp)
+       serial=Math.max(serial,(Number(x.serial)||0)+1)});
+     var entry={id:uid("subjects"),name:sName,code:sCode,
+      classLevel:lv,group:grp,serial:serial};
+     DB.subjects.push(entry);
+     revived+=unhideExamSubjectsForAdminSubject(entry,"subjects");
+     added.push(subjectClassLabel(lv))});
+    if(!added.length){
+     toast("যোগ হয়নি — "+skipped.join(", ")+
+      "। একই বিষয় একই শ্রেণি+গ্রুপে দুইবার থাকবে না।");return}
+    save();closeModal();render();
+    toast("সেভ হয়েছে ✅ "+sName+" ("+sCode+") যোগ হয়েছে: "+
+     added.join(", ")+
+     (skipped.length?" • বাদ গেছে: "+skipped.join(", "):"")+
+     (revived?" • রেজাল্টে আগের নম্বরসহ ফিরে এসেছে।":""));
+    return}
+   else{
+    var eLv=Number(d.classLevel);
+    eLv=SUBJECT_CLASS_LEVELS.indexOf(eLv)>-1?eLv:"";
+    var eGrp=(eLv===""||eLv<9)?"":
+     (GROUP_SUBJECT_CATS.indexOf(d.group)>-1?d.group:"Compulsory");
+    if((eLv===9||eLv===10)&&eGrp!=="Science"&&
+      isBgs150({name:sName,code:sCode})){
+     toast("বাংলাদেশ ও বিশ্বপরিচয় (150) নবম-দশমে শুধু Science গ্রুপের বিষয় — অন্য গ্রুপে রাখা যাবে না।");return}
+    if(eLv!==""&&subDup(eLv,eGrp)){
+     toast("এই শ্রেণি+গ্রুপে এই বিষয়/কোড আগেই আছে — একই বিষয় দুইবার থাকবে না।");return}
+    if(eLv===""&&DB.subjects.some(function(x){
+      return x.id!==id&&!x.classLevel&&
+       (subNameKey(x.name)===subNameKey(sName)||
+        subCodeKey(x.code)===subCodeKey(sCode))})){
+     toast("সব শ্রেণির তালিকায় এই বিষয়/কোড আগেই আছে — একই বিষয় দুইবার থাকবে না।");return}}}
   var item,prev=null,subjectRevived=0;
   if(id){item=DB[key].find(function(x){return x.id===id});
    prev=Object.assign({},item);Object.assign(item,d)}
@@ -7280,6 +7489,7 @@ function bindForms(){
     if(err)return;
     var name=String(s.name||"").trim(),code=String(s.code||"").trim();
     if(!name){err="প্রতিটি বিষয়ের নাম দিন — খালি বিষয় থাকলে মুছে দিন।";return}
+    if(!code){err="প্রতিটি বিষয়ের কোড অবশ্যই দিন: "+name;return}
     if(seenName[name.toLowerCase()]){err="একই বিষয় দুইবার আছে: "+name;return}
     seenName[name.toLowerCase()]=1;
     subs.push({id:s.id||uid("sub"),name:name,code:code,
