@@ -3441,7 +3441,7 @@ function renderChrome(){
   ["result","🏆","রেজাল্ট"],["login","🔐","Login"]];
  $("bottomNav").innerHTML=bn.map(function(n){
   return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
- $("foot").className="wrap foot"+(view==="home"?" footnolinks":"");
+ $("foot").className="wrap foot footnolinks";
  $("foot").innerHTML=
   '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
   '<h4>'+esc(s.name)+'</h4></div>'+
@@ -3454,17 +3454,6 @@ function renderChrome(){
    esc(String(s.phone).replace(/\D/g,""))+'">'+esc(s.phone)+"</a></li>"+
   '<li><span class="fcic" aria-hidden="true">✉️</span><a href="mailto:'+
    esc(s.email)+'">'+esc(s.email)+"</a></li></ul></div>"+
-  (view==="home"?"":'<div class="footcol footlinks"><h4 class="foothead">দ্রুত লিংক</h4><div class="qlinks">'+
-  NAV.filter(function(n){return n[0]!=="login"}).map(function(n){
-   if(n[0]==="selftest"){var su2=selfTestUrl(),
-    sinner2='<span class="qic">'+NAV_ICONS.selftest+'</span>'+n[1]+'<span class="qchev">›</span>';
-    return su2?'<a class="qlink selftest" href="'+esc(su2)+'" target="_blank" rel="noopener">'+sinner2+"</a>"
-     :'<button class="qlink selftest" data-selftest="1">'+sinner2+"</button>"}
-   return '<button class="qlink'+(n[0]==="shop"?" shop":n[0]==="textbooks"?" textbooks":n[0]==="payfee"?" payfee":"")+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+'<span class="qchev">›</span></button>'}).join("")+
-  '</div><div class="qlogins">'+
-  NAV.filter(function(n){return n[0]==="login"}).map(function(n){
-   return '<button class="qlogin '+n[0]+(view===n[0]?" on":"")+'" data-go="'+n[0]+'"><span class="qic">'+NAV_ICONS[n[0]]+'</span>'+n[1]+"</button>"}).join("")+
-  "</div></div>")+
   '<div class="footcol footfollow"><h4 class="foothead">🔗 আমাদের ফলো করো</h4>'+
   socialHtml("footsocialrow")+
   '<div class="footapp">'+installBtn("btn gold")+
