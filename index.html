@@ -4680,7 +4680,7 @@ function vContact(){var s=DB.settings;
  return '<div class="wrap"><section class="block"><h2 class="sec">যোগাযোগ</h2><p class="sub">যেকোনো প্রয়োজনে যোগাযোগ করুন।</p>'+
  '<div class="grid c2"><div class="card">'+logoImg("contactlogo logoinline")+'<h3>'+esc(s.name)+'</h3><p>📍 '+esc(s.address)+'<br>📞 <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a><br>✉️ <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a></p>'+
  '<div class="actions" style="margin-top:14px"><a class="btn" href="tel:'+esc(s.phone)+'">কল করুন</a>'+
- '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/88'+esc(String(s.phone).replace(/\D/g,""))+'">WhatsApp</a>'+installBtn("btn gold")+'</div></div>'+
+ '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/88'+esc(String(s.phone).replace(/\D/g,""))+'">WhatsApp</a></div></div>'+
  '<div class="card"><h3>💳 ফি পরিশোধ</h3><p>বিকাশ / নগদ / রকেটে ফি পাঠাতে চাইলে ফি পরিশোধ অপশনে ক্লিক করুন — সেখানেই নম্বরগুলো দেখতে পাবেন।</p>'+
  '<div class="actions" style="margin-top:14px"><button class="btn paybtn" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div>'+'</section></div>'}
 function vPayFee(){var s=DB.settings;
@@ -4760,8 +4760,7 @@ function vStudentLogin(){
  var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" '+
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
-  '<div class="card loginformcard">'+loginHead()+loginTabsHtml()+left+
-  installBtn("btn gold","width:100%;margin-top:14px")+'</div>'+
+  '<div class="card loginformcard">'+loginHead()+loginTabsHtml()+left+'</div>'+
   '<div class="card loginbenefits"><h3>লগইন করে যা দেখতে পারবেন</h3>'+
   '<ul class="benefitgrid">'+benefits.map(function(b){
    return '<li class="benefit"><span class="bcheck">'+checkSvg+'</span><span><b>'+b[0]+'</b>'+
@@ -4907,7 +4906,6 @@ function vStudent(){
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("dashlogo logoinline")+
   '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(stu.name)+'</h2>'+
-  installBtn("btn gold small")+
   '<button class="btn paybtn small" data-go="payfee">💳 ফি পরিশোধ</button>'+
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
@@ -5147,7 +5145,6 @@ function vTeacherLogin(){
   '<form id="teacherLoginForm"><label class="f">ইমেইল *<input type="email" name="email" required placeholder="teacher@example.com" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
-  installBtn("btn gold","width:100%;margin-top:14px")+
   "</div></section></div>"}
 function vTeacher(){
  var t=meTeacher();if(!t)return vTeacherLogin();
@@ -5244,7 +5241,7 @@ function vTeacher(){
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("dashlogo logoinline")+
-  '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(t.name)+'</h2>'+installBtn("btn gold small")+
+  '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(t.name)+'</h2>'+
   '<button class="btn ghost small" data-act="teacherLogout">লগআউট</button></div>'+
   '<p class="sub">👩‍🏫 Teacher Panel'+(t.subject?" • "+esc(t.subject):"")+(t.email?" • ✉️ "+esc(t.email):"")+'</p>'+
   '<div class="tabs">'+tabs.map(function(x){
@@ -5440,12 +5437,11 @@ function vAdminLogin(){
     '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="education.bd@aura.com" autocomplete="username"></label>'+
     '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
     '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'))+
-  installBtn("btn gold","width:100%;margin-top:14px")+
  "</div></section></div>"}
 function adminShell(inner){
  return '<div class="wrap"><section class="block"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("adminlogo logoinline")+
- '<h2 class="sec" style="flex:1">Admin Panel</h2>'+installBtn("btn gold small")+
+ '<h2 class="sec" style="flex:1">Admin Panel</h2>'+
   '<button class="btn ghost small" data-act="logout">লগআউট</button></div>'+
  '<div class="tabs">'+ADMIN_TABS.map(function(t){
    var badgeN=t[0]==="applications"?DB.applications.filter(function(a){return a.status==="pending"}).length
