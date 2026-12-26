@@ -8,6 +8,14 @@
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="MEqwH7w1LLn-ysKK10qmw_X2QsQ-pU0UFriS5OcGIMg" />
 <link rel="canonical" href="https://auraacademy.github.io/">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5KZ1C8M0K4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5KZ1C8M0K4');
+</script>
 <!-- Google Search Console verification: Admin Panel > সেটিংস ও ব্যাকআপ >
      Google Index / Verification ঘরে HTML tag-এর content কোড বসালে
      google-site-verification meta tag এখানে নিজে নিজে যোগ হয়।
@@ -3121,7 +3129,7 @@ function applyGoogleTags(){
   meta.dataset.fromSettings="1";
  }else if(meta&&meta.dataset.fromSettings)meta.remove();
  var ga=String(s.googleAnalyticsId||"").trim().toUpperCase();
- if(/^G-[A-Z0-9]+$/.test(ga)&&googleTagsApplied.ga!==ga){
+ if(/^G-[A-Z0-9]+$/.test(ga)&&ga!=="G-5KZ1C8M0K4"&&googleTagsApplied.ga!==ga){
   googleTagsApplied.ga=ga;
   window.dataLayer=window.dataLayer||[];
   if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments)};
