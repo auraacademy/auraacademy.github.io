@@ -1019,16 +1019,17 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 @media(min-width:1024px){
  .shopgrid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}}
 .shopcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.shopmedia{position:relative;height:168px;display:grid;place-items:center;font-size:66px;
+.shopmedia{position:relative;height:128px;display:grid;place-items:center;font-size:54px;
  background:linear-gradient(140deg,var(--alt),color-mix(in srgb,var(--gold) 26%,var(--surface)))}
 .shopmedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shopmedia .stocktag{position:absolute;top:12px;left:12px;z-index:1;
  background:var(--surface);box-shadow:var(--shadow-sm)}
-.shopbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.shopbody{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
 .shopbody p{margin:0;white-space:pre-line}
-.shopbody h3{margin:0}
+.shopdesc{color:var(--dim);font-size:14.5px;line-height:1.45}
+.shopbody h3{margin:0;font-size:17px;line-height:1.35}
 .shopcat{color:var(--goldink);font-weight:800;font-size:13px;letter-spacing:.2px}
-.shopprice{font-size:25px;font-weight:800;color:var(--navy);line-height:1.2}
+.shopprice{font-size:23px;font-weight:800;color:var(--navy);line-height:1.2}
 .shopprice.noprice{font-size:17px;line-height:1.35}
 @media(prefers-color-scheme:dark){.shopprice{color:var(--accent)}}
 .shopbody .btn{margin-top:auto;width:100%}
@@ -1043,10 +1044,10 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 @media(max-width:640px){
  .shopbanner{padding:22px 18px}
  .shopgrid .shopcard{padding:0;border-radius:16px}
- .shopmedia{height:108px;font-size:44px}
+ .shopmedia{height:86px;font-size:40px}
  .shopmedia .stocktag{top:8px;left:8px;max-width:calc(100% - 16px);
   padding:1px 8px;font-size:11.5px;line-height:1.5}
- .shopbody{padding:11px 12px 12px;gap:5px}
+ .shopbody{padding:10px 11px 11px;gap:4px}
  .shopcat{font-size:11.5px}
  .shopbody h3{font-size:15.5px;line-height:1.35}
  .shopbody p{font-size:13px;line-height:1.5}
@@ -1054,8 +1055,8 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
  .shopbody .btn{min-height:40px;padding:8px 6px;font-size:14px;line-height:1.3}}
 @media(max-width:380px){
  .shopgrid{gap:9px}
- .shopmedia{height:96px;font-size:40px}
- .shopbody{padding:10px 10px 11px}
+ .shopmedia{height:78px;font-size:36px}
+ .shopbody{padding:9px 10px 10px}
  .shopbody h3{font-size:15px}
  .shopbody p{font-size:12.5px}
  .shopprice{font-size:19px}}
@@ -1735,7 +1736,7 @@ var SIGN_SETTING_KEYS=["principalSignText","principalSignImage",
  "teacherSignStyle"];
 var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1",
  "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1",
- "sscSuggestionShopV1","sscSuggestionShopV2"];
+ "sscSuggestionShopV1","sscSuggestionShopV2","sscSuggestionShopV3"];
 function splitPublic(db){
  var pub={settings:{},departments:cloneJson(db.departments||[]),
   classes:cloneJson(db.classes||[]),
@@ -2424,34 +2425,34 @@ function cleanupExamSubjects(){
 function seedShopProducts(){return [
  {id:"ssc2027-common",name:"SSC সাজেশন বই ২০২৭ আবশ্যিক বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
-  description:"SSC ২০২৭ পরীক্ষার আবশ্যিক বিষয়ের সাজেশন বই।",
+  description:"📚 আবশ্যিক বিষয়ের সাজেশন",
   stock:"স্টকে আছে"},
  {id:"ssc2027-science",name:"SSC সাজেশন বই ২০২৭ বিজ্ঞান বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
-  description:"SSC ২০২৭ পরীক্ষার বিজ্ঞান বিষয়ের সাজেশন বই।",
+  description:"🔬 বিজ্ঞান বিষয়ের সাজেশন",
   stock:"স্টকে আছে"},
  {id:"ssc2027-business",name:"SSC সাজেশন বই ২০২৭ ব্যবসা বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
-  description:"SSC ২০২৭ পরীক্ষার ব্যবসা বিষয়ের সাজেশন বই।",
+  description:"💼 ব্যবসা বিষয়ের সাজেশন",
   stock:"স্টকে আছে"},
  {id:"ssc2027-arts",name:"SSC সাজেশন বই ২০২৭ মানবিক বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
-  description:"SSC ২০২৭ পরীক্ষার মানবিক বিষয়ের সাজেশন বই।",
+  description:"🎨 মানবিক বিষয়ের সাজেশন",
   stock:"স্টকে আছে"},
  {id:"ssc2027-combo-science",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + বিজ্ঞান কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
-  description:"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n🔬 ২) বিজ্ঞান বিষয়ের সাজেশন বই\nবিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও বিজ্ঞান — দুই বই একসাথে কম্বো প্যাকে।",
+  description:"🎁 আবশ্যিক + বিজ্ঞান — দুই বই এক প্যাকে",
   stock:"স্টকে আছে"},
  {id:"ssc2027-combo-business",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + ব্যবসায় শিক্ষা কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
-  description:"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n💼 ২) ব্যবসায় শিক্ষা বিষয়ের সাজেশন বই\nব্যবসায় শিক্ষা বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও ব্যবসায় শিক্ষা — দুই বই একসাথে কম্বো প্যাকে।",
+  description:"🎁 আবশ্যিক + ব্যবসায় শিক্ষা — দুই বই এক প্যাকে",
   stock:"স্টকে আছে"},
  {id:"ssc2027-combo-arts",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + মানবিক কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
-  description:"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n🎨 ২) মানবিক বিষয়ের সাজেশন বই\nমানবিক বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও মানবিক — দুই বই একসাথে কম্বো প্যাকে।",
+  description:"🎁 আবশ্যিক + মানবিক — দুই বই এক প্যাকে",
   stock:"স্টকে আছে"}]}
 /* Seed ponno jog: id ba naam mile gele duplicate hobe na. */
 function addMissingShopProducts(list){
@@ -2464,7 +2465,7 @@ function addMissingShopProducts(list){
       .replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ")===key}))
    DB.products.push(sp)})}
 function seed(){return {
- subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,
+ subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
  settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
@@ -2898,6 +2899,30 @@ function migrate(){
      ache temon-i thakbe, muche fela boi fire asbe na). */
   addMissingShopProducts(seedShopProducts().filter(function(sp){
    return sp.id.indexOf("-combo-")>-1}))}
+ if(!DB.sscSuggestionShopV3){DB.sscSuggestionShopV3=1;
+  /* Ekbar: 7ti SSC boi/combo-r lomba default biboron chhoto
+     ek line-e bodle jabe — shudhu biboron purono default-er
+     shathe hubohu mille-i. Admin dam ba biboron nije bodle
+     thakle sheta jemon ache temon-i thakbe. */
+  var oldShopDesc={
+   "ssc2027-common":"SSC ২০২৭ পরীক্ষার আবশ্যিক বিষয়ের সাজেশন বই।",
+   "ssc2027-science":"SSC ২০২৭ পরীক্ষার বিজ্ঞান বিষয়ের সাজেশন বই।",
+   "ssc2027-business":"SSC ২০২৭ পরীক্ষার ব্যবসা বিষয়ের সাজেশন বই।",
+   "ssc2027-arts":"SSC ২০২৭ পরীক্ষার মানবিক বিষয়ের সাজেশন বই।",
+   "ssc2027-combo-science":"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n🔬 ২) বিজ্ঞান বিষয়ের সাজেশন বই\nবিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও বিজ্ঞান — দুই বই একসাথে কম্বো প্যাকে।",
+   "ssc2027-combo-business":"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n💼 ২) ব্যবসায় শিক্ষা বিষয়ের সাজেশন বই\nব্যবসায় শিক্ষা বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও ব্যবসায় শিক্ষা — দুই বই একসাথে কম্বো প্যাকে।",
+   "ssc2027-combo-arts":"🎁 এক প্যাকেই দুই বই — SSC ২০২৭-এর গোছানো প্রস্তুতি!\n📚 ১) আবশ্যিক বিষয়ের সাজেশন বই\n🎨 ২) মানবিক বিষয়ের সাজেশন বই\nমানবিক বিভাগের শিক্ষার্থীদের জন্য আবশ্যিক ও মানবিক — দুই বই একসাথে কম্বো প্যাকে।"};
+  var seedById={},seedByName={};
+  seedShopProducts().forEach(function(sp){
+   seedById[sp.id]=sp;
+   seedByName[String(sp.name).trim().toLowerCase()
+    .replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ")]=sp});
+  DB.products.forEach(function(pr){
+   var sp=seedById[pr.id]||seedByName[String(pr.name||"").trim()
+    .toLowerCase().replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ")];
+   if(sp&&String(pr.description||"").trim().replace(/\r\n/g,"\n")
+     ===oldShopDesc[sp.id])
+    pr.description=sp.description})}
  if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
   b.classLevel=normBookClass(b.classLevel);
@@ -4472,8 +4497,8 @@ function productCard(p){
  var stock=p.stock||"স্টকে আছে",canOrder=stock==="স্টকে আছে";
  return '<article class="card shopcard"><div class="shopmedia"><span aria-hidden="true">'+esc(p.emoji||"🛍️")+'</span>'+productImg(p)+
   '<span class="tag stocktag '+(canOrder?"ok":stock==="স্টক শেষ"?"bad":"warn")+'">'+esc(stock)+'</span></div>'+
-  '<div class="shopbody">'+(p.category?'<span class="shopcat">'+esc(p.category)+'</span>':"")+
-  '<h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':"")+
+  '<div class="shopbody"><h3>'+esc(p.name)+'</h3>'+
+  (p.description?'<p class="shopdesc">'+esc(p.description)+'</p>':"")+
   '<div class="shopprice'+((Number(p.price)||0)>0?"":" noprice")+'">'+
   productPriceText(p)+'</div>'+
   (canOrder?'<button class="btn shopbtn" data-order="'+p.id+'">🛍️ অর্ডার করুন</button>'
