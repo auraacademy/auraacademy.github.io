@@ -1032,6 +1032,25 @@ input[type=file].photofile{display:block;width:100%;padding:10px 13px;
 .photo-field .actions{margin-top:8px}
 .photo-hint{color:var(--dim);font-size:13px;display:block;margin-top:8px;
  line-height:1.5}
+/* blog: chhobi + YouTube thumbnail */
+.blogmedia{display:block;position:relative;border-radius:14px;overflow:hidden;
+ margin:0 0 13px;background:var(--alt);border:1px solid var(--border)}
+.blogmedia img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+a.blogmedia{text-decoration:none}
+.blogmedia .playbtn{position:absolute;inset:0;display:grid;place-items:center;
+ background:linear-gradient(180deg,rgba(4,20,34,0) 55%,rgba(4,20,34,.45))}
+.blogmedia .playbtn span{width:62px;height:62px;border-radius:50%;
+ background:rgba(220,38,38,.94);color:#fff;display:grid;place-items:center;
+ font-size:24px;padding-left:4px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.blogmedia .ytlabel{position:absolute;left:10px;bottom:10px;color:#fff;
+ font-weight:700;font-size:13.5px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.blogprev{margin-top:10px}
+.blogprev img{width:100%;max-width:340px;aspect-ratio:16/9;object-fit:cover;
+ border-radius:12px;border:2px solid var(--border);display:block;background:var(--alt)}
+.blogprev .nophoto{width:100%;max-width:340px;aspect-ratio:16/9;
+ border:1.5px dashed var(--border);border-radius:12px;display:grid;
+ place-items:center;color:var(--dim);font-size:13.5px;background:var(--alt);
+ text-align:center;padding:10px}
 .rowphoto{width:44px;height:55px;object-fit:cover;border-radius:8px;flex:none;
  border:1.5px solid var(--border);background:var(--alt)}
 img.avatar-photo{object-fit:cover;background:var(--alt)}
@@ -4084,6 +4103,119 @@ function bindPhotoFields(form){
    hidden.value="";update();
    toast("ছবি মুছে ফেলা হয়েছে — ফর্মটি সেভ/জমা দিলেই কার্যকর হবে।")});
   update()})}
+/* ===== Blog: chhobi + YouTube link =====
+   Admin blog form-e chhobi upload (compress kore data URL) ba
+   chhobir link, ar YouTube video link dite paren. YouTube link
+   dile video-r thumbnail auto dekhay (card + bistarito page-e),
+   thumbnail-e click korle video YouTube-e khulbe. */
+function youtubeId(url){
+ var u=String(url||"").trim();if(!u)return "";
+ if(/^[A-Za-z0-9_-]{11}$/.test(u))return u;
+ var m=u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/i);
+ return m?m[1]:""}
+function youtubeThumb(url){
+ var id=youtubeId(url);
+ return id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":""}
+function blogImageSrc(b){
+ var u=b?String(b.image||"").trim():"";
+ return (/^data:image\/(jpeg|png|webp);base64,/.test(u)||
+  /^https?:\/\/[^\s"'<>]+$/i.test(u))?u:""}
+function blogYtHtml(b){
+ var id=youtubeId(b&&b.youtube);if(!id)return "";
+ return '<a class="blogmedia" href="https://www.youtube.com/watch?v='+id+
+  '" target="_blank" rel="noopener" aria-label="YouTube-এ ভিডিওটি দেখুন">'+
+  '<img src="'+youtubeThumb(b.youtube)+'" alt="YouTube ভিডিওর থাম্বনেইল" loading="lazy">'+
+  '<span class="playbtn"><span>▶</span></span>'+
+  '<span class="ytlabel">▶ YouTube-এ ভিডিও দেখুন</span></a>'}
+function blogImgHtml(b){
+ var src=blogImageSrc(b);if(!src)return "";
+ return '<span class="blogmedia"><img src="'+esc(src)+
+  '" alt="'+esc((b&&b.title)||"ব্লগের ছবি")+'" loading="lazy"></span>'}
+function processBlogImage(file,done){
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0){
+  toast("ছবি (JPG/PNG) বেছে নিন।");return}
+ if(file.size>15*1024*1024){
+  toast("ছবিটি অনেক বড় — 15MB-এর ছোট ছবি দিন।");return}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  try{
+   var iw=img.naturalWidth,ih=img.naturalHeight;
+   if(!iw||!ih)throw new Error("no size");
+   function make(w,q){
+    var c=document.createElement("canvas");
+    c.width=w;c.height=Math.max(1,Math.round(ih*w/iw));
+    var x=c.getContext("2d");
+    x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);
+    x.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",q)}
+   var w=Math.min(1280,iw),out=make(w,0.82);
+   var tries=[[1280,0.68],[1024,0.68],[800,0.62],[640,0.58]];
+   for(var i=0;i<tries.length&&out.length>380000;i++)
+    out=make(Math.min(tries[i][0],iw),tries[i][1]);
+   done(out);
+  }catch(err){
+   toast("ছবিটি পড়া যায়নি — JPG/PNG ছবি দিয়ে আবার চেষ্টা করুন।")}};
+ img.onerror=function(){URL.revokeObjectURL(url);
+  toast("ছবিটি পড়া যায়নি — JPG/PNG ছবি দিয়ে আবার চেষ্টা করুন।")};
+ img.src=url}
+function blogImageFieldHtml(name,label,val){
+ var cur=blogImageSrc({image:val});
+ var isUrl=cur&&cur.indexOf("data:")!==0;
+ return '<div class="photo-field"><span class="photo-label">'+label+'</span>'+
+  '<input class="photofile" type="file" accept="image/*" data-blog-image-file>'+
+  '<input type="hidden" name="'+name+'" value="'+esc(cur)+'">'+
+  '<label class="f" style="margin-top:10px">অথবা ছবির লিংক (Image URL)'+
+  '<input type="url" data-blog-image-url placeholder="https://..." value="'+
+  esc(isUrl?cur:"")+'"></label>'+
+  '<div class="blogprev" data-blog-image-prev></div>'+
+  '<div class="actions"><button class="btn danger small" type="button" data-blog-image-remove>ছবি মুছুন</button></div>'+
+  '<small class="photo-hint">ছবি দিলে ব্লগের কার্ড ও লেখার উপরে দেখাবে। আপলোড করা ছবি অটো ছোট (compress) হয়ে সেভ হবে।</small></div>'}
+function youtubeFieldHtml(name,label,val){
+ return '<label class="f">'+label+
+  '<input name="'+name+'" type="url" data-youtube-input '+
+  'placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/..." value="'+
+  esc(val||"")+'">'+
+  '<span class="blogprev" data-youtube-prev style="display:block"></span>'+
+  '<small class="photo-hint">YouTube লিংক দিলে ভিডিওর থাম্বনেইল অটো দেখাবে — ব্লগেও থাম্বনেইলসহ আসবে, ক্লিক করলে ভিডিও খুলবে।</small></label>'}
+function bindBlogFields(form){
+ if(!form)return;
+ var hidden=form.querySelector('input[type="hidden"][name="image"]'),
+  fileInp=form.querySelector("[data-blog-image-file]"),
+  urlInp=form.querySelector("[data-blog-image-url]"),
+  prev=form.querySelector("[data-blog-image-prev]"),
+  rmBtn=form.querySelector("[data-blog-image-remove]");
+ if(hidden&&prev&&!hidden.dataset.blogBound){
+  hidden.dataset.blogBound="1";
+  var updateImg=function(){
+   var src=blogImageSrc({image:hidden.value});
+   prev.innerHTML=src?'<img src="'+esc(src)+'" alt="ব্লগের ছবি">'
+    :'<span class="nophoto">ছবি নেই — উপরে ছবি আপলোড করুন বা লিংক দিন</span>';
+   if(rmBtn)rmBtn.style.display=src?"":"none"};
+  if(fileInp)fileInp.addEventListener("change",function(){
+   var file=fileInp.files&&fileInp.files[0];if(!file)return;
+   processBlogImage(file,function(dataUrl){
+    hidden.value=dataUrl;if(urlInp)urlInp.value="";updateImg();
+    toast("ছবি বসেছে ✅ সেভ করলেই ব্লগে দেখাবে।")});
+   fileInp.value=""});
+  if(urlInp)urlInp.addEventListener("input",function(){
+   hidden.value=urlInp.value.trim();updateImg()});
+  if(rmBtn)rmBtn.addEventListener("click",function(){
+   hidden.value="";if(urlInp)urlInp.value="";updateImg();
+   toast("ছবি মুছে ফেলা হয়েছে — সেভ করলেই কার্যকর হবে।")});
+  updateImg()}
+ var ytInp=form.querySelector("[data-youtube-input]"),
+  ytPrev=form.querySelector("[data-youtube-prev]");
+ if(ytInp&&ytPrev&&!ytInp.dataset.ytBound){
+  ytInp.dataset.ytBound="1";
+  var updateYt=function(){
+   var v=ytInp.value.trim(),thumb=youtubeThumb(v);
+   ytPrev.innerHTML=!v?"":thumb
+    ?'<img src="'+thumb+'" alt="YouTube ভিডিওর থাম্বনেইল">'
+    :'<span class="nophoto">লিংকটি ঠিকমতো বোঝা যাচ্ছে না — YouTube ভিডিওর পুরো লিংকটি দিন</span>'};
+  ytInp.addEventListener("input",updateYt);
+  updateYt()}}
 /* Podobi (designation): dropdown theke select; list-e na thakle
    "অন্যান্য (নিজে লিখুন)" select kore custom podobi lekha jabe.
    Age theke save kora custom podobi-o custom box-ei dekhabe. */
@@ -4974,10 +5106,12 @@ function vNotices(){return '<div class="wrap"><section class="block"><h2 class="
 function vBlog(){
  if(blogOpen){var b=DB.blog.find(function(x){return x.id===blogOpen});
   if(b)return '<div class="wrap"><section class="block"><button class="btn ghost small" data-act="blogBack">← সব লেখা</button>'+
-   '<article class="card" style="margin-top:14px"><span class="date">'+esc(b.date)+'</span><h2 class="sec">'+esc(b.title)+'</h2><p style="color:var(--text);white-space:pre-wrap">'+esc(b.body)+"</p></article></section></div>"}
+   '<article class="card" style="margin-top:14px">'+blogImgHtml(b)+blogYtHtml(b)+
+   '<span class="date">'+esc(b.date)+'</span><h2 class="sec">'+esc(b.title)+'</h2><p style="color:var(--text);white-space:pre-wrap">'+esc(b.body)+"</p></article></section></div>"}
  return '<div class="wrap"><section class="block"><h2 class="sec">ব্লগ</h2><p class="sub">পড়াশোনা ও স্কুল জীবন নিয়ে লেখা।</p>'+
  (DB.blog.length?'<div class="grid c2">'+DB.blog.map(function(b){
-  return '<article class="card"><span class="date">'+esc(b.date)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(String(b.body).slice(0,140))+'…</p><button class="btn ghost small" data-blog="'+b.id+'" style="margin-top:10px">পুরোটা পড়ুন</button></article>'}).join("")+"</div>"
+  return '<article class="card">'+(blogImageSrc(b)?blogImgHtml(b):blogYtHtml(b))+
+   '<span class="date">'+esc(b.date)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(String(b.body).slice(0,140))+'…</p><button class="btn ghost small" data-blog="'+b.id+'" style="margin-top:10px">পুরোটা পড়ুন</button></article>'}).join("")+"</div>"
  :'<div class="empty">কোনো লেখা নেই।</div>')+"</section></div>"}
 /* ===== Porikkhar bishoy: class o group onujayi =====
    Class 6/7/8: oi class-er pathyopustoker bishoy (group nei).
@@ -6779,8 +6913,8 @@ var COLS={
      discountLabel(cd.type,cd.value)+" (💳 মাসিক বেতন ও ছাড় থেকে বদলানো যাবে)"]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কার জন্য (Audience)","noticeAudience"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
    title:"title",line:function(x){return[(x.date||"")+" • "+(isAllClassNotice(x)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":className(x.classId)+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
- blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["body","লেখা","textarea"]],
-  title:"title",line:function(x){return[x.date||"",String(x.body||"").slice(0,90)]}},
+ blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["image","ছবি (ঐচ্ছিক)","blogimage"],["youtube","YouTube ভিডিও লিংক (ঐচ্ছিক)","youtube"],["body","লেখা","textarea"]],
+  title:"title",line:function(x){return[(x.date||"")+(blogImageSrc(x)?" • 🖼️ ছবি আছে":"")+(youtubeId(x.youtube)?" • ▶ YouTube ভিডিও আছে":""),String(x.body||"").slice(0,90)]}},
  faqs:{label:"জিজ্ঞাসা (FAQ)",fields:[["q","প্রশ্ন","text",1],["a","উত্তর","textarea"]],
   title:"q",line:function(x){return[String(x.a||"").slice(0,90)]}},
  payments:{label:"পেমেন্ট / ফি",fields:[["studentId","শিক্ষার্থী (Student Login-এ দেখাবে)","studentOpt"],["studentName","শিক্ষার্থীর নাম","text"],["roll","রোল","text"],["type","ধরন","select:ভর্তি ফি,মাসিক বেতন,পরীক্ষার ফি,অন্যান্য"],["month","মাস (Month)","month"],["amount","পরিমাণ / পরিশোধযোগ্য (৳) — মাসিক বেতনে অটো হবে","number"],["method","মাধ্যম","select:বিকাশ,নগদ,রকেট,নগদে অফিসে"],["trx","Transaction ID","text"],["date","তারিখ","date"],["status","অবস্থা","select:paid,unpaid,pending,rejected"]],
@@ -7159,6 +7293,8 @@ function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
  if(type==="education")return educationPickerHtml(name,label,val);
  if(type==="photo")return photoFieldHtml(name,label,val,f[4]);
+ if(type==="blogimage")return blogImageFieldHtml(name,label,val);
+ if(type==="youtube")return youtubeFieldHtml(name,label,val);
  if(type==="textarea")return '<label class="f">'+label+'<textarea name="'+name+'"'+req+">"+esc(val||"")+"</textarea></label>";
  if(type==="subjectclass"){
   if(item&&item._multi)return '<div class="edu-field"><span class="edu-label">'+label+'</span>'+
@@ -7586,7 +7722,7 @@ function bindSubjectGroupToggle(form){
 function bindForms(){
  var f;
  bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));bindSubjectGroupToggle($("itemForm"));
- bindPhotoFields($("admForm"));bindPhotoFields($("itemForm"));
+ bindPhotoFields($("admForm"));bindPhotoFields($("itemForm"));bindBlogFields($("itemForm"));
  bindPaymentFeeForm($("itemForm"));
  bindEducationPickers($("itemForm"));bindEducationPickers($("settingsForm"));
  bindSignSettings($("settingsForm"));
@@ -7863,6 +7999,11 @@ function bindForms(){
    toast(ok?"মাসিক বেতন ও ছাড় সেভ হয়েছে ✅ বাকি (unpaid) মাসিক বেতন অটো হিসাব হয়েছে।"
            :"মাসিক বেতন ও ছাড় এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
+  if(key==="blog"){
+   var ytRaw=String(d.youtube||"").trim(),ytId=youtubeId(ytRaw);
+   if(ytRaw&&!ytId){toast("YouTube লিংকটি ঠিক নয় — ভিডিওর পুরো লিংকটি দিন (যেমন https://youtu.be/...)।");return}
+   d.youtube=ytId?"https://www.youtube.com/watch?v="+ytId:"";
+   d.image=blogImageSrc({image:d.image})}
   if(key==="teachers"){
    var tEmail=String(d.email||"").trim(),tPw=String(d.password||"");
    var tAssign=[];
