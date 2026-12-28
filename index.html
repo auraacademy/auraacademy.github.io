@@ -1599,22 +1599,26 @@ function studentPwIsDefault(stu){
    plain text-e code-e ba page-e dekhano hoy na, shudhu hash
    thake. Admin nije Settings theke (bortoman password diye)
    ba Forget password-e Recovery Key diye bodlate parben. */
-var ADMIN_EMAIL_HASH=
- "1f2a84aea4ec76b509309a19b21de52d7f3ac947b4e95b240ea0f8bfd29cf71f";
-var ADMIN_PW_HASH=
- "sha256$2048$5b631fb2a7945162$e968efb811324c9ee0cb23f0c1fb14e32f25f80bc5c2eddfa77a18bbb95606ae";
+/* Source/GitHub-e Admin email, password ba tar hash kichui
+   thake na. Vault mode-e password diye vault kholar por
+   vitore save kora Admin email-er shathe milano hoy — tai
+   public payload-eo Admin email/hash prokash pay na.
+   Purono payload-e adminEmailHash thakle shudhu sheta diye
+   milano hoy, porer save-e hash-ta muche jay. */
 function adminEmailMatches(email){
  var em=String(email||"").trim().toLowerCase();
  if(!em)return false;
  var st=(typeof DB!=="undefined"&&DB&&DB.settings)||{};
  var stored=String(st.adminEmail||"").trim().toLowerCase();
  if(stored)return em===stored;
- return sha256Hex(em)===(st.adminEmailHash||ADMIN_EMAIL_HASH)}
+ if(st.adminEmailHash)return sha256Hex(em)===st.adminEmailHash;
+ return typeof vaultMode!=="undefined"&&vaultMode}
 /* Nomuna (sample) teacher/product ar placeholder payment number
    public page theke sorano: shudhu hubohu ager sample-guloi bad jabe,
    Admin nije bodle thakle (naam/number/login) sheta thakbe. */
 function cleanupSampleData(){
  if(typeof DB==="undefined"||!DB||!DB.settings)return;
+ if(Number(DB._adminRev)>0)return; /* Admin save-er por auto-delete noy */
  ["bkash","nagad","rocket"].forEach(function(k){
   var d=String(DB.settings[k]||"").replace(/\D/g,"");
   if(d==="01700000000"||d==="8801700000000")DB.settings[k]=""});
@@ -1642,6 +1646,17 @@ function securitySqlText(){
  "-- Admin/Teacher password diye vault khule, student shudhu",
  "-- nijer slice khulte pare. Public admission/payment",
  "-- Admin-er RSA key diye encrypt hoye inbox-e jay.",
+ "-- GitHub source-e Admin email/password/hash ba asol private",
+ "-- data thake na; public payload-e shudhu public content",
+ "-- (notice/blog/shop/published result/teacher profile) jay.",
+ "-- Teacher login email-o plain jay na, shudhu hash jay.",
+ "-- Admin save-e revision number boshe: purono/stale device",
+ "-- theke save kore notun Admin change muche fela jay na,",
+ "-- ar Admin save-er por auto-migration content bodlay na.",
+ "-- Backup JSON file-e private data thake — file-ta karoke",
+ "-- deben na, nirapod jaygay rakhun. Shokto Admin password",
+ "-- din, Recovery Key likhe rakhun, password karo shathe",
+ "-- share korben na.",
  "",
  "-- SABDHAN: Nicher SQL ekhon-i run korben na! Age website-e",
  "-- Supabase Auth login (Admin/Teacher/Student) bosate hobe,",
@@ -1685,9 +1700,9 @@ function securitySqlText(){
      password jante hoy na.
    - Prottek student-er nijer slice (nijer record/payment/
      hajira/note/class-notice) alada key diye encrypted; slice
-     key wrap kora student-er nijer password-hash diye. Default
-     password (Student ID) diye shudhu nijer slice-i khulbe,
-     onno karo data noy.
+     key wrap kora student-er nijer password-hash diye.
+     Password set na thakle slice kholar wrap thake na —
+     Student ID jana keu private slice porte parbe na.
    - Public admission / student payment / password change:
      Admin-er RSA public key diye encrypt kore inbox-e jay;
      Admin/Teacher unlock korlei merge hoye vault-e dhoke.
@@ -1704,6 +1719,41 @@ var pendingInboxPromises=[],pendingTracking={},effHashByStudent={};
 var mergedInboxIds={},inboxErrorCount=0,plaintextRemoteProblem=false;
 var migratingVault=false,rotateKeysNext=false,forceNewSliceKeys=false;
 var saveSeq=0;
+/* Admin revision: Admin joto bar change kore save korben,
+   _adminRev toto barbe. Ei browser kon revision-er upor
+   dariye ache sheta baseAdminRev — onno device-e notun Admin
+   save thakle (remote revision beshi) purono data diye sheta
+   overwrite kora hobe na; remote purono hole (rollback/stale
+   push) Admin-er save kora version-i abar online-e uthbe. */
+var baseAdminRev=0,pendingAdminSave=false,adminConflictNotice=false;
+function adminRevOf(x){
+ if(!x)return 0;
+ return Math.max(Number(x._adminRev)||0,
+  Number(x.public&&x.public._adminRev)||0)}
+function emailHashOf(email){
+ return sha256Hex(String(email||"").trim().toLowerCase())}
+/* Purono payload-e thaka public secret-leak muche dao:
+   Admin email hash, Teacher login email (hash boshe),
+   student-er admission date (shudhu bochor thake). */
+function stripPublicSecrets(payload){
+ if(!payload||!payload._encV)return false;
+ var changed=false;
+ var pub=payload.public||{};
+ if(pub.settings&&pub.settings.adminEmailHash){
+  delete pub.settings.adminEmailHash;changed=true}
+ (payload.teacherWraps||[]).forEach(function(w){
+  if(w&&w.email){
+   if(!w.emailHash)w.emailHash=emailHashOf(w.email);
+   delete w.email;changed=true}});
+ Object.keys(payload.studentSlices||{}).forEach(function(k){
+  var sl=payload.studentSlices[k];
+  if(sl&&sl.recCodeEnc){delete sl.recCodeEnc;changed=true}});
+ (pub.students||[]).forEach(function(st){
+  if(st&&st.admissionDate){
+   var ym=String(st.admissionDate).match(/^[0-9]{4}/);
+   if(ym&&!st.admissionYear)st.admissionYear=ym[0];
+   delete st.admissionDate;changed=true}});
+ return changed}
 function cloneJson(x){return x==null?x:JSON.parse(JSON.stringify(x))}
 function b64enc(bytes){var s="";for(var i=0;i<bytes.length;i+=8192)
  s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
@@ -1785,13 +1835,16 @@ function seedWrapCache(payload,db){
     vaultKeyRaw)]=payload.adminWrap;
   (payload.teacherWraps||[]).forEach(function(w){
    var t=(db.teachers||[]).find(function(x){
-    return String(x.email||"").trim().toLowerCase()===w.email});
+    var em=String(x.email||"").trim().toLowerCase();
+    return em&&(w.emailHash?emailHashOf(em)===w.emailHash
+     :em===w.email)});
    if(t&&t.password)wrapCache[wrapCacheKey(String(t.password),
     vaultKeyRaw)]=w});
   (db.students||[]).forEach(function(st){
    var sl=sliceBlobFor(payload,st.studentId);
    if(!sl||!sl.wrapStu)return;
-   var eff=effectiveHash(st,st.studentId,sl.wrapStu);
+   var eff=studentPwIsDefault(st)?{hashStr:""}:
+    effectiveHash(st,"",sl.wrapStu);
    /* slice key jana nei ekhane; wrap cache sliceKey diye hoy,
       tai buildPayload-e sliceKey paoar por cache boshe.
       Hash kokhonoi payload-e lekha hoy na, shudhu memory-te. */
@@ -1810,7 +1863,9 @@ var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1",
  "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1",
  "sscSuggestionShopV1","sscSuggestionShopV2","sscSuggestionShopV3"];
 function splitPublic(db){
- var pub={settings:{},departments:cloneJson(db.departments||[]),
+ var pub={_adminRev:Number(db._adminRev)||0,
+  _adminSavedAt:Number(db._adminSavedAt)||0,
+  settings:{},departments:cloneJson(db.departments||[]),
   classes:cloneJson(db.classes||[]),
   subjects:cloneJson(db.subjects||[]),
   groupSubjects:cloneJson(db.groupSubjects||[]),
@@ -1829,11 +1884,8 @@ function splitPublic(db){
      k!=="principalSignEducation"&&
      k!=="teacherSignEducation")
    pub.settings[k]=cloneJson(db.settings[k])});
- /* Admin email plain public-e jay na — shudhu hash, jate login-e
-    email milano jay kintu keu email-ta dekhte na pay. */
- pub.settings.adminEmailHash=db.settings.adminEmail?
-  sha256Hex(String(db.settings.adminEmail).trim().toLowerCase()):
-  (db.settings.adminEmailHash||ADMIN_EMAIL_HASH);
+ /* Admin email/hash public payload-e ekebarei jay na —
+    login-e vault kholar por vitore email milano hoy. */
  PUBLIC_FLAGS.forEach(function(k){if(db[k]!=null)pub[k]=db[k]});
  var pubExamIds={};
  (db.exams||[]).forEach(function(e){
@@ -1844,16 +1896,20 @@ function splitPublic(db){
     talikar jonno jototuku lage: Student ID, chhobi, phone,
     hajira — kichui public payload-e thake na. */
  pub.students=(db.students||[]).map(function(st){
+  var ym=String(st.admissionDate||"").match(/^[0-9]{4}/);
   return{id:st.id,name:st.name,
    roll:st.roll,classId:st.classId,department:st.department||"",
-   admissionDate:st.admissionDate||""}});
+   admissionYear:ym?ym[0]:(st.admissionYear||"")}});
  pub.teachers=(db.teachers||[]).map(function(t){
   return{id:t.id,name:t.name,subject:t.subject||"",
    education:t.education||"",photo:studentPhoto(t)}});
  return pub}
 function expandPublic(pub){
  var db=cloneJson(pub||{});
- db.settings=db.settings||{};db.settings.adminPassword="";
+ db._adminRev=Number(db._adminRev)||0;
+ db._adminSavedAt=Number(db._adminSavedAt)||0;
+ db.settings=db.settings||{};delete db.settings.adminEmailHash;
+ db.settings.adminPassword="";
  db.settings.adminEmail="";db.settings.adminRecoveryHash="";
  ["departments","classes","subjects","groupSubjects","textbooks",
   "blog","faqs","products","attendanceDays","notices","exams",
@@ -1863,7 +1919,9 @@ function expandPublic(pub){
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
- return{settings:cloneJson(db.settings||{}),
+ return{_adminRev:Number(db._adminRev)||0,
+  _adminSavedAt:Number(db._adminSavedAt)||0,
+  settings:cloneJson(db.settings||{}),
   students:cloneJson(db.students||[]),
   teachers:cloneJson(db.teachers||[]),
   applications:cloneJson(db.applications||[]),
@@ -1882,6 +1940,10 @@ function mergePrivate(pub,priv){
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
  db._recoveryCodes=priv._recoveryCodes||{};
+ db._adminRev=Math.max(Number(db._adminRev)||0,
+  Number(priv._adminRev)||0);
+ db._adminSavedAt=Math.max(Number(db._adminSavedAt)||0,
+  Number(priv._adminSavedAt)||0);
  return db}
 function sliceContent(db,stu){
  return{student:cloneJson(stu),
@@ -1939,23 +2001,29 @@ function buildStudentSlice(db,stu,existing){
  var contentHash=sha256Hex(contentJson);
  if(existing&&existing.contentHash===contentHash&&
     !forceNewSliceKeys&&sliceCache[upper]&&
-    sliceCache[upper].contentHash===contentHash)
+    sliceCache[upper].contentHash===contentHash&&
+    (!studentPwIsDefault(stu)||!existing.wrapStu))
   return Promise.resolve(existing);
- var eff=effectiveHash(stu,stu.studentId,
-  existing&&existing.wrapStu);
+ /* Default password (Student ID) diye slice khola jabe na:
+    Admin/student asol password set na korle wrapStu thakbe
+    na, tai Student ID jana keu private slice porte parbe na.
+    Recovery Code diye notun password set kora jabe. */
+ var eff=studentPwIsDefault(stu)?null:
+  effectiveHash(stu,"",existing&&existing.wrapStu);
  function withSliceKey(sliceKey){
-  var ck=wrapCacheKey(eff.hashStr,sliceKey);
-  if(existing&&existing.wrapStu&&
-     effHashByStudent[upper]===eff.hashStr)
-   wrapCache[ck]=existing.wrapStu;
+  if(eff){
+   var ck=wrapCacheKey(eff.hashStr,sliceKey);
+   if(existing&&existing.wrapStu&&
+      effHashByStudent[upper]===eff.hashStr)
+    wrapCache[ck]=existing.wrapStu}
   var recEff=effectiveHash({password:""},code,
    existing&&existing.recWrap);
   return Promise.all([
    encStr(sliceKey,contentJson),
-   wrapKeyForHash(eff,sliceKey),
+   eff?wrapKeyForHash(eff,sliceKey):Promise.resolve(null),
    wrapKeyForHash(recEff,sliceKey),
    encStr(vaultKeyRaw,b64enc(sliceKey)),
-   encStr(emailKeyRaw(stu.studentId,stu.email),code)
+   Promise.resolve(null) /* recovery code ID+email diye khola jabe na */
   ]).then(function(r){
    var blob={id:stu.id,contentHash:contentHash,
     iv:r[0].iv,ct:r[0].ct,wrapStu:r[1],recWrap:r[2],
@@ -1983,7 +2051,7 @@ function buildPayload(db){
   var eff=effectiveHash(t,"",null);
   return wrapKeyForHash(eff,vaultKeyRaw).then(function(w){
    var rec=cloneJson(w);
-   rec.email=String(t.email).trim().toLowerCase();return rec})});
+   rec.emailHash=emailHashOf(t.email);return rec})});
  var sliceJobs=(db.students||[]).map(function(st){
   return buildStudentSlice(db,st,
    sliceBlobFor(vaultPayload,st.studentId))
@@ -2012,7 +2080,9 @@ function buildPayload(db){
   inbox.forEach(function(it){if(it.tidHash)liveTid[it.tidHash]=1});
   Object.keys(tracking).forEach(function(h){
    if(!liveTid[h])delete tracking[h]});
-  return{_encV:1,_ts:Number(db._ts)||Date.now(),public:pub,
+  return{_encV:1,_ts:Number(db._ts)||Date.now(),
+   _adminRev:Number(db._adminRev)||0,
+   _adminSavedAt:Number(db._adminSavedAt)||0,public:pub,
    vault:r[0],adminWrap:r[1],adminRecWrap:r[4],teacherWraps:r[2],
    studentSlices:slices,inbox:inbox,tracking:tracking,
    inboxPub:inboxPubJwk}})}
@@ -2115,8 +2185,10 @@ function decryptVaultToDB(payload){
 function unlockWithVaultKey(payload){
  return decryptVaultToDB(payload).then(function(db){
   DB=db;migrate();seedWrapCache(payload,DB);
+  baseAdminRev=Math.max(baseAdminRev,adminRevOf(payload),
+   adminRevOf(DB));
   return mergeInboxItems(payload.inbox).then(function(merged){
-   if(merged){DB._ts=Date.now();save()}
+   if(merged){DB._ts=Date.now();save("system")}
    return merged})})}
 function selfTestPayload(payload){
  return decStr(vaultKeyRaw,payload.vault).then(function(json){
@@ -2182,8 +2254,9 @@ function securityProblemsList(){
   var defaultPw=(DB.students||[]).filter(function(st){
    return studentPwIsDefault(st)}).length;
   if(defaultPw)
-   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড এখনো "+
-    "Student ID-ই আছে — তাদের লগইন করে পাসওয়ার্ড বদলাতে বলুন।")}
+   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড সেট করা নেই — "+
+    "Admin Panel থেকে পাসওয়ার্ড সেট করে শিক্ষার্থীকে জানান, "+
+    "না হলে তারা Student Login করতে পারবে না।")}
  if(typeof isAdmin!=="undefined"&&isAdmin&&DB){
   var plainPw=false;
   if(DB.settings&&DB.settings.adminPassword&&
@@ -2559,8 +2632,9 @@ function addMissingShopProducts(list){
       .replace(/\u09df|য\u09bc/g,"য").replace(/\s+/g," ")===key}))
    DB.products.push(sp)})}
 function seed(){return {
+ _adminRev:0,_adminSavedAt:0,
  subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:ADMIN_PW_HASH,adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
@@ -2585,7 +2659,7 @@ function seed(){return {
  faqs:[
   {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Tracking ID পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
   {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
-  {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে চাপ দিয়ে Student Login ট্যাব থেকে আপনার Student ID দিন। প্রথম পাসওয়ার্ডও আপনার Student ID-ই। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
+  {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে চাপ দিয়ে Student Login ট্যাব থেকে আপনার Student ID দিন। পাসওয়ার্ড Admin Panel থেকে সেট করে দেওয়া হবে — Student ID দিয়ে লগইন হবে না। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
   {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"Result পেজে পরীক্ষা বেছে নিয়ে রোল নম্বর দিন। শুধু প্রকাশিত (published) পরীক্ষার ফলাফলই দেখা যাবে।"}],
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
@@ -2622,6 +2696,8 @@ if(cachedPayload&&cachedPayload._encV){
 else{
  try{DB=JSON.parse(localStorage.getItem(LS_KEY))||seed()}
  catch(e){DB=seed()}}
+if(vaultPayload)stripPublicSecrets(vaultPayload);
+baseAdminRev=Math.max(adminRevOf(DB),adminRevOf(vaultPayload));
 /* ===== Supabase online data save =====
    Data Supabase-er aura_data table-e (id="main" row) save hoy.
    Encrypted payload thakle private ongsho AES-GCM-e thake,
@@ -2636,6 +2712,7 @@ var pendingAtStart=localDirty; /* ager session-er offline change baki ache kina 
 function cacheLocal(){
  try{
   if(vaultMode&&vaultPayload){
+   stripPublicSecrets(vaultPayload);
    localStorage.setItem(LS_PAYLOAD_KEY,
     JSON.stringify(vaultPayload));
    localStorage.removeItem(LS_KEY) /* plain private cache muche dao */}
@@ -2699,8 +2776,22 @@ function pushPayloadData(data,seq){
   if(!r.ok)throw new Error("HTTP "+r.status);
   lastPushed=JSON.stringify(data);
   if(vaultMode)plaintextRemoteProblem=false;
-  if(seq!==saveSeq)return doPush(); /* majhe abar change hoyeche */
-  clearDirty();setSync("online");return true})}
+  function finish(){
+   baseAdminRev=Math.max(baseAdminRev,adminRevOf(data));
+   if(seq!==saveSeq)return doPush(); /* majhe abar change hoyeche */
+   pendingAdminSave=false;
+   clearDirty();setSync("online");return true}
+  /* Admin save online-e sotti pouchalo kina read-back kore
+     jachai: revision na mille pending theke abar chesta hobe,
+     tai Admin-er change hariye jabe na. */
+  if(pendingAdminSave&&adminRevOf(data)>0)
+   return fetchRemoteRow().then(function(row){
+    var remote=row&&row.data;
+    if(!remote||adminRevOf(remote)<adminRevOf(data))
+     throw new Error("admin-save-verify");
+    baseAdminRev=Math.max(baseAdminRev,adminRevOf(remote));
+    return finish()});
+  return finish()})}
 function buildAndPush(seq){
  if(vaultMode&&vaultKeyRaw){
   var prep=rotateKeysNext?rotateVaultKeys():Promise.resolve();
@@ -2713,6 +2804,11 @@ function buildAndPush(seq){
  if(vaultMode&&vaultPayload){
   vaultPayload._ts=Math.max(Number(vaultPayload._ts)||0,
    Number(DB._ts)||0);
+  vaultPayload._adminRev=Math.max(adminRevOf(vaultPayload),
+   Number(DB._adminRev)||0);
+  vaultPayload.public=vaultPayload.public||{};
+  vaultPayload.public._adminRev=vaultPayload._adminRev;
+  stripPublicSecrets(vaultPayload);
   cacheLocal();
   return pushPayloadData(vaultPayload,seq)}
  return pushPayloadData(DB,seq)}
@@ -2740,7 +2836,56 @@ function rebaseOntoRemote(remote){
     vaultPayload.studentSlices[sliceKeyFor(stu.studentId)]=
      oursBlob}}}
  vaultPayload._ts=Math.max(Number(vaultPayload._ts)||0,
-  Number(ours._ts)||0,Date.now())}
+  Number(ours._ts)||0,Date.now());
+ vaultPayload._adminRev=Math.max(adminRevOf(remote),
+  adminRevOf(ours));
+ vaultPayload.public=vaultPayload.public||{};
+ vaultPayload.public._adminRev=vaultPayload._adminRev;
+ stripPublicSecrets(vaultPayload)}
+/* Remote-e notun Admin save ache, kintu ei browser purono
+   revision-er upor dariye puro DB save korte jacche — sheta
+   diye notun Admin change muche fela hobe na. Notun Admin
+   version-tai load hobe, change-ta abar korte hobe. */
+function adoptNewerAdminRemote(remote){
+ pendingAdminSave=false;adminConflictNotice=true;
+ clearDirty();baseAdminRev=adminRevOf(remote);
+ setSync("online");
+ var msg="অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।";
+ if(remote._encV){
+  stripPublicSecrets(remote);
+  vaultMode=true;vaultPayload=remote;
+  inboxPubJwk=remote.inboxPub||inboxPubJwk;
+  plaintextRemoteProblem=false;cacheLocal();
+  if(vaultKeyRaw)
+   return unlockWithVaultKey(remote).then(function(){
+    if(typeof render==="function")render();
+    toast(msg);return false})
+   .catch(function(){
+    lockVaultToPublic();
+    if(typeof render==="function")render();
+    toast(msg);return false});
+  DB=expandPublic(remote.public);migrate();
+  clearLockedSessions();
+  if(typeof render==="function")render();
+  toast(msg);return Promise.resolve(false)}
+ DB=remote;
+ if(DB.settings)delete DB.settings.adminEmailHash;
+ migrate();cacheLocal();
+ if(typeof render==="function")render();
+ toast(msg);return Promise.resolve(false)}
+/* Remote purono (rollback/stale push) hole Admin-er save kora
+   notun version-i thakbe; remote-e thaka notun inbox/tracking
+   shudhu merge hobe, Admin content purono hobe na. */
+function mergeRemoteInboxIntoLocal(remote){
+ if(!vaultPayload||!remote||!remote._encV)return;
+ vaultPayload.inbox=vaultPayload.inbox||[];
+ (remote.inbox||[]).forEach(function(it){
+  if(!vaultPayload.inbox.some(function(x){return x.id===it.id}))
+   vaultPayload.inbox.push(it)});
+ vaultPayload.tracking=vaultPayload.tracking||{};
+ Object.keys(remote.tracking||{}).forEach(function(k){
+  if(!vaultPayload.tracking[k])
+   vaultPayload.tracking[k]=remote.tracking[k]})}
 function doPush(){
  if(!localDirty){setSync(isOnline()?"online":"offline");
   return Promise.resolve(true)}
@@ -2750,11 +2895,38 @@ function doPush(){
  var seq=saveSeq;
  return fetchRemoteRow().then(function(row){
   var remote=row&&row.data;
+  var remoteRev=adminRevOf(remote);
+  var knownRev=Math.max(baseAdminRev,adminRevOf(vaultPayload),
+   Number(DB._adminRev)||0);
+  /* Nijer Admin save online-e poucheche kintu response hariye
+     geche: revision+timestamp mile gele shetai nijer save. */
+  if(pendingAdminSave&&remote&&remoteRev>baseAdminRev&&
+     remoteRev===(Number(DB._adminRev)||0)&&
+     (Number(remote._ts)===(Number(DB._ts)||0)||
+      Number(remote._ts)===(vaultPayload?
+       Number(vaultPayload._ts)||0:0))){
+   baseAdminRev=remoteRev;pendingAdminSave=false;
+   clearDirty();setSync("online");return true}
+  /* Notun Admin save online-e ache: locked/student/inbox save
+     rebase kore Admin content na muche jete parbe, kintu
+     purono revision-er puro DB (Admin/Teacher/plain) diye
+     sheta overwrite hobe na. */
+  if(remote&&remoteRev>baseAdminRev&&
+     !(vaultMode&&!vaultKeyRaw))
+   return adoptNewerAdminRemote(remote);
+  /* Remote purono hoye geche (stale push/rollback): Admin-er
+     save kora notun version-i abar online-e uthbe. */
+  if(remote&&remoteRev<knownRev&&vaultMode&&!vaultKeyRaw&&
+     remote._encV)
+   mergeRemoteInboxIntoLocal(remote);
   if(!vaultMode&&remote&&remote._encV){
    /* Onno device-e encrypted hoye geche — plain diye muche
       felo na; encrypted-tai nao, abar login korte hobe */
+   stripPublicSecrets(remote);
    vaultMode=true;vaultPayload=remote;
    inboxPubJwk=remote.inboxPub||null;
+   baseAdminRev=Math.max(baseAdminRev,adminRevOf(remote));
+   pendingAdminSave=false;
    DB=expandPublic(remote.public);migrate();cacheLocal();
    clearDirty();setSync("online");
    if(typeof render==="function")render();
@@ -2769,6 +2941,7 @@ function doPush(){
    return mergeInboxItems(fresh).then(function(){
     return buildAndPush(seq)})}
   if(vaultMode&&!vaultKeyRaw&&remote&&remote._encV&&
+     remoteRev>=knownRev&&
      JSON.stringify(remote)!==JSON.stringify(vaultPayload)){
    rebaseOntoRemote(remote);
    return buildAndPush(seq)}
@@ -2791,18 +2964,16 @@ function updateOwnSliceBlob(){
  var content=sliceContent(DB,stu);
  content.recoveryCode=sliceRecoveryCode||content.recoveryCode;
  var contentJson=JSON.stringify(content);
- var eff=effectiveHash(stu,stu.studentId,existing.wrapStu);
+ var eff=studentPwIsDefault(stu)?null:
+  effectiveHash(stu,"",existing.wrapStu);
  var recEff=effectiveHash({password:""},
   content.recoveryCode,existing.recWrap);
  return Promise.all([
   encStr(sliceKeyRaw,contentJson),
-  wrapKeyForHash(eff,sliceKeyRaw),
+  eff?wrapKeyForHash(eff,sliceKeyRaw):Promise.resolve(null),
   content.recoveryCode?wrapKeyForHash(recEff,sliceKeyRaw)
    :Promise.resolve(existing.recWrap||null),
-  content.recoveryCode?
-   encStr(emailKeyRaw(stu.studentId,stu.email),
-    content.recoveryCode)
-   :Promise.resolve(existing.recCodeEnc||null)
+  Promise.resolve(null)
  ]).then(function(r){
   vaultPayload.studentSlices=vaultPayload.studentSlices||{};
   vaultPayload.studentSlices[sliceKeyFor(stu.studentId)]={
@@ -2810,9 +2981,18 @@ function updateOwnSliceBlob(){
    iv:r[0].iv,ct:r[0].ct,wrapStu:r[1],recWrap:r[2],
    wrapAdmin:existing.wrapAdmin||null,recCodeEnc:r[3]};
   vaultPayload._ts=Number(DB._ts)||Date.now()})}
-function save(){
+function save(actor){
+ /* Admin change save hole revision barbe — porer Admin
+    change na asha porjonto ei version-i shesh kotha.
+    Auto/system save (inbox merge, migration) revision
+    barabe na, content-o bodlabe na. */
+ var byAdmin=actor==="admin"||
+  (actor!=="system"&&typeof isAdmin!=="undefined"&&isAdmin);
+ if(byAdmin){
+  DB._adminRev=Math.max(Number(DB._adminRev)||0,baseAdminRev)+1;
+  DB._adminSavedAt=Date.now();pendingAdminSave=true}
  cleanupSampleData();hashAllPasswords();
- DB._ts=Date.now();saveSeq++;
+ DB._ts=Date.now();saveSeq++;markDirty();
  var prep=collectPendingInbox();
  if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
   prep=prep.then(updateOwnSliceBlob);
@@ -2830,8 +3010,15 @@ function save(){
  .catch(function(){
   cacheLocal();markDirty();syncFailed();return false})}
 function adoptEncryptedPayload(remote){
- var localTs=vaultPayload?Number(vaultPayload._ts)||0:0;
- var remoteTs=Number(remote._ts)||0;
+ var remoteRev=adminRevOf(remote);
+ var knownRev=Math.max(baseAdminRev,adminRevOf(vaultPayload),
+  Number(DB._adminRev)||0);
+ /* Online data purono hoye gele Admin-er save kora notun
+    version namano hobe na — shetai abar online-e uthbe. */
+ if(remoteRev<knownRev){
+  if(vaultPayload){markDirty();pushRemote()}
+  return}
+ var stripped=stripPublicSecrets(remote);
  if(localDirty){pushRemote();return}
  if(vaultPayload&&
     JSON.stringify(vaultPayload)===JSON.stringify(remote)){
@@ -2845,11 +3032,13 @@ function adoptEncryptedPayload(remote){
  vaultMode=true;vaultPayload=remote;
  inboxPubJwk=remote.inboxPub||inboxPubJwk;
  plaintextRemoteProblem=false;
+ baseAdminRev=Math.max(baseAdminRev,remoteRev);
  cacheLocal();
  if(vaultKeyRaw){
   return unlockWithVaultKey(remote).then(function(){
    setSync(localDirty?"saving":"online");
-   if(typeof render==="function")render()})
+   if(typeof render==="function")render();
+   if(stripped){markDirty();pushRemote()}})
   .catch(function(){syncFailed()})}
  if(sliceKeyRaw&&sliceStudentId){
   var stu=(DB.students||[]).find(function(x){
@@ -2859,12 +3048,15 @@ function adoptEncryptedPayload(remote){
   if(blob)return decStr(sliceKeyRaw,blob).then(function(json){
    DB=applySlice(remote.public,JSON.parse(json));
    sliceRecoveryCode=JSON.parse(json).recoveryCode||"";
+   DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
    migrate();setSync("online");
-   if(typeof render==="function")render()})
+   if(typeof render==="function")render();
+   if(stripped){markDirty();pushRemote()}})
   .catch(function(){syncFailed()})}
  DB=expandPublic(remote.public);migrate();
  clearLockedSessions();setSync("online");
- if(typeof render==="function")render()}
+ if(typeof render==="function")render();
+ if(stripped){markDirty();pushRemote()}}
 function loadRemote(){
  if(remoteLoading)return;
  if(!isOnline()){markReady();setSync("offline");return}
@@ -2874,11 +3066,18 @@ function loadRemote(){
   var remote=row&&row.data;
   markReady();
   if(!remote||(!remote.settings&&!remote._encV)){
-   migrate();save();return} /* prothombar — ekhonkar data-i online-e tolo */
+   migrate();save("system");return} /* prothombar — ekhonkar data-i online-e tolo */
   if(remote._encV)return adoptEncryptedPayload(remote);
   if(vaultMode&&vaultKeyRaw){
    /* Encrypted local data plain remote diye muchbe na */
    plaintextRemoteProblem=true;setSync("online");return}
+  var remoteRev=adminRevOf(remote);
+  var knownRev=Math.max(baseAdminRev,adminRevOf(vaultPayload),
+   Number(DB._adminRev)||0);
+  if(remoteRev<knownRev){
+   /* Online purono/plain hoye geche — Admin-er save kora
+      notun version-i abar uthbe, purono-ta load hobe na. */
+   migrate();save("system");return}
   if(vaultMode&&!vaultKeyRaw){
    vaultMode=false;vaultPayload=null;sliceKeyRaw=null;
    sliceStudentId=null;
@@ -2890,18 +3089,25 @@ function loadRemote(){
   /* Ei browser-e online-e na-pouchano change thakle shetai rakho — online-er
      purono data diye notun change (jemon Settings) muchbe na. Shudhu online
      data sotti-i onek notun hole (onno device theke pore change) shetai nao. */
-  var keepLocal=unsynced?!(localTs&&remoteTs>localTs+120000)
-                        :(localTs>remoteTs+120000);
-  if(keepLocal){migrate();save();return}
+  var keepLocal=remoteRev>baseAdminRev?false:
+   (unsynced?!(localTs&&remoteTs>localTs+120000)
+            :(localTs>remoteTs+120000));
+  if(keepLocal){migrate();save("system");return}
   var displayed=JSON.stringify(DB);
   var droppedUnsynced=unsynced&&displayed!==JSON.stringify(remote);
-  DB=remote;var raw=JSON.stringify(DB);migrate();
+  DB=remote;
+  var strippedPlain=!!(DB.settings&&DB.settings.adminEmailHash);
+  if(DB.settings)delete DB.settings.adminEmailHash;
+  var raw=JSON.stringify(DB);migrate();
+  baseAdminRev=Math.max(baseAdminRev,remoteRev);
+  pendingAdminSave=false;
   lastPushed=raw;clearDirty();cacheLocal();
   if(JSON.stringify(DB)!==displayed){
    if(currentStudentId&&!DB.students.some(function(x){return x.id===currentStudentId}))currentStudentId=null;
    if(currentTeacherId&&!DB.teachers.some(function(x){return x.id===currentTeacherId}))currentTeacherId=null;
    render()}
-  if(JSON.stringify(DB)!==raw)save();else setSync("online");
+  if(JSON.stringify(DB)!==raw||strippedPlain)save("system");
+  else setSync("online");
   if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
  }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
 /* ===== Offline / Online auto-sync =====
@@ -2947,26 +3153,36 @@ function uniqueStudentId(base,exceptId){
  while(DB.students.some(function(x){return x.id!==exceptId&&String(x.studentId||"").toUpperCase()===cand})){cand=base+"-"+n;n++}
  return cand}
 function migrate(){
+ /* Admin ekbar change kore save korle (_adminRev>0) shetai
+    shesh version: porer Admin change na asha porjonto
+    auto-migration/default/seed diye content bodlano hobe na.
+    Shudhu structure thik rakha (array/type) cholbe. */
+ var adminFrozen=Number(DB._adminRev)>0;
+ if(adminFrozen){
+  DB.subjects910V1=1;DB.subjectsAllClassesV1=1;
+  DB.sscSuggestionShopV1=1;DB.sscSuggestionShopV2=1;
+  DB.sscSuggestionShopV3=1;DB.nctbBooksV1=1;DB.nctbBooksV2=1;
+  DB.halfYearly2026RandomV1=1}
  if(!DB.settings)DB.settings=seed().settings;
  /* Settings-e admin ja likhben tai thakbe — ekhane naam ba onno totho
     jor kore bodlano hoy na. Shudhu kono field ekebare na thakle default boshe. */
  var sd=seed().settings;
  Object.keys(sd).forEach(function(k){if(DB.settings[k]==null)DB.settings[k]=sd[k]});
  if(!String(DB.settings.name).trim())DB.settings.name="Aura Academy";
- if(DB.settings.tagline==="শিক্ষা • শৃঙ্খলা • সাফল্য")DB.settings.tagline=sd.tagline; /* purono default tagline bodle notun-ta */
- if(DB.settings.phone==="01700000000")DB.settings.phone=sd.phone; /* purono sample number bodle asol number */
- if(DB.settings.email==="info@auraacademy.edu.bd")DB.settings.email=sd.email;
- if(DB.settings.marquee)DB.settings.marquee=String(DB.settings.marquee)
-  .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email);
+ if(!adminFrozen){
+  if(DB.settings.tagline==="শিক্ষা • শৃঙ্খলা • সাফল্য")DB.settings.tagline=sd.tagline; /* purono default tagline bodle notun-ta */
+  if(DB.settings.phone==="01700000000")DB.settings.phone=sd.phone; /* purono sample number bodle asol number */
+  if(DB.settings.email==="info@auraacademy.edu.bd")DB.settings.email=sd.email;
+  if(DB.settings.marquee)DB.settings.marquee=String(DB.settings.marquee)
+   .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email)}
  /* Admin login malik-er set kora email+password-ei hobe.
     Vault-er baire purono plain data thakle ekbar set kora
     password boshe jay; Admin pore nije bodlale (flag boshe)
     shetai thakbe. Vault-er vitore kichu jor kore bodlano hoy
     na — vault khulte ager password/Recovery Key-i lagbe. */
- if(!vaultMode&&!DB.settings.adminCredSetV1&&
-    DB.settings.adminPassword!==ADMIN_PW_HASH){
-  DB.settings.adminPassword=ADMIN_PW_HASH;
-  DB.settings.adminEmail="";DB.settings.adminCredSetV1=1}
+ /* Source theke kono default Admin email/password bosano hoy
+    na — Admin-er set kora credential-i thakbe, na thakle
+    Admin Login hobe na. */
  if(typeof DB.settings.adminRecoveryHash!=="string")
   DB.settings.adminRecoveryHash="";
  /* Principal / teacher shakkhor: chhobi (data URL), lekha naam,
@@ -2977,13 +3193,15 @@ function migrate(){
   "googleSiteVerification","googleAnalyticsId","googleTagManagerId"].forEach(function(k){
   if(typeof DB.settings[k]!=="string")DB.settings[k]=""});
  ["principalSignDesignation","teacherSignDesignation"].forEach(function(k){
-  if(typeof DB.settings[k]!=="string"||
-     !DB.settings[k].trim())DB.settings[k]=sd[k]});
+  if(typeof DB.settings[k]!=="string")
+   DB.settings[k]=adminFrozen?"":sd[k];
+  else if(!adminFrozen&&!DB.settings[k].trim())
+   DB.settings[k]=sd[k]});
  /* Principal-er shakkhorer naam Settings-e na thakle default
     "Abu Hasan" boshe — result card, ID card, chithi o receipt-e
     podobi-r upore shakkhor hishebe dekhabe. Admin Settings theke
     naam bodlate parben, shetai save/sync hobe. */
- if(!String(DB.settings.principalSignText||"").trim())
+ if(!adminFrozen&&!String(DB.settings.principalSignText||"").trim())
   DB.settings.principalSignText="Abu Hasan";
  /* Shreni onujayi masik beton o chhar: purono data-te na thakle ager
     sadharon monthlyFee-i sob shrenite (6-12) boshe, chhar 0 thake —
@@ -2991,7 +3209,8 @@ function migrate(){
  if(!DB.settings.classFees||typeof DB.settings.classFees!=="object")DB.settings.classFees={};
  if(!DB.settings.classDiscounts||typeof DB.settings.classDiscounts!=="object")DB.settings.classDiscounts={};
  [6,7,8,9,10,11,12].forEach(function(lv){
-  if(DB.settings.classFees[lv]==null||DB.settings.classFees[lv]==="")
+  if(!adminFrozen&&(DB.settings.classFees[lv]==null||
+     DB.settings.classFees[lv]===""))
    DB.settings.classFees[lv]=DB.settings.monthlyFee==null?"":String(DB.settings.monthlyFee);
   var cd=DB.settings.classDiscounts[lv];
   if(!cd||typeof cd!=="object")cd=DB.settings.classDiscounts[lv]={type:"none",value:"0"};
@@ -3033,7 +3252,8 @@ function migrate(){
    if(sp&&String(pr.description||"").trim().replace(/\r\n/g,"\n")
      ===oldShopDesc[sp.id])
     pr.description=sp.description})}
- if(!Array.isArray(DB.textbooks))DB.textbooks=seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
+ if(!Array.isArray(DB.textbooks))
+  DB.textbooks=adminFrozen?[]:seedTextbooks(); /* purono data-te pathyopustok na thakle class 6-10 er boi boshe */
  DB.textbooks.forEach(function(b){
   b.classLevel=normBookClass(b.classLevel);
   b.serial=Number(b.serial)||0;
@@ -3100,7 +3320,8 @@ function migrate(){
      ob=seedOrder[lv][String(b.bnName||"").trim()]||1000+(Number(b.serial)||0);
     return oa-ob})
    .forEach(function(b,i){b.serial=i+1})})}
- if(!Array.isArray(DB.groupSubjects))DB.groupSubjects=seedGroupSubjects();
+ if(!Array.isArray(DB.groupSubjects))
+  DB.groupSubjects=adminFrozen?[]:seedGroupSubjects();
  if(!DB.subjects910V1){DB.subjects910V1=1;
   /* Ekbar: ager nomuna talika (Physics, Chemistry...) thakle notun
      kathamo boshe — badhyotamulok + group + oicchik. Admin nije
@@ -3180,16 +3401,17 @@ function migrate(){
     bishoy hishebeo thake. Purono Business/Humanities porikkhay
     150 thakle soft-hide hoy: result, mot nombor o GPA theke
     bad jay (hisab auto notun kore hoy), deya nombor muche jay na. */
- DB.groupSubjects=DB.groupSubjects.filter(function(s){
-  return s.group==="Science"||!isBgs150(s)});
- DB.subjects=DB.subjects.filter(function(x){
-  var lv=Number(x.classLevel);
-  return !((lv===9||lv===10)&&x.group!=="Science"&&isBgs150(x))});
- /* Ek bishoy ekbar-i + proti bishoyer code: duplicate o purono
-    "সব শ্রেণি" sadharon bishoy bad, khali code-e jana/kromik
-    code boshe (live data-teo protibar migrate-e thik hoy). */
- cleanupSubjects();
- DB.exams.forEach(function(e){
+ if(!adminFrozen){
+  DB.groupSubjects=DB.groupSubjects.filter(function(s){
+   return s.group==="Science"||!isBgs150(s)});
+  DB.subjects=DB.subjects.filter(function(x){
+   var lv=Number(x.classLevel);
+   return !((lv===9||lv===10)&&x.group!=="Science"&&isBgs150(x))});
+  /* Ek bishoy ekbar-i + proti bishoyer code: duplicate o purono
+     "সব শ্রেণি" sadharon bishoy bad, khali code-e jana/kromik
+     code boshe. Admin save-er por auto-bodlano hobe na. */
+  cleanupSubjects()}
+ if(!adminFrozen)DB.exams.forEach(function(e){
   if(e.group!=="Commerce"&&e.group!=="Arts")return;
   var lv=classLevel(e.classId);
   if(lv!=null&&lv!==9&&lv!==10)return;
@@ -3234,13 +3456,13 @@ function migrate(){
   e.subjects.forEach(function(s){
    if(!s.src)s.src=subjectActiveInAdmin(e,s)===true
     ?"admin":"custom"})});
- cleanupExamSubjects();
+ if(!adminFrozen)cleanupExamSubjects();
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
  DB.students.forEach(function(st){
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
-  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane prothom password Student ID-i */
+  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane password set nei — Student ID diye login hobe na */
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
   if(st.discountValue==null)st.discountValue="0";
@@ -5219,7 +5441,8 @@ function transcriptData(r,exam,stu,calc){
   DB.classes.find(function(c){return c.id===exam.classId})||null;
  var yearM=String(exam.name||"").match(/[0-9০-৯]{4}/);
  var session=yearM?yearM[0]:
-  (String(stu.admissionDate||"").match(/^[0-9]{4}/)||
+  (String(stu.admissionDate||stu.admissionYear||"")
+   .match(/^[0-9]{4}/)||
    [String(new Date().getFullYear())])[0];
  var dept=deptOf(stu),gKey=groupOfDept(dept)||
   (["Science","Commerce","Arts"].indexOf(exam.group)>-1?exam.group:"");
@@ -6102,7 +6325,7 @@ function vStudent(){
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
-  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড দিয়ে বদলে নিন — না বদলালে অন্য কেউ আপনার Student ID দিয়েই লগইন করতে পারবে।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
+  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড দিয়ে বদলে নিন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
   stuTabsHtml()+inner+"</section></div>"}
 
 /* ===== Hajira (Attendance) =====
@@ -6519,13 +6742,13 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা / Student ID-ই থাকবে)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
-    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID-ই (এখনো বদলানো হয়নি)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
+    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"সেট করা নেই (Login হবে না)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
@@ -6827,8 +7050,7 @@ function vSettings(){var s=DB.settings;
  '</form>'+
  '<h3 style="margin-top:16px">🗝️ Forget password — Recovery Key</h3>'+
  (adminRecoveryKeyShown
-  ?'<div class="noticebar" style="margin:0 0 6px">আপনার নতুন Recovery Key নিচে দেওয়া হলো। এখনই লিখে নিরাপদ জায়গায় রাখুন — এই পেজ থেকে গেলেই আর দেখা যাবে না।</div>'+
-   '<div class="codebox">'+esc(adminRecoveryKeyShown)+'</div>'+
+  ?'<div class="codebox">'+esc(adminRecoveryKeyShown)+'</div>'+
    '<button class="btn ghost small" data-copy="'+esc(adminRecoveryKeyShown)+'" style="margin-bottom:10px">Recovery Key কপি করুন</button>'
   :"")+
  '<form id="adminRecoveryForm"><label class="f">বর্তমান Admin পাসওয়ার্ড *<input name="cur" type="password" required autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
@@ -7453,7 +7675,7 @@ function bindForms(){
     return unlockWithVaultKey(vaultPayload)})
    .then(function(){
     if(!adminEmailMatches(ld.email)||
-       !verifyPw(ld.pw,DB.settings.adminPassword||ADMIN_PW_HASH)){
+       !verifyPw(ld.pw,DB.settings.adminPassword)){
      lockVaultToPublic();adminFail();return}
     var filled=false;
     if(!DB.settings.adminEmail){
@@ -7465,11 +7687,11 @@ function bindForms(){
    .catch(function(){vaultKeyRaw=null;adminFail()});
    return}
   if(adminEmailMatches(ld.email)&&
-   verifyPw(ld.pw,DB.settings.adminPassword||ADMIN_PW_HASH)){
+   verifyPw(ld.pw,DB.settings.adminPassword)){
    if(!DB.settings.adminEmail)
     DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
    if(!DB.settings.adminPassword)
-    DB.settings.adminPassword=ADMIN_PW_HASH;
+    DB.settings.adminPassword=hashPw(ld.pw);
    adminOk();
    /* Purono plain data prothom Admin login-ei encrypted hobe */
    migrateToVault().then(function(ok){
@@ -7528,7 +7750,7 @@ function bindForms(){
   if(!isAdmin)return;
   var d=formData(e.target);
   if(!verifyPw(String(d.cur||""),
-   DB.settings.adminPassword||ADMIN_PW_HASH)){
+   DB.settings.adminPassword)){
    toast("বর্তমান Admin পাসওয়ার্ড ভুল — Recovery Key বানানো হয়নি।");return}
   var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",key="AURA";
   var rnd=new Uint8Array(16);
@@ -7553,7 +7775,7 @@ function bindForms(){
    !!String(d.adminPassword||"").trim();
   if(adminCredChanged&&
    !verifyPw(String(d.adminCurrentPassword||""),
-    DB.settings.adminPassword||ADMIN_PW_HASH)){
+    DB.settings.adminPassword)){
    toast("বর্তমান Admin পাসওয়ার্ড ভুল — Admin ইমেইল/পাসওয়ার্ড বদলানো হয়নি।");return}
    if(!String(d.adminPassword||"").trim()){
     d.adminPassword=DB.settings.adminPassword||""} /* khali = ager password-i thakbe */
@@ -7610,6 +7832,8 @@ function bindForms(){
   if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
   p.then(function(ok){
    if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent="সেভ করুন"}
+   if(!ok&&adminConflictNotice){adminConflictNotice=false;
+    toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
    toast(ok?(adminCredChanged
      ?"Admin Login সেট হয়েছে ✅ এখন শুধু এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল/পাসওয়ার্ড চলবে না।"
      :"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।")
@@ -7634,6 +7858,8 @@ function bindForms(){
   if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
   p.then(function(ok){
    if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent="সেভ করুন"}
+   if(!ok&&adminConflictNotice){adminConflictNotice=false;
+    toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
    toast(ok?"মাসিক বেতন ও ছাড় সেভ হয়েছে ✅ বাকি (unpaid) মাসিক বেতন অটো হিসাব হয়েছে।"
            :"মাসিক বেতন ও ছাড় এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
@@ -7745,8 +7971,9 @@ function bindForms(){
    item.discountValue=String(dvv);
    item.studentId=uniqueStudentId(item.studentId||("AURA"+(item.roll||"")),item.id);
     if(!item.password&&prev&&prev.password)item.password=prev.password;
-    else if(item.password)item.password=hashPw(item.password);
-   if(item.password===item.studentId)item.password=""}
+    else if(item.password)
+     item.password=String(item.password)===String(item.studentId)
+      ?"":hashPw(item.password)}
   if(key==="teachers")item.photo=studentPhoto(item);
   if(key==="classes"){
    item.name=String(item.name||"").trim();
@@ -7827,7 +8054,7 @@ function bindForms(){
    renameExamSubjectsForAdminSubject(prev,item,"groupSubjects");
    subjectRevived=unhideExamSubjectsForAdminSubject(item,"groupSubjects")}
   save();closeModal();render();
-  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?item.studentId:"••••••"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
+  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?"সেট করা নেই — Login-এর জন্য পাসওয়ার্ড সেট করুন":"••••••"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
  if(f=$("examForm")){
   var ec=$("examClass"),eg=$("examGroup");
   if(ec)ec.onchange=function(){syncExamDraft();
@@ -7945,7 +8172,9 @@ function bindForms(){
    toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")}
   if(vaultMode){
    var wrap=((vaultPayload&&vaultPayload.teacherWraps)||[])
-    .find(function(w){return w.email===em});
+    .find(function(w){
+     return w.emailHash?w.emailHash===emailHashOf(em)
+      :w.email===em});
    if(!wrap){teacherFail();return}
    toast("লগইন হচ্ছে…");
    unwrapKeyForPassword(d.pw,wrap).then(function(raw){
@@ -8088,14 +8317,14 @@ function bindForms(){
    .catch(function(){sliceKeyRaw=null;sliceStudentId=null;stuFail()});
    return}
   var stu=studentByLogin(d.sid);
-  if(stu&&(stu.password?verifyPw(d.pw,stu.password):String(d.pw)===String(stu.studentId)))stuOk(stu);
+  if(stu&&stu.password&&verifyPw(d.pw,stu.password))stuOk(stu);
   else stuFail()};
  if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   if(vaultMode&&!vaultKeyRaw){
    var upper2=String(d.sid||"").trim().toUpperCase();
    var blob2=sliceBlobFor(vaultPayload,upper2);
    if(!blob2||!blob2.recCodeEnc){
-    toast("এই Student ID-তে কোনো শিক্ষার্থী পাওয়া যায়নি।");return}
+    toast("নিরাপত্তার জন্য ইমেইল দিয়ে পাসওয়ার্ড রিসেট বন্ধ আছে — Admin-কে নতুন পাসওয়ার্ড সেট করে দিতে বলুন।");return}
    decStr(emailKeyRaw(upper2,d.email),blob2.recCodeEnc)
    .then(function(code){
     if(!/^\d{6}$/.test(code))throw new Error("bad-code");
@@ -8232,7 +8461,7 @@ function bindForms(){
    save();closeModal();render();
    toast("✅ "+stu.name+"-এর পেমেন্ট Paid হয়েছে — শিক্ষার্থী এখন রিসিট ডাউনলোড করতে পারবে।")}}
  if(f=$("stuPwForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);var stu=me();if(!stu)return;
-  if(!(stu.password?verifyPw(d.cur,stu.password):String(d.cur)===String(stu.studentId))){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
+  if(!(stu.password&&verifyPw(d.cur,stu.password))){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
   stu.password=hashPw(d.pw1);
@@ -8262,6 +8491,7 @@ function bindForms(){
      DB.settings.adminRecoveryHash=keepAdminRec2||"";
      DB.settings.adminCredSetV1=1}
     delete DB.settings.adminEmailHash;
+    DB._adminRev=Math.max(Number(DB._adminRev)||0,baseAdminRev);
     if(keepPriv)DB._inboxPrivJwk=keepPriv;
     if(keepCodes)DB._recoveryCodes=keepCodes;
     migrate();wrapCache={};sliceCache={};
@@ -8345,7 +8575,7 @@ document.addEventListener("click",function(e){
   if(rrc)downloadResultCard(rrc);return}
  if(t.dataset.resetpw){if(!isAdmin)return;var rst=DB.students.find(function(x){return x.id===t.dataset.resetpw});if(!rst)return;
   rst.password="";rst.recoveryCode="";rst.recoveryExpiry=0;save();render();
-  toast(rst.name+"-এর পাসওয়ার্ড রিসেট হয়েছে। নতুন পাসওয়ার্ড: "+rst.studentId);return}
+  toast(rst.name+"-এর পাসওয়ার্ড রিসেট হয়েছে। এখন সম্পাদনা করে নতুন পাসওয়ার্ড সেট করুন — না হলে Student Login হবে না।");return}
  if(t.dataset.payapply!=null){openApplyPayment(t.dataset.payapply||null);bindForms();return}
  if(t.dataset.receipt){
   var rp=DB.payments.find(function(x){return x.id===t.dataset.receipt});
@@ -8482,7 +8712,7 @@ document.addEventListener("click",function(e){
   openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে নমুনা ডেটা ফিরে আসবে। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword;DB=seed();DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword;DB=seed();DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
   teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("নমুনা ডেটা ফিরিয়ে আনা হয়েছে")}
