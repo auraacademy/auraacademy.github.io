@@ -6637,8 +6637,7 @@ function vAdminLogin(){
   '<button class="btn ghost" data-act="adminForgetBack" style="width:100%;margin-top:10px">← Admin Login-এ ফিরে যান</button>'+
   "</div></section></div>"}
  return head+
- '<h2 class="sec">Admin Login</h2><p class="sub">'+
- "শুধু সেট করা Admin ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল বা পাসওয়ার্ড দিয়ে লগইন হবে না।"+'</p>'+
+ '<h2 class="sec">Admin Login</h2>'+
  lockHtml+
  '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
  '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(lock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
@@ -6820,7 +6819,6 @@ function vSettings(){var s=DB.settings;
  signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
  '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
- '<p class="feehint">শুধু এখানে সেট করা Admin ইমেইল ও পাসওয়ার্ড দিয়েই Admin Login হবে। অন্য কোনো ইমেইল বা পাসওয়ার্ড দিয়ে লগইন হবে না। ইমেইল বা পাসওয়ার্ড বদলাতে হলে বর্তমান পাসওয়ার্ড দিতেই হবে।</p>'+
  f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
   '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
   '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
@@ -6828,9 +6826,6 @@ function vSettings(){var s=DB.settings;
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
  '</form>'+
  '<h3 style="margin-top:16px">🗝️ Forget password — Recovery Key</h3>'+
- '<p class="feehint">'+(s.adminRecoveryHash
-   ?"Recovery Key সেট করা আছে ✅ পাসওয়ার্ড ভুলে গেলে Admin Login → Forget password-এ Admin ইমেইল ও এই Key দিয়ে নতুন পাসওয়ার্ড সেট করা যাবে। নতুন Key বানালে আগের Key আর কাজ করবে না।"
-   :"পাসওয়ার্ড ভুলে গেলে নতুন পাসওয়ার্ড সেট করতে Recovery Key লাগবে। এখনই Key বানিয়ে নিরাপদ জায়গায় লিখে রাখুন — Key শুধু একবারই দেখানো হবে, কাউকে দেবেন না।")+'</p>'+
  (adminRecoveryKeyShown
   ?'<div class="noticebar" style="margin:0 0 6px">আপনার নতুন Recovery Key নিচে দেওয়া হলো। এখনই লিখে নিরাপদ জায়গায় রাখুন — এই পেজ থেকে গেলেই আর দেখা যাবে না।</div>'+
    '<div class="codebox">'+esc(adminRecoveryKeyShown)+'</div>'+
