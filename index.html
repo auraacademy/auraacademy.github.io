@@ -1593,6 +1593,23 @@ function hashAllPasswords(){
   if(st.recoveryCode)st.recoveryCode=ensureHashedPw(st.recoveryCode)})}
 function studentPwIsDefault(stu){
  return !stu.password||verifyPw(stu.studentId,stu.password)}
+/* ===== Admin login (malik-er set kora) =====
+   Shudhu malik-er set kora Admin email + password diyei login
+   hobe — onno kono email/password cholbe na. Email/password
+   plain text-e code-e ba page-e dekhano hoy na, shudhu hash
+   thake. Admin nije Settings theke (bortoman password diye)
+   ba Forget password-e Recovery Key diye bodlate parben. */
+var ADMIN_EMAIL_HASH=
+ "1f2a84aea4ec76b509309a19b21de52d7f3ac947b4e95b240ea0f8bfd29cf71f";
+var ADMIN_PW_HASH=
+ "sha256$2048$5b631fb2a7945162$e968efb811324c9ee0cb23f0c1fb14e32f25f80bc5c2eddfa77a18bbb95606ae";
+function adminEmailMatches(email){
+ var em=String(email||"").trim().toLowerCase();
+ if(!em)return false;
+ var st=(typeof DB!=="undefined"&&DB&&DB.settings)||{};
+ var stored=String(st.adminEmail||"").trim().toLowerCase();
+ if(stored)return em===stored;
+ return sha256Hex(em)===(st.adminEmailHash||ADMIN_EMAIL_HASH)}
 /* Nomuna (sample) teacher/product ar placeholder payment number
    public page theke sorano: shudhu hubohu ager sample-guloi bad jabe,
    Admin nije bodle thakle (naam/number/login) sheta thakbe. */
@@ -1645,8 +1662,8 @@ function securitySqlText(){
  "-- grant select, insert, update on table public.aura_data to authenticated;",
  "-- create policy \"admin full access\" on public.aura_data",
  "--   for all to authenticated",
- "--   using (auth.jwt() ->> 'email' = 'auraacademy.bd@gmail.com')",
- "--   with check (auth.jwt() ->> 'email' = 'auraacademy.bd@gmail.com');",
+ "--   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL_EKHANE_BOSAN')",
+ "--   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL_EKHANE_BOSAN');",
  "",
  "-- 5) Student/Teacher data alada table-e rekhe protteker",
  "--    nijer row-tei shudhu access deya uchit (auth.uid() diye",
@@ -1807,9 +1824,16 @@ function splitPublic(db){
   /* Shakkhorer naam/chhobi/style/podobi public result card-eo
      lagbe, tai public payload-e thake (shudhu shikkhagoto
      joggota Admin-er kachei thake, public-e jay na). */
-  if(k!=="adminPassword"&&k!=="principalSignEducation"&&
+  if(k!=="adminPassword"&&k!=="adminEmail"&&
+     k!=="adminRecoveryHash"&&k!=="adminEmailHash"&&
+     k!=="principalSignEducation"&&
      k!=="teacherSignEducation")
    pub.settings[k]=cloneJson(db.settings[k])});
+ /* Admin email plain public-e jay na — shudhu hash, jate login-e
+    email milano jay kintu keu email-ta dekhte na pay. */
+ pub.settings.adminEmailHash=db.settings.adminEmail?
+  sha256Hex(String(db.settings.adminEmail).trim().toLowerCase()):
+  (db.settings.adminEmailHash||ADMIN_EMAIL_HASH);
  PUBLIC_FLAGS.forEach(function(k){if(db[k]!=null)pub[k]=db[k]});
  var pubExamIds={};
  (db.exams||[]).forEach(function(e){
@@ -1830,6 +1854,7 @@ function splitPublic(db){
 function expandPublic(pub){
  var db=cloneJson(pub||{});
  db.settings=db.settings||{};db.settings.adminPassword="";
+ db.settings.adminEmail="";db.settings.adminRecoveryHash="";
  ["departments","classes","subjects","groupSubjects","textbooks",
   "blog","faqs","products","attendanceDays","notices","exams",
   "results","students","teachers"].forEach(function(k){
@@ -1948,6 +1973,11 @@ function buildPayload(db){
  var adminEff=db.settings.adminPassword?
   effectiveHash({password:db.settings.adminPassword},"",
    vaultPayload&&vaultPayload.adminWrap):null;
+ /* Forget password: Recovery Key diyeo vault khola jay —
+    key-r hash diye wrap, key nije kothao save hoy na. */
+ var recEff=db.settings.adminRecoveryHash?
+  effectiveHash({password:db.settings.adminRecoveryHash},"",
+   vaultPayload&&vaultPayload.adminRecWrap):null;
  var teacherJobs=(db.teachers||[]).filter(function(t){
   return t.email&&t.password}).map(function(t){
   var eff=effectiveHash(t,"",null);
@@ -1963,7 +1993,9 @@ function buildPayload(db){
   encStr(vaultKeyRaw,JSON.stringify(priv)),
   adminEff?wrapKeyForHash(adminEff,vaultKeyRaw)
    :Promise.resolve(null),
-  Promise.all(teacherJobs),Promise.all(sliceJobs)
+  Promise.all(teacherJobs),Promise.all(sliceJobs),
+  recEff?wrapKeyForHash(recEff,vaultKeyRaw)
+   :Promise.resolve(null)
  ]).then(function(r){
   var slices={};r[3].forEach(function(pair){slices[pair[0]]=pair[1]});
   var inbox=((vaultPayload&&vaultPayload.inbox)||[])
@@ -1981,7 +2013,7 @@ function buildPayload(db){
   Object.keys(tracking).forEach(function(h){
    if(!liveTid[h])delete tracking[h]});
   return{_encV:1,_ts:Number(db._ts)||Date.now(),public:pub,
-   vault:r[0],adminWrap:r[1],teacherWraps:r[2],
+   vault:r[0],adminWrap:r[1],adminRecWrap:r[4],teacherWraps:r[2],
    studentSlices:slices,inbox:inbox,tracking:tracking,
    inboxPub:inboxPubJwk}})}
 function generateInboxKeys(){
@@ -2143,6 +2175,9 @@ function securityProblemsList(){
  if(typeof isAdmin!=="undefined"&&isAdmin&&vaultMode&&
     vaultPayload&&!vaultPayload.adminWrap)
   p.push("Admin পাসওয়ার্ড সেট করা নেই — সেটিংস থেকে পাসওয়ার্ড সেট করুন।");
+ if(typeof isAdmin!=="undefined"&&isAdmin&&DB.settings&&
+    !DB.settings.adminRecoveryHash)
+  p.push("Forget password-এর Recovery Key এখনো বানানো হয়নি — সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে Recovery Key বানিয়ে নিরাপদ জায়গায় লিখে রাখুন। পাসওয়ার্ড ভুলে গেলে ওই Key দিয়েই নতুন পাসওয়ার্ড সেট করা যাবে।");
  if(typeof isAdmin!=="undefined"&&isAdmin&&DB&&vaultKeyRaw){
   var defaultPw=(DB.students||[]).filter(function(st){
    return studentPwIsDefault(st)}).length;
@@ -2525,7 +2560,7 @@ function addMissingShopProducts(list){
    DB.products.push(sp)})}
 function seed(){return {
  subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
- settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"auraacademy.bd@gmail.com",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"তোমার পড়াশোনার সেরা সঙ্গী!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"তোমার লক্ষ্য, আমাদের দিকনির্দেশনা!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"",googleTagManagerId:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"ঢাকা, বাংলাদেশ",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:ADMIN_PW_HASH,adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
@@ -2923,8 +2958,17 @@ function migrate(){
  if(DB.settings.email==="info@auraacademy.edu.bd")DB.settings.email=sd.email;
  if(DB.settings.marquee)DB.settings.marquee=String(DB.settings.marquee)
   .split("01700000000").join(sd.phone).split("info@auraacademy.edu.bd").join(sd.email);
- if(DB.settings.adminPassword==="admin123")DB.settings.adminPassword=""; /* jana default password bondho — prothombar nije set korte hobe */
- if(!String(DB.settings.adminEmail||"").trim())DB.settings.adminEmail=sd.adminEmail; /* Admin Login email default */
+ /* Admin login malik-er set kora email+password-ei hobe.
+    Vault-er baire purono plain data thakle ekbar set kora
+    password boshe jay; Admin pore nije bodlale (flag boshe)
+    shetai thakbe. Vault-er vitore kichu jor kore bodlano hoy
+    na — vault khulte ager password/Recovery Key-i lagbe. */
+ if(!vaultMode&&!DB.settings.adminCredSetV1&&
+    DB.settings.adminPassword!==ADMIN_PW_HASH){
+  DB.settings.adminPassword=ADMIN_PW_HASH;
+  DB.settings.adminEmail="";DB.settings.adminCredSetV1=1}
+ if(typeof DB.settings.adminRecoveryHash!=="string")
+  DB.settings.adminRecoveryHash="";
  /* Principal / teacher shakkhor: chhobi (data URL), lekha naam,
     podobi o teacher-er shesh shikkhagoto joggota */
  ["principalSignText","principalSignImage","principalSignEducation",
@@ -6563,29 +6607,43 @@ function adminLockRemainingText(ms){var s=Math.ceil(ms/1000),h=Math.floor(s/3600
  if(m>0)return bnNum(m)+" মিনিট "+bnNum(sec)+" সেকেন্ড";
  return bnNum(sec)+" সেকেন্ড"}
 function adminLockMessage(st){return "🔒 এই ডিভাইস থেকে "+bnNum(ADMIN_MAX_FAILS)+" বার ভুল পাসওয়ার্ড দেওয়া হয়েছে, তাই এই ডিভাইসে Admin Login ২৪ ঘণ্টার জন্য বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(st.remainingMs)+" পরে। অন্য ডিভাইস থেকে লগইন করা যাবে।"}
-function adminEmail(){return String(DB.settings.adminEmail||"auraacademy.bd@gmail.com").trim()}
+function adminEmail(){return String(DB.settings.adminEmail||"").trim()}
+var adminForget=false,adminRecoveryKeyShown="";
+/* Shudhu set kora Admin email + password diyei login hobe —
+   sohoj/jana password set kora jabe na. */
+function weakAdminPw(pw){var p=String(pw||"").toLowerCase();
+ return ["admin123","password","123456","12345678","123456789",
+  "aura123","auraacademy","qwerty","111111","000000","bangladesh",
+  adminEmail().toLowerCase()].indexOf(p)>-1}
 function vAdminLogin(){
- var setup=vaultMode?!(vaultPayload&&vaultPayload.adminWrap):!DB.settings.adminPassword;
- var lock=setup?{attempts:0,locked:false,remainingMs:0}:adminLockState();
- return '<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
-  loginHead()+loginTabsHtml()+
- '<h2 class="sec">Admin Login</h2><p class="sub">'+(setup
-  ?"প্রথমবার Admin ইমেইলের জন্য নিজের পাসওয়ার্ড সেট করুন। পরে এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন করবেন — কাউকে দেবেন না।"
-  :"Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।")+'</p>'+
- (setup
-  ?'<form id="adminSetupForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="education.bd@aura.com" autocomplete="username"></label>'+
-   '<label class="f">নতুন Admin পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password"></label>'+
-   '<label class="f">পাসওয়ার্ড আবার *<input type="password" name="pw2" required autocomplete="new-password"></label>'+
-   '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড সেট করে লগইন করুন</button></form>'
-  :(lock.locked
-   ?'<div class="lockbar" id="adminLockMsg" role="alert">'+adminLockMessage(lock)+'</div>'+
-    '<form id="loginForm"><label class="f">Admin ইমেইল<input type="email" name="email" disabled placeholder="লগইন বন্ধ আছে" autocomplete="username"></label>'+
-    '<label class="f">পাসওয়ার্ড<input type="password" name="pw" disabled placeholder="লগইন বন্ধ আছে" autocomplete="current-password"></label>'+
-    '<button class="btn" type="submit" style="width:100%" disabled>লগইন করুন</button></form>'
-   :(lock.attempts>0?'<div class="lockbar" role="alert">⚠️ ভুল ইমেইল/পাসওয়ার্ড '+bnNum(lock.attempts)+' বার হয়েছে। আর '+bnNum(ADMIN_MAX_FAILS-lock.attempts)+' বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ হয়ে যাবে।</div>':"")+
-    '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required placeholder="education.bd@aura.com" autocomplete="username"></label>'+
-    '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
-    '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'))+
+ var lock=adminLockState();
+ var head='<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
+  loginHead()+loginTabsHtml();
+ var lockHtml=lock.locked
+  ?'<div class="lockbar" id="adminLockMsg" role="alert">'+adminLockMessage(lock)+'</div>'
+  :(lock.attempts>0?'<div class="lockbar" role="alert">⚠️ ভুল ইমেইল/পাসওয়ার্ড '+bnNum(lock.attempts)+' বার হয়েছে। আর '+bnNum(ADMIN_MAX_FAILS-lock.attempts)+' বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ হয়ে যাবে।</div>':"");
+ if(adminForget){
+  var noKey=vaultMode&&!(vaultPayload&&vaultPayload.adminRecWrap);
+  return head+
+  '<h2 class="sec">Forget password</h2><p class="sub">'+
+  "Admin ইমেইল ও আপনার Recovery Key দিয়ে নতুন পাসওয়ার্ড সেট করুন। শুধু ইমেইল দিলেই পাসওয়ার্ড বদলানো যাবে না — তাহলে অন্য কেউ Admin দখল নিতে পারত।"+'</p>'+
+  lockHtml+
+  (noKey?'<div class="lockbar" role="alert">⚠️ Recovery Key এখনো বানানো হয়নি। আগে Admin Login করে সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে Recovery Key বানিয়ে নিরাপদ জায়গায় লিখে রাখুন — তারপর পাসওয়ার্ড ভুলে গেলে এখানে ওই Key দিয়ে নতুন পাসওয়ার্ড সেট করা যাবে।</div>':"")+
+  '<form id="adminForgetForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
+  '<label class="f">Recovery Key *<input name="key" required '+(lock.locked?"disabled":"")+' placeholder="AURA-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড *<input type="password" name="pw1" required '+(lock.locked?"disabled":"")+' placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password"></label>'+
+  '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required '+(lock.locked?"disabled":"")+' autocomplete="new-password"></label>'+
+  '<button class="btn" type="submit" style="width:100%" '+(lock.locked?"disabled":"")+'>নতুন পাসওয়ার্ড সেট করুন</button></form>'+
+  '<button class="btn ghost" data-act="adminForgetBack" style="width:100%;margin-top:10px">← Admin Login-এ ফিরে যান</button>'+
+  "</div></section></div>"}
+ return head+
+ '<h2 class="sec">Admin Login</h2><p class="sub">'+
+ "শুধু সেট করা Admin ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল বা পাসওয়ার্ড দিয়ে লগইন হবে না।"+'</p>'+
+ lockHtml+
+ '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
+ '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(lock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
+ '<button class="btn" type="submit" style="width:100%" '+(lock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
+ '<button class="btn ghost" data-act="adminForget" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন? (Forget password)</button>'+
  "</div></section></div>"}
 function adminShell(inner){
  return '<div class="wrap"><section class="block"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
@@ -6761,10 +6819,26 @@ function vSettings(){var s=DB.settings;
  '<h3 style="margin-top:8px">✍️ স্বাক্ষর (Principal ও Teacher)</h3>'+
  signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
- f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"auraacademy.bd@gmail.com","email")+
-  '<label class="f">Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
+ '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
+ '<p class="feehint">শুধু এখানে সেট করা Admin ইমেইল ও পাসওয়ার্ড দিয়েই Admin Login হবে। অন্য কোনো ইমেইল বা পাসওয়ার্ড দিয়ে লগইন হবে না। ইমেইল বা পাসওয়ার্ড বদলাতে হলে বর্তমান পাসওয়ার্ড দিতেই হবে।</p>'+
+ f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
+  '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড আবার (নতুন পাসওয়ার্ড দিলে)<input name="adminPasswordConfirm" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন"></label>'+
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
- '</form></div>'+
+ '</form>'+
+ '<h3 style="margin-top:16px">🗝️ Forget password — Recovery Key</h3>'+
+ '<p class="feehint">'+(s.adminRecoveryHash
+   ?"Recovery Key সেট করা আছে ✅ পাসওয়ার্ড ভুলে গেলে Admin Login → Forget password-এ Admin ইমেইল ও এই Key দিয়ে নতুন পাসওয়ার্ড সেট করা যাবে। নতুন Key বানালে আগের Key আর কাজ করবে না।"
+   :"পাসওয়ার্ড ভুলে গেলে নতুন পাসওয়ার্ড সেট করতে Recovery Key লাগবে। এখনই Key বানিয়ে নিরাপদ জায়গায় লিখে রাখুন — Key শুধু একবারই দেখানো হবে, কাউকে দেবেন না।")+'</p>'+
+ (adminRecoveryKeyShown
+  ?'<div class="noticebar" style="margin:0 0 6px">আপনার নতুন Recovery Key নিচে দেওয়া হলো। এখনই লিখে নিরাপদ জায়গায় রাখুন — এই পেজ থেকে গেলেই আর দেখা যাবে না।</div>'+
+   '<div class="codebox">'+esc(adminRecoveryKeyShown)+'</div>'+
+   '<button class="btn ghost small" data-copy="'+esc(adminRecoveryKeyShown)+'" style="margin-bottom:10px">Recovery Key কপি করুন</button>'
+  :"")+
+ '<form id="adminRecoveryForm"><label class="f">বর্তমান Admin পাসওয়ার্ড *<input name="cur" type="password" required autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
+ '<button class="btn ghost" type="submit" style="width:100%">'+(s.adminRecoveryHash?"নতুন Recovery Key বানান":"Recovery Key বানান")+'</button></form>'+
+ '</div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">ব্যাকআপ (Export / Import)</h3>'+
  '<div class="actions"><button class="btn" data-act="export">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>'+
  '<label class="btn ghost" style="cursor:pointer">⬆️ ব্যাকআপ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>'+
@@ -7375,8 +7449,7 @@ function bindForms(){
    adminLockClear();isAdmin=true;adminTab="dashboard";view="admin";
    render();toast("স্বাগতম, Admin!")}
   if(vaultMode){
-   if(String(ld.email||"").trim().toLowerCase()!==
-      adminEmail().toLowerCase()||
+   if(!adminEmailMatches(ld.email)||
       !vaultPayload||!vaultPayload.adminWrap){adminFail();return}
    toast("লগইন হচ্ছে…");
    unwrapKeyForPassword(ld.pw,vaultPayload.adminWrap)
@@ -7384,53 +7457,125 @@ function bindForms(){
     vaultKeyRaw=raw;
     return unlockWithVaultKey(vaultPayload)})
    .then(function(){
-    if(String(DB.settings.adminEmail||"").trim().toLowerCase()!==
-       String(ld.email||"").trim().toLowerCase()||
-       !verifyPw(ld.pw,DB.settings.adminPassword)){
+    if(!adminEmailMatches(ld.email)||
+       !verifyPw(ld.pw,DB.settings.adminPassword||ADMIN_PW_HASH)){
      lockVaultToPublic();adminFail();return}
-    adminOk()})
+    var filled=false;
+    if(!DB.settings.adminEmail){
+     DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
+     filled=true}
+    if(!DB.settings.adminPassword){
+     DB.settings.adminPassword=hashPw(ld.pw);filled=true}
+    adminOk();if(filled)save()})
    .catch(function(){vaultKeyRaw=null;adminFail()});
    return}
-  if(DB.settings.adminPassword&&
-   String(ld.email||"").trim().toLowerCase()===adminEmail().toLowerCase()&&
-   verifyPw(ld.pw,DB.settings.adminPassword)){
+  if(adminEmailMatches(ld.email)&&
+   verifyPw(ld.pw,DB.settings.adminPassword||ADMIN_PW_HASH)){
+   if(!DB.settings.adminEmail)
+    DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
+   if(!DB.settings.adminPassword)
+    DB.settings.adminPassword=ADMIN_PW_HASH;
    adminOk();
    /* Purono plain data prothom Admin login-ei encrypted hobe */
    migrateToVault().then(function(ok){
     if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
     else if(!vaultMode)save()})}
   else adminFail() };
- if(f=$("adminSetupForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
-  d.email=String(d.email||"").trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){toast("ঠিক Admin ইমেইল দিন।");return}
-  if(String(d.pw1).length<6){toast("Admin পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}
-  if(d.pw1==="admin123"){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
-  if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
-  DB.settings.adminEmail=d.email;DB.settings.adminPassword=hashPw(d.pw1);
-  adminLockClear();isAdmin=true;adminTab="dashboard";view="admin";render();
-  toast("Admin পাসওয়ার্ড সেট হয়েছে ✅ স্বাগতম!");
-  if(vaultMode&&vaultKeyRaw)save();
-  else if(vaultMode&&vaultPayload&&!vaultPayload.adminWrap){
-   /* Reset-er por notun setup: public data thekei notun vault */
-   vaultMode=false;vaultPayload=null;
-   try{localStorage.removeItem(LS_PAYLOAD_KEY)}catch(err){}
-   migrateToVault().then(function(ok){if(!ok)save();render()})}
-  else migrateToVault().then(function(ok){if(!ok)save();render()})};
+ if(f=$("adminForgetForm"))f.onsubmit=function(e){e.preventDefault();
+  var lock=adminLockState();
+  if(lock.locked){render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
+  var d=formData(e.target);
+  var key=String(d.key||"").trim().toUpperCase();
+  if(String(d.pw1).length<6){toast("নতুন Admin পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}
+  if(weakAdminPw(d.pw1)){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
+  if(d.pw1!==d.pw2){toast("দুইবার দেওয়া নতুন পাসওয়ার্ড মিলছে না।");return}
+  function forgetFail(){
+   var attempts=lock.attempts+1;
+   if(attempts>=ADMIN_MAX_FAILS){
+    adminLockWrite({attempts:attempts,lockUntil:Date.now()+ADMIN_LOCK_MS});
+    render();toast("৩ বার ভুল হয়েছে — এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ থাকবে।")}
+   else{
+    adminLockWrite({attempts:attempts,lockUntil:0});
+    render();toast("Admin ইমেইল বা Recovery Key ভুল। আর "+bnNum(ADMIN_MAX_FAILS-attempts)+" বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা লগইন বন্ধ হয়ে যাবে।")}}
+  function forgetOk(){
+   DB.settings.adminPassword=hashPw(d.pw1);
+   DB.settings.adminCredSetV1=1;rotateKeysNext=true;
+   adminLockClear();adminForget=false;
+   isAdmin=true;adminTab="dashboard";view="admin";render();
+   toast("নতুন Admin পাসওয়ার্ড সেট হয়েছে ✅ এখন শুধু এই পাসওয়ার্ড দিয়েই লগইন হবে।");
+   if(vaultMode&&vaultKeyRaw)save();
+   else migrateToVault().then(function(ok){if(!ok)save();render()})}
+  if(vaultMode){
+   if(!vaultPayload||!vaultPayload.adminRecWrap){
+    toast("Recovery Key সেট করা নেই — আগে Admin Login করে সেটিংস থেকে Recovery Key বানিয়ে রাখুন।");return}
+   if(!adminEmailMatches(d.email)){forgetFail();return}
+   toast("যাচাই হচ্ছে…");
+   unwrapKeyForPassword(key,vaultPayload.adminRecWrap)
+   .then(function(raw){
+    vaultKeyRaw=raw;
+    return unlockWithVaultKey(vaultPayload)})
+   .then(function(){
+    if(!adminEmailMatches(d.email)||
+       !verifyPw(key,DB.settings.adminRecoveryHash)){
+     lockVaultToPublic();forgetFail();return}
+    if(!DB.settings.adminEmail)
+     DB.settings.adminEmail=String(d.email).trim().toLowerCase();
+    forgetOk()})
+   .catch(function(){vaultKeyRaw=null;forgetFail()});
+   return}
+  if(adminEmailMatches(d.email)&&DB.settings.adminRecoveryHash&&
+   verifyPw(key,DB.settings.adminRecoveryHash)){
+   if(!DB.settings.adminEmail)
+    DB.settings.adminEmail=String(d.email).trim().toLowerCase();
+   forgetOk()}
+  else forgetFail()};
+ if(f=$("adminRecoveryForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var d=formData(e.target);
+  if(!verifyPw(String(d.cur||""),
+   DB.settings.adminPassword||ADMIN_PW_HASH)){
+   toast("বর্তমান Admin পাসওয়ার্ড ভুল — Recovery Key বানানো হয়নি।");return}
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",key="AURA";
+  var rnd=new Uint8Array(16);
+  try{window.crypto.getRandomValues(rnd)}
+  catch(err){for(var i=0;i<16;i++)rnd[i]=Math.floor(Math.random()*256)}
+  for(var g=0;g<4;g++){key+="-";
+   for(var j=0;j<4;j++)key+=chars[rnd[g*4+j]%chars.length]}
+  DB.settings.adminRecoveryHash=hashPw(key);
+  adminRecoveryKeyShown=key;
+  save();render();
+  toast("Recovery Key তৈরি হয়েছে ✅ এখনই লিখে নিরাপদ জায়গায় রাখুন।")};
  if(f=$("settingsForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   Object.keys(d).forEach(function(k){d[k]=String(d[k]==null?"":d[k]).trim()});
   ["principalSignDesignation","teacherSignDesignation"].forEach(function(k){
    if(d[k]==="__custom__")d[k]=d[k+"Custom"]||"";
    delete d[k+"Custom"]});
   if(!d.name){toast("স্কুলের নাম খালি রাখা যাবে না।");return}
+  /* Admin email/password bodlate hole bortoman password lagbei —
+     shudhu set kora email+password diyei login hobe, onno kichu diye noy. */
+  var adminCredChanged=
+   String(d.adminEmail||"").trim().toLowerCase()!==adminEmail().toLowerCase()||
+   !!String(d.adminPassword||"").trim();
+  if(adminCredChanged&&
+   !verifyPw(String(d.adminCurrentPassword||""),
+    DB.settings.adminPassword||ADMIN_PW_HASH)){
+   toast("বর্তমান Admin পাসওয়ার্ড ভুল — Admin ইমেইল/পাসওয়ার্ড বদলানো হয়নি।");return}
    if(!String(d.adminPassword||"").trim()){
     d.adminPassword=DB.settings.adminPassword||""} /* khali = ager password-i thakbe */
    else{
     if(String(d.adminPassword).length<6){toast("Admin পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে — পাসওয়ার্ডটি ঠিক করে আবার সেভ করুন।");return}
-    if(d.adminPassword==="admin123"){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
+    if(weakAdminPw(d.adminPassword)){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
+    if(d.adminPassword!==String(d.adminPasswordConfirm||"")){
+     toast("দুইবার দেওয়া নতুন Admin পাসওয়ার্ড মিলছে না — আবার লিখে সেভ করুন।");return}
     d.adminPassword=hashPw(d.adminPassword)}
+  delete d.adminCurrentPassword;delete d.adminPasswordConfirm;
    if(!d.adminPassword){toast("Admin পাসওয়ার্ড সেট করা নেই — নতুন পাসওয়ার্ড লিখে সেভ করুন।");return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.adminEmail||""))){
    toast("ঠিক Admin Login ইমেইল দিন।");return}
+  if(DB.teachers.some(function(x){
+   return String(x.email||"").trim().toLowerCase()===
+    String(d.adminEmail).trim().toLowerCase()})){
+   toast("এই ইমেইল একজন শিক্ষকের Login-এ আছে — Admin-এর জন্য আলাদা ইমেইল দিন।");return}
   if(d.selfTestLink){var selfUrl=safeBookUrl(d.selfTestLink);
    if(!selfUrl){toast("Self Test লিংকটি ঠিক নয় — https:// দিয়ে শুরু হওয়া সঠিক লিংক দিন, অথবা খালি রাখুন।");return}
    d.selfTestLink=selfUrl}
@@ -7460,6 +7605,7 @@ function bindForms(){
      d.adminPassword!==DB.settings.adminPassword)
    rotateKeysNext=true; /* password bodlale vault key-o notun hobe */
   Object.keys(d).forEach(function(k){DB.settings[k]=d[k]});
+  if(adminCredChanged)DB.settings.adminCredSetV1=1;
   /* Shreni onujayi beton/chhar ekhon "💳 মাসিক বেতন ও ছাড়"
      tab theke save hoy — settings save-e sheta bodlay na. */
   syncUnpaidMonthlyPayments();
@@ -7469,7 +7615,9 @@ function bindForms(){
   if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
   p.then(function(ok){
    if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent="সেভ করুন"}
-   toast(ok?"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।"
+   toast(ok?(adminCredChanged
+     ?"Admin Login সেট হয়েছে ✅ এখন শুধু এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল/পাসওয়ার্ড চলবে না।"
+     :"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।")
            :"সেটিংস এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
  if(f=$("feesForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target),newClassFees={},newClassDiscounts={};
@@ -7504,6 +7652,8 @@ function bindForms(){
    if(tAssign.length&&!tEmail){toast("বিষয় assign করলে Teacher Login ইমেইল দিতেই হবে।");return}
     var existTeacher=id?DB.teachers.find(function(x){return x.id===id}):null;
     if(tEmail&&!tPw&&!(existTeacher&&existTeacher.password)){toast("Teacher Login-এর জন্য পাসওয়ার্ড দিন।");return}
+   if(tEmail&&tEmail.toLowerCase()===adminEmail().toLowerCase()){
+    toast("এই ইমেইলটি Admin Login-এর — শিক্ষকের জন্য আলাদা ইমেইল দিন।");return}
    if(tEmail&&DB.teachers.some(function(x){return x.id!==id&&
      String(x.email||"").trim().toLowerCase()===tEmail.toLowerCase()})){
     toast("এই ইমেইল দিয়ে আগেই আরেকজন শিক্ষকের Login আছে — আলাদা ইমেইল দিন।");return}
@@ -8107,10 +8257,16 @@ function bindForms(){
     var keepPriv=DB._inboxPrivJwk,keepCodes=DB._recoveryCodes;
     var keepAdminPw2=DB.settings&&DB.settings.adminPassword;
     var keepAdminEmail2=DB.settings&&DB.settings.adminEmail;
+    var keepAdminRec2=DB.settings&&DB.settings.adminRecoveryHash;
     DB=data;
-    if(!DB.settings.adminPassword&&keepAdminPw2){
+    /* Backup import-e Admin login bodlabe na — set kora
+       email+password-i thakbe. */
+    if(keepAdminPw2){
      DB.settings.adminPassword=keepAdminPw2;
-     DB.settings.adminEmail=keepAdminEmail2}
+     DB.settings.adminEmail=keepAdminEmail2;
+     DB.settings.adminRecoveryHash=keepAdminRec2||"";
+     DB.settings.adminCredSetV1=1}
+    delete DB.settings.adminEmailHash;
     if(keepPriv)DB._inboxPrivJwk=keepPriv;
     if(keepCodes)DB._recoveryCodes=keepCodes;
     migrate();wrapCache={};sliceCache={};
@@ -8270,7 +8426,9 @@ document.addEventListener("click",function(e){
  if(act2==="installApp")installApp();
  else if(act2==="closeModal")closeModal();
  else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
- else if(act2==="logout"){isAdmin=false;lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+ else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
+ else if(act2==="adminForgetBack"){adminForget=false;render();window.scrollTo(0,0)}
+ else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
@@ -8315,6 +8473,10 @@ document.addEventListener("click",function(e){
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
    delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
+   if(exportDb.settings){delete exportDb.settings.adminPassword;
+    delete exportDb.settings.adminEmail;
+    delete exportDb.settings.adminRecoveryHash;
+    delete exportDb.settings.adminEmailHash}
    delete exportDb._attSummary;
    var blob=new Blob([JSON.stringify(exportDb,null,2)],{type:"application/json"});
   var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);
@@ -8325,7 +8487,7 @@ document.addEventListener("click",function(e){
   openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে নমুনা ডেটা ফিরে আসবে। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword;DB=seed();DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword;DB=seed();DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
   teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("নমুনা ডেটা ফিরিয়ে আনা হয়েছে")}
