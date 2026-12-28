@@ -347,8 +347,6 @@ nav.main .navpill.loginbtn.on{
 @media(max-width:360px){.menugrid{gap:8px}.menugrid .navpill{font-size:15px;padding:9px 10px;gap:8px}
  .menugrid .navpill .nic{width:34px;height:34px;font-size:17px}
  .menugrid .navpill.loginbtn{font-size:15.5px}}
-.seccard pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--alt);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;max-height:320px;overflow:auto}
-.seccard summary{cursor:pointer;font-weight:800;color:var(--navy)}
 .offlinebar{display:none;background:#fdecea;border-bottom:1px solid #f0b3ae;color:#7a1a14;
  text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
 .offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
@@ -1540,10 +1538,7 @@ function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toStr
    plain text-e save ba Supabase-e sync hoy na — shudhu
    "sha256$rounds$salt$hash" format-e thake. Purono plain password
    migrate()-e nije nije hash hoye jay, tai ager password diyei
-   login cholbe. Mone rakhben: static site-e database-er public
-   (anon) key diye data pora/lekha ekhono sombhob — purno fix-er
-   jonno Supabase Auth + Row Level Security (RLS) lagbe. Admin
-   Settings-e shei guide + SQL file deya ache. */
+   login cholbe. */
 function sha256Hex(str){
  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
@@ -1654,56 +1649,6 @@ function cleanupSampleData(){
    if(p.description)p.description=String(p.description)
     .replace(/\s*\([^)]*নমুনা পণ্য[^)]*\)/g,"")
     .replace(/\s*নমুনা পণ্য\s*/g," ").trim()})}}
-function securitySqlText(){
- return [
- "-- Aura Academy — Supabase security guide (Auth + RLS)",
- "-- =====================================================",
- "-- Ekhon ja chalu ache: private data (student/teacher/",
- "-- application/payment/hajira/note/class-notice/password",
- "-- hash) AES-GCM encrypted vault-e Supabase-e jay; public",
- "-- data (notice/blog/shop/published result) plain thake.",
- "-- Admin/Teacher password diye vault khule, student shudhu",
- "-- nijer slice khulte pare. Public admission/payment",
- "-- Admin-er RSA key diye encrypt hoye inbox-e jay.",
- "-- GitHub source-e Admin email/password/hash ba asol private",
- "-- data thake na; public payload-e shudhu public content",
- "-- (notice/blog/shop/published result/teacher profile) jay.",
- "-- Teacher login email-o plain jay na, shudhu hash jay.",
- "-- Admin save-e revision number boshe: purono/stale device",
- "-- theke save kore notun Admin change muche fela jay na,",
- "-- ar Admin save-er por auto-migration content bodlay na.",
- "-- Backup JSON file-e private data thake — file-ta karoke",
- "-- deben na, nirapod jaygay rakhun. Shokto Admin password",
- "-- din, Recovery Key likhe rakhun, password karo shathe",
- "-- share korben na.",
- "",
- "-- SABDHAN: Nicher SQL ekhon-i run korben na! Age website-e",
- "-- Supabase Auth login (Admin/Teacher/Student) bosate hobe,",
- "-- na hole RLS chalu korlei site-er data save/load bondho",
- "-- hoye jabe. Anon key diye encrypted row overwrite/delete",
- "-- (tamper) bondho korte Auth + RLS-i lagbe.",
- "",
- "-- 1) Supabase Dashboard > Authentication-e Admin user banan,",
- "--    tarpor website-er login Supabase Auth diye koran.",
- "-- 2) aura_data table-e Row Level Security chalu korun:",
- "-- alter table public.aura_data enable row level security;",
- "",
- "-- 3) Public (anon) key diye pora/lekha bondho korun:",
- "-- revoke all on table public.aura_data from anon;",
- "-- revoke all on table public.aura_data from public;",
- "",
- "-- 4) Shudhu login kora (authenticated) Admin-ke access din:",
- "-- grant select, insert, update on table public.aura_data to authenticated;",
- "-- create policy \"admin full access\" on public.aura_data",
- "--   for all to authenticated",
- "--   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL_EKHANE_BOSAN')",
- "--   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL_EKHANE_BOSAN');",
- "",
- "-- 5) Student/Teacher data alada table-e rekhe protteker",
- "--    nijer row-tei shudhu access deya uchit (auth.uid() diye",
- "--    policy) — ekhonkar ek-row (id='main') design-e seta",
- "--    sombhob noy, tai Auth redesign-er somoy eta korte hobe."
- ].join("\n")}
 
 /* ===== Encrypted private vault (AES-GCM) =====
    Supabase-e ekhon puro DB plain jay na. Payload-er bhag:
@@ -1726,10 +1671,7 @@ function securitySqlText(){
      Admin-er RSA public key diye encrypt kore inbox-e jay;
      Admin/Teacher unlock korlei merge hoye vault-e dhoke.
    Migration: purono plain data thakle Admin prothom login-ei
-   nije nije encrypted hoye jay (self-test kore tobei push hoy).
-   Mone rakhben: anon key diye row overwrite/delete (tamper)
-   ekhono sombhob — shetar jonno Supabase Auth + RLS lagbe,
-   guide Settings-e ache. */
+   nije nije encrypted hoye jay (self-test kore tobei push hoy). */
 var LS_PAYLOAD_KEY="auraAcademyVaultV1";
 var vaultMode=false,vaultPayload=null,vaultKeyRaw=null;
 var sliceKeyRaw=null,sliceStudentId=null,sliceRecoveryCode="";
@@ -7193,10 +7135,6 @@ function vSettings(){var s=DB.settings;
  '<div><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">ব্যাকআপ (Export / Import)</h3>'+
  '<div class="actions"><button class="btn" data-act="export">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>'+
  '<label class="btn ghost" style="cursor:pointer">⬆️ ব্যাকআপ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>'+
-  '<div class="card seccard" style="margin-bottom:14px"><h3 style="margin-bottom:10px">🔐 নিরাপত্তা (Security)</h3>'+
-  problemStatusHtml()+
-  '<details><summary>Supabase Auth + RLS guide ও SQL</summary><pre>'+esc(securitySqlText())+'</pre></details>'+
-  '<div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="downloadSql">⬇️ Security SQL / Guide ডাউনলোড</button></div></div>'+
  '</div></div>'}
 function vFees(){
  function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
@@ -8829,12 +8767,6 @@ document.addEventListener("click",function(e){
   toast("শ্রেণি/গ্রুপ অনুযায়ী বিষয় আবার লোড হয়েছে।")}
  else if(act2==="marksNext"){var mf=$("marksForm");
   if(mf)saveMarksFromForm(mf,true)}
-  else if(act2==="downloadSql"){
-   var sqlBlob=new Blob([securitySqlText()],{type:"text/plain;charset=utf-8"});
-   var a3=document.createElement("a");a3.href=URL.createObjectURL(sqlBlob);
-   a3.download="aura-academy-supabase-security.sql";
-   document.body.appendChild(a3);a3.click();a3.remove();
-   toast("Security SQL / Guide ডাউনলোড হয়েছে ✅")}
   else if(act2==="export"){
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
