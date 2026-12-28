@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Aura Academy — ক্লাস ৬–১২ অধ্যায়ভিত্তিক সমাধান, SSC/HSC সাজেশন, নোটিশ ও রেজাল্ট</title>
 <meta name="description" content="Aura Academy — তোমার পড়াশোনার সেরা সঙ্গী! ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ, রেজাল্ট, NCTB পাঠ্যপুস্তক ও Self Test এক জায়গায়।">
 <meta name="keywords" content="Aura Academy, Aura Academy BD, ক্লাস ৬-১২, SSC suggestion, HSC suggestion, অধ্যায়ভিত্তিক সমাধান, বোর্ড সাজেশন, অনলাইন ভর্তি, রেজাল্ট, NCTB পাঠ্যপুস্তক">
@@ -2198,6 +2200,11 @@ function securityProblemsList(){
   p.push("অনলাইনে পুরোনো plain ডেটা পাওয়া গেছে — সেভ করলেই encrypted ডেটা আবার উঠে যাবে।");
  if(typeof syncState!=="undefined"&&syncState==="retrying")
   p.push("অনলাইনে sync ব্যর্থ হচ্ছে — ইন্টারনেট/সার্ভার ঠিক হলে নিজে নিজে আবার চেষ্টা হবে।");
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof rlsMode!=="undefined"&&rlsMode===true&&
+    !(typeof authSession!=="undefined"&&authSession&&
+      authSession.access_token))
+  p.push("Supabase Auth session নেই — online save হবে না। Admin Login আবার করুন; Supabase Auth user-এর ইমেইল ও পাসওয়ার্ড Admin Login-এর সঙ্গে মিলতে হবে।");
  if(inboxErrorCount>0)
   p.push("কিছু জমা দেওয়া তথ্য (inbox) পড়া যায়নি — Admin ব্যাকআপ নিয়ে যাচাই করুন।");
  var s=(DB&&DB.settings)||{};
@@ -2660,9 +2667,11 @@ else{
 if(vaultPayload)stripPublicSecrets(vaultPayload);
 baseAdminRev=Math.max(adminRevOf(DB),adminRevOf(vaultPayload));
 /* ===== Supabase online data save =====
-   Data Supabase-er aura_data table-e (id="main" row) save hoy.
-   Encrypted payload thakle private ongsho AES-GCM-e thake,
-   public ongsho plain (notice/blog/shop/published result).
+   RLS table thakle public data aura_public (public read,
+   admin-only write), private vault aura_private (Admin-er
+   nijer row), submission aura_inbox (insert-only).
+   Table na thakle ager aura_data row diyei cholbe (fallback),
+   tai SQL chalanor ageo site bhangbe na.
    Internet na thakle cache theke chole, online hole sync hoy. */
 var SUPA_URL="https://dlwxlsthpwszlfjghisx.supabase.co";
 var SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4";
@@ -2692,8 +2701,126 @@ function setSync(st){
 function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
 function markReady(){supaReady=true;
  readyWaiters.splice(0).forEach(function(r){r()})}
-function supaHeaders(extra){var h={apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY};
- if(extra)Object.keys(extra).forEach(function(k){h[k]=extra[k]});return h}
+/* ===== Supabase Auth + RLS transport =====
+   SQL chalanor PORE (aura_public / aura_private / aura_inbox
+   table thakle):
+   - Public data aura_public theke sobai porte parbe (public
+     read), likhte parbe shudhu Supabase Auth-e login kora
+     Admin (admin-only write, RLS policy diye).
+   - Private vault aura_private-te Admin-er nijer row-te
+     (owner = Admin Auth user) thake; anon/onnora porte
+     parbe na. Vault nijeo AES-GCM encrypted.
+   - Admission/payment/password-change submission aura_inbox-e
+     insert-only: anon shudhu insert korte parbe, porte
+     parbe na; Admin login-e pore merge kore muche dey.
+   - Teacher/Student login ager motoi encrypted vault/slice
+     password diye khole (wrap/slice ciphertext public row-te
+     thake, password chara pora jay na); tader submission
+     inbox diye Admin-er kache jay.
+   SQL chalanor AGE (table na thakle) ager aura_data row diyei
+   sob cholbe — site bhangbe na. Table toiri hole Admin-er
+   porer save-ei data notun table-e uthbe; aura_public-e data
+   thakle purono row ar porao hobe na, mirror-o hobe na —
+   tai purono khola write policy diye keu data bodlate
+   parbe na. Service role key kokhonoi ekhane nei. */
+var AUTH_LS_KEY="auraSupaAuthV1";
+var authSession=null,rlsMode=null,deliveredInboxIds={};
+try{authSession=JSON.parse(localStorage.getItem(AUTH_LS_KEY))}
+catch(e){}
+if(authSession&&!authSession.access_token)authSession=null;
+function authStore(sess){authSession=sess;
+ try{if(sess)localStorage.setItem(AUTH_LS_KEY,
+   JSON.stringify(sess));
+  else localStorage.removeItem(AUTH_LS_KEY)}catch(e){}}
+function authSessionFrom(data,email){
+ if(!data||!data.access_token)return null;
+ return{access_token:data.access_token,
+  refresh_token:data.refresh_token||"",
+  expires_at:Date.now()+
+   ((Number(data.expires_in)||3600)*1000),
+  userId:(data.user&&data.user.id)||"",
+  email:String((data.user&&data.user.email)||email||"")
+   .toLowerCase()}}
+function authRequest(path,body){
+ return supaFetch(SUPA_URL+path,{method:"POST",
+  headers:{apikey:SUPA_KEY,
+   Authorization:"Bearer "+SUPA_KEY,
+   "Content-Type":"application/json"},
+  body:JSON.stringify(body||{})})}
+/* Admin login-er email+password diyei Supabase Auth login.
+   Auth user na thakle / password na mille null ashe, tokhon
+   ager vault login-i cholbe (fallback) — login atke jabe na. */
+function authSignIn(email,password){
+ if(!isOnline())return Promise.resolve(null);
+ return authRequest("/auth/v1/token?grant_type=password",
+  {email:String(email||"").trim().toLowerCase(),
+   password:String(password||"")})
+ .then(function(r){if(!r.ok)return null;return r.json()})
+ .then(function(data){
+  var sess=authSessionFrom(data,email);
+  if(sess)authStore(sess);
+  return sess})
+ .catch(function(){return null})}
+function authEnsure(){
+ if(authSession&&authSession.access_token&&
+    authSession.expires_at>Date.now()+30000)
+  return Promise.resolve(true);
+ if(!authSession||!authSession.refresh_token||!isOnline())
+  return Promise.resolve(false);
+ return authRequest("/auth/v1/token?grant_type=refresh_token",
+  {refresh_token:authSession.refresh_token})
+ .then(function(r){
+  if(r.status===400||r.status===401){
+   authStore(null);return null}
+  if(!r.ok)return null;return r.json()})
+ .then(function(data){
+  var sess=authSessionFrom(data,
+   authSession&&authSession.email);
+  if(sess){authStore(sess);return true}
+  return !!(authSession&&authSession.access_token&&
+   authSession.expires_at>Date.now())})
+ .catch(function(){return false})}
+function authSignOut(){
+ var token=authSession&&authSession.access_token;
+ authStore(null);
+ if(token&&isOnline())
+  supaFetch(SUPA_URL+"/auth/v1/logout",{method:"POST",
+   headers:{apikey:SUPA_KEY,
+    Authorization:"Bearer "+token}}).catch(function(){})}
+/* Admin Settings/Forget-e email/password bodlale Supabase
+   Auth-eo eki-ta boshe, na hole RLS save bondho hoye jeto.
+   Session na thakle chupchap skip. */
+function authUpdateCredentials(email,password){
+ if(!authSession||!isOnline())return Promise.resolve(false);
+ return authEnsure().then(function(ok){
+  if(!ok)return false;
+  var body={};
+  if(email)body.email=String(email).trim().toLowerCase();
+  if(password)body.password=String(password);
+  if(!Object.keys(body).length)return false;
+  return supaFetch(SUPA_URL+"/auth/v1/user",{method:"PUT",
+   headers:{apikey:SUPA_KEY,
+    Authorization:"Bearer "+authSession.access_token,
+    "Content-Type":"application/json"},
+   body:JSON.stringify(body)})
+  .then(function(r){
+   if(r.ok&&body.email&&authSession){
+    authSession.email=body.email;authStore(authSession)}
+   return r.ok})
+  .catch(function(){return false})})}
+/* Auth token shudhu Admin session-ei write/read-e jabe —
+   student/teacher/public save-e admin token kokhonoi noy. */
+function adminAuthReady(){
+ return typeof isAdmin!=="undefined"&&isAdmin&&
+  !!(authSession&&authSession.access_token)}
+function supaHeaders(extra,useAuth){
+ var h={apikey:SUPA_KEY,
+  Authorization:"Bearer "+((useAuth&&authSession&&
+   authSession.access_token)?
+   authSession.access_token:SUPA_KEY)};
+ if(extra)Object.keys(extra).forEach(function(k){
+  h[k]=extra[k]});
+ return h}
 function supaFetch(url,opts){opts=opts||{};
  if(window.AbortController){var ctl=new AbortController();opts.signal=ctl.signal;
   var timer=setTimeout(function(){ctl.abort()},15000);
@@ -2716,41 +2843,190 @@ function scheduleRetry(){clearTimeout(syncTimer);
      (modal&&modal.classList.contains("open"))){scheduleRetry();return}
   loadRemote()},retryDelay);
  retryDelay=Math.min(retryDelay*2,30000)}
+function fetchTableRow(table,useAuth){
+ return supaFetch(SUPA_URL+"/rest/v1/"+table+
+  "?id=eq.main&select=data,updated_at",
+  {headers:supaHeaders(null,useAuth)}).then(function(r){
+  if(r.status===404)return{missing:true,row:null};
+  if(!r.ok)return{missing:false,row:null,error:r.status};
+  return r.json().then(function(rows){
+   return{missing:false,row:(rows&&rows[0])||null}})})}
+/* Inbox row shudhu Admin Auth session-e pora jabe (RLS:
+   anon insert-only, select Admin-only). */
+function fetchInboxRows(){
+ if(!adminAuthReady())return Promise.resolve([]);
+ return authEnsure().then(function(ok){
+  if(!ok)return[];
+  return supaFetch(SUPA_URL+
+   "/rest/v1/aura_inbox?select=id,data",
+   {headers:supaHeaders(null,true)})
+  .then(function(r){if(!r.ok)return[];return r.json()})
+  .then(function(rows){
+   return (rows||[]).map(function(x){return x&&x.data})
+    .filter(function(x){return x&&x.id})})
+  .catch(function(){return[]})})}
 function fetchRemoteRow(){
- return supaFetch(SUPA_URL+
-  "/rest/v1/aura_data?id=eq.main&select=data,updated_at",
-  {headers:supaHeaders()}).then(function(r){
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  return r.json()}).then(function(rows){
-  var row=rows&&rows[0];
-  return row?{data:row.data,updated_at:row.updated_at}:null})}
-function pushPayloadData(data,seq){
- var body=JSON.stringify({id:"main",data:data,
-  updated_at:new Date().toISOString()});
+ return Promise.all([
+  fetchTableRow("aura_public",false),
+  fetchTableRow("aura_data",false),
+  adminAuthReady()?authEnsure().then(function(ok){
+   return ok?fetchTableRow("aura_private",true)
+    :{missing:false,row:null}})
+   .catch(function(){return{missing:false,row:null}})
+   :Promise.resolve({missing:false,row:null}),
+  fetchInboxRows()
+ ]).then(function(res){
+  var pubRes=res[0],legacyRes=res[1],privRes=res[2],
+   inboxItems=res[3];
+  if(pubRes.missing)rlsMode=false;
+  else if(!pubRes.error)rlsMode=true;
+  var legacy=legacyRes.row?legacyRes.row.data:null;
+  var pub=pubRes.row?pubRes.row.data:null;
+  if(pub&&pub._encV){
+   /* Inbox: table row + purono payload union, duplicate bad */
+   var seen={},inbox=[];
+   inboxItems.concat((legacy&&legacy.inbox)||[],
+    pub.inbox||[]).forEach(function(it){
+    if(it&&it.id&&!seen[it.id]){
+     seen[it.id]=1;inbox.push(it)}});
+   pub=Object.assign({},pub,{inbox:inbox});
+   /* Admin-er nijer private row theke vault-i asol —
+      public row-te kichu holeo Admin-er data thik thakbe */
+   var priv=privRes.row?privRes.row.data:null;
+   if(priv&&priv.vault)pub.vault=priv.vault}
+  /* aura_public-e data thakle shetai asol — purono aura_data
+     row keu bodle dileo (beshi revision bosaleo) sheta
+     neoa hobe na. Legacy shudhu SQL chalanor age, ba table
+     toiri holeo prothom Admin save-er age migration source. */
+  var chosen=pub?pub:legacy;
+  if(!chosen){
+   if(legacyRes.error&&pubRes.error)
+    throw new Error("HTTP "+legacyRes.error);
+   return null}
+  var updated=(chosen===pub&&pubRes.row)?
+   pubRes.row.updated_at:
+   (legacyRes.row?legacyRes.row.updated_at:null);
+  return{data:chosen,updated_at:updated}})}
+function upsertTableRow(table,row,useAuth){
+ var body=JSON.stringify(row);
  var opts={method:"POST",headers:supaHeaders(
   {"Content-Type":"application/json",
-   Prefer:"resolution=merge-duplicates,return=minimal"}),
-  body:body};
+   Prefer:"resolution=merge-duplicates,return=minimal"},
+  useAuth),body:body};
  if(body.length<60000)opts.keepalive=true;
- return supaFetch(SUPA_URL+"/rest/v1/aura_data",opts)
+ return supaFetch(SUPA_URL+"/rest/v1/"+table,opts)
  .then(function(r){
   if(!r.ok)throw new Error("HTTP "+r.status);
+  return true})}
+/* Submission aura_inbox-e insert-only jabe. Ek-i item abar
+   gele 409 (duplicate) — shetao poucheche bolei dhora hoy. */
+function insertInboxItems(items){
+ items=(items||[]).filter(function(it){
+  return it&&it.id&&!deliveredInboxIds[it.id]});
+ if(!items.length||rlsMode===false)
+  return Promise.resolve(true);
+ return items.reduce(function(chain,it){
+  return chain.then(function(){
+   return supaFetch(SUPA_URL+"/rest/v1/aura_inbox",{
+    method:"POST",headers:supaHeaders(
+     {"Content-Type":"application/json",
+      Prefer:"return=minimal"}),
+    body:JSON.stringify({id:it.id,data:it})})
+   .then(function(r){
+    if(r.ok||r.status===409){
+     deliveredInboxIds[it.id]=1;return}
+    throw new Error("HTTP "+r.status)})})},
+  Promise.resolve()).then(function(){return true})}
+function deleteInboxItems(ids){
+ if(!ids.length||!adminAuthReady())
+  return Promise.resolve();
+ return authEnsure().then(function(ok){
+  if(!ok)return;
+  return Promise.all(ids.map(function(id){
+   return supaFetch(SUPA_URL+"/rest/v1/aura_inbox?id=eq."+
+    encodeURIComponent(id),{method:"DELETE",
+     headers:supaHeaders(null,true)})
+   .catch(function(){})}))})
+ .catch(function(){})}
+function pushPayloadData(data,seq){
+ var isVault=!!(data&&data._encV);
+ var inboxItems=isVault?(data.inbox||[]):[];
+ var publicData=data;
+ if(isVault){
+  publicData=cloneJson(data);delete publicData.inbox}
+ var nowIso=new Date().toISOString();
+ function writeNewTables(){
+  if(rlsMode===false)
+   return Promise.reject(new Error("no-rls-tables"));
+  if(!adminAuthReady())
+   return Promise.reject(new Error("no-admin-auth"));
+  return authEnsure().then(function(ok){
+   if(!ok)throw new Error("auth-expired");
+   return upsertTableRow("aura_public",
+    {id:"main",data:publicData,updated_at:nowIso},true)})
+  .then(function(){
+   if(!isVault||!authSession||!authSession.userId)
+    return true;
+   return upsertTableRow("aura_private",
+    {id:"main",owner:authSession.userId,
+     data:{vault:data.vault,
+      _ts:Number(data._ts)||0,
+      _adminRev:adminRevOf(data)},
+     updated_at:nowIso},true)})
+  .then(function(){return true})}
+ function writeLegacy(){
+  /* RLS table thakle purono row-te ar lekha hobe na —
+     anon key diye tamper-er rasta bondho. Legacy lekha
+     shudhu SQL chalanor age (table nei) fallback. */
+  if(rlsMode!==false)
+   return Promise.reject(new Error("rls-mode"));
+  return upsertTableRow("aura_data",
+   {id:"main",data:data,updated_at:nowIso},false)}
+ var inboxOk=false;
+ return insertInboxItems(inboxItems)
+ .then(function(){inboxOk=true},
+  function(){inboxOk=false})
+ .then(function(){
+  return writeNewTables()
+  .then(function(){return{newOk:true}},
+   function(){return{newOk:false}})})
+ .then(function(res){
+  return writeLegacy()
+  .then(function(){
+   return{newOk:res.newOk,legacyOk:true}},
+   function(){
+    return{newOk:res.newOk,legacyOk:false}})})
+ .then(function(res){
+  /* RLS chalu hole student/public save payload likhte
+     parbe na — tader submission inbox-e gelei save shesh.
+     Teacher/Admin save payload na pouchale fail-i thakbe,
+     jate change hariye geche bole mone na hoy. */
+  var teacherSave=
+   typeof currentTeacherId!=="undefined"&&
+   !!currentTeacherId&&!adminAuthReady();
+  var inboxOnlyOk=rlsMode===true&&inboxOk&&!teacherSave&&
+   !(typeof isAdmin!=="undefined"&&isAdmin);
+  if(!res.newOk&&!res.legacyOk&&!inboxOnlyOk)
+   throw new Error("save-failed");
+  if(res.newOk&&isVault)
+   deleteInboxItems(Object.keys(mergedInboxIds));
   lastPushed=JSON.stringify(data);
   if(vaultMode)plaintextRemoteProblem=false;
   function finish(){
    baseAdminRev=Math.max(baseAdminRev,adminRevOf(data));
-   if(seq!==saveSeq)return doPush(); /* majhe abar change hoyeche */
+   if(seq!==saveSeq)return doPush();
    pendingAdminSave=false;
    clearDirty();setSync("online");return true}
   /* Admin save online-e sotti pouchalo kina read-back kore
-     jachai: revision na mille pending theke abar chesta hobe,
-     tai Admin-er change hariye jabe na. */
+     jachai: revision na mille pending theke abar chesta
+     hobe, tai Admin-er change hariye jabe na. */
   if(pendingAdminSave&&adminRevOf(data)>0)
    return fetchRemoteRow().then(function(row){
     var remote=row&&row.data;
     if(!remote||adminRevOf(remote)<adminRevOf(data))
      throw new Error("admin-save-verify");
-    baseAdminRev=Math.max(baseAdminRev,adminRevOf(remote));
+    baseAdminRev=Math.max(baseAdminRev,
+     adminRevOf(remote));
     return finish()});
   return finish()})}
 function buildAndPush(seq){
@@ -3834,7 +4110,7 @@ function signData(key){var s=DB.settings||{};
  /* Principal-er naam set na thakle default Abu Hasan — chhobi
     upload thakleo naam podobi-r upore line-e dekhabe. */
  if(key==="principal"&&!text)text="Abu Hasan";
- return{image:String(s[key+"SignImage"]||""),
+ return{image:/^data:image\/(jpeg|png|webp);base64,/.test(String(s[key+"SignImage"]||""))?String(s[key+"SignImage"]):"",
   text:text,
   designation:String(s[key+"SignDesignation"]||"").trim()||
    (key==="principal"?"অধ্যক্ষ":"শ্রেণি শিক্ষক"),
@@ -3859,7 +4135,7 @@ function teacherSignData(classId){
 function signatureBlockHtml(d,fallback,ink,width){
  ink=ink||"#14365e";width=width||200;
  var top;
- if(d.image)top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px 3px"><img src="'+esc(d.image)+'" alt="স্বাক্ষর" style="display:block;margin:0 auto;max-width:'+(width-8)+'px;width:auto;height:auto;max-height:66px;object-fit:contain"></div>';
+ if(d.image&&/^data:image\/(jpeg|png|webp);base64,/.test(d.image))top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px 3px"><img src="'+esc(d.image)+'" alt="স্বাক্ষর" style="display:block;margin:0 auto;max-width:'+(width-8)+'px;width:auto;height:auto;max-height:66px;object-fit:contain"></div>';
  else if(d.text){var st=signStyleOf(d.style);
   var base=d.text.length<=13?38:d.text.length<=18?32:d.text.length<=24?27:22;
   /* lomba naam hole box-er width onujayi font auto-chhoto;
@@ -3870,7 +4146,7 @@ function signatureBlockHtml(d,fallback,ink,width){
   top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;overflow:visible;padding:8px 2px 3px"><span class="signtext" style="'+signStyleCss(st,fs)+';line-height:1.35;color:'+ink+';max-width:100%;overflow:visible;overflow-wrap:anywhere;padding:2px 6px">'+esc(d.text)+"</span></div>"}
  else top='<div style="min-height:66px"></div>';
  var lines="";
- if(d.image&&d.text)lines+='<div style="font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere">'+esc(d.text)+"</div>";
+ if(d.image&&/^data:image\/(jpeg|png|webp);base64,/.test(d.image)&&d.text)lines+='<div style="font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere">'+esc(d.text)+"</div>";
  lines+='<div style="font-size:14.5px;line-height:1.4;overflow-wrap:anywhere">'+esc(d.designation||fallback)+"</div>";
  lines+='<div style="font-size:13.5px;line-height:1.4;color:#5b6b7c;overflow-wrap:anywhere">'+esc(signDateText(""))+"</div>";
  return '<div class="signblock" style="width:'+width+'px;max-width:100%;text-align:center;overflow:visible">'+top+
@@ -4712,8 +4988,7 @@ function socialHtml(cls){var s=DB.settings;
   ["Facebook Group",s.facebookGroup,"#0f5ec2",'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.2 3-5 6-5s5.4 1.8 6 5Z"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15.2c2.4.3 4 1.9 4.5 4.8h-3.2c-.3-2-1-3.6-2.3-4.6.3-.1.7-.2 1-.2Z"/></g></svg>']];
  var out="";
  items.forEach(function(it){
-  var u=String(it[1]||"").trim();if(!u)return;
-  if(!/^https?:\/\//i.test(u))u="https://"+u;
+  var u=safeBookUrl(it[1]);if(!u)return;
   out+='<a class="socialbtn" style="--c:'+it[2]+'" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="'+it[0]+'"><span class="sic">'+it[3]+'</span>'+it[0]+"</a>"});
  return out?'<div class="socialrow '+(cls||"")+'">'+out+"</div>":""}
 var lastMarqueeHtml="";
@@ -4936,7 +5211,9 @@ function booksFor(lv){return (DB.textbooks||[]).filter(function(b){return Number
  .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
   String(a.bnName||"").localeCompare(String(b.bnName||""))})}
 function safeBookUrl(u){u=String(u||"").trim();if(!u)return "";
- if(/^https?:\/\//i.test(u))return u;
+ if(/[\s"'<>\\]/.test(u))return "";
+ if(/^https?:\/\/[^\/]*@/i.test(u))return "";
+ if(/^https?:\/\/[^\/@\s]+\.[^\/@\s]+/i.test(u))return u;
  if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return "https://"+u;
  return ""}
 function bookDlBtn(url,label,bookName,fallbackUrl){
@@ -6898,6 +7175,36 @@ function adminLockRead(){try{var o=JSON.parse(localStorage.getItem(ADMIN_LOCK_KE
  return{attempts:Number(o.attempts)||0,lockUntil:Number(o.lockUntil)||0}}catch(e){return{attempts:0,lockUntil:0}}}
 function adminLockWrite(o){try{localStorage.setItem(ADMIN_LOCK_KEY,JSON.stringify(o))}catch(e){}}
 function adminLockClear(){try{localStorage.removeItem(ADMIN_LOCK_KEY)}catch(e){}}
+/* Teacher/Student/Recovery login lockout (ei device-e):
+   5 bar bhul hole 15 minute bondho — brute-force rodh. */
+function loginLockState(kind){
+ try{var o=JSON.parse(localStorage.getItem(
+   "auraLoginLock_"+kind))||{};
+  var st={attempts:Number(o.attempts)||0,
+   lockUntil:Number(o.lockUntil)||0};
+  if(st.lockUntil&&st.lockUntil<=Date.now()){
+   loginLockClear(kind);
+   return{attempts:0,lockUntil:0,locked:false}}
+  st.locked=st.lockUntil>Date.now();return st}
+ catch(e){return{attempts:0,lockUntil:0,locked:false}}}
+function loginLockFail(kind){
+ var a=loginLockState(kind).attempts+1;
+ var lockUntil=a>=5?Date.now()+15*60*1000:0;
+ try{localStorage.setItem("auraLoginLock_"+kind,
+  JSON.stringify({attempts:a,lockUntil:lockUntil}))}
+ catch(e){}
+ return{attempts:a,locked:!!lockUntil}}
+function loginLockClear(kind){
+ try{localStorage.removeItem("auraLoginLock_"+kind)}
+ catch(e){}}
+function loginLockToast(kind,label){
+ var st=loginLockState(kind);
+ if(!st.locked)return false;
+ var mins=Math.max(1,Math.ceil(
+  (st.lockUntil-Date.now())/60000));
+ toast("🔒 অনেকবার ভুল হয়েছে — এই ডিভাইসে "+label+
+  " "+bnNum(mins)+" মিনিট বন্ধ থাকবে।");
+ return true}
 function adminLockState(){var o=adminLockRead(),now=Date.now();
  if(o.lockUntil&&o.lockUntil<=now){adminLockClear();return{attempts:0,lockUntil:0,locked:false,remainingMs:0}}
  return{attempts:o.attempts,lockUntil:o.lockUntil,locked:o.lockUntil>now,remainingMs:Math.max(0,o.lockUntil-now)}}
@@ -7743,14 +8050,15 @@ function bindForms(){
    if(!adminEmailMatches(ld.email)||
       !vaultPayload||!vaultPayload.adminWrap){adminFail();return}
    toast("লগইন হচ্ছে…");
-   unwrapKeyForPassword(ld.pw,vaultPayload.adminWrap)
+   authSignIn(ld.email,ld.pw).then(function(){
+    return unwrapKeyForPassword(ld.pw,vaultPayload.adminWrap)})
    .then(function(raw){
     vaultKeyRaw=raw;
     return unlockWithVaultKey(vaultPayload)})
    .then(function(){
     if(!adminEmailMatches(ld.email)||
        !verifyPw(ld.pw,DB.settings.adminPassword)){
-     lockVaultToPublic();adminFail();return}
+     authSignOut();lockVaultToPublic();adminFail();return}
     var filled=false;
     if(!DB.settings.adminEmail){
      DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
@@ -7758,7 +8066,7 @@ function bindForms(){
     if(!DB.settings.adminPassword){
      DB.settings.adminPassword=hashPw(ld.pw);filled=true}
     adminOk();if(filled)save()})
-   .catch(function(){vaultKeyRaw=null;adminFail()});
+   .catch(function(){vaultKeyRaw=null;authSignOut();adminFail()});
    return}
   if(adminEmailMatches(ld.email)&&
    verifyPw(ld.pw,DB.settings.adminPassword)){
@@ -7767,8 +8075,10 @@ function bindForms(){
    if(!DB.settings.adminPassword)
     DB.settings.adminPassword=hashPw(ld.pw);
    adminOk();
-   /* Purono plain data prothom Admin login-ei encrypted hobe */
-   migrateToVault().then(function(ok){
+   /* Purono plain data prothom Admin login-ei encrypted hobe;
+      age Supabase Auth login (RLS save-er jonno, na hole fallback) */
+   authSignIn(ld.email,ld.pw).then(function(){
+    return migrateToVault()}).then(function(ok){
     if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
     else if(!vaultMode)save()})}
   else adminFail() };
@@ -7794,6 +8104,7 @@ function bindForms(){
    adminLockClear();adminForget=false;
    isAdmin=true;adminTab="dashboard";view="admin";render();
    toast("নতুন Admin পাসওয়ার্ড সেট হয়েছে ✅ এখন শুধু এই পাসওয়ার্ড দিয়েই লগইন হবে।");
+   authUpdateCredentials(d.email,d.pw1);
    if(vaultMode&&vaultKeyRaw)save();
    else migrateToVault().then(function(ok){if(!ok)save();render()})}
   if(vaultMode){
@@ -7851,6 +8162,7 @@ function bindForms(){
    !verifyPw(String(d.adminCurrentPassword||""),
     DB.settings.adminPassword)){
    toast("বর্তমান Admin পাসওয়ার্ড ভুল — Admin ইমেইল/পাসওয়ার্ড বদলানো হয়নি।");return}
+   var newAdminPwPlain="";
    if(!String(d.adminPassword||"").trim()){
     d.adminPassword=DB.settings.adminPassword||""} /* khali = ager password-i thakbe */
    else{
@@ -7858,6 +8170,7 @@ function bindForms(){
     if(weakAdminPw(d.adminPassword)){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
     if(d.adminPassword!==String(d.adminPasswordConfirm||"")){
      toast("দুইবার দেওয়া নতুন Admin পাসওয়ার্ড মিলছে না — আবার লিখে সেভ করুন।");return}
+    newAdminPwPlain=String(d.adminPassword);
     d.adminPassword=hashPw(d.adminPassword)}
   delete d.adminCurrentPassword;delete d.adminPasswordConfirm;
    if(!d.adminPassword){toast("Admin পাসওয়ার্ড সেট করা নেই — নতুন পাসওয়ার্ড লিখে সেভ করুন।");return}
@@ -7901,6 +8214,8 @@ function bindForms(){
      tab theke save hoy — settings save-e sheta bodlay na. */
   syncUnpaidMonthlyPayments();
   var p=save(); /* localStorage + Supabase-e ekhoni pathano hoy */
+  if(adminCredChanged)
+   authUpdateCredentials(d.adminEmail,newAdminPwPlain||null);
   render(); /* header, hero, footer shoho puro page-e notun totho */
   var btn=document.querySelector("#settingsForm [type=submit]");
   if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
@@ -8240,14 +8555,18 @@ function bindForms(){
       st2?assignedSubjectsForExam(st2,mexam):null)}}})}
  var ms=$("marksStudent");
  if(ms)ms.onchange=function(){openMarksForm($("marksForm").dataset.exam,ms.value);bindForms()};
- if(f=$("teacherLoginForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
+ if(f=$("teacherLoginForm"))f.onsubmit=function(e){e.preventDefault();
+  if(loginLockToast("teacher","Teacher Login"))return;
+  var d=formData(e.target);
   var em=String(d.email||"").trim().toLowerCase();
-  function teacherOk(t){
+  function teacherOk(t){loginLockClear("teacher");
    currentTeacherId=t.id;view="teacher";teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
    teacherAttClassId=null;teacherAttDate=null;
    try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
    render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
   function teacherFail(){
+   var lk=loginLockFail("teacher");
+   if(lk.locked){loginLockToast("teacher","Teacher Login");return}
    toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")}
   if(vaultMode){
    var wrap=((vaultPayload&&vaultPayload.teacherWraps)||[])
@@ -8369,12 +8688,17 @@ function bindForms(){
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
   t.password=hashPw(d.pw1);save();render();toast("পাসওয়ার্ড বদলানো হয়েছে ✅")};
- if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
-  function stuOk(stu){
+ if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
+  if(loginLockToast("student","Student Login"))return;
+  var d=formData(e.target);
+  function stuOk(stu){loginLockClear("student");
    currentStudentId=stu.id;view="student";studentTab="profile";authMode="login";
    try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
    render();window.scrollTo(0,0);toast("স্বাগতম, "+stu.name+"! 🎓")}
-  function stuFail(){toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
+  function stuFail(){
+   var lk=loginLockFail("student");
+   if(lk.locked){loginLockToast("student","Student Login");return}
+   toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
   if(vaultMode&&!vaultKeyRaw){
    var upper=String(d.sid||"").trim().toUpperCase();
    var blob=sliceBlobFor(vaultPayload,upper);
@@ -8423,7 +8747,9 @@ function bindForms(){
    stu.recoveryExpiry=Date.now()+15*60*1000;save();
    recoveryLoginId=stu.studentId;lastRecoveryCode=recCode;authMode="reset";render();window.scrollTo(0,0);
   toast("Recovery Code তৈরি হয়েছে।")};
- if(f=$("stuResetForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
+ if(f=$("stuResetForm"))f.onsubmit=function(e){e.preventDefault();
+  if(loginLockToast("recovery","Recovery Code"))return;
+  var d=formData(e.target);
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
   if(vaultMode&&!vaultKeyRaw){
@@ -8453,13 +8779,18 @@ function bindForms(){
     lockVaultToPublic();
     authMode="login";lastRecoveryCode="";render();
     window.scrollTo(0,0);
+    loginLockClear("recovery");
     toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")})
    .catch(function(){
     sliceKeyRaw=null;sliceStudentId=null;
+    var lk=loginLockFail("recovery");
+    if(lk.locked){loginLockToast("recovery","Recovery Code");return}
     toast("Recovery Code ভুল। আবার চেষ্টা করুন।")});
    return}
   var stu=studentByLogin(d.sid);
   if(!stu||!stu.recoveryCode||!verifyPw(String(d.code).trim(),stu.recoveryCode)){
+   var lk2=loginLockFail("recovery");
+   if(lk2.locked){loginLockToast("recovery","Recovery Code");return}
    toast("Recovery Code ভুল। আবার চেষ্টা করুন।");return}
   if(!stu.recoveryExpiry||Date.now()>stu.recoveryExpiry){
    toast("কোডের মেয়াদ শেষ। আবার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে নতুন কোড নিন।");return}
@@ -8732,7 +9063,7 @@ document.addEventListener("click",function(e){
  else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;render();window.scrollTo(0,0)}
- else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+ else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
@@ -8767,7 +9098,7 @@ document.addEventListener("click",function(e){
   toast("শ্রেণি/গ্রুপ অনুযায়ী বিষয় আবার লোড হয়েছে।")}
  else if(act2==="marksNext"){var mf=$("marksForm");
   if(mf)saveMarksFromForm(mf,true)}
-  else if(act2==="export"){
+  else if(act2==="export"){if(!isAdmin)return;
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
    delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
@@ -8781,7 +9112,7 @@ document.addEventListener("click",function(e){
   a2.download="aura-academy-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a2);a2.click();a2.remove();
   toast("ব্যাকআপ ডাউনলোড হয়েছে ✅")}
- else if(act2==="reset"){
+ else if(act2==="reset"){if(!isAdmin)return;
   openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে নমুনা ডেটা ফিরে আসবে। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
