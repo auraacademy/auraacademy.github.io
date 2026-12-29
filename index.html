@@ -1233,10 +1233,14 @@ a.navpill,a.qlink{text-decoration:none}
 .selfhome span.selfhome-logo{display:grid;place-items:center;color:#fff;font-weight:800;
  background:linear-gradient(140deg,var(--navy),var(--accent))}
 .selfhome-body{flex:1 1 320px;min-width:min(320px,100%);position:relative;z-index:1}
-.selfhome-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 13px;border-radius:999px;
+.selfhome-head{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;margin-bottom:6px}
+.selfhome-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;
  background:linear-gradient(135deg,#e3b355,#c98f2b);color:#2e1f00;font-weight:800;font-size:13.5px;
- box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.selfhome h2{margin:8px 0 4px;font-size:clamp(28px,5vw,36px);line-height:1.2;color:#fff}
+ line-height:1.35;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25),
+ inset 0 1px 0 rgba(255,255,255,.55)}
+.selfhome h2{margin:0;padding-bottom:3px;font-size:clamp(25px,5vw,34px);line-height:1.15;color:#fff;
+ letter-spacing:.2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.35);
+ background:linear-gradient(90deg,#e3b355,#57b981) left bottom/100% 3px no-repeat}
 .selfhome p{margin:0;color:#dbe7f3;font-size:16.5px;max-width:620px}
 .selfhome-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .selfhome-points span{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#eaf4ee;
@@ -1263,6 +1267,9 @@ a.navpill,a.qlink{text-decoration:none}
 @media(max-width:640px){
  .selfhome{margin-top:20px;padding:17px 15px;gap:12px;border-radius:20px}
  .selfhome img.selfhome-logo,.selfhome span.selfhome-logo{width:68px;height:68px;border-radius:18px}
+ .selfhome-head{gap:6px 10px}
+ .selfhome-tag{font-size:13px;padding:4px 11px}
+ .selfhome h2{font-size:24px}
  .selfhome p{font-size:15.5px}
  .btn.selfhome-btn{width:100%;min-height:56px;font-size:16.5px;padding:13px 16px}}
 .paybanner{border-radius:22px;color:#fff;padding:19px 18px;margin-bottom:12px;
@@ -4966,7 +4973,7 @@ function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return
 var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["selftest","Self Test"],["faq","জিজ্ঞাসা"],["textbooks","পাঠ্যপুস্তক"],["shop","শপ"],["payfee","ফি পরিশোধ"],["contact","যোগাযোগ"],["login","Login"]];
 var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",selftest:"📝",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",login:"🔐"};
 /* Self Test: admin Settings theke link set koren; link thakle click-e
-   sorasori oi link (notun tab), na thakle "shighroi ashchhe" message */
+   sorasori oi link (notun tab), na thakle link nei bole message */
 function selfTestUrl(){return safeBookUrl(DB.settings&&DB.settings.selfTestLink)}
 function selfTestBtn(cls,label){var u=selfTestUrl();
  if(u)return '<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+label+"</a>";
@@ -5135,8 +5142,8 @@ function vHome(){var s=DB.settings;
  homeShopHtml()+
  /* Self Test: সর্বশেষ নোটিশের ঠিক উপরে */
  '<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
-  '<div class="selfhome-body"><span class="selfhome-tag">🎯 পরীক্ষার প্রস্তুতি</span>'+
-  '<h2>📝 Self Test</h2><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও — '+(selfTestUrl()?'বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'Self Test শীঘ্রই আসছে।')+'</p>'+
+  '<div class="selfhome-body"><div class="selfhome-head"><span class="selfhome-tag">🎯 পরীক্ষার প্রস্তুতি</span>'+
+  '<h2>📝 Self Test</h2></div><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
   selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'+
  '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().slice(0,4))+'</section>'+
@@ -6738,7 +6745,7 @@ function vStudent(){
  if(studentTab==="results"){
   var rs=resultsFor(stu);
   inner='<h3>আমার রেজাল্ট</h3><p class="sub">শুধু প্রকাশিত পরীক্ষার ফলাফল দেখানো হচ্ছে।</p>'+
-   '<div class="selfbanner"><h2>📝 Self Test</h2><p>'+(selfTestUrl()?'পরীক্ষার আগে নিজে নিজে যাচাই করে নাও — বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'Self Test শীঘ্রই আসছে।')+'</p>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>'+
+   '<div class="selfbanner"><h2>📝 Self Test</h2><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>'+
    (rs.length?rs.map(resultHtml).join(""):'<div class="empty">এখনো কোনো প্রকাশিত রেজাল্ট নেই।</div>');
  }else if(studentTab==="notes"){
   var ns=notesFor(stu),nt=noticesFor(stu);
@@ -9020,7 +9027,7 @@ document.addEventListener("click",function(e){
   $("mobileMenu").classList.remove("open");
   var bg2=$("burger");if(bg2){bg2.textContent="☰";bg2.setAttribute("aria-expanded","false")}
   if(su3)window.open(su3,"_blank","noopener");
-  else toast("📝 Self Test শীঘ্রই আসছে।");
+  else toast("📝 Self Test লিংক এখনো যোগ করা হয়নি।");
   return}
  if(t.dataset.go){go(t.dataset.go);return}
  if(t.dataset.order){openOrderForm(t.dataset.order);bindForms();return}
