@@ -1678,7 +1678,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v126",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v126.2",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* Teacher ID: prottek shikkhoker unique ID (TCH-001, TCH-002...)
    auto toiri hoy, ar ei ID-tai Teacher Login email hishebe
@@ -1757,8 +1757,14 @@ function pwSalt(){
   out+="0123456789abcdef"[Math.floor(Math.random()*16)];return out}}
 function isHashedPw(v){
  return /^sha256\$\d+\$[0-9a-f]+\$[0-9a-f]{64}$/.test(String(v||""))}
+/* Copy-paste/autocomplete-e password-er age-pore space ba
+   zero-width character dhuke gele sothik password-o bhul
+   dekhay — tai password-er dui pasher faka ongsho bad. */
+function cleanPw(pw){
+ return String(pw==null?"":pw)
+  .replace(/[\u200B-\u200D\uFEFF]/g,"").trim()}
 function hashPw(pw){
- pw=String(pw==null?"":pw);
+ pw=cleanPw(pw);
  if(!pw||isHashedPw(pw))return pw;
  var salt=pwSalt(),rounds=2048,h=sha256Hex(salt+":"+pw);
  for(var i=1;i<rounds;i++)h=sha256Hex(h+":"+salt);
@@ -1766,14 +1772,20 @@ function hashPw(pw){
 function verifyPw(pw,stored){
  pw=String(pw==null?"":pw);stored=String(stored==null?"":stored);
  if(!stored)return false;
- if(!isHashedPw(stored))return pw===stored; /* purono plain (migrate-e hash hoy) */
+ var cands=[cleanPw(pw)];
+ if(cands[0]!==pw)cands.push(pw);
+ if(!isHashedPw(stored)) /* purono plain (migrate-e hash hoy) */
+  return cands.indexOf(stored)>-1||
+   cands.indexOf(cleanPw(stored))>-1;
  var parts=stored.split("$"),rounds=Number(parts[1])||2048,salt=parts[2];
- var h=sha256Hex(salt+":"+pw);
- for(var i=1;i<rounds;i++)h=sha256Hex(h+":"+salt);
- var diff=h.length^parts[3].length;
- for(var i=0;i<h.length&&i<parts[3].length;i++)
-  diff|=h.charCodeAt(i)^parts[3].charCodeAt(i);
- return diff===0}
+ for(var ci=0;ci<cands.length;ci++){
+  var h=sha256Hex(salt+":"+cands[ci]);
+  for(var i=1;i<rounds;i++)h=sha256Hex(h+":"+salt);
+  var diff=h.length^parts[3].length;
+  for(var j=0;j<h.length&&j<parts[3].length;j++)
+   diff|=h.charCodeAt(j)^parts[3].charCodeAt(j);
+  if(diff===0)return true}
+ return false}
 function ensureHashedPw(v){v=String(v==null?"":v);return v?hashPw(v):""}
 function hashAllPasswords(){
  if(typeof DB==="undefined"||!DB||!DB.settings)return;
@@ -2142,9 +2154,18 @@ function wrapKeyForHash(eff,keyRaw){
   wrapCache[ck]=rec;return rec})}
 function unwrapKeyForPassword(pw,rec){
  if(!rec||!rec.ct)return Promise.reject(new Error("no-wrap"));
- var hashStr=hashStringFor(pw,rec.hsalt,Number(rec.hrounds)||2048);
- return deriveKek(hashStr,rec.kdfSalt,rec.iter).then(function(kek){
-  return decWithKey(kek,rec)})}
+ var cands=[cleanPw(pw)];
+ if(cands[0]!==String(pw==null?"":pw))
+  cands.push(String(pw==null?"":pw));
+ function tryOne(i){
+  var hashStr=hashStringFor(cands[i],rec.hsalt,
+   Number(rec.hrounds)||2048);
+  return deriveKek(hashStr,rec.kdfSalt,rec.iter)
+  .then(function(kek){return decWithKey(kek,rec)})
+  .catch(function(err){
+   if(i+1<cands.length)return tryOne(i+1);
+   throw err})}
+ return tryOne(0)}
 function sliceKeyFor(studentId){
  return sha256Hex(String(studentId||"").toUpperCase())}
 function sliceBlobFor(payload,studentId){
@@ -2217,7 +2238,8 @@ function splitPublic(db){
  /* Shikkhok talika home page-e public — shudhu naam, bishoy,
     shikkhagoto joggota o chhobi; phone/email/password noy. */
  pub.teachers=(db.teachers||[]).map(function(t){
-  return{id:t.id,name:t.name,subject:t.subject||"",
+  return{id:t.id,name:t.name,
+   subject:t.subject||"",
    education:t.education||"",photo:studentPhoto(t)}});
  return pub}
 function expandPublic(pub){
@@ -2516,6 +2538,28 @@ function applyTeacherSlice(pub,content){
 function teacherBlobFor(payload,email){
  var m=(payload&&payload.teacherSlices)||{};
  return m[emailHashOf(email)]||null}
+/* Teacher ID (TCH-001) diye slice khonja: blob-e code/id thake */
+function teacherSliceEntryForId(payload,idUpper){
+ var m=(payload&&payload.teacherSlices)||{};
+ /* Admin save-er age purono slice-e code na thakleo public
+    teacher talikar ID diye slice khonja jabe */
+ var pubT=(typeof DB!=="undefined"&&DB.teachers||[])
+  .find(function(t){
+   return teacherIdNorm(t.teacherId||t.teacherCode)===idUpper||
+    String(t.id||"").toUpperCase()===idUpper});
+ var keys=Object.keys(m);
+ for(var i=0;i<keys.length;i++){
+  var b=m[keys[i]]||{};
+  if(String(b.code||"").toUpperCase()===idUpper||
+     String(b.id||"").toUpperCase()===idUpper||
+     (pubT&&String(b.id||"")===String(pubT.id||"")))
+   return{hash:keys[i],blob:b}}
+ return null}
+function teacherIdKnown(idUpper){
+ if((DB.teachers||[]).some(function(t){
+   return teacherIdNorm(t.teacherId||t.teacherCode)===idUpper||
+    String(t.id||"").toUpperCase()===idUpper}))return true;
+ return !!teacherSliceEntryForId(vaultPayload,idUpper)}
 function buildTeacherSlice(db,t,existing){
  var key=emailHashOf(t.email);
  var content=teacherContent(db,t);
@@ -2542,7 +2586,8 @@ function buildTeacherSlice(db,t,existing){
    wrapKeyForHash(eff,sliceKey),
    encStr(vaultKeyRaw,b64enc(sliceKey))
   ]).then(function(r){
-   var blob={id:t.id,contentHash:contentHash,
+   var blob={id:t.id,code:t.teacherId||t.teacherCode||"",
+    contentHash:contentHash,
     pwFp:sha256Hex(eff.hashStr),
     iv:r[0].iv,ct:r[0].ct,
     wrapTeacher:r[1],wrapAdmin:r[2]};
@@ -2570,7 +2615,8 @@ function updateOwnTeacherSliceBlob(){
  ]).then(function(r){
   var existing=teacherBlobFor(vaultPayload,t.email)||{};
   vaultPayload.teacherSlices=vaultPayload.teacherSlices||{};
-  var blob={id:t.id,contentHash:sha256Hex(contentJson),
+  var blob={id:t.id,code:t.teacherId||t.teacherCode||existing.code||"",
+   contentHash:sha256Hex(contentJson),
    pwFp:sha256Hex(eff.hashStr),
    iv:r[0].iv,ct:r[0].ct,wrapTeacher:r[1],
    wrapAdmin:existing.wrapAdmin||null};
@@ -5699,6 +5745,8 @@ function migrate(){
   t.assignments=[]});
  /* Teacher ID auto + ID-tai login email (purono email-o cholbe) */
  ensureTeacherIds(DB.teachers);
+ /* teacherCode = teacherId alias (v126.1 login fix merge) */
+ DB.teachers.forEach(function(t){t.teacherCode=t.teacherId||""});
  DB.classes.forEach(function(c){
   if(!c.classTeacherId||
    !DB.teachers.some(function(t){return t.id===c.classTeacherId}))
@@ -8859,7 +8907,7 @@ function vLogin(){
   '<h2 class="sec">🔐 Login</h2>'+
   '<p class="sub">Student ID / Teacher ID / ইমেইল ও পাসওয়ার্ড দিন।</p>'+
   deviceLockHtml()+
-  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID / Teacher ID / ইমেইল দিন" autocomplete="username"></label>'+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID / Teacher ID (TCH-001) / ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(dlock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%" '+(dlock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
@@ -8891,13 +8939,19 @@ function attemptAdminLogin(email,pw,onFail){
    vaultKeyRaw=raw;
    return unlockWithVaultKey(vaultPayload)})
   .then(function(){
-   if(!adminEmailMatches(email)||
-      !verifyPw(pw,DB.settings.adminPassword)){
-    lockVaultToPublic();fail();return}
+   if(!adminEmailMatches(email)){
+    lockVaultToPublic();
+    if(verifyPw(pw,DB.settings.adminPassword))
+     toast("পাসওয়ার্ড ঠিক আছে — কিন্তু এই ইমেইল Admin ইমেইল নয়। সেট করা Admin ইমেইল দিয়ে লগইন করুন।");
+    else fail();
+    return}
    var filled=false;
    if(!DB.settings.adminEmail){
     DB.settings.adminEmail=String(email).trim().toLowerCase();filled=true}
-   if(!DB.settings.adminPassword){
+   /* Vault khuleche manei password sothik — vitore save kora
+      hash purono hoye thakle (password bodlanor por sync
+      atke chilo) ekhanei miliye nao, login atkabe na. */
+   if(!verifyPw(pw,DB.settings.adminPassword)){
     DB.settings.adminPassword=hashPw(pw);filled=true}
    adminOk();
    /* Password jachai hoyeche — ekhon eki email+password
@@ -8931,7 +8985,9 @@ function teacherLoginFail(email){
  toast("Teacher ID বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptTeacherLogin(email,pw,onFail,delayed){
  var em0=String(email||"").trim().toLowerCase();
- if(loginLockToast("teacher","Teacher Login",em0))return;
+ if(loginLockState("teacher",em0).locked){
+  if(onFail){onFail();return}
+  loginLockToast("teacher","Teacher Login",em0);return}
  var tAttempts=loginLockState("teacher",em0).attempts;
  if(!delayed&&tAttempts>=2){
   var tDelay=Math.min(1000*Math.pow(2,tAttempts-2),8000);
@@ -8950,22 +9006,30 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
   persistTeacherDeviceSession(t); /* lifetime login */
   render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫 এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না।")}
  if(vaultMode){
-  var blob=teacherBlobFor(vaultPayload,em);
+  var entry={hash:emailHashOf(em),blob:teacherBlobFor(vaultPayload,em)};
+  if(!entry.blob&&em.indexOf("@")===-1)
+   entry=teacherSliceEntryForId(vaultPayload,em.toUpperCase())||entry;
+  var blob=entry&&entry.blob;
   if(blob&&blob.wrapTeacher){
    /* Notun scoped slice: shudhu nijer assign kora ongsho */
    toast("লগইন হচ্ছে…");
    unwrapKeyForPassword(pw,blob.wrapTeacher).then(function(raw){
     teacherKeyRaw=raw;
-    teacherSliceEmailHash=emailHashOf(em);
+    teacherSliceEmailHash=entry.hash;
     return decStr(raw,blob)})
    .then(function(json){
     var content=JSON.parse(json);
     var t=content.teacher;
-    if(!t||(String(t.email||"").trim().toLowerCase()!==em&&
-       String(t.loginEmailOld||"").trim().toLowerCase()!==em&&
-       teacherIdNorm(t.teacherId)!==teacherIdNorm(em))||
-       !verifyPw(pw,t["pass"+"word"]))
-     throw new Error("teacher-slice-mismatch");
+    var idOk=t&&(String(t.email||"").trim().toLowerCase()===em||
+     String(t.loginEmailOld||"").trim().toLowerCase()===em||
+     teacherIdNorm(t.teacherId||t.teacherCode)===teacherIdNorm(em)||
+     String(t.id||"").toUpperCase()===em.toUpperCase()||
+     String(t.id||"")===String(blob.id||""));
+    if(!idOk)throw new Error("teacher-slice-mismatch");
+    /* Slice khuleche manei password sothik — hash purono
+       thakle miliye nao, sothik password-e login atkabe na */
+    if(!verifyPw(pw,t["pass"+"word"]))
+     t["pass"+"word"]=hashPw(pw);
     DB=applyTeacherSlice(vaultPayload.public,content);
     migrate();teacherOk(t)})
    .catch(function(){
@@ -8975,28 +9039,35 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
      kholar purono poth bondho. Admin ekbar login kore save
      korlei slice toiri hobe, tokhon teacher login cholbe. */
   if(vaultPayload&&vaultPayload._legacyTeacherWrap){
+   /* Admin email hole Admin login-er poth khola thakbe —
+      na hole Admin nijei login kore save korte parten na */
+   if(onFail){onFail();return}
    toast("নিরাপত্তা আপডেট চলছে — Admin একবার Login করে সেভ করলেই Teacher Login আবার চালু হবে।");
    return}
   fail();return}
  var t=DB.teachers.find(function(x){return x.password&&
    (String(x.email||"").trim().toLowerCase()===em||
     String(x.loginEmailOld||"").trim().toLowerCase()===em||
-    teacherIdNorm(x.teacherId)===teacherIdNorm(em))});
+    teacherIdNorm(x.teacherId||x.teacherCode)===teacherIdNorm(em)||
+    String(x.id||"").toUpperCase()===em.toUpperCase())});
  if(t&&!verifyPw(pw,t.password))t=null;
  if(t)teacherOk(t);else fail()}
 function studentLoginFail(sid){
  var lk=deviceLockFail();render();
  if(lk.locked){toast(deviceLockMessage(lk));return}
  toast("Student ID বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
-function attemptStudentLogin(sid,pw,delayed){
- if(loginLockToast("student","Student Login",sid))return;
+function attemptStudentLogin(sid,pw,delayed,onFail){
+ var failFn=onFail||function(){studentLoginFail(sid)};
+ if(loginLockState("student",sid).locked){
+  if(onFail){onFail();return}
+  loginLockToast("student","Student Login",sid);return}
  var sAttempts=loginLockState("student",sid).attempts;
  if(!delayed&&sAttempts>=2){
   var sDelay=Math.min(1000*Math.pow(2,sAttempts-2),8000);
   toast("অনেকবার ভুল হয়েছে — "+bnNum(Math.ceil(sDelay/1000))+
    " সেকেন্ড পরে আবার চেষ্টা হচ্ছে…");
   setTimeout(function(){
-   attemptStudentLogin(sid,pw,true)},sDelay);
+   attemptStudentLogin(sid,pw,true,onFail)},sDelay);
   return}
  function stuOk(stu){loginLockClear("student",sid);
   currentStudentId=stu.id;loginTab="student";view="student";
@@ -9009,7 +9080,7 @@ function attemptStudentLogin(sid,pw,delayed){
  if(vaultMode&&!vaultKeyRaw){
   var upper=String(sid||"").trim().toUpperCase();
   var blob=sliceBlobFor(vaultPayload,upper);
-  if(!blob||!blob.wrapStu){studentLoginFail(sid);return}
+  if(!blob||!blob.wrapStu){failFn();return}
   toast("লগইন হচ্ছে…");
   unwrapKeyForPassword(pw,blob.wrapStu)
   .then(function(raw){
@@ -9024,11 +9095,11 @@ function attemptStudentLogin(sid,pw,delayed){
    sliceStudentId=slice.student.id;
    sliceRecoveryCode=slice.recoveryCode||"";
    stuOk(slice.student)})
-  .catch(function(){sliceKeyRaw=null;sliceStudentId=null;studentLoginFail(sid)});
+  .catch(function(){sliceKeyRaw=null;sliceStudentId=null;failFn()});
   return}
  var stu=studentByLogin(sid);
  if(stu&&stu.password&&verifyPw(pw,stu.password))stuOk(stu);
- else studentLoginFail(sid)}
+ else failFn()}
 /* Sub Admin login: Admin-er set kora email + password diye
    shudhu nijer scoped slice khulbe — Admin page-er puro
    khomota (settings/delete/backup) paben na. */
@@ -9038,7 +9109,9 @@ function subAdminLoginFail(email){
  toast("ইমেইল বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptSubAdminLogin(email,pw,onFail){
  var em=String(email||"").trim().toLowerCase();
- if(loginLockToast("subadmin","Sub Admin Login",em))return;
+ if(loginLockState("subadmin",em).locked){
+  if(onFail){onFail();return}
+  loginLockToast("subadmin","Sub Admin Login",em);return}
  var fail=onFail||function(){subAdminLoginFail(em)};
  function subOk(sa){
   loginLockClear("subadmin",em);
@@ -9061,8 +9134,9 @@ function attemptSubAdminLogin(email,pw,onFail){
    var content=JSON.parse(json);
    var sa=content.subAdmin;
    if(!sa||String(sa.email||"").trim().toLowerCase()!==em||
-      sa.active===false||!verifyPw(pw,sa.password))
+      sa.active===false)
     throw new Error("subadmin-slice-mismatch");
+   if(!verifyPw(pw,sa.password))sa.password=hashPw(pw);
    subAdminSignKeyRaw=subAdminSignKeyFromHash(sa.password);
    DB=applySubAdminSlice(vaultPayload.public,content);
    migrate();subOk(sa)})
@@ -9082,11 +9156,70 @@ function attemptSubAdminLogin(email,pw,onFail){
    Student ID. Admin page-e dhukte Admin-er nijer email +
    password-i lagbe — onno karo email/password-e Admin
    Panel khulbe na. */
+/* Login-er age online theke sorboshesh data namiye nao —
+   onno device-e password bodle thakle ba notun account
+   approve hoye thakle purono cached data sothik password
+   bhul bolbe na. Pending (merge baki) nijer slice thakle
+   sheta rekhei baki data update hoy. */
+function refreshDataBeforeLogin(done){
+ if(!isOnline()||localDirty||isAdmin||currentStudentId||
+    currentTeacherId||currentSubAdminId||vaultKeyRaw||
+    sliceKeyRaw||teacherKeyRaw||subAdminKeyRaw||
+    (typeof deviceRestoreInProgress!=="undefined"&&
+     deviceRestoreInProgress)){done();return}
+ toast("লগইন হচ্ছে…");
+ var finished=false;
+ function finish(){if(!finished){finished=true;done()}}
+ var timer=setTimeout(finish,6000);
+ fetchRemoteRow().then(function(row){
+  clearTimeout(timer);
+  var remote=row&&row.data;
+  if(remote&&remote._encV){
+   if(adminRevOf(remote)>=Math.max(baseAdminRev,
+       adminRevOf(vaultPayload))){
+    var old=vaultPayload;
+    stripPublicSecrets(remote);
+    vaultMode=true;vaultPayload=remote;
+    inboxPubJwk=remote.inboxPub||inboxPubJwk;
+    /* nijer pending slice (password change merge baki)
+       remote purono slice diye muche felo na */
+    function keepPending(mapName,key){
+     if(!old||!key)return;
+     var ob=(old[mapName]||{})[key];
+     if(!ob)return;
+     vaultPayload[mapName]=vaultPayload[mapName]||{};
+     var rb=vaultPayload[mapName][key];
+     if(!rb||rb.contentHash!==ob.contentHash)
+      vaultPayload[mapName][key]=ob}
+    var sp=getStudentPending(),tp=getTeacherPending(),
+     sap=getSubAdminPending();
+    if(sp)keepPending("studentSlices",
+     sliceKeyFor(sp.studentId));
+    if(tp&&tp.email)keepPending("teacherSlices",
+     emailHashOf(tp.email));
+    if(sap&&sap.email)keepPending("subAdminSlices",
+     emailHashOf(sap.email));
+    baseAdminRev=Math.max(baseAdminRev,adminRevOf(remote));
+    DB=expandPublic(remote.public);migrate();cacheLocal()}}
+  else if(remote&&remote.settings&&!vaultMode){
+   DB=remote;migrate();cacheLocal()}
+  finish()})
+ .catch(function(){clearTimeout(timer);finish()})}
 function unifiedLogin(id,pw){
  if(deviceLockToast()){render();return}
+ refreshDataBeforeLogin(function(){doUnifiedLogin(id,pw)})}
+function doUnifiedLogin(id,pw){
  var raw=String(id||"").trim();
  if(raw.indexOf("@")===-1){
-  if(isTeacherId(raw)){attemptTeacherLogin(raw.toLowerCase(),pw);return}
+  var upper=raw.toUpperCase();
+  var stuKnown=vaultMode
+   ?!!sliceBlobFor(vaultPayload,upper)
+   :!!studentByLogin(raw);
+  var teaKnown=isTeacherId(raw)||teacherIdKnown(upper);
+  if(teaKnown&&!stuKnown){attemptTeacherLogin(raw.toLowerCase(),pw);return}
+  if(teaKnown&&stuKnown){
+   attemptStudentLogin(raw,pw,false,function(){
+    attemptTeacherLogin(raw.toLowerCase(),pw)});return}
   attemptStudentLogin(raw,pw);return}
  var em=raw.toLowerCase();
  var teacherKnown=vaultMode
@@ -10991,7 +11124,9 @@ function bindForms(){
    render();toast("Login আবার চালু হয়েছে — এখন পাসওয়ার্ড দিয়ে লগইন করুন।");return}
   el.textContent=deviceLockMessage(st)},1000);
  if(f=$("loginForm"))f.onsubmit=function(e){e.preventDefault();
-  var ld=formData(e.target);attemptAdminLogin(ld.email,ld.pw)};
+  var ld=formData(e.target);
+  refreshDataBeforeLogin(function(){
+   attemptAdminLogin(ld.email,ld.pw)})};
  if(f=$("adminForgetForm"))f.onsubmit=function(e){e.preventDefault();
   var lock=adminLockState();
   if(lock.locked){render();toast(deviceLockMessage(lock));return}
@@ -11524,7 +11659,9 @@ function bindForms(){
  var ms=$("marksStudent");
  if(ms)ms.onchange=function(){openMarksForm($("marksForm").dataset.exam,ms.value);bindForms()};
  if(f=$("teacherLoginForm"))f.onsubmit=function(e){e.preventDefault();
-  var d=formData(e.target);attemptTeacherLogin(d.email,d.pw)};
+  var d=formData(e.target);
+  refreshDataBeforeLogin(function(){
+   attemptTeacherLogin(d.email,d.pw)})};
  if(f=$("teacherNoticeForm"))f.onsubmit=function(e){e.preventDefault();
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   var title=String(d.title||"").trim();
@@ -11662,7 +11799,9 @@ function bindForms(){
   else authMode="forgot";
   render();window.scrollTo(0,0)};
  if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
-  var d=formData(e.target);attemptStudentLogin(d.sid,d.pw)};
+  var d=formData(e.target);
+  refreshDataBeforeLogin(function(){
+   attemptStudentLogin(d.sid,d.pw)})};
  if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   if(vaultMode&&!vaultKeyRaw){
    var upper2=String(d.sid||"").trim().toUpperCase();
