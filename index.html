@@ -4,7 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
-<!-- v129.9: Student-er "Amar Document" — ID card, bhorti/
+<!-- v129.10: Code diyei baki khali jayga puron (Admin pore
+bodlate parben, Admin-er bosano man kokhono bodlabe na):
+SSC sajeshon boi 350 taka, combo pack 650 taka (dam 0/khali
+thaklei), bikash/nagad/rocket khali ba bhul thakle school-er
+number 01978588571, bhorti fee 500, masik beton 800 (khali
+thaklei), phone/email/principal sign khali thakle code-er ta.
+Shop-e chobi na thakle boi cover design-i chobi hishebe
+gonno — tai chobi niye ar warning asbe na. Bikrir songkhya
+code diye banano hoy ni (bhul bikri dekhano hobe na), Self
+Test link khali-i thakbe. Supabase preconnect-e page halka
+khulbe. Admin Login holei code-default nije nije online
+save hoye jabe (alada Save chapte hobe na).
+v129.9: Student-er "Amar Document" — ID card, bhorti/
      jogdan potro o chharpotro ekhon asol A4 PDF download hoy
      (age .html file namto, mobile/APK-te khulto na), "Dekhun"
      boro modal-e khole, Login na thakle karon janiye dey.
@@ -34,7 +46,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-kVzytMFheNS1hArpHdo43JmirWyKi/aMXjdrx1dlQmk=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-j/AB/y7I0G3/HCOnjtgwBgM2W/wNx4bflxIzyzER0V8=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -132,6 +144,7 @@ document.getElementById("pwaIcon").href="icon-192.png";
 document.getElementById("pwaAppleIcon").href="apple-touch-icon.png";
 }
 </script>
+<link rel="preconnect" href="https://dlwxlsthpwszlfjghisx.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1674,7 +1687,7 @@ nav.main .navpill:focus-visible{outline:2px solid var(--gold);outline-offset:2px
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v129.9",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129.10",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -1843,16 +1856,50 @@ return typeof vaultMode!=="undefined"&&vaultMode}
 /* Nomuna (sample) teacher/product ar placeholder payment number
 public page theke sorano: shudhu hubohu ager sample-guloi bad jabe,
 Admin nije bodle thakle (naam/number/login) sheta thakbe. */
+var codeDefaultsPending=false;
 function cleanupSampleData(){
 if(typeof DB==="undefined"||!DB||!DB.settings)return;
+var beforeDefaults=JSON.stringify([DB.settings,
+(DB.products||[]).map(function(p){return [p.id,p.price]})]);
 /* Asol thikana: purono default "ঢাকা, বাংলাদেশ" thakle bodle jabe,
 Admin nije onno thikana likhe thakle shetai thakbe. */
 if(["ঢাকা, বাংলাদেশ","ঢাকা","Dhaka, Bangladesh"].indexOf(
 String(DB.settings.address||"").trim())>-1)
 DB.settings.address="বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম";
+/* Code-er default (v129.10): khali/bhul/placeholder thaklei
+boshe, Admin nije ja bosaben shetai thakbe. Payment number
+khali thakle school-er number-tai bikash/nagad/rocket-e
+dekhabe — Admin Settings theke bodle nile shetai cholbe. */
+var codePhone="01978588571";
+var phDigits=String(DB.settings.phone||"").replace(/\D/g,"");
+if(phDigits.indexOf("880")===0)phDigits="0"+phDigits.slice(3);
+if(!/^01[3-9]\d{8}$/.test(phDigits)||phDigits==="01700000000")
+DB.settings.phone=codePhone;
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(
+String(DB.settings.email||"").trim())||
+/@example\.(com|org|net)$/i.test(
+String(DB.settings.email||"").trim()))
+DB.settings.email="auraacademy.edu@gmail.com";
 ["bkash","nagad","rocket"].forEach(function(k){
 var d=String(DB.settings[k]||"").replace(/\D/g,"");
-if(d==="01700000000"||d==="8801700000000")DB.settings[k]=""});
+if(d.indexOf("880")===0)d="0"+d.slice(3);
+var ok=(k==="rocket"?/^01[3-9]\d{8}\d?$/
+:/^01[3-9]\d{8}$/).test(d)&&d.indexOf("01700000000")!==0;
+if(!ok)DB.settings[k]=DB.settings.phone});
+if(!(Number(DB.settings.admissionFee)>0))
+DB.settings.admissionFee="500";
+if(!(Number(DB.settings.monthlyFee)>0))
+DB.settings.monthlyFee="800";
+if(!DB.settings.classFees||
+typeof DB.settings.classFees!=="object")
+DB.settings.classFees={};
+[6,7,8,9,10,11,12].forEach(function(lv){
+if(!(Number(DB.settings.classFees[lv])>0))
+DB.settings.classFees[lv]=String(DB.settings.monthlyFee)});
+if(!String(DB.settings.principalSignText||"").trim())
+DB.settings.principalSignText="Abu Hasan";
+if(!String(DB.settings.principalSignDesignation||"").trim())
+DB.settings.principalSignDesignation="অধ্যক্ষ";
 var sampleTeachers={t1:"মোঃ রফিকুল ইসলাম",t2:"ফারহানা আক্তার",t3:"তানভীর হোসেন"};
 if(Array.isArray(DB.teachers))DB.teachers=DB.teachers.filter(function(t){
 var ph=String(t.phone||"").replace(/\D/g,"");
@@ -1918,14 +1965,26 @@ thakle muche jabe, asol link Admin bosale shetai thakbe. */
 if(/example\.(com|org|net)/i.test(String(DB.settings.selfTestLink||"")))
 DB.settings.selfTestLink="";
 /* Shop: bhul dam/bikri (negative) ba bhul chobir link public-e
-dekhabe na — dam 0 hole "দাম জানতে কল করুন", chobi na thakle
-boi cover design dekhabe. */
+dekhabe na. SSC 2027 sajeshon boi/combo-r dam 0 ba khali
+thakle code-er dam boshe (boi 350, combo 650) — Admin onno
+dam bosale shetai thakbe. Onno ponner dam 0 hole ager motoi
+"দাম জানতে কল করুন" dekhabe. Chobi na thakle boi cover
+design dekhabe, shetai ponner chobi. Bikrir songkhya code
+diye banano hoy na — asol bikri Admin bosaben. */
+var codeShopPrice={"ssc2027-common":350,"ssc2027-science":350,
+"ssc2027-business":350,"ssc2027-arts":350,
+"ssc2027-combo-science":650,"ssc2027-combo-business":650,
+"ssc2027-combo-arts":650};
 if(Array.isArray(DB.products))DB.products.forEach(function(p){
-if(!(Number(p.price)>0))p.price=0;
+if(!(Number(p.price)>0))
+p.price=codeShopPrice[p.id]||0;
 if(!(Number(p.sold)>0))p.sold=0;
 var im=String(p.image||"").trim();
 if(im&&!/^data:image\/(jpeg|png|webp);base64,/.test(im)&&
 !/^https:\/\/[^\s"'<>]+$/i.test(im))p.image=""});
+if(JSON.stringify([DB.settings,
+(DB.products||[]).map(function(p){return [p.id,p.price]})])
+!==beforeDefaults)codeDefaultsPending=true;
 DB.halfYearly2026RandomV1=1}
 /* ===== Encrypted private vault (AES-GCM) =====
 Supabase-e ekhon puro DB plain jay na. Payload-er bhag:
@@ -3292,13 +3351,15 @@ function maybeSecurityMigrate(){
 thakle Admin login-er porei key rotate kore notun format-e
 save hobe — Teacher tokhon theke shudhu nijer slice paben. */
 if(!vaultMode||!vaultKeyRaw||!vaultPayload)return;
-if(!(vaultPayload._legacyTeacherWrap||
+var legacy=vaultPayload._legacyTeacherWrap||
 vaultPayload._legacyPublic||
-(vaultPayload.teacherWraps&&vaultPayload.teacherWraps.length)))
-return;
-rotateKeysNext=true;
+(vaultPayload.teacherWraps&&vaultPayload.teacherWraps.length);
+if(!legacy&&!codeDefaultsPending)return;
+if(legacy)rotateKeysNext=true;
+codeDefaultsPending=false;
 save("system").then(function(ok){
-if(ok)toast("🔐 নিরাপত্তা আপডেট হয়েছে — Teacher এখন শুধু নিজের assign করা অংশই দেখতে পাবেন ✅")})}
+if(ok&&legacy)toast("🔐 নিরাপত্তা আপডেট হয়েছে — Teacher এখন শুধু নিজের assign করা অংশই দেখতে পাবেন ✅");
+else if(ok)toast("✅ Code-এর দাম/পেমেন্ট নম্বর online save হয়ে গেছে — Admin Panel থেকে বদলাতে পারবেন।")})}
 function unlockWithVaultKey(payload){
 return decryptVaultToDB(payload).then(function(db){
 DB=db;migrate();seedWrapCache(payload,DB);
@@ -3384,12 +3445,10 @@ p.push(emptyPay.map(function(k){return payNames[k]}).join(", ")+
 " নম্বর এখনো বসানো হয়নি — সেটিংস ও ব্যাকআপ → পেমেন্ট নম্বর থেকে আসল নম্বর বসান। খালি থাকলে ফি পরিশোধ পেজে নম্বর দেখাবে না।");
 var noPrice=(DB.products||[]).filter(function(x){
 return !(Number(x.price)>0)}).length;
-var noImage=(DB.products||[]).filter(function(x){
-return !String(x.image||"").trim()}).length;
 if(noPrice)
 p.push("শপের "+bnNum(noPrice)+"টি পণ্যের দাম বসানো হয়নি — Admin Panel → শপের পণ্য থেকে দাম বসান। দাম না থাকলে পেজে ‘দাম জানতে কল করুন’ দেখাবে।");
-if(noImage)
-p.push("শপের "+bnNum(noImage)+"টি পণ্যের ছবি দেওয়া হয়নি — Admin Panel → শপের পণ্য থেকে ছবি আপলোড করুন বা ছবির লিংক দিন। ছবি না থাকলে বইয়ের কভার ডিজাইন দেখাবে।");
+/* Ponner chobi na thakle code-er boi cover design-i chobi
+hishebe dekhay, tai chobi niye warning deya hoy na. */
 if(!(Number(s.admissionFee)>0))
 p.push("ভর্তি ফি বসানো হয়নি — সেটিংস ও ব্যাকআপ থেকে ভর্তি ফি (৳) বসান।");
 var feeLevels=[6,7,8,9,10,11,12].filter(function(lv){
@@ -3413,7 +3472,9 @@ if(classNames.indexOf("দ্বাদশ")===-1)missingClasses.push("দ্ব�
 if(missingClasses.length)
 p.push(missingClasses.join(" ও ")+" শ্রেণি শ্রেণি তালিকায় নেই — Admin Panel → শ্রেণি থেকে যোগ করুন, না হলে ওই শ্রেণিতে ভর্তি আবেদন করা যাবে না।");
 var pwAge=Number(s.adminPwChangedAt)||0;
-if(pwAge&&Date.now()-pwAge>180*24*60*60*1000)
+if(!pwAge)
+p.push("Admin পাসওয়ার্ড কবে বদলানো হয়েছে জানা নেই — নিরাপত্তার জন্য সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে নতুন শক্ত পাসওয়ার্ড সেট করুন। বদলালেই এই warning চলে যাবে।");
+else if(Date.now()-pwAge>180*24*60*60*1000)
 p.push("Admin পাসওয়ার্ড ৬ মাসের বেশি পুরোনো — নিরাপত্তার জন্য সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে নতুন শক্ত পাসওয়ার্ড সেট করুন।")}
 if(typeof isAdmin!=="undefined"&&isAdmin&&vaultMode&&
 vaultPayload&&!vaultPayload.adminWrap)
@@ -3451,8 +3512,8 @@ if(!p.length)return "";
 var btns="";
 if(typeof isAdmin!=="undefined"&&isAdmin&&typeof DB!=="undefined"&&DB){
 var shopFix=(DB.products||[]).some(function(x){
-return !(Number(x.price)>0)||!String(x.image||"").trim()});
-if(shopFix)btns+='<button class="btn small" data-tab="products">🛍️ শপের পণ্য — দাম/ছবি বসান</button>';
+return !(Number(x.price)>0)});
+if(shopFix)btns+='<button class="btn small" data-tab="products">🛍️ শপের পণ্য — দাম বসান</button>';
 if(!hasPayNumbers())
 btns+='<button class="btn small" data-tab="settings">💳 পেমেন্ট নম্বর বসান</button>';
 btns+='<button class="btn ghost small" data-tab="settings">⚙️ সেটিংস ও ব্যাকআপ</button>'}
@@ -3782,39 +3843,40 @@ var ghit=(DB.groupSubjects||[]).find(function(x){
 return subNameKey(x.name)===subNameKey(sub.name)&&x.code});
 if(ghit)code=ghit.code}
 if(code)sub.code=code})})}
-/* Shop-er SSC 2027 sajeshon boi 4ti + combo pack 3ti. Dam ekhono
-deya hoyni bole price 0 — page-e "দাম জানতে কল করুন" dekhay;
-Admin Panel > শপের পণ্য theke dam bosalei asol dam dekhabe. */
+/* Shop-er SSC 2027 sajeshon boi 4ti (350 taka) + combo pack
+3ti (650 taka) — code-er dam, Admin Panel > শপের পণ্য theke
+bodlano jabe. Live data-te dam 0 thakleo cleanupSampleData
+ei dam-i bosiye dey. */
 function seedShopProducts(){return [
 {id:"ssc2027-common",name:"SSC সাজেশন বই ২০২৭ আবশ্যিক বিষয়",
-category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+category:"সাজেশন বই",price:350,emoji:"📚",image:"",
 description:"📚 আবশ্যিক বিষয়ের সাজেশন",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-science",name:"SSC সাজেশন বই ২০২৭ বিজ্ঞান বিষয়",
-category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+category:"সাজেশন বই",price:350,emoji:"📚",image:"",
 description:"🔬 বিজ্ঞান বিষয়ের সাজেশন",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-business",name:"SSC সাজেশন বই ২০২৭ ব্যবসা বিষয়",
-category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+category:"সাজেশন বই",price:350,emoji:"📚",image:"",
 description:"💼 ব্যবসা বিষয়ের সাজেশন",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-arts",name:"SSC সাজেশন বই ২০২৭ মানবিক বিষয়",
-category:"সাজেশন বই",price:0,emoji:"📚",image:"",
+category:"সাজেশন বই",price:350,emoji:"📚",image:"",
 description:"🎨 মানবিক বিষয়ের সাজেশন",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-combo-science",
 name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + বিজ্ঞান কম্বো প্যাক",
-category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
+category:"সাজেশন বই / কম্বো প্যাক",price:650,emoji:"🎁",image:"",
 description:"🎁 আবশ্যিক + বিজ্ঞান — দুই বই এক প্যাকে",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-combo-business",
 name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + ব্যবসায় শিক্ষা কম্বো প্যাক",
-category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
+category:"সাজেশন বই / কম্বো প্যাক",price:650,emoji:"🎁",image:"",
 description:"🎁 আবশ্যিক + ব্যবসায় শিক্ষা — দুই বই এক প্যাকে",
 stock:"স্টকে আছে",sold:0},
 {id:"ssc2027-combo-arts",
 name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + মানবিক কম্বো প্যাক",
-category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
+category:"সাজেশন বই / কম্বো প্যাক",price:650,emoji:"🎁",image:"",
 description:"🎁 আবশ্যিক + মানবিক — দুই বই এক প্যাকে",
 stock:"স্টকে আছে",sold:0}]}
 /* Seed ponno jog: id ba naam mile gele duplicate hobe na. */
@@ -3830,7 +3892,7 @@ DB.products.push(sp)})}
 function seed(){return {
 _adminRev:0,_adminSavedAt:0,
 subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
-settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"01978588571",nagad:"01978588571",rocket:"01978588571",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
 departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
 classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""},{id:"c6",name:"একাদশ শ্রেণি",section:"A",group:""},{id:"c7",name:"দ্বাদশ শ্রেণি",section:"A",group:""}],
 subjects:seedClassSubjects(),
@@ -10643,7 +10705,7 @@ notes:{label:"নোট (শিক্ষার্থীদের জন্য)",
 title:"title",line:function(x){return[(x.subject?x.subject+" • ":"")+(x.date||"")+" • "+
 (x.studentId?"শুধু: "+studentLabel(x.studentId):(!x.classId||x.classId==="all"?"সব শিক্ষার্থী":className(x.classId))),
 String(x.body||"").slice(0,90)]}},
-products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["sold","বিক্রির সংখ্যা — বেশি বিক্রি হলে Home-এ Best Selling হিসেবে আগে দেখাবে (০ = এখনো বিক্রি হয়নি)","number"],["emoji","ইমোজি (কভারে দেখাবে)","text"],["image","পণ্যের ছবি আপলোড করুন বা ছবির লিংক দিন (ঐচ্ছিক — না দিলে বইয়ের কভার ডিজাইন দেখাবে)","blogimage"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
+products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — SSC সাজেশন বই/কম্বোতে ০ দিলে code-এর দাম (বই ৩৫০, কম্বো ৬৫০) বসবে; অন্য পণ্যে ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["sold","বিক্রির সংখ্যা — বেশি বিক্রি হলে Home-এ Best Selling হিসেবে আগে দেখাবে (০ = এখনো বিক্রি হয়নি)","number"],["emoji","ইমোজি (কভারে দেখাবে)","text"],["image","পণ্যের ছবি আপলোড করুন বা ছবির লিংক দিন (ঐচ্ছিক — না দিলে বইয়ের কভার ডিজাইন দেখাবে)","blogimage"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
 line:function(x){return[(x.category||"")+" • "+productPriceText(x)+" • "+(x.stock||"স্টকে আছে")+(productSold(x)>0?" • 🔥 বিক্রি: "+bnNum(productSold(x))+"টি":""),
 String(x.description||"").slice(0,90)]},
 tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
