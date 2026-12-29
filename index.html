@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-blzmjCPclhj43mQhtds4/UMLsTJfi2jyLygmjCK6uiY=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-G7AfWdNwX7ZQIGnhZcvfs0kdL1n9M68mgqpu6CtRFaQ=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-7f4Y+E1MtPa+8jlBON4rF0ivMh1qxue+P8xF3YpqoEo=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-vc4E1TxqFbPTwLd2SxIgBHR7PTYL7fUhz4Wet9gC8y4=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -367,13 +367,6 @@ background:none;border:0;font-size:19px}
 @media(max-width:360px){.menugrid{gap:8px}.menugrid .navpill{font-size:15px;padding:9px 10px;gap:8px}
 .menugrid .navpill .nic{width:34px;height:34px;font-size:17px}
 .menugrid .navpill.loginbtn{font-size:15.5px}}
-.offlinebar{display:none;background:#fdecea;border-bottom:1px solid #f0b3ae;color:#7a1a14;
-text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
-.offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
-.offlinebar.show:hover,.offlinebar.show:focus-within{animation:none;opacity:1}
-@keyframes offline-blink{0%,58%,100%{opacity:1}74%,86%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){.offlinebar.show{animation:none;opacity:1}}
-@media(prefers-color-scheme:dark){.offlinebar{background:#3a1714;border-color:#6e2b25;color:#f5b3ad}}
 @media(min-width:1260px){nav.main{display:flex}.burger{display:none}.mobilemenu{display:none!important}}
 @media(max-width:640px){.installbtn{width:46px;height:46px;padding:0;justify-content:center;font-size:19px;border-radius:14px}.installbtn .installtxt{display:none}
 .brand b{font-size:17px}.brand small{font-size:11.5px}
@@ -1599,7 +1592,7 @@ background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}}
 nav.main{order:0;flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}}
 @media(min-width:1024px) and (max-width:1199px){
 nav.main .navpill{padding:8px 9px;font-size:14.5px}}
-@media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
+@media print{header.site,footer.site,.topbar,.bottomnav,.floatinstall,.no-print{display:none!important}
 body{padding-bottom:0}}
 /* Password show/hide eye — field-er bhitore dan dike ek jaygay fixed */
 .pwwrap{position:relative!important;display:block!important;width:100%;margin-top:4px}
@@ -1671,7 +1664,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div class="mobilemenu" id="mobileMenu"></div>
 </div></header>
-<div class="offlinebar" id="offlineBar" role="status">📴 অফলাইন আছেন — সব পরিবর্তন এই ডিভাইসে সেভ হচ্ছে। ইন্টারনেট এলেই নিজে নিজে অনলাইনে আপডেট হয়ে যাবে।</div>
 <main id="app"></main>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#result">রেজাল্ট</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#shop">শপ</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
@@ -1684,7 +1676,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v128",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -3872,46 +3864,23 @@ bodle key rotate hole notun key-i save hobe, tai reload-e
 abar password dite hobe na. */
 if(typeof persistAdminDeviceSession==="function")
 persistAdminDeviceSession()}
-/* Sync status lekha dekhano hoy na — sync pichone nirobe chole.
-Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
-Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
-pichone retry cholbe, data pending flag-e thekei jabe. */
+/* Full online (v129): offline bar/cache nei — sobsomoy
+server-er sorboshesh data. Sync pichone nirobe chole;
+internet sotti chole gele ekbar-i sotorko message ashe,
+jate keu mone na kore change online-e poucheche. Internet
+fire ele pending change nije nije online-e jay. */
 function isOnline(){return navigator.onLine!==false}
-var offlineConfirmed=false,offlineProbeAt=0,offlineSince=0,offlineTimer=null;
+var netWarned=false;
 function setSync(st){
-if(st==="offline"&&isOnline())st="retrying"; /* online-e offline bar kokhonoi na */
+if(st==="offline"&&isOnline())st="retrying";
 syncState=st;
-var bar=document.getElementById("offlineBar");
-if(bar)bar.classList.toggle("show",
-st==="offline"&&!isOnline()&&offlineConfirmed);
-if(st==="offline"&&!isOnline()&&!offlineConfirmed)
-probeOffline()}
-function probeOffline(){
-var now=Date.now();
-if(now-offlineProbeAt<4000)return;
-offlineProbeAt=now;
-if(!offlineSince)offlineSince=now;
-/* navigator.onLine majhe majhe vul bole (browser/preview):
-nijer site-e chhoto request giye pouchale online-i dhora
-hobe, bar dekhabe na. Sotti offline hole request fail
-kore tokhoni bar asbe. */
-fetch((window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0?"manifest.json":"data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MjYzYiIsImRlc2NyaXB0aW9uIjoiQXVyYSBBY2FkZW15IOKAlCDgpoXgpqjgprLgpr7gpofgpqgg4Kat4Kaw4KeN4Kak4Ka/LCDgpqjgp4vgpp/gpr/gprYsIOCmsOCnh+CmnOCmvuCmsuCnjeCmnyDgppMg4Ka44KeN4KaV4KeB4KayIOCmpOCmpeCnjeCmr+ClpCIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6ImJuIiwibmFtZSI6IkF1cmEgQWNhZGVteSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBdXJhIEFjYWRlbXkiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcyNjNiIn0="+now),
-{cache:"no-store"}).then(function(){
-offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
-var bar=document.getElementById("offlineBar");
-if(bar)bar.classList.remove("show");
-if(syncState==="offline")
-syncState=localDirty?"saving":"online";
-}).catch(function(){
-if(isOnline()){offlineSince=0;return}
-if(Date.now()-offlineSince<3000){
-clearTimeout(offlineTimer);
-offlineTimer=setTimeout(function(){offlineProbeAt=0;probeOffline()},3200);
-return}
-offlineConfirmed=true;
-var bar=document.getElementById("offlineBar");
-if(bar)bar.classList.add("show");
-syncState="offline"}) }
+if(st==="offline"&&!isOnline()&&localDirty&&!netWarned){
+netWarned=true;
+if(typeof toast==="function")
+setTimeout(function(){
+if(!isOnline()&&localDirty)
+toast("⚠️ পরিবর্তনটি এখনো অনলাইনে পৌঁছায়নি — ইন্টারনেট এলেই নিজে নিজে পাঠিয়ে দেওয়া হবে।")},600)}
+if(st==="online"||st==="saving")netWarned=false}
 function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
 function markReady(){supaReady=true;
 readyWaiters.splice(0).forEach(function(r){r()})}
@@ -5633,7 +5602,7 @@ if(JSON.stringify(DB)!==raw||strippedPlain)save("system");
 else setSync("online");
 if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
 }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
-/* ===== Offline / Online auto-sync =====
+/* ===== Online auto-sync (full online) =====
 Offline-e sob change localStorage-e pending flag shoho save hoy.
 Internet ele (online event/connection change), proti 1 second-e
 check kore (pending thakle), ar app-e fire ele pending change
@@ -5653,7 +5622,7 @@ pending data ekhoni pathao; prothom chesta network
 ready howar age fail hole 1 second-e abar, jate mot
 2 second-er moddhei upload shuru hoy. */
 abortStaleSyncRequests();
-offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
+netWarned=false;
 retryDelay=1000;clearTimeout(syncTimer);
 setSync(localDirty?"saving":"online");syncNow();
 clearTimeout(flushTimer);
@@ -5665,19 +5634,11 @@ navigator.connection.addEventListener("change",function(){
 if(isOnline()&&(localDirty||syncState==="offline"||
 syncState==="retrying"))flushOnReconnect()})}catch(e){}
 window.addEventListener("offline",function(){setSync("offline")});
-function refreshOfflineBar(){
-var bar=document.getElementById("offlineBar");
-if(isOnline()){
-offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
-if(bar)bar.classList.remove("show");
-if(syncState==="offline")syncState=localDirty?"saving":"online";
-return}
-if(bar)bar.classList.toggle("show",offlineConfirmed);
-syncState="offline";
-if(!offlineConfirmed)probeOffline()}
-refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
-window.addEventListener("pageshow",refreshOfflineBar);
-document.addEventListener("DOMContentLoaded",refreshOfflineBar);
+function refreshNetState(){
+if(isOnline()&&syncState==="offline")syncNow();
+else if(!isOnline())setSync("offline")}
+window.addEventListener("pageshow",refreshNetState);
+document.addEventListener("DOMContentLoaded",refreshNetState);
 setInterval(function(){
 if(!isOnline()){if(!document.hidden)setSync("offline");return}
 /* Pending data / sync fail thakle proti 1 second-e check —
@@ -5697,11 +5658,16 @@ if(modal&&modal.classList.contains("open"))return;
 if(supaReady)loadRemote();
 },1000);
 document.addEventListener("visibilitychange",function(){
-refreshOfflineBar();
+refreshNetState();
 if(document.hidden){if(localDirty&&supaReady)pushRemote()}
 else syncNow()});
 window.addEventListener("pagehide",function(){
 if(localDirty&&supaReady)pushRemote()});
+/* Internet na thaka obosthay change online-e na pouche
+page bondho korte gele sotorko — data harabe na. */
+window.addEventListener("beforeunload",function(e){
+if(localDirty&&!isOnline()){e.preventDefault();
+e.returnValue=""}});
 function uniqueStudentId(base,exceptId){
 base=String(base||"AURA").toUpperCase().replace(/[^A-Z0-9]/g,"")||"AURA";
 var cand=base,n=2;
@@ -6704,7 +6670,7 @@ educationPickerHtml(key+"SignEducation","শিক্ষাগত যোগ্�
 '<div class="row c2">'+
 '<label class="f">স্বাক্ষরের Style — Normal / Fancy (মোট ১৫টা)<select name="'+key+'SignStyle" data-sign-style>'+
 SIGN_STYLES.map(function(st){
-return '<option value="'+st.id+'"'+
+return '<option value="'+esc(st.id)+'"'+
 (signStyleOf(s[key+"SignStyle"]).id===st.id?" selected":"")+
 ' style="font-family:'+st.family+';font-size:17px">'+
 esc(st.label)+"</option>"}).join("")+
@@ -6912,7 +6878,7 @@ openModal('<h3>🤲 হাতে হাতে পেমেন্ট নিন</h
 '<form id="handPayForm">'+
 '<label class="f">শিক্ষার্থী *<select name="studentId" required>'+
 DB.students.map(function(st){
-return '<option value="'+st.id+'">'+esc(st.studentId||"")+" — "+esc(st.name)+
+return '<option value="'+esc(st.id)+'">'+esc(st.studentId||"")+" — "+esc(st.name)+
 " (রোল "+esc(st.roll)+", "+esc(className(st.classId))+")</option>"}).join("")+"</select></label>"+
 '<label class="f">ধরন<select name="type">'+payTypeOptions("মাসিক বেতন")+"</select></label>"+
 '<div class="row c2"><label class="f">মাস (Month) *<input type="month" name="month" required value="'+currentMonthStr()+'"></label>'+
@@ -6934,8 +6900,8 @@ esc(p.studentName||(stu?stu.name:"—"))+" "+statusTag(p.status)+"</b>"+
 " • "+esc(className(stu.classId))+(deptOf(stu)?" • "+esc(deptOf(stu)):"")+" • ":"")+
 "রিকোয়েস্ট: "+esc(p.date||"")+"</small></div>"+
 '<div class="actions">'+
-'<button class="btn small" data-payact="confirm" data-id="'+p.id+'">✅ Confirm — Paid করুন</button>'+
-'<button class="btn danger small" data-payact="reject" data-id="'+p.id+'">❌ Reject</button>'+
+'<button class="btn small" data-payact="confirm" data-id="'+esc(p.id)+'">✅ Confirm — Paid করুন</button>'+
+'<button class="btn danger small" data-payact="reject" data-id="'+esc(p.id)+'">❌ Reject</button>'+
 "</div></div>"}
 function receiptNo(p){
 return "RCPT-"+String(p.id||"").replace(/[^A-Za-z0-9]/g,"").slice(-8).toUpperCase()}
@@ -7408,7 +7374,7 @@ esc(s.email)+'">'+esc(s.email)+"</a></li></ul></div>"+
 '<div class="footcol footfollow"><h4 class="foothead">🔗 আমাদের ফলো করো</h4>'+
 socialHtml("footsocialrow")+
 '<div class="footapp">'+installBtn("btn gold")+
-"<p>মোবাইলে ইনস্টল করে অফলাইনেও চালানো যাবে। অফলাইনে যা বদলাবেন, ইন্টারনেট এলেই নিজে নিজে আপডেট হয়ে যাবে।</p></div></div>"+
+"<p>মোবাইলে ইনস্টল করে অ্যাপের মতো চালানো যাবে — সবসময় সর্বশেষ অনলাইন তথ্যই দেখাবে।</p></div></div>"+
 '<div class="footbar"><span>© ২০২০–'+bnNum(new Date().getFullYear())+" "+esc(s.name)+" — সর্বস্বত্ব সংরক্ষিত</span></div>";
 }
 function go(v){
@@ -7480,7 +7446,7 @@ return '<div class="card teacher">'+(studentPhoto(t)
 :'<div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div>')+'<div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+(t.education?'<br>🎓 '+esc(t.education):"")+(ph&&ph!=="01700000000"?'<br>📞 '+esc(t.phone):"")+'</p></div></div>'}).join("")+'</div>'
 :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+'</section>'+
 '</div>'}
-function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
+function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
 /* Vorti form PDF: abedoner sob totho + Tracking ID + mobile +
 Login email/password ber korar nirdeshona form-ei lekha */
 function downloadAdmissionForm(app){
@@ -7706,7 +7672,7 @@ esc(String(DB.settings.phone).replace(/\D/g,""))+'">'+esc(DB.settings.phone)+
 '</a> — অথবা অর্ডার বাটনে চাপ দিলে WhatsApp-এ দামসহ জানিয়ে দেওয়া হবে।</div>')+
 (productSold(p)>0?'<div class="shopsold">🔥 '+bnNum(productSold(p))+
 'টি বিক্রি হয়েছে</div>':"")+
-(canOrder?'<button class="btn shopbtn" data-order="'+p.id+'">🛍️ অর্ডার করুন</button>'
+(canOrder?'<button class="btn shopbtn" data-order="'+esc(p.id)+'">🛍️ অর্ডার করুন</button>'
 :'<button class="btn ghost" disabled>'+esc(stock)+'</button>')+
 '</div></article>'}
 function shopListHtml(){
@@ -7851,7 +7817,7 @@ var p=DB.products.find(function(x){return x.id===id});if(!p)return;
 openModal("<h3>🛍️ অর্ডার করুন</h3>"+
 '<div class="orderprod"><span class="oemoji"><span aria-hidden="true">'+esc(p.emoji||"🛍️")+"</span>"+productImg(p)+"</span>"+
 "<div><b>"+esc(p.name)+"</b><small>"+(p.category?esc(p.category)+" • ":"")+"দাম: "+productPriceText(p)+"</small></div></div>"+
-'<form id="orderForm" data-id="'+p.id+'">'+
+'<form id="orderForm" data-id="'+esc(p.id)+'">'+
 '<label class="f">আপনার নাম *<input name="name" required placeholder="যেমন: আরিফ হোসেন"></label>'+
 '<label class="f">মোবাইল নম্বর *<input name="phone" type="tel" required placeholder="01XXXXXXXXX"></label>'+
 '<div class="row c2"><label class="f">পরিমাণ<input name="qty" id="orderQty" type="number" min="1" max="99" value="1"></label>'+
@@ -7869,7 +7835,7 @@ if(b)return '<div class="wrap"><section class="block"><button class="btn ghost s
 return '<div class="wrap"><section class="block"><h2 class="sec">ব্লগ</h2><p class="sub">পড়াশোনা ও স্কুল জীবন নিয়ে লেখা।</p>'+
 (DB.blog.length?'<div class="grid c2">'+DB.blog.map(function(b){
 return '<article class="card">'+(blogImageSrc(b)?blogImgHtml(b):blogYtHtml(b))+
-'<span class="date">'+esc(b.date)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(String(b.body).slice(0,140))+'…</p><button class="btn ghost small" data-blog="'+b.id+'" style="margin-top:10px">পুরোটা পড়ুন</button></article>'}).join("")+"</div>"
+'<span class="date">'+esc(b.date)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(String(b.body).slice(0,140))+'…</p><button class="btn ghost small" data-blog="'+esc(b.id)+'" style="margin-top:10px">পুরোটা পড়ুন</button></article>'}).join("")+"</div>"
 :'<div class="empty">কোনো লেখা নেই।</div>')+"</section></div>"}
 /* ===== Porikkhar bishoy: class o group onujayi =====
 Class 6/7/8: oi class-er pathyopustoker bishoy (group nei).
@@ -9544,10 +9510,10 @@ esc(p.type||"ফি")+" — "+esc(payMonthLabel(paymentMonth(p)))+
 "<small>"+esc(paymentStatusNote(p))+"</small></div>"+
 '<div class="actions">'+
 (p.status==="paid"
-?'<button class="btn small" data-receipt="'+p.id+'">🧾 রিসিট ডাউনলোড (PDF)</button>'
+?'<button class="btn small" data-receipt="'+esc(p.id)+'">🧾 রিসিট ডাউনলোড (PDF)</button>'
 :p.status==="pending"
 ?'<span class="tag warn">⏳ Pending</span>'
-:'<button class="btn paybtn small" data-payapply="'+p.id+'">✅ Apply করুন</button>')+
+:'<button class="btn paybtn small" data-payapply="'+esc(p.id)+'">✅ Apply করুন</button>')+
 "</div></div>"}).join("")
 :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই — উপরের Apply বাটন থেকে প্রথম রিকোয়েস্ট পাঠান।</div>');
 }else if(studentTab==="attendance"){
@@ -9884,7 +9850,7 @@ return '<option value="'+esc(nm)+'">'+esc(nm)+"</option>"}).join("")+
 return '<div class="itemrow"><div class="grow"><b class="t">'+esc(n.title)+'</b>'+
 '<small>'+esc(n.date||"")+" • "+(isAllClassNotice(n)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":esc(className(n.classId))+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(n.subject?" • 📚 "+esc(n.subject):"")+'</small>'+
 '<small>'+esc(String(n.body||"").slice(0,120))+'</small></div>'+
-'<div class="actions"><button class="btn danger small" data-tnoticedel="'+n.id+'">মুছুন</button></div></div>'}).join("")
+'<div class="actions"><button class="btn danger small" data-tnoticedel="'+esc(n.id)+'">মুছুন</button></div></div>'}).join("")
 :'<div class="empty">আপনি এখনো কোনো নোটিশ দেননি।</div>');
 }else if(teacherTab==="password"){
 inner='<div class="card" style="max-width:440px"><h3>পাসওয়ার্ড বদলান</h3>'+
@@ -9921,7 +9887,7 @@ return '<div class="itemrow"><div class="grow"><b class="t">'+esc(e.name)+' '+
 '<small>'+esc(className(e.classId))+(e.group?" • "+esc(examGroupLabel(e.group)):"")+
 ' • সব বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+'</small>'+
 '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের সব বিষয়ের নম্বর দেওয়া হয়েছে</small></div>'+
-'<div class="actions"><button class="btn small" data-tmarks="'+e.id+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
+'<div class="actions"><button class="btn small" data-tmarks="'+esc(e.id)+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
 :(selClassId?'<div class="empty">'+esc(className(selClassId))+'-এর কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>'
 :(myClassIds.length?'<div class="empty">আপনার শ্রেণির কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>':"")))+"</div>";
 }
@@ -10410,11 +10376,11 @@ return '<div class="itemrow">'+(studentPhoto(a)?'<img class="rowphoto" src="'+es
 '<small>'+esc(a.trackingId)+' • '+esc(className(a.classId))+' • '+(deptOf(a)?"বিভাগ: "+esc(deptOf(a))+" • ":"")+'অভিভাবক: '+esc(a.guardian||"—")+'</small>'+
 '<small>📞 '+esc(a.phone||"")+(a.email?" • ✉️ "+esc(a.email):"")+(a.prevSchool?" • আগের স্কুল: "+esc(a.prevSchool):"")+(a.trx?" • "+esc(a.payMethod||"")+" Trx: "+esc(a.trx):"")+(a.approvedBy?" • Approve: "+esc(a.approvedBy):"")+'</small></div>'+
 '<div class="actions">'+
-(a.status!=="admitted"?'<button class="btn small" data-app="admit" data-id="'+a.id+'">ভর্তি নিশ্চিত</button>':"")+
-(a.status!=="rejected"?'<button class="btn ghost small" data-app="reject" data-id="'+a.id+'">বাতিল</button>':"")+
-(a.status!=="pending"?'<button class="btn ghost small" data-app="pending" data-id="'+a.id+'">অপেক্ষমাণ করুন</button>':"")+
-'<button class="btn ghost small" data-app="paid" data-id="'+a.id+'">'+(a.paid?"Unpaid করুন":"Paid করুন")+'</button>'+
-(isAdmin?'<button class="btn danger small" data-app="del" data-id="'+a.id+'">মুছুন</button>':"")+'</div></div>'}
+(a.status!=="admitted"?'<button class="btn small" data-app="admit" data-id="'+esc(a.id)+'">ভর্তি নিশ্চিত</button>':"")+
+(a.status!=="rejected"?'<button class="btn ghost small" data-app="reject" data-id="'+esc(a.id)+'">বাতিল</button>':"")+
+(a.status!=="pending"?'<button class="btn ghost small" data-app="pending" data-id="'+esc(a.id)+'">অপেক্ষমাণ করুন</button>':"")+
+'<button class="btn ghost small" data-app="paid" data-id="'+esc(a.id)+'">'+(a.paid?"Unpaid করুন":"Paid করুন")+'</button>'+
+(isAdmin?'<button class="btn danger small" data-app="del" data-id="'+esc(a.id)+'">মুছুন</button>':"")+'</div></div>'}
 function vApplications(){
 var list=DB.applications.filter(function(a){return appFilter==="all"||a.status===appFilter||(appFilter==="paid"&&a.paid)||(appFilter==="unpaid"&&!a.paid)});
 return '<div class="tabs">'+[["all","সব"],["pending","অপেক্ষমাণ"],["admitted","ভর্তি নিশ্চিত"],["rejected","বাতিল"],["paid","Paid"],["unpaid","Unpaid"]].map(function(f){
@@ -10505,9 +10471,9 @@ cc.line(x).filter(Boolean).map(function(l){
 return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
 '<div class="actions">'+
 (isAdmin?'<button class="btn ghost small" data-edit="'+r.src+
-'" data-id="'+x.id+'">সম্পাদনা</button>'+
+'" data-id="'+esc(x.id)+'">সম্পাদনা</button>'+
 '<button class="btn danger small" data-del="'+r.src+
-'" data-id="'+x.id+'">মুছুন</button>':"")+
+'" data-id="'+esc(x.id)+'">মুছুন</button>':"")+
 '</div></div>'}
 /* Group-wise: badhyotamulok sobar jonno age, tarpor
 Science / Commerce / Arts / Optional alada heading-e. */
@@ -10573,15 +10539,15 @@ return '<div class="itemrow">'+((key==="students"||key==="teachers")&&studentPho
 c.line(x).filter(Boolean).map(function(l){return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
 '<div class="actions">'+
 (key==="payments"?(x.status==="pending"
-?'<button class="btn small" data-payact="confirm" data-id="'+x.id+'">✅ Confirm — Paid</button>'+
-'<button class="btn danger small" data-payact="reject" data-id="'+x.id+'">❌ Reject</button>'
+?'<button class="btn small" data-payact="confirm" data-id="'+esc(x.id)+'">✅ Confirm — Paid</button>'+
+'<button class="btn danger small" data-payact="reject" data-id="'+esc(x.id)+'">❌ Reject</button>'
 :x.status==="paid"
-?'<button class="btn small" data-receipt="'+x.id+'">🧾 রিসিট PDF</button>'
-:(isAdmin?'<button class="btn paybtn small" data-payact="handpaid" data-id="'+x.id+'">🤲 হাতে হাতে পেয়েছি — Paid করুন</button>':"")):"")+
-(isAdmin&&key==="students"?'<button class="btn ghost small" data-resetpw="'+x.id+'">🔑 পাসওয়ার্ড সেট/রিসেট</button>'+
-'<button class="btn ghost small" data-doc="idcard" data-stu="'+x.id+'">ID কার্ড</button>':"")+
-(isAdmin?'<button class="btn ghost small" data-edit="'+key+'" data-id="'+x.id+'">সম্পাদনা</button>'+
-'<button class="btn danger small" data-del="'+key+'" data-id="'+x.id+'">মুছুন</button>':"")+'</div></div>'}).join("")}
+?'<button class="btn small" data-receipt="'+esc(x.id)+'">🧾 রিসিট PDF</button>'
+:(isAdmin?'<button class="btn paybtn small" data-payact="handpaid" data-id="'+esc(x.id)+'">🤲 হাতে হাতে পেয়েছি — Paid করুন</button>':"")):"")+
+(isAdmin&&key==="students"?'<button class="btn ghost small" data-resetpw="'+esc(x.id)+'">🔑 পাসওয়ার্ড সেট/রিসেট</button>'+
+'<button class="btn ghost small" data-doc="idcard" data-stu="'+esc(x.id)+'">ID কার্ড</button>':"")+
+(isAdmin?'<button class="btn ghost small" data-edit="'+key+'" data-id="'+esc(x.id)+'">সম্পাদনা</button>'+
+'<button class="btn danger small" data-del="'+key+'" data-id="'+esc(x.id)+'">মুছুন</button>':"")+'</div></div>'}).join("")}
 function vTextbooksAdmin(){
 var list=booksFor(adminBookClass);
 return bookClassTabs("adminbookclass",adminBookClass)+
@@ -10593,8 +10559,8 @@ var n=[b.bnLink1,b.bnLink2,b.enLink1,b.enLink2].filter(function(u){return safeBo
 return '<div class="itemrow"><div class="grow"><b class="t">'+bnNum(b.serial||"—")+". "+esc(b.bnName||"—")+"</b>"+
 "<small>ইংরেজি ভার্সন: "+esc(b.enName||"—")+"</small>"+
 "<small>"+(n?"ডাউনলোড লিংক: "+bnNum(n)+"/৪টি যোগ করা হয়েছে":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে")+"</small></div>"+
-'<div class="actions"><button class="btn ghost small" data-edit="textbooks" data-id="'+b.id+'">সম্পাদনা</button>'+
-'<button class="btn danger small" data-del="textbooks" data-id="'+b.id+'">মুছুন</button></div></div>'}).join("")
+'<div class="actions"><button class="btn ghost small" data-edit="textbooks" data-id="'+esc(b.id)+'">সম্পাদনা</button>'+
+'<button class="btn danger small" data-del="textbooks" data-id="'+esc(b.id)+'">মুছুন</button></div></div>'}).join("")
 :'<div class="empty">এই শ্রেণিতে কোনো পাঠ্যপুস্তক নেই। উপরের বাটন দিয়ে বই যোগ করুন।</div>')}
 function vExams(){
 return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">পরীক্ষা ও রেজাল্ট ('+DB.exams.length+')</h3>'+
@@ -10613,10 +10579,10 @@ return '<div class="itemrow"><div class="grow"><b class="t">'+esc(e.name)+' '+
 :' • Result Published তারিখ দেওয়া হয়নি — সম্পাদনা করে বসান'):"")+'</small>'+
 '<small>'+esc(subs.slice(0,6).map(function(s){return s.name}).join(", "))+
 (subs.length>6?" … আরো "+bnNum(subs.length-6)+"টি":"")+"</small></div>"+
-'<div class="actions"><button class="btn small" data-marks="'+e.id+'">নম্বর দিন</button>'+
-'<button class="btn ghost small" data-publish="'+e.id+'">'+(e.published?"অপ্রকাশিত করুন":"✅ প্রকাশ করুন")+'</button>'+
-'<button class="btn ghost small" data-editexam="'+e.id+'">সম্পাদনা</button>'+
-'<button class="btn danger small" data-delexam="'+e.id+'">মুছুন</button></div></div>'}).join("")
+'<div class="actions"><button class="btn small" data-marks="'+esc(e.id)+'">নম্বর দিন</button>'+
+'<button class="btn ghost small" data-publish="'+esc(e.id)+'">'+(e.published?"অপ্রকাশিত করুন":"✅ প্রকাশ করুন")+'</button>'+
+'<button class="btn ghost small" data-editexam="'+esc(e.id)+'">সম্পাদনা</button>'+
+'<button class="btn danger small" data-delexam="'+esc(e.id)+'">মুছুন</button></div></div>'}).join("")
 :'<div class="empty">কোনো পরীক্ষা নেই। উপরের বাটন দিয়ে নতুন পরীক্ষা যোগ করুন।</div>')}
 /* Admin ekhan theke Sub Admin set/bondho/muchhte parben.
 Sub Admin approve korte parben, delete parben na. */
@@ -10633,11 +10599,11 @@ return '<div class="itemrow"><div class="grow">'+
 :'<span class="tag ok">চালু (Active)</span>')+"</b>"+
 "<small>✉️ "+esc(sa.email)+"</small></div>"+
 '<div class="actions">'+
-'<button class="btn ghost small" data-subadmin-act="toggle" data-id="'+sa.id+'">'+
+'<button class="btn ghost small" data-subadmin-act="toggle" data-id="'+esc(sa.id)+'">'+
 (sa.active===false?"চালু করুন":"বন্ধ করুন")+"</button>"+
-'<button class="btn danger small" data-subadmin-act="del" data-id="'+sa.id+'">মুছুন</button>'+
+'<button class="btn danger small" data-subadmin-act="del" data-id="'+esc(sa.id)+'">মুছুন</button>'+
 "</div></div>"+
-'<form class="subAdminPwForm" data-id="'+sa.id+'" style="display:flex;gap:8px;align-items:end;margin:0 0 14px">'+
+'<form class="subAdminPwForm" data-id="'+esc(sa.id)+'" style="display:flex;gap:8px;align-items:end;margin:0 0 14px">'+
 '<label class="f" style="flex:1;margin:0">নতুন পাসওয়ার্ড<input name="pw" type="password" required placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password"></label>'+
 '<button class="btn ghost small" type="submit">পাসওয়ার্ড বদলান</button></form>'
 }).join("")
@@ -10858,7 +10824,7 @@ if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><
 if(type==="noticeAudience")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সকল শ্রেণি — পাবলিক নোটিশ বোর্ড ও হোম পেজে দেখাবে</option>'+classOptions(val)+'</select><span class="feehint" style="display:block;margin:6px 0 0;font-weight:400">নির্দিষ্ট শ্রেণি বেছে নিলে নোটিশটি পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</span></label>';
 if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
 (type==="studentOpt"?'<option value="">— কেউ নির্দিষ্ট নয় —</option>':"")+
-DB.students.map(function(st){return '<option value="'+st.id+'"'+(st.id===val?" selected":"")+">"+esc(st.studentId||"")+" — "+esc(st.name)+" (রোল "+esc(st.roll)+", "+esc(className(st.classId))+(deptOf(st)?", "+esc(deptOf(st)):"")+")</option>"}).join("")+"</select></label>";
+DB.students.map(function(st){return '<option value="'+esc(st.id)+'"'+(st.id===val?" selected":"")+">"+esc(st.studentId||"")+" — "+esc(st.name)+" (রোল "+esc(st.roll)+", "+esc(className(st.classId))+(deptOf(st)?", "+esc(deptOf(st)):"")+")</option>"}).join("")+"</select></label>";
 if(type==="discountType")return '<label class="f">'+label+'<select name="'+name+'">'+
 [["none","ছাড় নেই"],["percent","শতকরা (%)"],["amount","টাকা (৳)"]].map(function(o){
 return '<option value="'+o[0]+'"'+(o[0]===(val||"none")?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></label>";
@@ -11006,7 +10972,7 @@ var done=DB.results.some(function(r){
 if(r.examId!==examId||r.studentId!==s.id)return false;
 return allowedSubs?allowedSubs.every(function(sub){return markPresent(r.marks,sub)})
 :resultCalc(exam,r.marks).entered>0});
-return '<option value="'+s.id+'"'+(s.id===sid?" selected":"")+">"+
+return '<option value="'+esc(s.id)+'"'+(s.id===sid?" selected":"")+">"+
 (done?"✓ ":"○ ")+"রোল "+esc(s.roll)+" — "+esc(s.name)+
 (deptOf(s)?" ("+esc(deptOf(s))+")":"")+"</option>"}).join("")+"</select></label>"+
 '<div class="marksummary" id="marksSummary">'+marksSummaryHtml(exam,marks,allowedSubs)+"</div>"+
@@ -11081,7 +11047,7 @@ return '<div class="wrap"><section class="block">'+
 '<div class="appdlgrid">'+
 card("pwa","সবচেয়ে সহজ","","PWA অ্যাপ","APK লাগবে না • ডাউনলোড ০ MB",
 "ব্রাউজার থেকেই ইনস্টল — কোনো APK ফাইল ছাড়াই হোম স্ক্রিনে অ্যাপের মতো চলবে। Android, iPhone আর কম্পিউটার — সবখানেই হবে।",
-["অফলাইনেও খুলবে, ইন্টারনেট এলে নিজে নিজে আপডেট হবে",
+["সবসময় সর্বশেষ অনলাইন version-ই খুলবে, পুরোনো cache নয়",
 "ওয়েবসাইট বদলালে অ্যাপও সাথে সাথে বদলে যাবে",
 "ফোনে জায়গা প্রায় লাগেই না"],
 '<button class="btn gold" data-act="installApp">📲 এখনই ইনস্টল করো</button>')+
@@ -11104,8 +11070,13 @@ card("kotlin","পুরোনো version","navy","Kotlin অ্যাপ (প�
 'ফোন যদি "Unknown apps" অনুমতি চায়, <b>Allow</b> করে দিন — এটা '+esc(s.name)+
 '-র নিজের ওয়েবসাইটের অ্যাপ। PWA নিলে এসব কিছুই লাগবে না, ব্রাউজার থেকেই ইনস্টল হয়ে যাবে।</div>'+
 "</section></div>"}
+var KNOWN_VIEWS=["home","admission","notices","blog","result","faq",
+"contact","app","payfee","shop","textbooks","login","student",
+"teacher","admin"];
 function render(){
+if(KNOWN_VIEWS.indexOf(view)===-1)view="home";
 if(view==="admin"&&!isAdmin&&!meSubAdmin())view="login";
+try{
 syncHash(false);
 renderChrome();
 var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
@@ -11113,6 +11084,17 @@ view==="blog"?vBlog():view==="result"?vResult():view==="faq"?vFaq():
 view==="contact"?vContact():view==="app"?vApp():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="login"?vLogin():view==="student"?vStudent():view==="teacher"?vTeacher():vAdmin();
 $("app").innerHTML=html;
 bindForms();
+}catch(err){
+/* Kono karone render fail holeo blank page dekhabe na */
+try{$("app").innerHTML='<div class="wrap"><section class="block">'+
+'<div class="empty"><h3>কিছু একটা সমস্যা হয়েছে</h3>'+
+'<p>পেজটি আবার লোড করুন। সমস্যা থাকলে স্কুল অফিসে জানান: '+
+esc((DB.settings||{}).phone||"")+'</p>'+
+'<div class="actions" style="justify-content:center;margin-top:12px">'+
+'<button class="btn" data-act="reloadPage">↻ আবার লোড করুন</button>'+
+'<button class="btn ghost" data-go="home">🏠 হোমে যান</button>'+
+'</div></div></section></div>'}catch(e2){}
+}
 if(window.updateInstallBtns)updateInstallBtns();
 }
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
@@ -11272,7 +11254,7 @@ var lines=["🛍️ নতুন অর্ডার — "+DB.settings.name+" শ
 :"দাম: জানতে কল করুন (পরিমাণ: "+qty+"টি)",
 "নাম: "+d.name,"মোবাইল: "+d.phone];
 if(String(d.address||"").trim())lines.push("ঠিকানা/নোট: "+String(d.address).trim());
-window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
+window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
 closeModal();toast("WhatsApp-এ অর্ডার পাঠানো হচ্ছে ✅")};
 if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
 if(!hasDepartment(d.classId))d.department="";
@@ -11969,7 +11951,7 @@ meta={source:"admin",teacherId:"",teacherName:"Admin"};
 }
 var statusByStudent={};
 classStudents(classId).forEach(function(st){
-var sel=af.querySelector('input[name="att_'+st.id+'"]:checked');
+var sel=af.querySelector('input[name="att_'+esc(st.id)+'"]:checked');
 statusByStudent[st.id]=sel?sel.value:"উপস্থিত"});
 var counts=upsertAttendance(classId,dateStr,statusByStudent,meta);
 if(isTeacherForm&&vaultMode)queueInbox("teacherAttendance",
@@ -12596,7 +12578,8 @@ a.status="rejected";toast("আবেদন বাতিল করা হয়�
 else{a.status="pending";toast("অপেক্ষমাণ করা হয়েছে")}}
 save();render();return}
 var act2=t.dataset.act;
-if(act2==="installApp")installApp();
+if(act2==="reloadPage")window.location.reload();
+else if(act2==="installApp")installApp();
 else if(act2==="navLogout")doLogout();
 else if(act2==="closeModal")closeModal();
 else if(act2==="authReauth")openAuthReauthModal();
@@ -12689,9 +12672,20 @@ try{localStorage.removeItem("auraStudentSession")}catch(err){}}
 if(t.dataset.confirmdel==="teachers"&&currentTeacherId===t.dataset.id){currentTeacherId=null;marksScopeTeacherId=null;
 try{localStorage.removeItem("auraTeacherSession")}catch(err){}}
 save();closeModal();render();toast(hiddenCount?"মুছে ফেলা হয়েছে — রেজাল্ট থেকেও বিষয়টি বাদ গেছে। আবার যোগ করলে আগের নম্বরসহ ফিরে আসবে।":freedApp?"শিক্ষার্থী মুছে ফেলা হয়েছে — এখন তিনি আবার ভর্তি আবেদন করতে পারবেন।":"মুছে ফেলা হয়েছে")});
+document.addEventListener("submit",function(e){
+var f=e.target;
+if(!f||f.tagName!=="FORM")return;
+var now=Date.now();
+if(f.dataset.submittingAt&&now-Number(f.dataset.submittingAt)<1500){
+e.preventDefault();e.stopPropagation();return}
+f.dataset.submittingAt=String(now);
+var btn=f.querySelector('button[type="submit"],button:not([type])');
+if(btn){btn.disabled=true;
+setTimeout(function(){btn.disabled=false},1500)}
+},true);
 $("burger").addEventListener("click",function(){var o=$("mobileMenu").classList.toggle("open");
 this.textContent=o?"✕":"☰";this.setAttribute("aria-expanded",o?"true":"false")});
-/* ===== PWA: Install App + Service Worker (offline cache) ===== */
+/* ===== PWA: Install App (full online, kono SW cache nei) ===== */
 var deferredInstallPrompt=null,appInstalledFlag=false;
 function isStandaloneApp(){
 return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
@@ -12713,7 +12707,7 @@ openModal('<div style="text-align:center;margin-bottom:10px">'+
 logoImg("logoinline","width:84px;height:84px;border-radius:22px;object-fit:cover")+'</div>'+
 "<h3>📱 অ্যাপ ডাউনলোড করো</h3>"+
 "<p style='color:var(--dim);margin:0 0 14px'>"+esc(DB.settings.name)+
-" মোবাইলের হোম স্ক্রিনে ইনস্টল করে অ্যাপের মতো চালানো যাবে — অফলাইনেও খুলবে।</p>"+
+" মোবাইলের হোম স্ক্রিনে ইনস্টল করে অ্যাপের মতো চালানো যাবে — সবসময় সর্বশেষ অনলাইন version-ই খুলবে।</p>"+
 "<div class='card' style='margin-bottom:12px'><h3>🤖 Android (Chrome)</h3>"+
 "<p>১) উপরের ডানদিকের <b>⋮</b> মেনুতে চাপ দিন<br>"+
 "২) <b>Install app</b> অথবা <b>Add to Home screen</b> বেছে নিন<br>"+
@@ -12736,21 +12730,36 @@ if(choice&&choice.outcome==="accepted")toast("🎉 অ্যাপ ইনস্�
 else openInstallHelp()});
 return}
 openInstallHelp()}
-/* ===== Home click-e full website auto update =====
-Home-e click korlei (logo / top menu / mobile menu / bottom menu):
-1) Supabase theke sorboshesh data name — pending change thakle age
-sheta online-e pathay, jate kichu hariye na jay;
-2) service worker-er notun version ache kina check hoy;
-3) server-e notun APP_VERSION thakle cache bypass kore page reload
-hoye notun version-i khule. Login/data localStorage-e thake bole
-reload-e logout ba data loss hoy na.
-Notun version na thakle reload charai home notun data diye refresh hoy. */
-var homeUpdateBusy=false,homeUpdateReloading=false,homeUpdateWantedAt=0;
-var swHadController=("serviceWorker" in navigator)&&
-!!navigator.serviceWorker.controller;
+/* ===== Full online: kono service worker / page cache nei =====
+Age SW page cache kore rakhto bole mobile app-e purono
+version atke thakto. Ekhon SW register-i hoy na; ager SW
+thakle unregister + Cache Storage muche fela hoy, tai
+prottekbar server theke sorboshesh version-i khule.
+Home click-e: 1) Supabase theke sorboshesh data name
+(pending change thakle age online-e pathay); 2) server-e
+notun version thakle reload hoye notun-tai khule.
+Version check halka: age HEAD request-e ETag miliye dekhe,
+puro page namay na; 60 second-e ekbar-er beshi check noy. */
+var homeUpdateBusy=false,homeUpdateReloading=false;
+var lastVersionCheckAt=0,knownPageTag=null;
 function isRealSite(){return window.self===window.top&&
 window.location.pathname.indexOf("/spaces/")!==0&&
 /^https?:$/.test(window.location.protocol)}
+function killServiceWorker(){
+if(!isRealSite())return;
+try{
+if("serviceWorker" in navigator&&
+navigator.serviceWorker.getRegistrations)
+navigator.serviceWorker.getRegistrations()
+.then(function(regs){regs.forEach(function(r){
+try{r.unregister()}catch(e){}})})
+.catch(function(){});
+if(window.caches&&caches.keys)
+caches.keys().then(function(keys){
+keys.forEach(function(k){caches.delete(k)})})
+.catch(function(){});
+}catch(e){}}
+killServiceWorker();
 function reloadForUpdate(){
 if(homeUpdateReloading||view!=="home")return;
 homeUpdateReloading=true;
@@ -12761,62 +12770,58 @@ sp.set("auraUpdate",String(Date.now()));q="?"+sp.toString()}catch(e){}
 setTimeout(function(){
 window.location.replace(
 window.location.pathname+q+(window.location.hash||""))},350)}
-function checkSwUpdate(){
-if(!("serviceWorker" in navigator)||!isRealSite())
-return Promise.resolve(false);
-return navigator.serviceWorker.getRegistration().then(function(reg){
-if(!reg)return false;
-return reg.update().then(function(){
-return !!(reg.installing||reg.waiting)},
-function(){return false});
-},function(){return false})}
 function checkNewVersion(){
 /* true = notun version ache, false = sorboshesh-tai cholche,
 null = check-i hoy ni (internet/server somossa) */
 if(!isRealSite()||!window.fetch)return Promise.resolve(false);
+var now=Date.now();
+if(now-lastVersionCheckAt<60000)return Promise.resolve(false);
+lastVersionCheckAt=now;
 var opts={cache:"no-store",credentials:"same-origin"},timer=null;
 if(window.AbortController){var ctl=new AbortController();
 opts.signal=ctl.signal;
 timer=setTimeout(function(){ctl.abort()},15000)}
+function fullCheck(){
 return fetch("index.html?auraUpdate="+Date.now(),opts)
 .then(function(r){clearTimeout(timer);
-if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+if(!r.ok)throw new Error("HTTP "+r.status);
+try{knownPageTag=r.headers.get("etag")||
+r.headers.get("last-modified")||knownPageTag}catch(e){}
+return r.text()})
 .then(function(txt){
 var m=txt.match(/APP_VERSION\s*=\s*"(v[0-9][^"]*)"/);
-return !!(m&&m[1]!==APP_VERSION)})
+return !!(m&&m[1]!==APP_VERSION)})}
+if(!knownPageTag)return fullCheck()
+.catch(function(){clearTimeout(timer);return null});
+var headOpts={method:"HEAD",cache:"no-store",
+credentials:"same-origin"};
+if(opts.signal)headOpts.signal=opts.signal;
+return fetch("index.html?auraUpdate="+now,headOpts)
+.then(function(r){
+if(!r.ok)throw new Error("HTTP "+r.status);
+var tag=r.headers.get("etag")||
+r.headers.get("last-modified");
+clearTimeout(timer);
+if(tag&&tag===knownPageTag)return false; /* eki version */
+if(tag)knownPageTag=tag;
+return fullCheck()})
 .catch(function(){clearTimeout(timer);return null})}
 function fullWebsiteUpdate(){
 if(homeUpdateBusy||homeUpdateReloading)return;
-if(!isOnline()){
-toast("ইন্টারনেট নেই — আপডেট হয়নি, অফলাইন version চলছে");return}
-homeUpdateBusy=true;homeUpdateWantedAt=Date.now();
+homeUpdateBusy=true;
 toast("ওয়েবসাইট আপডেট হচ্ছে…");
 try{syncNow()}catch(e){} /* pending change age uthbe, na hole notun data nambe */
-Promise.all([checkSwUpdate(),checkNewVersion()]).then(function(res){
+checkNewVersion().then(function(isNew){
 homeUpdateBusy=false;
-if(res[0]||res[1]===true){reloadForUpdate();return}
+if(isNew===true){reloadForUpdate();return}
 var ae=document.activeElement;
 var modal=document.getElementById("modal");
 if(view==="home"&&
 !(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))&&
 !(modal&&modal.classList.contains("open")))render();
-if(res[1]===null)
+if(isNew===null)
 toast("আপডেট check হয়নি — ইন্টারনেট check করে আবার Home-এ click করুন");
 },function(){homeUpdateBusy=false})}
-if("serviceWorker" in navigator){
-navigator.serviceWorker.addEventListener("controllerchange",function(){
-if(!swHadController){swHadController=true;return} /* prothom install — reload noy */
-if(homeUpdateWantedAt&&Date.now()-homeUpdateWantedAt<60000)
-reloadForUpdate()})}
-/* Service worker: page cache kore rakhe, tai internet na thakleo app khule.
-Shudhu asol site-e (iframe preview-te noy) register hoy; sw.js file-ta
-GitHub-e index.html-er pashe thakte hobe. Na thakle chupchap skip. */
-if(isRealSite()&&"serviceWorker" in navigator){
-window.addEventListener("load",function(){
-navigator.serviceWorker.register("sw.js").then(function(reg){
-if(reg&&reg.update)reg.update().catch(function(){});
-}).catch(function(){/* sw.js nei — site tobu cholbe */})});
-}
 /* Update reload-er por URL theke auraUpdate param muche felo. */
 (function(){try{
 var sp2=new URLSearchParams(window.location.search);

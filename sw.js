@@ -1,4 +1,12 @@
-const CACHE='aura-academy-v124';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./logo.png'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))))});
+/* Aura Academy full online (v129, SW v125): kill-switch.
+   Purono cache soriye nijei unregister hoy — page cache nei,
+   prottekbar server theke sorboshesh version-i khule. */
+const CACHE='aura-academy-v125';
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  try{const ks=await caches.keys();
+    await Promise.all(ks.map(k=>caches.delete(k)))}catch(err){}
+  try{await self.registration.unregister()}catch(err){}
+  try{const cs=await self.clients.matchAll({type:'window'});
+    cs.forEach(c=>{try{c.navigate(c.url)}catch(err){}})}catch(err){}
+})())});
