@@ -3006,7 +3006,11 @@ function securityProblemsList(){
   p.push("ডেটা এখনো encrypted vault-এ যায়নি — sync ব্যর্থ হলে ইন্টারনেট ঠিক করে আবার Admin Login করুন।");
  if(plaintextRemoteProblem)
   p.push("অনলাইনে পুরোনো plain ডেটা পাওয়া গেছে — সেভ করলেই encrypted ডেটা আবার উঠে যাবে।");
- if(typeof syncState!=="undefined"&&syncState==="retrying")
+ if(typeof syncState!=="undefined"&&syncState==="retrying"&&
+    !(typeof isAdmin!=="undefined"&&isAdmin&&
+      typeof rlsMode!=="undefined"&&rlsMode===true&&
+      !(typeof authSession!=="undefined"&&authSession&&
+        authSession.access_token)))
   p.push("অনলাইনে sync ব্যর্থ হচ্ছে — Wi-Fi/data ফিরলেই ২ সেকেন্ডের মধ্যে নিজে নিজে আবার আপলোড হবে।");
  if(typeof isAdmin!=="undefined"&&isAdmin&&
     typeof rlsMode!=="undefined"&&rlsMode===true&&
@@ -3617,7 +3621,7 @@ function authErrorText(){
  if(lastAuthError==="rate_limited")
   return "Supabase Auth-এ অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।";
  if(lastAuthError==="invalid_credentials"||lastAuthError==="user_exists")
-  return "Supabase Auth user-এর পাসওয়ার্ড Admin Login পাসওয়ার্ডের সঙ্গে মিলছে না। Supabase Dashboard → Authentication → Users-এ ওই user-এর পাসওয়ার্ড Admin Login পাসওয়ার্ডের সমান করে দিন, তারপর আবার চেষ্টা করুন।";
+  return "Supabase Auth ইমেইল/পাসওয়ার্ড মিলছে না। Supabase Dashboard → Authentication → Users-এ Add user করা ঠিক ইমেইল ও পাসওয়ার্ডটি দিন (Admin ইমেইল থেকে আলাদা হলেও চলবে)।";
  return "Supabase Auth session তৈরি হয়নি — ইন্টারনেট ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।"}
 function authPost(path,email,password){
  return authRequest(path,
@@ -3677,10 +3681,12 @@ function openAuthReauthModal(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
  var em=(typeof currentAdminEmail==="function")?currentAdminEmail():"";
  openModal("<h3>🔐 Online sync চালু করুন</h3>"+
-  "<p class='sub'>Admin Login আছে, কিন্তু Supabase Auth session নেই বলে online save হচ্ছে না। Admin পাসওয়ার্ডটি আবার দিন — একই ইমেইল ও পাসওয়ার্ড দিয়ে session নিজে নিজে তৈরি হয়ে sync চালু হবে। পাসওয়ার্ড কোথাও সেভ হবে না।</p>"+
+  "<p class='sub'>Admin Login আছে, কিন্তু Supabase Auth session নেই বলে online save হচ্ছে না। Admin পাসওয়ার্ড দিয়ে যাচাই করুন, তারপর Supabase-এ Add user করা ইমেইল ও পাসওয়ার্ড দিন — নতুন ইমেইল হলেও চলবে, Admin ইমেইলের সঙ্গে মিলতে হবে না। পাসওয়ার্ড কোথাও সেভ হবে না।</p>"+
   "<form id='authReauthForm'>"+
   "<label class='f'>Admin Login ইমেইল<input name='email' type='email' required autocomplete='username' value='"+esc(em)+"'></label>"+
   "<label class='f'>Admin পাসওয়ার্ড *<input name='pw' type='password' required autocomplete='current-password' placeholder='Admin পাসওয়ার্ড দিন'></label>"+
+  "<label class='f'>Supabase Auth ইমেইল<input name='supaEmail' type='email' required placeholder='Supabase-এ Add user করা ইমেইল'></label>"+
+  "<label class='f'>Supabase Auth পাসওয়ার্ড *<input name='supaPw' type='password' required placeholder='ওই user-এর পাসওয়ার্ড'></label>"+
   "<div class='actions'><button class='btn' type='submit' style='flex:1'>Session তৈরি করে sync করুন</button>"+
   "<button class='btn ghost' type='button' data-act='closeModal'>পরে</button></div></form>");
  bindForms()}
@@ -4650,6 +4656,10 @@ function doPush(){
   return Promise.resolve(true)}
  if(!isOnline()){setSync("offline");scheduleRetry();
   return Promise.resolve(false)} /* pending thaklo — online elei auto pathabe */
+ if(typeof isAdmin!=="undefined"&&isAdmin&&rlsMode===true&&
+    !(authSession&&authSession.access_token)){
+  setSync("retrying");maybeAuthReauthPrompt();
+  return Promise.resolve(false)}
  setSync("saving");
  var seq=saveSeq;
  return fetchRemoteRow().then(function(row){
@@ -11256,7 +11266,7 @@ function bindForms(){
      !verifyPw(d.pw,DB.settings.adminPassword)){
    toast("Admin ইমেইল বা পাসওয়ার্ড মিলছে না।");return}
   toast("Supabase session তৈরি হচ্ছে…");
-  authEnsureSession(d.email,d.pw).then(function(sess){
+  authEnsureSession(d.supaEmail||d.email,d.supaPw||d.pw).then(function(sess){
    if(sess){closeModal();render();
     toast("✅ Supabase session তৈরি হয়েছে — online sync চালু হচ্ছে।");
     if(localDirty)save();else syncNow()}
