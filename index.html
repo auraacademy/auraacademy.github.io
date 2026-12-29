@@ -164,8 +164,6 @@ span.logoinline{display:inline-grid;place-items:center;color:#fff;
 span.loginlogo{display:grid}
 .loginhead b{font-family:"Baloo Da 2",sans-serif;font-size:21px;display:block;line-height:1.2}
 .loginhead small{color:var(--dim);display:block}
-.loginforgotrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.loginforgotrow .btn{flex:1 1 150px;font-size:13.5px;padding:7px 8px;line-height:1.3}
 /* Admin: teacher-ke class+subject assign (chip checkbox) */
 .assignbox{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:4px 0 14px;background:var(--alt)}
 .assignbox>h4{margin:0 0 4px;font-size:15.5px}
@@ -549,6 +547,29 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 .tabs button{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;
  padding:9px 16px;font-weight:700;min-height:44px}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Admin Panel menu: soman maper tile grid — PC 5, tablet 4, phone 2 column */
+.adminmenu{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 16px}
+.adminmenu button{display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 11px;
+ background:var(--surface);color:var(--text);border:1.5px solid var(--border);
+ border-radius:14px;font-weight:700;font-size:15px;line-height:1.3;text-align:left;
+ box-shadow:var(--shadow-sm);cursor:pointer}
+.adminmenu .amic{flex:none;width:34px;height:34px;display:grid;place-items:center;
+ border-radius:10px;background:var(--alt);font-size:18px;line-height:1}
+.adminmenu .amlab{flex:1;min-width:0}
+.adminmenu .ambadge{flex:none;min-width:22px;padding:1px 7px;border-radius:999px;
+ background:var(--danger);color:#fff;font-size:12.5px;font-weight:800;text-align:center}
+.adminmenu button.on{background:linear-gradient(120deg,var(--navy),var(--accent));
+ color:#fff;border-color:transparent}
+.adminmenu button.on .amic{background:rgba(255,255,255,.2)}
+.adminmenu button.amlogout{color:var(--danger)}
+.adminmenu button.amlogout .amic{background:rgba(179,38,30,.12)}
+.adminmenu button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(hover:hover){.adminmenu button:hover{border-color:var(--accent)}
+ .adminmenu button.amlogout:hover{border-color:var(--danger)}}
+@media(max-width:900px){.adminmenu{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.adminmenu{grid-template-columns:repeat(2,1fr);gap:7px}
+ .adminmenu button{min-height:50px;padding:7px 9px;font-size:14.5px}
+ .adminmenu .amic{width:31px;height:31px;font-size:16.5px;border-radius:9px}}
 .itemrow{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);
  border:1px solid var(--border);border-radius:15px;padding:11px 13px;margin-bottom:8px;
  box-shadow:var(--shadow-sm)}
@@ -3852,7 +3873,7 @@ window.addEventListener("hashchange",function(){applyHash(false)});
 var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane nobom-doshom) */
 var subjectGroup="Science"; /* nobom-doshom group-er bishoy: Science / Commerce / Arts tab */
 var examDraft=null; /* Admin porikkha form-e sajano bishoy talika (save-er age) */
-var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="";
+var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="",forgotPrefill="";
 var loginTab="student"; /* shesh login kora account-er dhoron (tab nei, ekta-i Login) */
 var currentStudentId=null;
 try{currentStudentId=localStorage.getItem("auraStudentSession")||null}catch(e){}
@@ -6468,6 +6489,7 @@ function vLogin(){
  if(meTeacher())return vTeacher();
  if(me())return vStudent();
  if(adminForget)return vAdminLogin();
+ if(authMode==="forgotUnified")return vForgotUnified();
  if(authMode==="forgot"||authMode==="reset")return vStudentLogin();
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
   '<div class="card loginformcard">'+loginHead()+
@@ -6476,9 +6498,7 @@ function vLogin(){
   '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required placeholder="Student ID অথবা ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
-  '<div class="loginforgotrow">'+
-  '<button class="btn ghost small" data-act="stuForgot">🎓 Student পাসওয়ার্ড ভুলে গেছেন?</button>'+
-  '<button class="btn ghost small" data-act="adminForget">🔐 Admin পাসওয়ার্ড ভুলে গেছেন?</button></div>'+
+  '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
   '</div>'+loginBenefitsHtml()+
   '</div></section></div>'}
 function adminLoginFail(){
@@ -6622,12 +6642,24 @@ function unifiedLogin(id,pw){
   if(stuByEmail){attemptStudentLogin(stuByEmail.studentId,pw);return}
   toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।");return}
  attemptAdminLogin(em,pw)}
+/* Ekta-i "পাসওয়ার্ড ভুলে গেছেন?": Student ID dile Student
+   recovery, Admin email dile Admin recovery khulbe. */
+function vForgotUnified(){
+ return '<div class="wrap"><section class="block"><div class="loginwrap">'+
+  '<div class="card loginformcard">'+loginHead()+
+  '<h2 class="sec">পাসওয়ার্ড ভুলে গেছেন?</h2>'+
+  '<p class="sub">Student ID অথবা Admin ইমেইল দিন।</p>'+
+  '<form id="forgotUnifiedForm"><label class="f">Student ID / Admin ইমেইল *<input name="id" required placeholder="Student ID অথবা Admin ইমেইল দিন" autocomplete="username"></label>'+
+  '<button class="btn" type="submit" style="width:100%">পরবর্তী</button></form>'+
+  '<button class="btn ghost" data-act="stuBackLogin" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>'+
+  '</div>'+loginBenefitsHtml()+
+  '</div></section></div>'}
 function vStudentLogin(){
  var left="";
  if(authMode==="forgot"){
   left='<h2 class="sec">পাসওয়ার্ড ভুলে গেছেন?</h2>'+
   '<p class="sub">আপনার Student ID ও স্কুলে দেওয়া ইমেইলটি দিন। ৬ সংখ্যার একটি Recovery Code তৈরি হবে।</p>'+
-  '<form id="stuForgotForm"><label class="f">Student ID *<input name="sid" required placeholder="আপনার Student ID" autocomplete="username"></label>'+
+  '<form id="stuForgotForm"><label class="f">Student ID *<input name="sid" required value="'+esc(forgotPrefill.indexOf("@")===-1?forgotPrefill:"")+'" placeholder="আপনার Student ID" autocomplete="username"></label>'+
   '<label class="f">ইমেইল *<input type="email" name="email" required placeholder="student@example.com"></label>'+
   '<button class="btn" type="submit" style="width:100%">Recovery Code তৈরি করুন</button></form>'+
   '<button class="btn ghost" data-act="stuBackLogin" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>';
@@ -7285,7 +7317,13 @@ var COLS={
      (x.date&&st&&isAttOffDay(x.date,st.classId)?" • Off day (count হবে না)":""),
      (x.teacherName?"দিয়েছেন: "+x.teacherName+" • ":"")+(x.note||"")]}}
 };
-var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড"],["applications","ভর্তি আবেদন"],["students","শিক্ষার্থী"],["teachers","শিক্ষক"],["departments","বিভাগ"],["subjects","বিষয়"],["groupSubjects","📖 বিষয় (৯ম-১০ম)"],["classes","শ্রেণি"],["exams","পরীক্ষা ও রেজাল্ট"],["notices","নোটিশ"],["blog","ব্লগ"],["faqs","FAQ"],["payments","পেমেন্ট"],["fees","💳 মাসিক বেতন ও ছাড়"],["notes","নোট"],["attendance","হাজিরা"],["textbooks","📚 পাঠ্যপুস্তক"],["products","🛍️ শপের পণ্য"],["settings","সেটিংস ও ব্যাকআপ"]];
+var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি আবেদন","📝"],
+ ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
+ ["subjects","বিষয়","📖"],["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
+ ["exams","পরীক্ষা ও রেজাল্ট","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
+ ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন ও ছাড়","🧾"],
+ ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
+ ["products","শপের পণ্য","🛍️"],["settings","সেটিংস ও ব্যাকআপ","⚙️"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
    3 bar bhul password dile ei device-e 24 ghonta Admin Login bondho.
    Attempts/lock-until localStorage-e thake, Supabase-e noy — tai
@@ -7352,16 +7390,16 @@ function vAdminLogin(){
  if(adminForget){
   var noKey=vaultMode&&!(vaultPayload&&vaultPayload.adminRecWrap);
   return head+
-  '<h2 class="sec">Forget password</h2><p class="sub">'+
+  '<h2 class="sec">পাসওয়ার্ড ভুলে গেছেন?</h2><p class="sub">'+
   "Admin ইমেইল ও আপনার Recovery Key দিয়ে নতুন পাসওয়ার্ড সেট করুন। শুধু ইমেইল দিলেই পাসওয়ার্ড বদলানো যাবে না — তাহলে অন্য কেউ Admin দখল নিতে পারত।"+'</p>'+
   lockHtml+
   (noKey?'<div class="lockbar" role="alert">⚠️ Recovery Key এখনো বানানো হয়নি। আগে Admin Login করে সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে Recovery Key বানিয়ে নিরাপদ জায়গায় লিখে রাখুন — তারপর পাসওয়ার্ড ভুলে গেলে এখানে ওই Key দিয়ে নতুন পাসওয়ার্ড সেট করা যাবে।</div>':"")+
-  '<form id="adminForgetForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
+  '<form id="adminForgetForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required value="'+esc(forgotPrefill.indexOf("@")>-1?forgotPrefill:"")+'" '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">Recovery Key *<input name="key" required '+(lock.locked?"disabled":"")+' placeholder="AURA-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></label>'+
   '<label class="f">নতুন Admin পাসওয়ার্ড *<input type="password" name="pw1" required '+(lock.locked?"disabled":"")+' placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password"></label>'+
   '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required '+(lock.locked?"disabled":"")+' autocomplete="new-password"></label>'+
   '<button class="btn" type="submit" style="width:100%" '+(lock.locked?"disabled":"")+'>নতুন পাসওয়ার্ড সেট করুন</button></form>'+
-  '<button class="btn ghost" data-act="adminForgetBack" style="width:100%;margin-top:10px">← Admin Login-এ ফিরে যান</button>'+
+  '<button class="btn ghost" data-act="adminForgetBack" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>'+
   "</div></section></div>"}
  return head+
  '<h2 class="sec">Admin Login</h2>'+
@@ -7369,18 +7407,21 @@ function vAdminLogin(){
  '<form id="loginForm"><label class="f">Admin ইমেইল *<input type="email" name="email" required '+(lock.locked?"disabled":"")+' placeholder="সেট করা Admin ইমেইল দিন" autocomplete="username"></label>'+
  '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(lock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
  '<button class="btn" type="submit" style="width:100%" '+(lock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
- '<button class="btn ghost" data-act="adminForget" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন? (Forget password)</button>'+
+ '<button class="btn ghost" data-act="adminForget" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
  "</div></section></div>"}
 function adminShell(inner){
  return '<div class="wrap"><section class="block"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("adminlogo logoinline")+
- '<h2 class="sec" style="flex:1">Admin Panel</h2>'+
-  '<button class="btn ghost small" data-act="logout">লগআউট</button></div>'+
- '<div class="tabs">'+ADMIN_TABS.map(function(t){
+ '<h2 class="sec" style="flex:1">Admin Panel</h2></div>'+
+ '<nav class="adminmenu" aria-label="Admin Panel menu">'+ADMIN_TABS.map(function(t){
    var badgeN=t[0]==="applications"?DB.applications.filter(function(a){return a.status==="pending"}).length
      :t[0]==="payments"?DB.payments.filter(function(p){return p.status==="pending"}).length:0;
-   var badge=badgeN?" ("+badgeN+")":"";
-   return '<button data-tab="'+t[0]+'" class="'+(adminTab===t[0]?"on":"")+'">'+t[1]+badge+"</button>"}).join("")+"</div>"+inner+"</section></div>"}
+   var on=adminTab===t[0];
+   return '<button data-tab="'+t[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+'>'+
+    '<span class="amic" aria-hidden="true">'+t[2]+'</span><span class="amlab">'+t[1]+"</span>"+
+    (badgeN?'<span class="ambadge">'+bnNum(badgeN)+"</span>":"")+"</button>"}).join("")+
+  '<button class="amlogout" data-act="logout"><span class="amic" aria-hidden="true">🚪</span>'+
+  '<span class="amlab">লগআউট</span></button></nav>'+inner+"</section></div>"}
 function vDashboard(){
  var pend=DB.applications.filter(function(a){return a.status==="pending"}).length;
  var paid=DB.payments.filter(function(p){return p.status==="paid"}).reduce(function(a,p){return a+(Number(p.amount)||0)},0);
@@ -8730,6 +8771,13 @@ function bindForms(){
   t.password=hashPw(d.pw1);save();render();toast("পাসওয়ার্ড বদলানো হয়েছে ✅")};
  if(f=$("unifiedLoginForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target);unifiedLogin(d.id,d.pw)};
+ if(f=$("forgotUnifiedForm"))f.onsubmit=function(e){e.preventDefault();
+  var fid=String(formData(e.target).id||"").trim();
+  if(!fid)return;
+  forgotPrefill=fid;
+  if(fid.indexOf("@")>-1){authMode="login";adminForget=true}
+  else authMode="forgot";
+  render();window.scrollTo(0,0)};
  if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target);attemptStudentLogin(d.sid,d.pw)};
  if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
@@ -9070,8 +9118,9 @@ document.addEventListener("click",function(e){
  if(act2==="installApp")installApp();
  else if(act2==="closeModal")closeModal();
  else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
+ else if(act2==="forgotUnified"){authMode="forgotUnified";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
- else if(act2==="adminForgetBack"){adminForget=false;render();window.scrollTo(0,0)}
+ else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
@@ -9081,7 +9130,7 @@ document.addEventListener("click",function(e){
   try{localStorage.removeItem("auraTeacherSession")}catch(err){}
   loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
  else if(act2==="stuForgot"){authMode="forgot";render();window.scrollTo(0,0)}
- else if(act2==="stuBackLogin"){authMode="login";lastRecoveryCode="";render();window.scrollTo(0,0)}
+ else if(act2==="stuBackLogin"){authMode="login";lastRecoveryCode="";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="addExam"){openExamForm();bindForms()}
  else if(act2==="addExamSubject"&&examDraft){syncExamDraft();
   examDraft.subjects.push({id:uid("sub"),name:"",code:"",full:100,kind:"custom",src:"custom"});
