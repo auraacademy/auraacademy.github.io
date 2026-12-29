@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
-<!-- v129.6: Self Test-e kono data nei — shudhu Admin Settings theke
+<!-- v129.7: Admin Panel theke Google (Search / Analytics) section
+     puro bad — Google Site Verification, Google Analytics ID
+     (G-...) ar Google Tag Manager ID (GTM-...) kono field-i
+     Admin Settings-e nei. Head-er google-site-verification meta
+     tag ta jemon chilo temon-i ache, tai Search Console
+     verification bodlay ni.
+     v129.6: Self Test-e kono data nei — shudhu Admin Settings theke
      link dewar option; link bosalei button dekhabe, na bosale Self Test
      kothao dekhabe na. Google Analytics / Tag Manager puro website
      theke bad. Shop update: payment number na thakle order-e call/
@@ -16,7 +22,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-EuDmHA/gNVGKbY42LNP/RigJwDZLlL8eDIcQsK31gyo=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-l6vZHkFj39k/KyB5ldsuxDZA9BpzUBNIyz86QU0kgCI=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -28,12 +34,8 @@
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="MEqwH7w1LLn-ysKK10qmw_X2QsQ-pU0UFriS5OcGIMg" />
 <link rel="canonical" href="https://auraacademy.github.io/">
-<!-- Google Search Console verification: Admin Panel > সেটিংস ও ব্যাকআপ >
-     Google Index / Verification ঘরে HTML tag-এর content কোড বসালে
-     google-site-verification meta tag এখানে নিজে নিজে যোগ হয়।
-     HTML file পদ্ধতিতে Search Console-এর দেওয়া ফাইলটি (googleXXXX.html)
-     GitHub repo-র root-এ upload করতে হয়, আর Domain name provider
-     পদ্ধতিতে DNS-এ TXT record বসাতে হয় — ওই দুটো এই পেজ থেকে হয় না। -->
+<!-- Google Search Console verification meta tag upore bosano ache —
+     Admin Panel-e er kono field nei (v129.7). -->
 <!-- PWA + Logo + App: GitHub-e index.html-er pashe ei file gulo upload korte hobe:
      logo.png, manifest.json, sw.js, icon-192.png, icon-512.png,
      AuraAcademy.apk (WebView — live website-i khole, internet chara khulbe na),
@@ -1660,7 +1662,7 @@ nav.main .navpill:focus-visible{outline:2px solid var(--gold);outline-offset:2px
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v129.6",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129.7",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -2205,7 +2207,7 @@ lagbe, tai public payload-e thake (shudhu shikkhagoto
 joggota Admin-er kachei thake, public-e jay na). */
 if(k!=="adminPassword"&&k!=="adminEmail"&&
 k!=="adminRecoveryHash"&&k!=="adminEmailHash"&&
-k!=="subAdmins"&&k!=="googleAnalyticsId"&&
+k!=="subAdmins"&&k!=="googleSiteVerification"&&k!=="googleAnalyticsId"&&
 k!=="googleTagManagerId"&&k!=="analyticsSetV1"&&k!=="adminPwChangedAt"&&
 k!=="principalSignEducation"&&
 k!=="teacherSignEducation")
@@ -2235,6 +2237,7 @@ db.settings=db.settings||{};delete db.settings.adminEmailHash;
 db.settings.adminPassword="";
 db.settings.adminEmail="";db.settings.adminRecoveryHash="";
 db.settings.subAdmins=[];delete db.settings.adminPwChangedAt;
+delete db.settings.googleSiteVerification;
 delete db.settings.googleAnalyticsId;
 delete db.settings.googleTagManagerId;
 delete db.settings.analyticsSetV1;
@@ -3789,7 +3792,7 @@ DB.products.push(sp)})}
 function seed(){return {
 _adminRev:0,_adminSavedAt:0,
 subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
-settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
 departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
 classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""},{id:"c6",name:"একাদশ শ্রেণি",section:"A",group:""},{id:"c7",name:"দ্বাদশ শ্রেণি",section:"A",group:""}],
 subjects:seedClassSubjects(),
@@ -5737,8 +5740,10 @@ na — Admin-er set kora credential-i thakbe, na thakle
 Admin Login hobe na. */
 if(typeof DB.settings.adminRecoveryHash!=="string")
 DB.settings.adminRecoveryHash="";
-/* Google Analytics / Tag Manager puro bad (v129.6): purono save-e
-ID thakleo muche jabe, ar kokhono load hobe na. */
+/* Google (Search / Analytics) Admin theke puro bad (v129.7):
+Site Verification / Analytics ID / Tag Manager ID — purono
+save-e thakleo muche jabe, ar kokhono load hobe na. */
+delete DB.settings.googleSiteVerification;
 delete DB.settings.googleAnalyticsId;
 delete DB.settings.googleTagManagerId;
 delete DB.settings.analyticsSetV1;
@@ -5746,8 +5751,8 @@ delete DB.settings.analyticsSetV1;
 podobi o teacher-er shesh shikkhagoto joggota */
 ["principalSignText","principalSignImage","principalSignEducation",
 "principalSignStyle","teacherSignStyle",
-"teacherSignText","teacherSignImage","teacherSignEducation","selfTestLink",
-"googleSiteVerification"].forEach(function(k){
+"teacherSignText","teacherSignImage","teacherSignEducation","selfTestLink"
+].forEach(function(k){
 if(typeof DB.settings[k]!=="string")DB.settings[k]=""});
 ["principalSignDesignation","teacherSignDesignation"].forEach(function(k){
 if(typeof DB.settings[k]!=="string")
@@ -7298,29 +7303,8 @@ var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidde
 .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
 /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
 return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
-/* Google Search Console verification (Admin Settings theke):
-googleSiteVerification code head-e meta tag hishebe boshe.
-Google Analytics / Tag Manager puro website theke bad (v129.6) —
-kono visitor tracking script load hoy na. */
-var googleVerifyReady=false;
-window.addEventListener("load",function(){
-setTimeout(function(){googleVerifyReady=true;
-if(typeof DB!=="undefined"&&DB)applyGoogleVerification()},1200)});
-function applyGoogleVerification(){
-if(!googleVerifyReady&&document.readyState!=="complete")return;
-var s=DB.settings||{};
-var code=String(s.googleSiteVerification||"").trim();
-var meta=document.querySelector('meta[name="google-site-verification"]');
-if(/^[A-Za-z0-9_-]{10,}$/.test(code)){
-if(!meta){meta=document.createElement("meta");
-meta.setAttribute("name","google-site-verification");
-document.head.appendChild(meta)}
-if(meta.getAttribute("content")!==code)meta.setAttribute("content",code);
-meta.dataset.fromSettings="1";
-}else if(meta&&meta.dataset.fromSettings)meta.remove()}
 function renderChrome(){
 var s=DB.settings;
-applyGoogleVerification();
 var mq=marqueeHtml(s);
 if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
 $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
@@ -10897,9 +10881,6 @@ f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+
 f("bkash","বিকাশ নম্বর",String(s.bkash||"").replace(/\D/g,"")==="01700000000"?"":s.bkash,"tel")+
 f("nagad","নগদ নম্বর",String(s.nagad||"").replace(/\D/g,"")==="01700000000"?"":s.nagad,"tel")+
 f("rocket","রকেট নম্বর",String(s.rocket||"").replace(/\D/g,"")==="01700000000"?"":s.rocket,"tel")+
-'<h3 style="margin-top:8px">Google Search Console</h3>'+
-'<p class="feehint">Search Console verification কোড বসান।</p>'+
-f("googleSiteVerification","Google Site Verification কোড",s.googleSiteVerification||"")+
 '<h3 style="margin-top:8px">সোশ্যাল লিংক</h3>'+
 f("telegram","Telegram লিংক",s.telegram)+f("youtube","YouTube Channel লিংক",s.youtube)+
 f("whatsappChannel","WhatsApp Channel লিংক",s.whatsappChannel)+
@@ -11741,16 +11722,6 @@ toast("ভর্তি ফি ঠিকমতো দিন — টাকার �
 if(d.selfTestLink){var selfUrl=safeBookUrl(d.selfTestLink);
 if(!selfUrl){toast("Self Test লিংকটি ঠিক নয় — https:// দিয়ে শুরু হওয়া সঠিক লিংক দিন, অথবা খালি রাখুন।");return}
 d.selfTestLink=selfUrl}
-/* Google Index / Verification: puro meta tag bosale content code-tai
-neoa hoy; GA/GTM ID boro hater kore format jachai hoy. */
-if(d.googleSiteVerification){
-var gsv=String(d.googleSiteVerification);
-var gm=gsv.match(/content\s*=\s*["']([^"']+)["']/i);
-if(gm)gsv=gm[1];
-gsv=gsv.trim().replace(/^["']|["']$/g,"");
-if(!/^[A-Za-z0-9_-]{10,}$/.test(gsv)){
-toast("Google Site Verification কোডটি ঠিক নয় — Search Console-এর HTML tag-এর content কোডটি বসান, অথবা খালি রাখুন।");return}
-d.googleSiteVerification=gsv}
 if(d.marquee){if(DB.settings.phone&&d.phone&&DB.settings.phone!==d.phone)
 d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
 if(DB.settings.email&&d.email&&DB.settings.email!==d.email)
@@ -12906,7 +12877,8 @@ cleanupSampleData();hashAllPasswords();
 var exportDb=cloneJson(DB);
 delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
 delete exportDb._admKeyCache;
-if(exportDb.settings){delete exportDb.settings.googleAnalyticsId;
+if(exportDb.settings){delete exportDb.settings.googleSiteVerification;
+delete exportDb.settings.googleAnalyticsId;
 delete exportDb.settings.googleTagManagerId;
 delete exportDb.settings.analyticsSetV1;
 delete exportDb.settings.adminPassword;
