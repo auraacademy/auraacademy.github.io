@@ -9647,7 +9647,7 @@ var COLS={
 };
 var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি আবেদন","📝"],
  ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
- ["subjects","বিষয়","📖"],["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
+ ["subjects","বিষয়","📖"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা ও রেজাল্ট","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
  ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন ও ছাড়","🧾"],
  ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
@@ -9918,12 +9918,44 @@ function vPaymentsAdmin(){
   '<div id="list-payments">'+collectionRows("payments","")+"</div>"}
 function vCollection(key){
  var c=COLS[key];
- return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
+ return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+(key==="subjects"?DB.subjects.length+(DB.groupSubjects||[]).length:DB[key].length)+')</h3>'+
  (isAdmin?'<button class="btn small" data-add="'+key+'">+ নতুন যোগ করুন</button>':"")+'</div>'+
  '<input class="searchbar" placeholder="খুঁজুন…" data-search="'+key+'">'+
  '<div id="list-'+key+'">'+collectionRows(key,"")+"</div>"}
 function collectionRows(key,q){
  var c=COLS[key];
+ if(key==="subjects"){
+  /* Ek-i "বিষয়" section: sadharon subjects + nobom-doshom
+     groupSubjects — duto collection-er data-i ek talikay,
+     edit/delete nijer collection-ei hobe, data harabe na. */
+  var rows=(DB.subjects||[]).map(function(x){return{src:"subjects",x:x}})
+   .concat((DB.groupSubjects||[]).map(function(x){
+    return{src:"groupSubjects",x:x}}));
+  if(q)rows=rows.filter(function(r){
+   return JSON.stringify(r.x).toLowerCase()
+    .indexOf(q.toLowerCase())>-1});
+  var sord={Compulsory:0,Science:1,Commerce:2,Arts:3,Optional:4};
+  rows.sort(function(a,b){
+   var la=a.src==="groupSubjects"?9:(Number(a.x.classLevel)||99);
+   var lb=b.src==="groupSubjects"?9:(Number(b.x.classLevel)||99);
+   return la-lb||
+    (sord[a.x.group]==null?-1:sord[a.x.group])-
+     (sord[b.x.group]==null?-1:sord[b.x.group])||
+    (Number(a.x.serial)||0)-(Number(b.x.serial)||0)||
+    String(a.x.name||"").localeCompare(String(b.x.name||""))});
+  if(!rows.length)return '<div class="empty">কিছু পাওয়া যায়নি।</div>';
+  return rows.map(function(r){
+   var cc=COLS[r.src],x=r.x;
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    esc(x.name||"—")+'</b>'+
+    cc.line(x).filter(Boolean).map(function(l){
+     return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
+    '<div class="actions">'+
+    (isAdmin?'<button class="btn ghost small" data-edit="'+r.src+
+     '" data-id="'+x.id+'">সম্পাদনা</button>'+
+     '<button class="btn danger small" data-del="'+r.src+
+     '" data-id="'+x.id+'">মুছুন</button>':"")+
+    '</div></div>'}).join("")}
  var list=DB[key].filter(function(x){
   if(!q)return true;
   var hay=Object.assign({},x);delete hay.photo; /* chhobir data diye khujbe na */
