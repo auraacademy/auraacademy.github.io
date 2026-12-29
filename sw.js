@@ -1,7 +1,7 @@
-/* Aura Academy full online (v129.4, SW v127): kill-switch.
+/* Aura Academy full online (v129.5, SW v128): kill-switch.
    Purono cache soriye nijei unregister hoy — page cache nei,
    prottekbar server theke sorboshesh version-i khule. */
-const CACHE='aura-academy-v127';
+const CACHE='aura-academy-v128';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   try{const ks=await caches.keys();
