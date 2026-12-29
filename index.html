@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-NpsNKo7zy0FrqTHF5P1UuWN2HsGLmL005Gxy6Xn7wbU=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-blzmjCPclhj43mQhtds4/UMLsTJfi2jyLygmjCK6uiY=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-G7AfWdNwX7ZQIGnhZcvfs0kdL1n9M68mgqpu6CtRFaQ=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -1684,7 +1684,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v127.5",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v128",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -2229,7 +2229,7 @@ lagbe, tai public payload-e thake (shudhu shikkhagoto
 joggota Admin-er kachei thake, public-e jay na). */
 if(k!=="adminPassword"&&k!=="adminEmail"&&
 k!=="adminRecoveryHash"&&k!=="adminEmailHash"&&
-k!=="subAdmins"&&
+k!=="subAdmins"&&k!=="adminPwChangedAt"&&
 k!=="principalSignEducation"&&
 k!=="teacherSignEducation")
 pub.settings[k]=cloneJson(db.settings[k])});
@@ -2257,7 +2257,7 @@ db._adminSavedAt=Number(db._adminSavedAt)||0;
 db.settings=db.settings||{};delete db.settings.adminEmailHash;
 db.settings.adminPassword="";
 db.settings.adminEmail="";db.settings.adminRecoveryHash="";
-db.settings.subAdmins=[];
+db.settings.subAdmins=[];delete db.settings.adminPwChangedAt;
 ["departments","classes","subjects","groupSubjects","textbooks",
 "blog","faqs","products","attendanceDays","notices","exams",
 "results","students","teachers"].forEach(function(k){
@@ -3389,7 +3389,20 @@ feeLevels.map(function(lv){return bnNum(lv)+"ম"}).join(", ")+
 " শ্রেণি) — মাসিক বেতন ও ছাড় থেকে বসান।");
 if(["ঢাকা, বাংলাদেশ","ঢাকা"].indexOf(
 String(s.address||"").trim())>-1)
-p.push("ঠিকানা এখনো পুরোনো default আছে — সেটিংস থেকে আসল ঠিকানা বসান।")}
+p.push("ঠিকানা এখনো পুরোনো default আছে — সেটিংস থেকে আসল ঠিকানা বসান।");
+if(!String(s.selfTestLink||"").trim())
+p.push("Self Test লিংক এখনো বসানো হয়নি — সেটিংস ও ব্যাকআপ → 📝 Self Test থেকে আসল পরীক্ষার লিংক বসান। লিংক না থাকলে Self Test বাটনে চাপ দিলে শুধু ‘লিংক যোগ করা হয়নি’ লেখা আসবে।");
+if(!String(s.googleAnalyticsId||"").trim()&&!String(s.googleTagManagerId||"").trim())
+p.push("Google Analytics / Tag Manager ID বসানো নেই — visitor সংখ্যা দেখতে সেটিংস ও ব্যাকআপ → Google Index / Verification থেকে ID বসান।");
+var classNames=(DB.classes||[]).map(function(c){return String(c.name||"")}).join(" ");
+var missingClasses=[];
+if(classNames.indexOf("একাদশ")===-1)missingClasses.push("একাদশ");
+if(classNames.indexOf("দ্বাদশ")===-1)missingClasses.push("দ্বাদশ");
+if(missingClasses.length)
+p.push(missingClasses.join(" ও ")+" শ্রেণি শ্রেণি তালিকায় নেই — Admin Panel → শ্রেণি থেকে যোগ করুন, না হলে ওই শ্রেণিতে ভর্তি আবেদন করা যাবে না।");
+var pwAge=Number(s.adminPwChangedAt)||0;
+if(pwAge&&Date.now()-pwAge>180*24*60*60*1000)
+p.push("Admin পাসওয়ার্ড ৬ মাসের বেশি পুরোনো — নিরাপত্তার জন্য সেটিংস ও ব্যাকআপ → 🔐 Admin Login থেকে নতুন শক্ত পাসওয়ার্ড সেট করুন।")}
 if(typeof isAdmin!=="undefined"&&isAdmin&&vaultMode&&
 vaultPayload&&!vaultPayload.adminWrap)
 p.push("Admin পাসওয়ার্ড সেট করা নেই — সেটিংস থেকে পাসওয়ার্ড সেট করুন।");
@@ -3798,18 +3811,18 @@ _adminRev:0,_adminSavedAt:0,
 subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
 settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"G-5KZ1C8M0K4",googleTagManagerId:"GTM-NT45KNWD",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
 departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
-classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
+classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""},{id:"c6",name:"একাদশ শ্রেণি",section:"A",group:""},{id:"c7",name:"দ্বাদশ শ্রেণি",section:"A",group:""}],
 subjects:seedClassSubjects(),
 teachers:[],students:[],exams:[],results:[],
 notices:[
-{id:"n1",title:"২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি",date:"2026-12-20",body:"ষষ্ঠ থেকে দশম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। অনলাইনে আবেদন করে Tracking ID সংরক্ষণ করুন।"},
+{id:"n1",title:"২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি",date:"2026-12-20",body:"ষষ্ঠ থেকে দ্বাদশ শ্রেণিতে সীমিত আসনে ভর্তি চলছে। অনলাইনে আবেদন করে Tracking ID সংরক্ষণ করুন।"},
 {id:"n3",title:"রেজাল্ট দেখার নিয়ম",date:"2026-12-29",body:"প্রকাশিত পরীক্ষার ফলাফল Student Login করে নিজের ড্যাশবোর্ডের রেজাল্ট অংশে দেখা যাবে।"}],
 blog:[
 {id:"b1",title:"ভালো ফলাফলের জন্য ৫টি অভ্যাস",date:"2026-12-10",body:"প্রতিদিন নির্দিষ্ট সময়ে পড়া, ক্লাসের নোট গুছিয়ে রাখা, সপ্তাহে একবার রিভিশন, মোবাইল থেকে দূরে থাকা এবং পর্যাপ্ত ঘুম — এই পাঁচটি অভ্যাসই ভালো ফলাফলের ভিত্তি।"},
 {id:"b2",title:"অভিভাবকদের জন্য: সন্তানের পড়াশোনায় পাশে থাকুন",date:"2026-12-05",body:"সন্তানের প্রতিদিনের পড়ার খোঁজ নিন, শিক্ষকদের সঙ্গে যোগাযোগ রাখুন এবং ছোট সাফল্যেও উৎসাহ দিন।"}],
 faqs:[
 {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Tracking ID পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
-{id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
+{id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে বিকাশ / নগদ / রকেট নম্বর দেওয়া থাকলে সেখানে পাঠান; নম্বর না থাকলে ওই পেজ থেকেই কল / WhatsApp করে অফিস থেকে নম্বর জেনে নিন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
 {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে চাপ দিয়ে Student Login ট্যাব থেকে আপনার Student ID দিন। পাসওয়ার্ড Admin Panel থেকে সেট করে দেওয়া হবে — Student ID দিয়ে লগইন হবে না। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
 {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"🔐 Login করে Student Dashboard-এর রেজাল্ট অংশে নিজের প্রকাশিত পরীক্ষার ফলাফল ও রেজাল্ট কার্ড দেখতে পাবেন। অন্য কারো রেজাল্ট দেখা যাবে না।"}],
 products:seedShopProducts(),
@@ -3864,7 +3877,7 @@ Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
 Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
 pichone retry cholbe, data pending flag-e thekei jabe. */
 function isOnline(){return navigator.onLine!==false}
-var offlineConfirmed=false,offlineProbeAt=0;
+var offlineConfirmed=false,offlineProbeAt=0,offlineSince=0,offlineTimer=null;
 function setSync(st){
 if(st==="offline"&&isOnline())st="retrying"; /* online-e offline bar kokhonoi na */
 syncState=st;
@@ -3877,19 +3890,24 @@ function probeOffline(){
 var now=Date.now();
 if(now-offlineProbeAt<4000)return;
 offlineProbeAt=now;
+if(!offlineSince)offlineSince=now;
 /* navigator.onLine majhe majhe vul bole (browser/preview):
 nijer site-e chhoto request giye pouchale online-i dhora
 hobe, bar dekhabe na. Sotti offline hole request fail
 kore tokhoni bar asbe. */
-fetch("data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MjYzYiIsImRlc2NyaXB0aW9uIjoiQXVyYSBBY2FkZW15IOKAlCDgpoXgpqjgprLgpr7gpofgpqgg4Kat4Kaw4KeN4Kak4Ka/LCDgpqjgp4vgpp/gpr/gprYsIOCmsOCnh+CmnOCmvuCmsuCnjeCmnyDgppMg4Ka44KeN4KaV4KeB4KayIOCmpOCmpeCnjeCmr+ClpCIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6ImJuIiwibmFtZSI6IkF1cmEgQWNhZGVteSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBdXJhIEFjYWRlbXkiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcyNjNiIn0="+now,
+fetch((window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0?"manifest.json":"data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MjYzYiIsImRlc2NyaXB0aW9uIjoiQXVyYSBBY2FkZW15IOKAlCDgpoXgpqjgprLgpr7gpofgpqgg4Kat4Kaw4KeN4Kak4Ka/LCDgpqjgp4vgpp/gpr/gprYsIOCmsOCnh+CmnOCmvuCmsuCnjeCmnyDgppMg4Ka44KeN4KaV4KeB4KayIOCmpOCmpeCnjeCmr+ClpCIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6ImJuIiwibmFtZSI6IkF1cmEgQWNhZGVteSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBdXJhIEFjYWRlbXkiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcyNjNiIn0="+now),
 {cache:"no-store"}).then(function(){
-offlineConfirmed=false;
+offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
 var bar=document.getElementById("offlineBar");
 if(bar)bar.classList.remove("show");
 if(syncState==="offline")
 syncState=localDirty?"saving":"online";
 }).catch(function(){
-if(isOnline())return;
+if(isOnline()){offlineSince=0;return}
+if(Date.now()-offlineSince<3000){
+clearTimeout(offlineTimer);
+offlineTimer=setTimeout(function(){offlineProbeAt=0;probeOffline()},3200);
+return}
 offlineConfirmed=true;
 var bar=document.getElementById("offlineBar");
 if(bar)bar.classList.add("show");
@@ -5635,7 +5653,7 @@ pending data ekhoni pathao; prothom chesta network
 ready howar age fail hole 1 second-e abar, jate mot
 2 second-er moddhei upload shuru hoy. */
 abortStaleSyncRequests();
-offlineConfirmed=false;
+offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
 retryDelay=1000;clearTimeout(syncTimer);
 setSync(localDirty?"saving":"online");syncNow();
 clearTimeout(flushTimer);
@@ -5650,7 +5668,7 @@ window.addEventListener("offline",function(){setSync("offline")});
 function refreshOfflineBar(){
 var bar=document.getElementById("offlineBar");
 if(isOnline()){
-offlineConfirmed=false;
+offlineConfirmed=false;offlineSince=0;clearTimeout(offlineTimer);
 if(bar)bar.classList.remove("show");
 if(syncState==="offline")syncState=localDirty?"saving":"online";
 return}
@@ -7407,7 +7425,9 @@ function payCards(){var s=DB.settings;
 var list=[["বিকাশ (bKash)",s.bkash],["নগদ (Nagad)",s.nagad],["রকেট (Rocket)",s.rocket]]
 .filter(function(p){var d=String(p[1]||"").replace(/\D/g,"");
 return d&&d!=="01700000000"&&d!=="8801700000000"});
-if(!list.length)return '<div class="empty">ফি পাঠানোর নম্বর এখনো দেওয়া হয়নি। অনুগ্রহ করে স্কুল অফিসে যোগাযোগ করুন: '+esc(s.phone)+'</div>';
+if(!list.length)return '<div class="empty">ফি পাঠানোর বিকাশ / নগদ / রকেট নম্বর এখনো দেওয়া হয়নি। ফি পাঠাতে স্কুল অফিসে যোগাযোগ করুন: <b>'+esc(s.phone)+'</b>'+
+'<div class="actions" style="margin-top:12px;justify-content:center"><a class="btn" href="tel:'+esc(String(s.phone).replace(/\D/g,""))+'">📞 কল করুন</a>'+
+'<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+waNumber()+'">💬 WhatsApp করুন</a></div></div>';
 return '<div class="paygrid">'+list.map(function(p){
 return '<div class="card pay"><p>'+p[0]+'</p><b>'+esc(p[1])+'</b><br><button class="btn ghost small" data-copy="'+esc(p[1])+'">নম্বর কপি করুন</button></div>'}).join("")+"</div>"}
 /* Notice audience: classId "all"/khaali = sokol shreni (public notice board
@@ -7456,7 +7476,7 @@ selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span a
 (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
 var ph=String(t.phone||"").replace(/\D/g,"");
 return '<div class="card teacher">'+(studentPhoto(t)
-?'<img class="avatar avatar-photo" src="'+esc(t.photo)+'" alt="শিক্ষকের ছবি">'
+?'<img class="avatar avatar-photo" src="'+esc(t.photo)+'" alt="শিক্ষকের ছবি" loading="lazy" decoding="async">'
 :'<div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div>')+'<div><h3>'+esc(t.name)+'</h3><p>'+esc(t.subject)+(t.education?'<br>🎓 '+esc(t.education):"")+(ph&&ph!=="01700000000"?'<br>📞 '+esc(t.phone):"")+'</p></div></div>'}).join("")+'</div>'
 :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+'</section>'+
 '</div>'}
@@ -7681,6 +7701,9 @@ return '<article class="card shopcard"><div class="shopmedia">'+productCoverHtml
 (p.description?'<p class="shopdesc">'+esc(p.description)+'</p>':"")+
 '<div class="shopprice'+((Number(p.price)||0)>0?"":" noprice")+'">'+
 productPriceText(p)+'</div>'+
+((Number(p.price)||0)>0?"":'<div class="shopdesc">কল করুন: <a href="tel:'+
+esc(String(DB.settings.phone).replace(/\D/g,""))+'">'+esc(DB.settings.phone)+
+'</a> — অথবা অর্ডার বাটনে চাপ দিলে WhatsApp-এ দামসহ জানিয়ে দেওয়া হবে।</div>')+
 (productSold(p)>0?'<div class="shopsold">🔥 '+bnNum(productSold(p))+
 'টি বিক্রি হয়েছে</div>':"")+
 (canOrder?'<button class="btn shopbtn" data-order="'+p.id+'">🛍️ অর্ডার করুন</button>'
@@ -8997,7 +9020,9 @@ feeRows+
 '<p class="sub" style="margin:10px 0 0">ছাড় থাকলে পরিশোধযোগ্য পরিমাণ Student Login-এর পেমেন্ট অংশে দেখাবে।</p></div>'+
 '<h3 style="margin:0 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
 '<div class="card" style="margin-top:16px"><h3>কীভাবে ফি পাঠাবেন?</h3><ol class="paysteps">'+
-'<li>উপরের যেকোনো একটি নম্বর কপি করুন।</li>'+
+([s.bkash,s.nagad,s.rocket].some(function(x){return String(x||"").replace(/\D/g,"")})
+?'<li>উপরের যেকোনো একটি নম্বর কপি করুন।</li>'
+:'<li>উপরে কল / WhatsApp করে অফিস থেকে ফি পাঠানোর নম্বরটি জেনে নিন।</li>')+
 '<li>বিকাশ / নগদ / রকেট অ্যাপ থেকে ওই নম্বরে ফি পাঠান (Send Money)।</li>'+
 '<li>পাঠানোর পর Student Login-এর <b>আমার পেমেন্ট</b> অংশে <b>Apply</b> বাটনে ক্লিক করে মাস, পরিমাণ, মাধ্যম ও Transaction ID দিয়ে রিকোয়েস্ট পাঠান। ভর্তির আবেদন করে থাকলে আবেদন ফর্মেও Transaction ID দেওয়া যাবে।</li>'+
 '<li>রিকোয়েস্টটি <b>Pending</b> থাকবে — Admin Confirm করলেই পেমেন্টে <b>Paid</b> দেখাবে এবং রিসিট PDF ডাউনলোড করতে পারবেন।</li></ol></div>'+
@@ -9573,7 +9598,7 @@ inner='<div class="stats" style="margin:0 0 16px">'+
 '<div class="stat"><b>৳'+due2+'</b><span>ফি বাকি</span></div>'+
 '<div class="stat"><b>'+pct2+'%</b><span>উপস্থিতি</span></div></div>'+
 '<div class="card"><div class="profilehead">'+(studentPhoto(stu)
-?'<img class="avatar avatar-photo" src="'+esc(stu.photo)+'" alt="শিক্ষার্থীর ছবি">'
+?'<img class="avatar avatar-photo" src="'+esc(stu.photo)+'" alt="শিক্ষার্থীর ছবি" loading="lazy" decoding="async">'
 :'<div class="avatar">'+esc(String(stu.name||"?").trim().charAt(0))+'</div>')+
 '<div><h3 style="font-size:22px;margin:0">'+esc(stu.name)+'</h3>'+
 '<p>'+esc(className(stu.classId))+(deptOf(stu)?' • '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+'</p>'+
@@ -10116,15 +10141,21 @@ var best=lockMem[key]||null;
 try{var o=JSON.parse(localStorage.getItem(key));
 if(o&&(Number(o.lockUntil)||0)>=(best?Number(best.lockUntil)||0:0))
 best=o}catch(e){}
+try{var o2=JSON.parse(sessionStorage.getItem(key));
+if(o2&&((Number(o2.lockUntil)||0)>(best?Number(best.lockUntil)||0:0)||
+(Number(o2.attempts)||0)>(best?Number(best.attempts)||0:0)))
+best=o2}catch(e){}
 if(best)lockMem[key]=best;
 return best||{attempts:0,lockUntil:0}}
 function lockWriteRaw(key,o){
 lockMem[key]=o;
 try{localStorage.setItem(key,JSON.stringify(o))}catch(e){}
+try{sessionStorage.setItem(key,JSON.stringify(o))}catch(e){}
 lockIdbPut(key,o)}
 function lockClearRaw(key){
 delete lockMem[key];
 try{localStorage.removeItem(key)}catch(e){}
+try{sessionStorage.removeItem(key)}catch(e){}
 lockIdbPut(key,null)}
 lockIdbOpen(function(db){
 if(!db)return;
@@ -11054,13 +11085,6 @@ card("pwa","সবচেয়ে সহজ","","PWA অ্যাপ","APK ল�
 "ওয়েবসাইট বদলালে অ্যাপও সাথে সাথে বদলে যাবে",
 "ফোনে জায়গা প্রায় লাগেই না"],
 '<button class="btn gold" data-act="installApp">📲 এখনই ইনস্টল করো</button>')+
-card("kotlin","আসল Android অ্যাপ","navy","Kotlin অ্যাপ","AuraAcademy-Kotlin.apk • প্রায় ১ MB",
-"শুধু Android ফোনের জন্য আসল Native অ্যাপ — নিজের হোম স্ক্রিন, মেনু আর নিচের নেভিগেশন বারসহ। যারা ফোনে আলাদা অ্যাপ রাখতে চান, তাদের জন্য।",
-["সবচেয়ে দ্রুত আর স্মুথ চলবে",
-"Native হোম স্ক্রিন, মেনু ও বটম নেভিগেশন",
-"ভর্তি, নোটিশ, রেজাল্ট — সব এক ট্যাপে"],
-'<a class="btn navy" href="'+apkHref("AuraAcademy-Kotlin.apk")+
-'" download="AuraAcademy-Kotlin.apk">⬇️ Kotlin APK ডাউনলোড</a>')+
 card("webview","সবচেয়ে হালকা","green","WebView অ্যাপ","AuraAcademy.apk • মাত্র ৪৩৭ KB",
 "ওয়েবসাইটটাই অ্যাপের ভিতরে খুলবে — লোগো আইকন আর ফুল স্ক্রিনসহ। ওয়েবসাইটে যা বদলাবেন, অ্যাপেও সাথে সাথে তাই দেখাবে।",
 ["মাত্র ৪৩৭ KB — ঝটপট ডাউনলোড হয়ে যাবে",
@@ -11068,7 +11092,13 @@ card("webview","সবচেয়ে হালকা","green","WebView অ্�
 "সব সেবা ওয়েবসাইটের মতোই হুবহু পাবেন"],
 '<a class="btn" href="'+apkHref("AuraAcademy.apk")+
 '" download="AuraAcademy.apk">⬇️ WebView APK ডাউনলোড</a>')+
-"</div>"+
+card("kotlin","পুরোনো version","navy","Kotlin অ্যাপ (পুরোনো)","AuraAcademy-Kotlin.apk • প্রায় ১ MB",
+"ডিসেম্বর ২০২৬-এ তৈরি পুরোনো Native অ্যাপ — ওয়েবসাইটের নতুন সুবিধা এতে নাও থাকতে পারে। নতুন করে নিলে উপরের PWA বা WebView অ্যাপ নিন, ওগুলো সবসময় সর্বশেষ version দেখায়।",
+["Native হোম স্ক্রিন, মেনু ও বটম নেভিগেশন",
+"ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন"],
+'<a class="btn navy" href="'+apkHref("AuraAcademy-Kotlin.apk")+
+'" download="AuraAcademy-Kotlin.apk">⬇️ Kotlin APK ডাউনলোড</a>')
++"</div>"+
 '<div class="appdlnote"><b>কোনটা নেবেন?</b> PWA অ্যাপ সবসময় সর্বশেষ version ('+APP_VERSION+') — ওয়েবসাইট আপডেট হলেই অ্যাপও আপডেট। WebView APK-ও ওয়েবসাইট থেকেই খোলে বলে সর্বশেষটাই দেখাবে। Kotlin APK ডিসেম্বর ২০২৬-এ তৈরি পুরোনো ফাইল — ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন।</div>'+
 '<div class="appdlnote"><b>APK ইনস্টল করার নিয়ম:</b> ডাউনলোড শেষে ফাইলটিতে চাপ দিয়ে <b>Install</b> করুন। '+
 'ফোন যদি "Unknown apps" অনুমতি চায়, <b>Allow</b> করে দিন — এটা '+esc(s.name)+
@@ -11342,7 +11372,7 @@ var lk=deviceLockFail();render();
 if(lk.locked)toast(deviceLockMessage(lk));
 else toast("Admin ইমেইল বা Recovery Key ভুল। "+deviceLockWarnText(lk))}
 function forgetOk(){
-DB.settings.adminPassword=hashPw(d.pw1);
+DB.settings.adminPassword=hashPw(d.pw1);DB.settings.adminPwChangedAt=Date.now();
 DB.settings.adminCredSetV1=1;rotateKeysNext=true;
 adminLockClear();adminForget=false;
 isAdmin=true;adminTab="dashboard";view="admin";
@@ -11416,7 +11446,7 @@ if(setPwErr){toast(setPwErr+" পাসওয়ার্ডটি ঠিক ক
 if(cleanPw(d.adminPassword)!==cleanPw(d.adminPasswordConfirm||"")){
 toast("দুইবার দেওয়া নতুন Admin পাসওয়ার্ড মিলছে না — আবার লিখে সেভ করুন।");return}
 newAdminPwPlain=cleanPw(d.adminPassword);
-d.adminPassword=hashPw(d.adminPassword)}
+d.adminPassword=hashPw(d.adminPassword);d.adminPwChangedAt=Date.now()}
 var oldAdminPwPlain=cleanPw(d.adminCurrentPassword||"");
 delete d.adminCurrentPassword;delete d.adminPasswordConfirm;
 if(!d.adminPassword){toast("Admin পাসওয়ার্ড সেট করা নেই — নতুন পাসওয়ার্ড লিখে সেভ করুন।");return}
