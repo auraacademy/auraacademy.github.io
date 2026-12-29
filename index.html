@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
-<!-- v129.8: Self Test link khali-i thakbe (kono data/link nei,
+<!-- v129.9: Student-er "Amar Document" — ID card, bhorti/
+     jogdan potro o chharpotro ekhon asol A4 PDF download hoy
+     (age .html file namto, mobile/APK-te khulto na), "Dekhun"
+     boro modal-e khole, Login na thakle karon janiye dey.
+     v129.8: Self Test link khali-i thakbe (kono data/link nei,
      Admin link bosalei dekhabe). Baki fix: version check-e puro
      page na namiye HEAD diye halka check (page halka + purono
      cache dhora pore), Admin login-eo bhul hole delay, bhul
@@ -30,7 +34,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-jQ4YmMWDSvK/Scgfwn5J6k6kvhwRndCxt4TRwulTNy8=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-kVzytMFheNS1hArpHdo43JmirWyKi/aMXjdrx1dlQmk=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -1670,7 +1674,7 @@ nav.main .navpill:focus-visible{outline:2px solid var(--gold);outline-offset:2px
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v129.8",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129.9",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -9849,7 +9853,7 @@ inner='<h3>আমার ডকুমেন্ট</h3><p class="sub">দেখু
 ["leave","🎓","ছাড়পত্র (Leave Certificate)","স্কুল ছাড়ার সনদপত্র।"]].map(function(d){
 return '<div class="card quick"><span class="ic">'+d[1]+'</span><h3>'+d[2]+'</h3><p>'+d[3]+'</p>'+
 '<div class="actions"><button class="btn ghost small" data-docview="'+d[0]+'">দেখুন</button>'+
-'<button class="btn small" data-doc="'+d[0]+'">⬇️ ডাউনলোড</button></div></div>'}).join("")+"</div>";
+'<button class="btn small" data-doc="'+d[0]+'">⬇️ ডাউনলোড (PDF)</button></div></div>'}).join("")+"</div>";
 }else if(studentTab==="password"){
 inner='<div class="grid c2"><div class="card"><h3>পাসওয়ার্ড বদলান</h3>'+
 '<form id="stuPwForm"><label class="f">বর্তমান পাসওয়ার্ড *<input type="password" name="cur" required></label>'+
@@ -10264,24 +10268,317 @@ body+
 rows.map(function(r){return '<tr><td style="padding:7px 8px;border:1px solid #d9e2ec;background:#eef3f8;width:34%">'+r[0]+
 '</td><td style="padding:7px 8px;border:1px solid #d9e2ec;font-weight:600">'+esc(r[1])+"</td></tr>"}).join("")+
 "</table>"+sign+"</div>"}
+/* Document download (v129.9): age ID card / bhorti potro /
+   chharpotro .html file hishebe namto — mobile/APK WebView-te
+   sheta khulto na, tai "kaj kore na" mone hoto. Ekhon receipt /
+   bhorti form-er motoi canvas theke asol A4 PDF toiri hoye
+   download hobe; auto download na hole modal thekei abar
+   download ba PDF khola jabe. */
+var docPdfUrl="";
 function downloadDoc(type,stu){
-var names={idcard:"id-card",joining:"joining-letter",leave:"leave-certificate"};
-var titles={idcard:"ID কার্ড",joining:"ভর্তি / যোগদান পত্র",leave:"ছাড়পত্র"};
-var docFonts=["Noto+Sans+Bengali:wght@400;600;700;800"];
-[signData("principal"),teacherSignData(stu.classId)].forEach(function(d){
-var css=SIGN_FONT_CSS[d.style.font];
-if(css&&docFonts.indexOf(css)===-1)docFonts.push(css)});
-var html='<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">'+
-'<meta name="viewport" content="width=device-width, initial-scale=1">'+
-"<title>"+titles[type]+" — "+esc(stu.name)+"</title>"+
-'<link href="https://fonts.googleapis.com/css2?family='+docFonts.join("&family=")+'&display=swap" rel="stylesheet">'+
-'<style>body{font-family:"Noto Sans Bengali",sans-serif;background:#eef3f8;margin:0;padding:26px 14px}</style></head><body>'+
-docFragment(type,stu)+"</body></html>";
-var blob=new Blob([html],{type:"text/html;charset=utf-8"});
-var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download=names[type]+"-"+stu.studentId+".html";
-document.body.appendChild(a);a.click();a.remove();
-toast(titles[type]+" ডাউনলোড হয়েছে ✅ ফাইলটি খুলে প্রিন্ট করতে পারবেন।")}
+ if(!stu){toast("আগে Login করুন, তারপর ডকুমেন্ট ডাউনলোড করা যাবে।");return}
+ var names={idcard:"id-card",joining:"joining-letter",leave:"leave-certificate"};
+ var titles={idcard:"ID কার্ড",joining:"ভর্তি / যোগদান পত্র",leave:"ছাড়পত্র"};
+ if(!names[type])return;
+ toast(titles[type]+" PDF তৈরি হচ্ছে…");
+ var logo=null,logoDone=false,photo=null,photoDone=false,
+  fontDone=false,built=false;
+ var signImgs={principal:null,teacher:null},
+  signLeft=2;
+ function maybeBuild(){
+  if(logoDone&&photoDone&&fontDone&&signLeft===0&&!built){
+   built=true;build()}}
+ function loadLogo(urls){
+  if(!urls.length){logoDone=true;maybeBuild();return}
+  var img=new Image();
+  img.onload=function(){logo=img;logoDone=true;maybeBuild()};
+  img.onerror=function(){loadLogo(urls.slice(1))};
+  img.src=urls[0]}
+ loadLogo([LOGO_SRC,"logo.png"]);
+ var photoSrc=studentPhoto(stu);
+ if(photoSrc){var pimg=new Image();
+  pimg.onload=function(){photo=pimg;photoDone=true;maybeBuild()};
+  pimg.onerror=function(){photoDone=true;maybeBuild()};
+  pimg.src=photoSrc}
+ else photoDone=true;
+ [["principal",signData("principal").image],
+  ["teacher",teacherSignData(stu.classId).image]].forEach(function(pair){
+  if(pair[1]){var simg=new Image();
+   simg.onload=function(){signImgs[pair[0]]=simg;signLeft--;maybeBuild()};
+   simg.onerror=function(){signLeft--;maybeBuild()};
+   simg.src=pair[1]}
+  else{signLeft--;maybeBuild()}});
+ if(document.fonts&&document.fonts.ready){
+  var timer=setTimeout(function(){fontDone=true;maybeBuild()},2500);
+  var ready=document.fonts.ready;
+  if(document.fonts.load){try{ready=Promise.all(
+   [document.fonts.ready].concat(signFontLoads()))}catch(e){}}
+  ready.then(function(){clearTimeout(timer);fontDone=true;maybeBuild()},
+   function(){clearTimeout(timer);fontDone=true;maybeBuild()})}
+ else fontDone=true;
+ function build(){
+  try{
+  var s=DB.settings,W=1240,H=1754,pad=75;
+  var fx=pad,fy=pad,fw=W-pad*2,fh=H-pad*2,cx=fx+60,cw=fw-120;
+  var ink="#16242f",navy="#102a3d",dim="#43586a",
+      green="#1e6b2e",gold="#c9a227";
+  var F=function(w,size){return w+" "+size+
+   'px "Noto Sans Bengali",sans-serif'};
+  var measure=document.createElement("canvas").getContext("2d");
+  function fit(text,maxW,base,weight){
+   var size=base;measure.font=F(weight,size);
+   while(size>15&&measure.measureText(text).width>maxW){
+    size-=1;measure.font=F(weight,size)}
+   return size}
+  var canvas=document.createElement("canvas");
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  ctx.textBaseline="top";ctx.textAlign="left";
+  function rr(x,y,w,h,rad){ctx.beginPath();
+   ctx.moveTo(x+rad,y);ctx.lineTo(x+w-rad,y);
+   ctx.arcTo(x+w,y,x+w,y+rad,rad);ctx.lineTo(x+w,y+h-rad);
+   ctx.arcTo(x+w,y+h,x+w-rad,y+h,rad);ctx.lineTo(x+rad,y+h);
+   ctx.arcTo(x,y+h,x,y+h-rad,rad);ctx.lineTo(x,y+rad);
+   ctx.arcTo(x,y,x+rad,y,rad);ctx.closePath()}
+  function ctext(text,x,y,w,size,weight,color){
+   ctx.fillStyle=color||ink;
+   ctx.font=F(weight||400,fit(String(text),w-10,size,weight||400));
+   ctx.textAlign="center";ctx.fillText(String(text),x+w/2,y);
+   ctx.textAlign="left"}
+  function ltext(text,x,y,maxW,size,weight,color){
+   ctx.fillStyle=color||ink;
+   ctx.font=F(weight||400,fit(String(text),maxW,size,weight||400));
+   ctx.fillText(String(text),x,y)}
+  function wrap(text,x,y,maxW,size,weight,color,lineH){
+   ctx.fillStyle=color||ink;ctx.font=F(weight,size);
+   var words=String(text).split(/\s+/),line="",yy=y;
+   words.forEach(function(wd){
+    var cand=line?line+" "+wd:wd;
+    if(line&&measure.measureText(cand).width>maxW){
+     ctx.fillText(line,x,yy);yy+=lineH;line=wd}
+    else line=cand});
+   if(line){ctx.fillText(line,x,yy);yy+=lineH}
+   return yy}
+  function drawSign(x,y,w,d,img){
+   if(img&&img.naturalWidth){
+    var sc=Math.min((w-30)/img.naturalWidth,86/img.naturalHeight);
+    var iw=img.naturalWidth*sc,ih=img.naturalHeight*sc;
+    ctx.drawImage(img,x+w/2-iw/2,y+86-ih,iw,ih)}
+   else if(d.text){
+    var size=Math.round(54*d.style.scale),
+     cur=function(sz){return signCanvasFont(d.style,sz)},m=null;
+    while(size>12){measure.font=cur(size);
+     m=measure.measureText(d.text);
+     var asc=m.actualBoundingBoxAscent||size*0.8,
+      desc=m.actualBoundingBoxDescent||size*0.25;
+     if(m.width<=w-28&&asc+desc<=84)break;
+     size-=2}
+    measure.font=cur(size);m=measure.measureText(d.text);
+    var desc2=m.actualBoundingBoxDescent||size*0.25;
+    ctx.save();ctx.translate(x+w/2,y+88-desc2);
+    ctx.rotate(d.style.rotate*Math.PI/180);
+    ctx.fillStyle="#14365e";ctx.font=cur(size);ctx.textAlign="center";
+    ctx.textBaseline="alphabetic";ctx.fillText(d.text,0,0);ctx.restore();
+    ctx.textBaseline="top";ctx.textAlign="left"}
+   ctx.strokeStyle="#555555";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x+10,y+92);
+   ctx.lineTo(x+w-10,y+92);ctx.stroke();
+   var lines=[];
+   if(img&&d.text)lines.push([d.text,700,25,ink]);
+   lines.push([d.designation||"",600,25,ink]);
+   lines.push([signDateText(""),600,22,dim]);
+   lines.forEach(function(l,i){
+    ctext(l[0],x,y+104+i*30,w,l[2],l[1],l[3])})}
+  var rows=[["নাম",stu.name],["Student ID",stu.studentId],
+   ["রোল নম্বর",stu.roll],["শ্রেণি",className(stu.classId)]]
+   .concat(hasDepartment(stu.classId)?
+    [["বিভাগ",deptOf(stu)||"নির্ধারিত নয়"]]:[])
+   .concat([["অভিভাবক",stu.guardian||"—"],["মোবাইল",stu.phone||"—"]]);
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  if(type==="idcard"){
+   var cardX=170,cardY=140,cardW=W-340,cardH=1440;
+   ctx.save();rr(cardX,cardY,cardW,cardH,42);ctx.clip();
+   ctx.fillStyle="#ffffff";ctx.fillRect(cardX,cardY,cardW,cardH);
+   var grad=ctx.createLinearGradient(cardX,cardY,cardX+cardW,cardY+330);
+   grad.addColorStop(0,"#0d3a56");grad.addColorStop(1,"#2e7d4f");
+   ctx.fillStyle=grad;ctx.fillRect(cardX,cardY,cardW,330);
+   var hy=cardY+34;
+   if(logo){ctx.save();rr(W/2-65,hy,130,130,26);ctx.clip();
+    ctx.drawImage(logo,W/2-65,hy,130,130);ctx.restore()}
+   hy+=146;
+   ctext(s.name,cardX+30,hy,cardW-60,50,800,"#ffffff");hy+=64;
+   ctext((s.address||"")+"  •  "+(s.phone||""),
+    cardX+30,hy,cardW-60,27,600,"rgba(255,255,255,.92)");hy+=44;
+   var pill="STUDENT ID CARD";
+   measure.font=F(800,28);
+   var pw=measure.measureText(pill).width+64;
+   ctx.fillStyle="rgba(255,255,255,.22)";
+   rr(W/2-pw/2,hy,pw,48,24);ctx.fill();
+   ctx.fillStyle="#ffffff";ctx.font=F(800,28);ctx.textAlign="center";
+   ctx.fillText(pill,W/2,hy+8);ctx.textAlign="left";
+   var y=cardY+366;
+   var pbw=210,pbh=260,pbx=W/2-pbw/2;
+   if(photo&&photo.naturalWidth){
+    var sc2=Math.max(pbw/photo.naturalWidth,pbh/photo.naturalHeight);
+    var iw2=photo.naturalWidth*sc2,ih2=photo.naturalHeight*sc2;
+    ctx.save();rr(pbx,y,pbw,pbh,18);ctx.clip();
+    ctx.drawImage(photo,pbx+(pbw-iw2)/2,y+(pbh-ih2)/2,iw2,ih2);
+    ctx.restore();
+    ctx.strokeStyle=navy;ctx.lineWidth=3;rr(pbx,y,pbw,pbh,18);ctx.stroke()}
+   else{ctx.strokeStyle="#9db0c3";ctx.lineWidth=3;
+    ctx.setLineDash([10,8]);rr(pbx,y,pbw,pbh,18);ctx.stroke();
+    ctx.setLineDash([]);
+    ctext("ছবি",pbx,y+92,pbw,32,700,dim);
+    ctext("এখানে লাগান",pbx,y+140,pbw,28,600,dim)}
+   y+=pbh+26;
+   ctext(stu.name,cardX+40,y,cardW-80,52,800,ink);y+=68;
+   ctext(className(stu.classId)+(deptOf(stu)?" • "+deptOf(stu):""),
+    cardX+40,y,cardW-80,36,700,green);y+=58;
+   var trows=rows.slice(1).concat(
+    [["জন্ম তারিখ",stu.dob||"—"],["ঠিকানা",stu.address||"—"]]);
+   var tx=cardX+70,tw2=cardW-140,rowH=56;
+   trows.forEach(function(r,i){
+    var ry=y+i*rowH;
+    if(i%2===0){ctx.fillStyle="rgba(220,233,244,.45)";
+     ctx.fillRect(tx,ry,tw2,rowH)}
+    ctx.strokeStyle="rgba(44,62,80,.35)";ctx.lineWidth=1.5;
+    ctx.strokeRect(tx,ry,tw2,rowH);
+    ctx.beginPath();ctx.moveTo(tx+270,ry);
+    ctx.lineTo(tx+270,ry+rowH);ctx.stroke();
+    ltext(r[0],tx+20,ry+12,232,27,600,dim);
+    ltext(r[1],tx+292,ry+11,tw2-314,29,700,ink)});
+   y+=trows.length*rowH+22;
+   ctext("ভর্তির তারিখ: "+(stu.admissionDate||"—")+
+    "  •  কার্ডটি পেলে স্কুল অফিসে ফেরত দিন।",
+    cardX+40,y,cardW-80,26,600,dim);
+   drawSign(cardX+cardW-400,cardY+cardH-196,340,
+    signData("principal"),signImgs.principal);
+   ctx.restore();
+   ctx.strokeStyle=navy;ctx.lineWidth=4;
+   rr(cardX,cardY,cardW,cardH,42);ctx.stroke();
+   ctext("কার্ডটি প্রিন্ট করে কেটে লেমিনেশন করে ব্যবহার করুন।",
+    cx,cardY+cardH+36,cw,27,600,dim);
+  }else{
+   if(logo){var wm=760;ctx.save();
+    ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();
+    ctx.globalAlpha=0.08;rr(W/2-wm/2,H/2-wm/2,wm,wm,64);ctx.clip();
+    ctx.drawImage(logo,W/2-wm/2,H/2-wm/2,wm,wm);ctx.restore()}
+   ctx.strokeStyle=navy;ctx.lineWidth=4;ctx.strokeRect(fx,fy,fw,fh);
+   ctx.strokeStyle=gold;ctx.lineWidth=2;
+   ctx.strokeRect(fx+14,fy+14,fw-28,fh-28);
+   var y2=fy+50;
+   if(logo){ctx.save();rr(cx,y2,110,110,22);ctx.clip();
+    ctx.drawImage(logo,cx,y2,110,110);ctx.restore();
+    ctx.strokeStyle=gold;ctx.lineWidth=2;rr(cx,y2,110,110,22);ctx.stroke()}
+   else{ctx.fillStyle=navy;rr(cx,y2,110,110,22);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font=F(800,42);ctx.textAlign="center";
+    ctx.fillText("AA",cx+55,y2+32);ctx.textAlign="left"}
+   ltext(s.name,cx+134,y2+2,cw-134,52,800,navy);
+   ltext(s.tagline||"",cx+134,y2+66,cw-134,27,600,dim);
+   ltext((s.address||"")+"  •  "+(s.phone||"")+"  •  "+(s.email||""),
+    cx+134,y2+104,cw-134,24,400,dim);
+   y2+=168;
+   ctx.fillStyle=gold;ctx.fillRect(cx,y2,cw,4);y2+=28;
+   ltext("সূত্র: "+s.name+"/"+stu.studentId+"/"+todayStr().slice(0,4),
+    cx,y2,cw-300,26,600,dim);
+   ctx.fillStyle=dim;ctx.font=F(600,26);ctx.textAlign="right";
+   ctx.fillText("তারিখ: "+todayStr(),cx+cw,y2);ctx.textAlign="left";
+   y2+=56;
+   var title=type==="joining"?"ভর্তি / যোগদান পত্র":
+    "ছাড়পত্র (Leave Certificate)";
+   measure.font=F(800,36);
+   var tw3=measure.measureText(title).width+76;
+   ctx.fillStyle=navy;rr(W/2-tw3/2,y2,tw3,64,32);ctx.fill();
+   ctx.fillStyle="#ffffff";ctx.font=F(800,36);ctx.textAlign="center";
+   ctx.fillText(title,W/2,y2+11);ctx.textAlign="left";
+   y2+=104;
+   var paras=type==="joining"?
+    ["এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, "+stu.name+
+     " (Student ID: "+stu.studentId+", রোল: "+stu.roll+
+     ") অত্র প্রতিষ্ঠানের "+className(stu.classId)+
+     (deptOf(stu)?" ("+deptOf(stu)+" বিভাগ)":"")+
+     "-তে যথাযথভাবে ভর্তি হয়েছেন"+
+     (stu.admissionDate?", ভর্তির তারিখ: "+stu.admissionDate:"")+"।",
+     "তিনি এখন থেকে অত্র প্রতিষ্ঠানের একজন নিয়মিত শিক্ষার্থী। স্কুলের সকল নিয়ম-কানুন মেনে চলার জন্য তাকে নির্দেশ দেওয়া হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।"]:
+    ["এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, "+stu.name+
+     " (Student ID: "+stu.studentId+", রোল: "+stu.roll+
+     ") অত্র প্রতিষ্ঠানের "+className(stu.classId)+
+     (deptOf(stu)?" ("+deptOf(stu)+" বিভাগ)":"")+
+     "-র একজন নিয়মিত শিক্ষার্থী ছিলেন"+
+     (stu.admissionDate?", ভর্তির তারিখ: "+stu.admissionDate:"")+"।",
+     "অধ্যয়নকালে তার আচরণ ও চরিত্র ভালো ছিল। প্রতিষ্ঠানের সকল পাওনা পরিশোধ সাপেক্ষে তাকে এই ছাড়পত্র প্রদান করা হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।"];
+   paras.forEach(function(p){
+    y2=wrap(p,cx,y2,cw,31,400,ink,48)+22});
+   y2+=6;
+   var rowH2=58;
+   rows.forEach(function(r,i){
+    var ry=y2+i*rowH2;
+    if(i%2===0){ctx.fillStyle="rgba(220,233,244,.45)";
+     ctx.fillRect(cx,ry,cw,rowH2)}
+    ctx.strokeStyle="rgba(44,62,80,.35)";ctx.lineWidth=1.5;
+    ctx.strokeRect(cx,ry,cw,rowH2);
+    ctx.beginPath();ctx.moveTo(cx+300,ry);
+    ctx.lineTo(cx+300,ry+rowH2);ctx.stroke();
+    ltext(r[0],cx+22,ry+13,262,27,600,dim);
+    ltext(r[1],cx+326,ry+12,cw-352,29,700,ink)});
+   var signY=fy+fh-250,signW=340;
+   drawSign(cx,signY,signW,teacherSignData(stu.classId),signImgs.teacher);
+   drawSign(cx+cw-signW,signY,signW,signData("principal"),
+    signImgs.principal);
+   ctext("ধন্যবাদ — "+(s.slogan||s.name),cx,fy+fh-58,cw,24,600,dim);
+  }
+  var dataUrl=canvas.toDataURL("image/jpeg",0.92);
+  var bin=atob(dataUrl.split(",")[1]);
+  var jpeg=new Uint8Array(bin.length);
+  for(var bi=0;bi<bin.length;bi++)jpeg[bi]=bin.charCodeAt(bi);
+  var pageW=595.28,pageH=841.89;
+  function enc(str){var u=new Uint8Array(str.length);
+   for(var j=0;j<str.length;j++)u[j]=str.charCodeAt(j)&255;return u}
+  var chunks=[],offset=0,offsets=[];
+  function push(u){chunks.push(u);offset+=u.length}
+  function obj(n,body){offsets[n]=offset;
+   push(enc(n+" 0 obj\n"));push(body);push(enc("\nendobj\n"))}
+  push(enc("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"));
+  obj(1,enc("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,enc("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+
+   "] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>"));
+  offsets[4]=offset;
+  push(enc("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+W+
+   " /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "+
+   "/Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n"));
+  push(jpeg);push(enc("\nendstream\nendobj\n"));
+  var content="q "+pageW+" 0 0 "+pageH+" 0 0 cm /Im1 Do Q";
+  obj(5,enc("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"));
+  obj(6,enc("<< /Title (Aura Academy "+names[type]+") /Creator (Aura Academy) >>"));
+  var xref=offset,xrefStr="xref\n0 7\n0000000000 65535 f \n";
+  for(var n=1;n<=6;n++){var o=String(offsets[n]);
+   while(o.length<10)o="0"+o;xrefStr+=o+" 00000 n \n"}
+  push(enc(xrefStr+"trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n"+
+   xref+"\n%%EOF"));
+  var blob=new Blob(chunks,{type:"application/pdf"});
+  if(docPdfUrl)URL.revokeObjectURL(docPdfUrl);
+  docPdfUrl=URL.createObjectURL(blob);
+  var fname=names[type]+"-"+
+   String(stu.studentId||"student").replace(/[^\w-]+/g,"-")+".pdf";
+  var a=document.createElement("a");
+  a.href=docPdfUrl;a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  toast(titles[type]+" PDF ডাউনলোড হয়েছে ✅");
+  /* Auto download na hole (APK WebView / browser block) ekhane
+     thekei abar download ba PDF khola jabe. */
+  openModal("<h3>⬇️ "+titles[type]+" (PDF)</h3>"+
+   "<p>"+titles[type]+"-এর PDF তৈরি হয়েছে — ডাউনলোড শুরু না হলে নিচের বাটনে চাপ দিন। PDF খুলে প্রিন্টও করতে পারবেন।</p>"+
+   '<div class="actions" style="flex-wrap:wrap">'+
+   '<a class="btn gold" href="'+docPdfUrl+'" download="'+fname+
+   '" style="flex:1">⬇️ PDF ডাউনলোড করুন</a>'+
+   '<a class="btn ghost" href="'+docPdfUrl+
+   '" target="_blank" rel="noopener" style="flex:1">PDF খুলুন</a></div>'+
+   '<div class="actions" style="margin-top:10px">'+
+   '<button class="btn ghost" type="button" data-act="closeModal" style="flex:1">বন্ধ করুন</button></div>');
+  }catch(err){toast(titles[type]+" PDF তৈরি করা যায়নি, আবার চেষ্টা করুন।")}}}
+
+
 /* ===== Admin ===== */
 var COLS={
 students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["promotionClass","প্রমোশন শ্রেণি (শ্রেণি বাছলেই পরের শ্রেণি অটো বসবে)","promotionclass"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর; খালি রাখলে আগেরটা থাকবে; ভর্তি নিশ্চিত হলে প্রথম পাসওয়ার্ড random code)","password"]],
@@ -11063,7 +11360,11 @@ else inner=vCollection(adminTab);
 return adminShell(inner)}
 /* ===== Modal forms ===== */
 function openModal(html,wide){var sh=$("sheet");sh.innerHTML=html;
-sh.classList.toggle("wide",!!wide);$("modal").classList.add("open")}
+ sh.classList.toggle("wide",!!wide);$("modal").classList.add("open");
+ /* ager modal-er scroll position theke gele notun modal-er
+    uporer ongsho (heading/logo) kata dekhato — prottekbar
+    upor thekei khulbe */
+ sh.scrollTop=0}
 function closeModal(){$("modal").classList.remove("open")}
 function fieldHtml(f,val,item){
 var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
@@ -12680,14 +12981,24 @@ return !(n.id===t.dataset.tnoticedel&&n.authorTeacherId===tt2.id)});
 if(vaultMode)queueInbox("teacherNoticeDelete",
 {teacherId:tt2.id,noticeId:t.dataset.tnoticedel,ts:Date.now()});
 save();render();toast("নোটিশ মুছে ফেলা হয়েছে");return}
-if(t.dataset.docview){var vst=me();if(!vst)return;
-var vtitles={idcard:"ID কার্ড",joining:"ভর্তি / যোগদান পত্র",leave:"ছাড়পত্র"};
-openModal("<h3>"+vtitles[t.dataset.docview]+"</h3>"+docFragment(t.dataset.docview,vst)+
-"<div class='actions' style='margin-top:16px'><button class='btn' data-doc='"+esc(t.dataset.docview)+"' style='flex:1'>⬇️ ডাউনলোড করুন</button>"+
-"<button class='btn ghost' data-act='closeModal'>বন্ধ করুন</button></div>");return}
-if(t.dataset.doc){if(t.dataset.stu&&!isAdmin)return;var dst=t.dataset.stu?DB.students.find(function(x){return x.id===t.dataset.stu}):me();
-if(dst)downloadDoc(t.dataset.doc,dst);return}
-if(t.dataset.resultcard){
+if(t.dataset.docview){var vst=me();
+  if(!vst){toast("আগে Login করুন, তারপর ডকুমেন্ট দেখা যাবে।");return}
+  var vtitles={idcard:"ID কার্ড",joining:"ভর্তি / যোগদান পত্র",leave:"ছাড়পত্র"};
+  try{openModal("<h3>"+vtitles[t.dataset.docview]+"</h3>"+
+   docFragment(t.dataset.docview,vst)+
+   "<div class='actions' style='margin-top:16px;flex-wrap:wrap'>"+
+   "<button class='btn' data-doc='"+esc(t.dataset.docview)+"' style='flex:1'>⬇️ ডাউনলোড করুন (PDF)</button>"+
+   "<button class='btn ghost' data-act='closeModal'>বন্ধ করুন</button></div>",true)}
+  catch(err){toast("ডকুমেন্ট খোলা যায়নি, আবার চেষ্টা করুন।")}
+  return}
+ if(t.dataset.doc){
+  if(t.dataset.stu&&!isAdmin){
+   toast("আগে Login করুন, তারপর ডকুমেন্ট ডাউনলোড করা যাবে।");return}
+  var dst=t.dataset.stu?DB.students.find(function(x){
+   return x.id===t.dataset.stu}):me();
+  if(!dst){toast("আগে Login করুন, তারপর ডকুমেন্ট ডাউনলোড করা যাবে।");return}
+  downloadDoc(t.dataset.doc,dst);return}
+ if(t.dataset.resultcard){
 var rrc=DB.results.find(function(x){return x.id===t.dataset.resultcard});
 if(rrc)downloadResultCard(rrc);return}
 if(t.dataset.adminpwRandom){if(!isAdmin)return;
