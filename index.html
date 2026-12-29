@@ -1595,7 +1595,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v125.1",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v125.2",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -4983,7 +4983,8 @@ function applyHash(force){
  if(v==="blog"&&parts[1]){
   try{newBlog=decodeURIComponent(parts.slice(1).join("/"))}
   catch(e){newBlog=parts.slice(1).join("/")}}
- if(v===view&&newBlog===blogOpen&&!force){syncHash(false);return true}
+ if(v===view&&newBlog===blogOpen&&!force){syncHash(false);
+  if(v==="home")fullWebsiteUpdate();return true}
  view=v;blogOpen=newBlog;
  if(v==="student")loginTab="student";
  else if(v==="teacher")loginTab="teacher";
@@ -4992,7 +4993,9 @@ function applyHash(force){
  if(mm)mm.classList.remove("open");
  var bgx=document.getElementById("burger");
  if(bgx){bgx.textContent="☰";bgx.setAttribute("aria-expanded","false")}
- render();window.scrollTo(0,0);return true}
+ render();window.scrollTo(0,0);
+ if(v==="home"&&!force)fullWebsiteUpdate();
+ return true}
 window.addEventListener("hashchange",function(){applyHash(false)});
 
 var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane nobom-doshom) */
@@ -6289,7 +6292,9 @@ function go(v){
   else if(me())loginTab="student"}
  view=v;blogOpen=null;syncHash(true);closeModal();$("mobileMenu").classList.remove("open");
  var bg=$("burger");if(bg){bg.textContent="☰";bg.setAttribute("aria-expanded","false")}
- render();window.scrollTo(0,0)}
+ render();window.scrollTo(0,0);
+ /* Home click = full website auto update (notun version + notun data) */
+ if(v==="home")fullWebsiteUpdate()}
 function payCards(){var s=DB.settings;
  var list=[["বিকাশ (bKash)",s.bkash],["নগদ (Nagad)",s.nagad],["রকেট (Rocket)",s.rocket]]
   .filter(function(p){var d=String(p[1]||"").replace(/\D/g,"");
@@ -6321,7 +6326,6 @@ function vHome(){var s=DB.settings;
  '<h1>'+esc(s.name)+'</h1><p>📚 '+esc(s.about)+'</p>'+
  '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn bookbtn" data-go="textbooks">📚 পাঠ্যপুস্তক</button><button class="btn shopbtn" data-go="shop">🛍️ শপ</button>'+selfTestBtn("btn selfbtn","📝 Self Test")+(loggedInRole()?'<button class="btn" data-go="login">📊 Dashboard</button>':'<button class="btn" data-go="login">🔐 Login</button>')+'<button class="btn ghost" data-go="result">রেজাল্ট দেখুন</button></div>'+
  '</div></div></div><div class="wrap">'+
- '<section class="block">'+trackBoxHtml("home",true)+'</section>'+
  '<section class="block"><div class="whygrid"><div>'+
   '<h2 class="sec">🎓 '+esc(taglineFull(s))+'</h2><p class="sub" style="font-size:16.5px">📚 '+esc(s.about)+'</p>'+
   '<div class="sloganbox">'+(sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<b>📣 “'+esc(sloganFull(s))+'”</b>':"")+'<span>💥 '+esc(s.ctaLine)+'</span></div></div>'+
@@ -6336,6 +6340,8 @@ function vHome(){var s=DB.settings;
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
   selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'+
  '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().slice(0,4))+'</section>'+
+ /* ভর্তি আবেদন ট্র্যাকিং: সর্বশেষ নোটিশের নিচে */
+ '<section class="block">'+trackBoxHtml("home",true)+'</section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
    (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
      var ph=String(t.phone||"").replace(/\D/g,"");
@@ -10760,15 +10766,100 @@ function installApp(){
    else openInstallHelp()});
   return}
  openInstallHelp()}
+/* ===== Home click-e full website auto update =====
+   Home-e click korlei (logo / top menu / mobile menu / bottom menu):
+   1) Supabase theke sorboshesh data name — pending change thakle age
+      sheta online-e pathay, jate kichu hariye na jay;
+   2) service worker-er notun version ache kina check hoy;
+   3) server-e notun APP_VERSION thakle cache bypass kore page reload
+      hoye notun version-i khule. Login/data localStorage-e thake bole
+      reload-e logout ba data loss hoy na.
+   Notun version na thakle reload charai home notun data diye refresh hoy. */
+var homeUpdateBusy=false,homeUpdateReloading=false,homeUpdateWantedAt=0;
+var swHadController=("serviceWorker" in navigator)&&
+ !!navigator.serviceWorker.controller;
+function isRealSite(){return window.self===window.top&&
+ window.location.pathname.indexOf("/spaces/")!==0&&
+ /^https?:$/.test(window.location.protocol)}
+function reloadForUpdate(){
+ if(homeUpdateReloading||view!=="home")return;
+ homeUpdateReloading=true;
+ toast("নতুন version পাওয়া গেছে — আপডেট হচ্ছে…");
+ var q="?auraUpdate="+Date.now();
+ try{var sp=new URLSearchParams(window.location.search);
+  sp.set("auraUpdate",String(Date.now()));q="?"+sp.toString()}catch(e){}
+ setTimeout(function(){
+  window.location.replace(
+   window.location.pathname+q+(window.location.hash||""))},350)}
+function checkSwUpdate(){
+ if(!("serviceWorker" in navigator)||!isRealSite())
+  return Promise.resolve(false);
+ return navigator.serviceWorker.getRegistration().then(function(reg){
+  if(!reg)return false;
+  return reg.update().then(function(){
+   return !!(reg.installing||reg.waiting)},
+   function(){return false});
+ },function(){return false})}
+function checkNewVersion(){
+ /* true = notun version ache, false = sorboshesh-tai cholche,
+    null = check-i hoy ni (internet/server somossa) */
+ if(!isRealSite()||!window.fetch)return Promise.resolve(false);
+ var opts={cache:"no-store",credentials:"same-origin"},timer=null;
+ if(window.AbortController){var ctl=new AbortController();
+  opts.signal=ctl.signal;
+  timer=setTimeout(function(){ctl.abort()},15000)}
+ return fetch("index.html?auraUpdate="+Date.now(),opts)
+ .then(function(r){clearTimeout(timer);
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+ .then(function(txt){
+  var m=txt.match(/APP_VERSION\s*=\s*"(v[0-9][^"]*)"/);
+  return !!(m&&m[1]!==APP_VERSION)})
+ .catch(function(){clearTimeout(timer);return null})}
+function fullWebsiteUpdate(){
+ if(homeUpdateBusy||homeUpdateReloading)return;
+ if(!isOnline()){
+  toast("ইন্টারনেট নেই — আপডেট হয়নি, অফলাইন version চলছে");return}
+ homeUpdateBusy=true;homeUpdateWantedAt=Date.now();
+ toast("ওয়েবসাইট আপডেট হচ্ছে…");
+ try{syncNow()}catch(e){} /* pending change age uthbe, na hole notun data nambe */
+ Promise.all([checkSwUpdate(),checkNewVersion()]).then(function(res){
+  homeUpdateBusy=false;
+  if(res[0]||res[1]===true){reloadForUpdate();return}
+  var ae=document.activeElement;
+  var modal=document.getElementById("modal");
+  if(view==="home"&&
+     !(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))&&
+     !(modal&&modal.classList.contains("open")))render();
+  if(res[1]===null)
+   toast("আপডেট check হয়নি — ইন্টারনেট check করে আবার Home-এ click করুন");
+  else toast("ওয়েবসাইট আপডেট হয়েছে ✅ ("+APP_VERSION+")");
+ },function(){homeUpdateBusy=false})}
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(!swHadController){swHadController=true;return} /* prothom install — reload noy */
+  if(homeUpdateWantedAt&&Date.now()-homeUpdateWantedAt<60000)
+   reloadForUpdate()})}
 /* Service worker: page cache kore rakhe, tai internet na thakleo app khule.
    Shudhu asol site-e (iframe preview-te noy) register hoy; sw.js file-ta
    GitHub-e index.html-er pashe thakte hobe. Na thakle chupchap skip. */
-if("serviceWorker" in navigator&&window.self===window.top&&
-   window.location.pathname.indexOf("/spaces/")!==0&&
-   /^https?:$/.test(window.location.protocol)){
+if(isRealSite()&&"serviceWorker" in navigator){
  window.addEventListener("load",function(){
-  navigator.serviceWorker.register("sw.js").catch(function(){/* sw.js nei — site tobu cholbe */})});
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+   if(reg&&reg.update)reg.update().catch(function(){});
+  }).catch(function(){/* sw.js nei — site tobu cholbe */})});
 }
+/* Update reload-er por URL theke auraUpdate param muche felo,
+   ar update hoyeche bole janiye dao. */
+(function(){try{
+ var sp2=new URLSearchParams(window.location.search);
+ if(!sp2.has("auraUpdate"))return;
+ sp2.delete("auraUpdate");
+ var qs=sp2.toString();
+ window.history.replaceState(null,"",
+  window.location.pathname+(qs?"?"+qs:"")+window.location.hash);
+ setTimeout(function(){
+  toast("ওয়েবসাইট আপডেট হয়েছে ✅ ("+APP_VERSION+")")},700);
+}catch(e){}})();
 /* footer screen-e ele gol App button lukiye jay — footer-ei boro
    App Download button ache, tai footer-er lekha ar dhake na */
 (function(){var fb=document.querySelector(".floatinstall"),
