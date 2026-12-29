@@ -111,7 +111,7 @@ if(window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0){
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
- background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;
+ background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.45;
  -webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 h1,h2,h3,.stat b,.brand b{font-family:"Baloo Da 2","Hind Siliguri","Noto Sans Bengali",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -142,7 +142,7 @@ img{max-width:100%}
 header.site{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);
  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
  border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm)}
-.headrow{display:flex;align-items:center;gap:8px;padding:9px 0}
+.headrow{display:flex;align-items:center;gap:8px;padding:7px 0}
 .brand{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:left;padding:2px;min-width:0;flex:1}
 .logo{width:47px;height:47px;border-radius:14px;flex:none;color:#fff;display:grid;place-items:center;
  font-family:"Baloo Da 2",sans-serif;font-weight:800;font-size:23px;
@@ -159,17 +159,13 @@ span.logoinline{display:inline-grid;place-items:center;color:#fff;
 .dashlogo{width:54px;height:54px;border-radius:16px}
 .adminlogo{width:46px;height:46px}
 .contactlogo{width:68px;height:68px;border-radius:18px;margin-bottom:12px}
-.loginhead{text-align:center;margin-bottom:16px}
-.loginlogo{width:92px;height:92px;border-radius:24px;margin:0 auto 8px;display:block}
+.loginhead{text-align:center;margin-bottom:10px}
+.loginlogo{width:80px;height:80px;border-radius:22px;margin:0 auto 6px;display:block}
 span.loginlogo{display:grid}
 .loginhead b{font-family:"Baloo Da 2",sans-serif;font-size:21px;display:block;line-height:1.2}
 .loginhead small{color:var(--dim);display:block}
-.logintabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 18px;
- background:var(--alt);border:1px solid var(--border);border-radius:15px;padding:6px}
-.logintabs button{min-height:50px;border:0;border-radius:11px;background:transparent;
- color:var(--dim);font-weight:800;font-size:14px;padding:10px 2px;white-space:nowrap}
-.logintabs button.on{background:linear-gradient(120deg,var(--navy),var(--accent2));
- color:#fff;box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(7,38,59,.22)}
+.loginforgotrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.loginforgotrow .btn{flex:1 1 150px;font-size:13.5px;padding:7px 8px;line-height:1.3}
 /* Admin: teacher-ke class+subject assign (chip checkbox) */
 .assignbox{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:4px 0 14px;background:var(--alt)}
 .assignbox>h4{margin:0 0 4px;font-size:15.5px}
@@ -178,8 +174,8 @@ span.loginlogo{display:grid}
 .assignbox .edu-chips{margin-top:8px}
 /* Teacher Panel: assign kora class-subject clickable chip — click korle
    shudhu oi class-subject-er porikkha/nombor list dekhay */
-.tassignbar{margin:0 0 16px;scroll-margin-top:90px}
-.tassignlabel{margin-bottom:10px}
+.tassignbar{margin:0 0 11px;scroll-margin-top:90px}
+.tassignlabel{margin-bottom:8px}
 /* Screen size onujayi auto grid: PC/tablet-e jayga moto column,
    mobile-e proti line-e thik 2 ta kore */
 .tassignchips{display:grid;gap:10px;
@@ -210,7 +206,7 @@ span.loginlogo{display:grid}
 .attbar{display:grid;gap:0 12px}
 @media(min-width:640px){.attbar{grid-template-columns:1fr 1fr}}
 .attrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);
- border:1px solid var(--border);border-radius:15px;padding:12px 14px;margin-bottom:10px;
+ border:1px solid var(--border);border-radius:15px;padding:10px 12px;margin-bottom:8px;
  box-shadow:var(--shadow-sm)}
 .attrow .grow{flex:1;min-width:min(180px,100%);overflow-wrap:anywhere}
 .attrow b.t{display:block;font-size:16px}
@@ -230,39 +226,38 @@ span.loginlogo{display:grid}
 .attstatus input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:560px){.attstatus{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
  .attstatus span{min-height:48px}}
-.attcal{margin-bottom:16px}
-.attcal .attsep{border-top:1px solid var(--border);margin:16px 0;padding-top:16px}
-.att-off{margin:0 0 14px}
-@media(max-width:480px){.logintabs button{font-size:12.5px}}
+.attcal{margin-bottom:11px}
+.attcal .attsep{border-top:1px solid var(--border);margin:11px 0;padding-top:11px}
+.att-off{margin:0 0 10px}
 /* Student Login: form upore majhkhane, niche "login kore ja dekhte parben" card
    mobile-e 1 column, PC-te 2 column check-icon grid */
-.loginwrap{max-width:880px;margin:0 auto;display:grid;gap:18px}
+.loginwrap{max-width:880px;margin:0 auto;display:grid;gap:12px}
 .loginformcard{width:100%;max-width:540px;margin:0 auto}
-.card.loginbenefits{padding:24px 22px 22px;
+.card.loginbenefits{padding:18px 18px 16px;
  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 55%);
  border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
 .loginbenefits h3{text-align:center;font-size:clamp(20px,4vw,24px);line-height:1.3;margin:0}
 .loginbenefits h3::after{content:"";display:block;width:72px;height:5px;border-radius:99px;
- background:linear-gradient(90deg,var(--gold),var(--accent));margin:10px auto 18px}
-.benefitgrid{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
-.benefit{display:flex;gap:12px;align-items:center;min-width:0;padding:14px 16px;border-radius:16px;
+ background:linear-gradient(90deg,var(--gold),var(--accent));margin:8px auto 12px}
+.benefitgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;list-style:none}
+.benefit{display:flex;gap:11px;align-items:center;min-width:0;padding:11px 13px;border-radius:16px;
  background:color-mix(in srgb,var(--alt) 55%,var(--surface));
  border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .benefit .bcheck{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
  color:#fff;background:linear-gradient(140deg,var(--accent),var(--accent2));
  box-shadow:inset 0 -2px 0 var(--gold),var(--shadow-sm)}
 .benefit .bcheck svg{width:18px;height:18px;display:block}
-.benefit b{display:block;font-size:16.5px;line-height:1.4;overflow-wrap:anywhere}
-.benefit small{display:block;color:var(--dim);font-size:14px;line-height:1.45}
-@media(min-width:700px){.benefitgrid{grid-template-columns:1fr 1fr;gap:12px}
+.benefit b{display:block;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}
+.benefit small{display:block;color:var(--dim);font-size:14px;line-height:1.35}
+@media(min-width:700px){.benefitgrid{grid-template-columns:1fr 1fr;gap:10px}
  .benefit:last-child{grid-column:1/-1}}
 @media(hover:hover){.benefit{transition:border-color .16s ease,transform .16s ease}
  .benefit:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.benefit{transition:none}.benefit:hover{transform:none}}
-@media(max-width:640px){.loginwrap{gap:14px}.card.loginbenefits{padding:20px 16px 16px}
- .benefit{padding:12px 14px;gap:11px}.benefit b{font-size:15.5px}
+@media(max-width:640px){.loginwrap{gap:10px}.card.loginbenefits{padding:16px 14px 14px}
+ .benefit{padding:10px 12px;gap:10px}.benefit b{font-size:15.5px}
  .benefit .bcheck{width:31px;height:31px}}
-.footbrand{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.footbrand{display:flex;gap:12px;align-items:center;margin-bottom:9px}
 .footlogo{width:74px;height:74px;border-radius:19px}
 .footbrand h4{margin:0!important;font-size:21px!important}
 .menubrand{display:flex;gap:11px;align-items:center;padding:8px 10px 12px}
@@ -270,7 +265,7 @@ span.loginlogo{display:grid}
 .menubrand small{color:var(--dim);display:block;font-size:12px}
 .mobilemenu .installmenu{width:100%;margin:2px 0 10px;text-align:center}
 .hero img.herologo,.hero span.herologo{position:relative;inset:auto;width:112px;height:112px;opacity:1;
- object-fit:cover;border-radius:26px;display:block;margin-bottom:18px;background:var(--navydeep);
+ object-fit:cover;border-radius:26px;display:block;margin-bottom:12px;background:var(--navydeep);
  border:2px solid rgba(217,161,59,.85);box-shadow:0 14px 34px rgba(0,0,0,.38)}
 .hero span.herologo{display:grid;place-items:center;color:#fff;
  font-family:"Baloo Da 2",sans-serif;font-weight:800;
@@ -377,17 +372,17 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
 .hero::after{content:"";position:absolute;inset:0;
  background:linear-gradient(100deg,rgba(5,28,44,.93) 25%,rgba(13,58,86,.72) 62%,rgba(46,125,79,.45))}
-.hero .inner{position:relative;z-index:1;padding:52px 0}
-.hero .badge{display:inline-flex;align-items:center;gap:7px;max-width:100%;line-height:1.45;background:rgba(255,255,255,.14);
+.hero .inner{position:relative;z-index:1;padding:34px 0}
+.hero .badge{display:inline-flex;align-items:center;gap:7px;max-width:100%;line-height:1.35;background:rgba(255,255,255,.14);
  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;
- font-size:13.5px;font-weight:700;margin-bottom:16px}
+ font-size:13.5px;font-weight:700;margin-bottom:10px}
 .hero .badge i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
-.hero h1{font-size:clamp(34px,7vw,56px);line-height:1.12;margin:0 0 12px;font-weight:800;max-width:720px}
+.hero h1{font-size:clamp(34px,7vw,56px);line-height:1.1;margin:0 0 8px;font-weight:800;max-width:720px}
 .hero h1::after{content:"";display:block;width:84px;height:5px;border-radius:99px;
- background:var(--gold);margin-top:14px}
-.hero p{font-size:17.5px;opacity:.95;margin:0 0 24px;max-width:560px}
+ background:var(--gold);margin-top:10px}
+.hero p{font-size:17.5px;opacity:.95;margin:0 0 16px;max-width:560px}
 /* hero buttons: PC-te 6-ta ek line-e, mobile-e line-e 3-ta kore (2 line) */
-.hero .cta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:stretch}
+.hero .cta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch}
 .hero .cta .btn{width:100%;min-width:0;min-height:58px;padding:12px 10px;font-size:15.5px;
  line-height:1.35;text-align:center;border-radius:15px;border:1px solid rgba(255,255,255,.28);
  box-shadow:0 10px 22px rgba(0,0,0,.22);overflow-wrap:break-word;
@@ -397,38 +392,38 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:899px){
  .hero .cta{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
  .hero .cta .btn{min-height:62px;padding:10px 6px;font-size:14.5px;border-radius:14px}}
-@media(max-width:560px){.hero .inner{padding:38px 0 44px}}
+@media(max-width:560px){.hero .inner{padding:26px 0 32px}}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
- margin:-42px auto 0;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ margin:-24px auto 0;position:relative;z-index:2}
 @media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
- padding:18px 10px;text-align:center;box-shadow:var(--shadow)}
+ padding:13px 8px;text-align:center;box-shadow:var(--shadow)}
 .stat b{font-size:30px;display:block;color:var(--navy);line-height:1.15;overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){.stat b{color:var(--accent)}}
 .stat span{color:var(--dim);font-size:14px;font-weight:600}
 .stat::after{content:"";display:block;width:34px;height:4px;border-radius:99px;
- background:var(--gold);margin:8px auto 0}
+ background:var(--gold);margin:6px auto 0}
 
 /* sections & cards */
-section.block{padding:40px 0 8px}
-h2.sec{font-size:clamp(24px,4.5vw,30px);margin:0 0 6px;font-weight:700;
+section.block{padding:22px 0 4px}
+h2.sec{font-size:clamp(24px,4.5vw,30px);margin:0 0 4px;line-height:1.25;font-weight:700;
  display:flex;align-items:center;gap:11px}
 h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
  background:linear-gradient(var(--gold),var(--accent))}
-.sub{color:var(--dim);margin:0 0 18px}
-.grid{display:grid;gap:14px}
+.sub{color:var(--dim);margin:0 0 12px}
+.grid{display:grid;gap:10px}
 .grid>*{min-width:0}
 @media(min-width:700px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:700px) and (max-width:980px){.grid.c3{grid-template-columns:1fr 1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
- padding:20px;box-shadow:var(--shadow-sm);overflow-wrap:anywhere}
-.card h3{margin:0 0 6px;font-size:18.5px}
+ padding:16px;box-shadow:var(--shadow-sm);overflow-wrap:anywhere}
+.card h3{margin:0 0 4px;font-size:18.5px;line-height:1.3}
 .card p{margin:0;color:var(--dim)}
 @media(hover:hover){.card.quick:hover,.grid .card:hover{box-shadow:var(--shadow)}}
-.quick{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.quick .ic{font-size:25px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+.quick{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.quick .ic{font-size:23px;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
  background:linear-gradient(140deg,var(--alt),color-mix(in srgb,var(--accent) 18%,var(--surface)));
  border:1px solid var(--border)}
 .quick .btn{margin-top:auto}
@@ -456,22 +451,22 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
  border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700}
 .tag.ok{color:var(--ok)}.tag.warn{color:var(--amber)}.tag.bad{color:var(--danger)}
 .date{display:inline-block;color:var(--goldink);background:color-mix(in srgb,var(--gold) 16%,var(--surface));
- border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+ border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:700;margin-bottom:6px}
 .noticebar{background:color-mix(in srgb,var(--gold) 14%,var(--surface));
  border:1.5px solid var(--gold);color:var(--text);border-radius:14px;
- padding:13px 17px;margin-top:18px;font-weight:600;overflow-wrap:anywhere}
+ padding:11px 14px;margin-top:12px;font-weight:600;overflow-wrap:anywhere}
 .lockbar{background:#fdecea;border:1.5px solid #f0b3ae;color:#7a1a14;border-radius:14px;
- padding:13px 17px;margin:0 0 14px;font-weight:600}
+ padding:11px 14px;margin:0 0 10px;font-weight:600}
 @media(prefers-color-scheme:dark){.lockbar{background:#3a1714;border-color:#6e2b25;color:#f5b3ad}}
-.warnbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 16px;
+.warnbar{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin:0 0 12px;
  background:linear-gradient(120deg,#fff7e0,#fdecea);border:2px solid #e8a13a;
- border-inline-start:8px solid var(--danger);border-radius:16px;padding:16px 18px;
+ border-inline-start:8px solid var(--danger);border-radius:16px;padding:13px 15px;
  color:#6b2d00;box-shadow:0 8px 22px rgba(179,38,30,.14)}
 .warnbar .wic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
  font-size:27px;background:#fff;border:2px solid #e8a13a}
 .warnbar .wbody{flex:1;min-width:min(240px,100%)}
 .warnbar h3{margin:0 0 3px;font-size:20px;line-height:1.25;color:var(--danger)}
-.warnbar p{margin:0;font-weight:600;line-height:1.6}
+.warnbar p{margin:0;font-weight:600;line-height:1.45}
 .warnbar .btn{flex:none;background:linear-gradient(135deg,#d97706,var(--danger));
  color:#fff;border:0;box-shadow:0 8px 18px rgba(179,38,30,.28)}
 @media(prefers-color-scheme:dark){
@@ -485,14 +480,14 @@ h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
 form .row{display:grid;gap:0 12px}
 @media(min-width:640px){form .row.c2{grid-template-columns:1fr 1fr}}
 [data-dept-field][hidden],[data-classgroup-field][hidden],label.f[hidden]{display:none!important}
-label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:13px}
-label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:6px;
- padding:12px 13px;border:1.5px solid var(--border);border-radius:12px;
- background:var(--surface);min-height:50px;font-weight:400;font-size:16px}
+label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:10px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;
+ padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;
+ background:var(--surface);min-height:48px;font-weight:400;font-size:16px}
 label.f input:focus,label.f select:focus,label.f textarea:focus{
  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 /* shikkhagoto joggota: certificate chip multi-select */
-.edu-field{display:block;font-weight:700;font-size:14.5px;margin-bottom:13px}
+.edu-field{display:block;font-weight:700;font-size:14.5px;margin-bottom:10px}
 .edu-label{display:block;margin-bottom:6px}
 .edu-chips{display:flex;flex-wrap:wrap;gap:7px}
 .edu-chip{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -510,7 +505,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{
  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .edu-custom .btn{flex:none;align-self:stretch}
 .edu-hint{display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
-textarea{min-height:92px;resize:vertical}
+textarea{min-height:80px;resize:vertical}
 /* class-wise masik beton o chhar (Admin settings) */
 .feegrid{display:grid;gap:10px;margin:4px 0 16px}
 .feerow{display:grid;gap:0 10px;background:var(--alt);border:1px solid var(--border);
@@ -524,20 +519,20 @@ textarea{min-height:92px;resize:vertical}
 .paybreak small{color:var(--dim);font-weight:500}
 /* student payment apply / admin confirm */
 .payapply{background:linear-gradient(135deg,#0d3a56,#1f5c39);color:#fff;border-radius:var(--radius);
- padding:18px;margin:0 0 16px;box-shadow:var(--shadow-sm)}
+ padding:15px;margin:0 0 12px;box-shadow:var(--shadow-sm)}
 .payapply h3{color:#fff;margin:0 0 6px;font-size:20px}
-.payapply p{margin:0 0 14px;color:rgba(255,255,255,.88)}
+.payapply p{margin:0 0 10px;color:rgba(255,255,255,.88)}
 .payapply .actions .btn{background:#fff;color:#0d3a56;font-weight:800}
 .payapply .actions .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45)}
 .payreq{border:1.5px solid var(--amber,#b97f22)}
 .paypendhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .paypendhead h3{flex:1;margin:0}
-.searchbar{width:100%;padding:12px 15px;border:1.5px solid var(--border);border-radius:13px;
- background:var(--surface);min-height:50px;margin-bottom:14px;font-size:16px}
+.searchbar{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:13px;
+ background:var(--surface);min-height:48px;margin-bottom:10px;font-size:16px}
 
 /* tables */
 table{width:100%;border-collapse:collapse}
-th,td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th,td{padding:8px 7px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 th{color:var(--dim);font-size:13px}
 .tblwrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;
  padding:6px 14px;overflow:hidden}
@@ -545,37 +540,37 @@ th{color:var(--dim);font-size:13px}
 
 /* faq */
 details.faq{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
- padding:4px 18px;margin-bottom:11px;box-shadow:var(--shadow-sm)}
-details.faq summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:46px;font-size:16.5px}
-details.faq p{color:var(--dim);margin:0 0 15px}
+ padding:3px 15px;margin-bottom:8px;box-shadow:var(--shadow-sm)}
+details.faq summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:46px;font-size:16.5px}
+details.faq p{color:var(--dim);margin:0 0 11px}
 
 /* tabs, rows, admin/student */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tabs button{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;
  padding:9px 16px;font-weight:700;min-height:44px}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.itemrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);
- border:1px solid var(--border);border-radius:15px;padding:14px 16px;margin-bottom:11px;
+.itemrow{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);
+ border:1px solid var(--border);border-radius:15px;padding:11px 13px;margin-bottom:8px;
  box-shadow:var(--shadow-sm)}
 .itemrow .grow{flex:1;min-width:min(200px,100%);overflow-wrap:anywhere}
 .itemrow b.t{display:block;font-size:16.5px}
 .itemrow small{color:var(--dim);display:block}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
-.profilehead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profilehead{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
 .avatar{width:74px;height:74px;border-radius:50%;flex:none;color:#fff;display:grid;place-items:center;
  font-family:"Baloo Da 2",sans-serif;font-size:31px;font-weight:800;
  background:linear-gradient(140deg,var(--navy),var(--accent));box-shadow:inset 0 -3px 0 var(--gold)}
-.kv{display:grid;gap:10px 14px;margin-top:16px}
+.kv{display:grid;gap:8px 10px;margin-top:12px}
 @media(min-width:640px){.kv{grid-template-columns:1fr 1fr}}
 .kv div{background:var(--alt);border:1px solid var(--border);border-radius:13px;
- padding:11px 14px;overflow-wrap:anywhere}
+ padding:9px 12px;overflow-wrap:anywhere}
 .kv small{display:block;color:var(--dim);font-size:13px}
 .kv b{font-size:16px}
 .codebox{font-size:32px;font-weight:800;letter-spacing:7px;text-align:center;background:var(--alt);
  border:1.5px dashed var(--accent);border-radius:14px;padding:13px;margin:12px 0}
-.empty{text-align:center;color:var(--dim);padding:36px 12px;background:var(--surface);
+.empty{text-align:center;color:var(--dim);padding:22px 12px;background:var(--surface);
  border:1.5px dashed var(--border);border-radius:var(--radius)}
-.paygrid{display:grid;gap:12px}
+.paygrid{display:grid;gap:10px}
 @media(min-width:640px){.paygrid{grid-template-columns:repeat(3,1fr)}}
 .pay{text-align:center}
 .pay b{font-size:19px;letter-spacing:.4px;display:block;margin:4px 0 10px;overflow-wrap:anywhere}
@@ -592,20 +587,20 @@ details.faq p{color:var(--dim);margin:0 0 15px}
  display:grid;place-items:center;flex:none}
 .socialbtn svg{width:18px;height:18px;display:block}
 footer.site .socialhead{color:#fff}
-.whygrid{display:grid;gap:18px;align-items:start}
+.whygrid{display:grid;gap:12px;align-items:start}
 @media(min-width:820px){.whygrid{grid-template-columns:1.05fr .95fr}}
-.sloganbox{border-radius:var(--radius);color:#fff;padding:20px 22px;box-shadow:var(--shadow);
+.sloganbox{border-radius:var(--radius);color:#fff;padding:16px 18px;box-shadow:var(--shadow);
  background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2))}
-.sloganbox b{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:21px;line-height:1.35;display:block;margin-bottom:6px}
+.sloganbox b{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:21px;line-height:1.3;display:block;margin-bottom:4px}
 .sloganbox span{color:#dbe7f3;font-weight:600}
-.featurecard h3{margin-bottom:14px}
-.featurelist{list-style:none;margin:0;padding:0;display:grid;gap:13px}
-.featurelist li{display:flex;gap:11px;align-items:flex-start;font-weight:600;font-size:16.5px}
+.featurecard h3{margin-bottom:10px}
+.featurelist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.featurelist li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:16.5px}
 .featurelist .check{width:27px;height:27px;border-radius:50%;flex:none;display:grid;place-items:center;
  background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--onacc);font-weight:800;font-size:15px;margin-top:1px}
 
 /* footer */
-footer.site{position:relative;color:#dbe7f3;margin-top:60px;overflow:hidden;
+footer.site{position:relative;color:#dbe7f3;margin-top:34px;overflow:hidden;
  background:radial-gradient(720px 360px at 92% -60px,rgba(217,161,59,.26),transparent 62%),
  radial-gradient(640px 380px at -80px 0,rgba(46,125,79,.42),transparent 62%),
  radial-gradient(560px 320px at 55% 115%,rgba(29,78,121,.45),transparent 65%),
@@ -613,53 +608,53 @@ footer.site{position:relative;color:#dbe7f3;margin-top:60px;overflow:hidden;
 footer.site .wrap{max-width:1280px}
 footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
  background:linear-gradient(90deg,#d9a13b,#2e7d4f 55%,#d9a13b)}
-.foot{display:grid;gap:18px;padding:42px 0 calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot{display:grid;gap:12px;padding:28px 0 calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .footcol{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);
- border-radius:20px;padding:22px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
-.footbrandcol .footbrand{margin-bottom:14px}
+ border-radius:20px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.footbrandcol .footbrand{margin-bottom:10px}
 .footbrandcol .footlogo{width:66px;height:66px;border-radius:17px;
  border:1.5px solid rgba(217,161,59,.55);box-shadow:0 10px 24px rgba(0,0,0,.32)}
 .footbrandcol .footbrand h4{font-size:24px!important}
-.foottag{margin:0 0 7px;font-size:15.5px;line-height:1.55;color:#e8f1f9}
-.footabout{margin:0 0 16px;color:#c7d8e8;font-size:14.5px;line-height:1.65}
-.footslogan{margin:0 0 12px;color:var(--gold);font-weight:800;font-size:15.5px;line-height:1.5}
-.footcontact{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.footcontact li{display:flex;align-items:center;gap:11px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.foottag{margin:0 0 5px;font-size:15.5px;line-height:1.45;color:#e8f1f9}
+.footabout{margin:0 0 11px;color:#c7d8e8;font-size:14.5px;line-height:1.5}
+.footslogan{margin:0 0 9px;color:var(--gold);font-weight:800;font-size:15.5px;line-height:1.4}
+.footcontact{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.footcontact li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .footcontact .fcic{width:35px;height:35px;flex:none;display:grid;place-items:center;font-size:16px;
  background:rgba(255,255,255,.07);border:1px solid rgba(217,161,59,.35);border-radius:11px}
 .footcontact a{color:inherit;text-decoration:none;font-weight:700}
 @media(hover:hover){.footcontact a:hover{color:var(--gold);text-decoration:underline}}
-.footapp{margin-top:16px;padding:16px;border-radius:16px;
+.footapp{margin-top:12px;padding:13px;border-radius:16px;
  background:linear-gradient(135deg,rgba(217,161,59,.20),rgba(46,125,79,.22));
  border:1px solid rgba(217,161,59,.45)}
 .footapp .btn{width:100%}
-.footapp p{font-size:13px;line-height:1.55;color:#dbe7f3;margin:11px 0 0}
+.footapp p{font-size:13px;line-height:1.45;color:#dbe7f3;margin:8px 0 0}
 /* ===== App Download page (#app): PWA / Kotlin / WebView ===== */
-.appdlhero{display:flex;gap:16px;align-items:center;border-radius:22px;color:#fff;
- padding:22px;margin:6px 0 20px;background:linear-gradient(125deg,var(--navydeep),var(--navy) 52%,var(--accent2));
+.appdlhero{display:flex;gap:13px;align-items:center;border-radius:22px;color:#fff;
+ padding:18px;margin:4px 0 14px;background:linear-gradient(125deg,var(--navydeep),var(--navy) 52%,var(--accent2));
  box-shadow:inset 0 -3px 0 var(--gold),var(--shadow)}
 .appdlhero img{width:72px;height:72px;border-radius:19px;object-fit:cover;flex:none;
  border:2px solid rgba(217,161,59,.65)}
 .appdlhero h2{margin:0 0 4px;font-size:clamp(23px,4.5vw,31px);line-height:1.25}
-.appdlhero p{margin:0;color:#dbe7f3;font-size:15px;line-height:1.6}
-.appdlgrid{display:grid;grid-template-columns:1fr;gap:18px}
+.appdlhero p{margin:0;color:#dbe7f3;font-size:15px;line-height:1.45}
+.appdlgrid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:960px){.appdlgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .appdlcard{background:var(--surface);border:1px solid var(--border);border-radius:22px;
- padding:20px 18px 18px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;text-align:center}
+ padding:16px 15px 15px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;text-align:center}
 .appdlbadge{display:inline-block;background:linear-gradient(135deg,var(--gold),#b97f22);color:#2e1f00;
  font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 13px;margin-bottom:14px}
 .appdlbadge.green{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
 .appdlbadge.navy{background:linear-gradient(135deg,var(--navy),var(--navydeep));color:#fff}
-.appdlcard h3{margin:16px 0 2px;font-size:21px;line-height:1.3}
+.appdlcard h3{margin:11px 0 2px;font-size:21px;line-height:1.3}
 .appdlsize{color:var(--goldink);font-weight:800;font-size:13.5px;margin:0 0 9px;overflow-wrap:anywhere}
-.appdluse{color:var(--dim);font-size:14.5px;line-height:1.65;margin:0 0 13px}
-.appdlpros{list-style:none;margin:0 0 18px;padding:0;text-align:left;display:grid;gap:7px;width:100%}
-.appdlpros li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+.appdluse{color:var(--dim);font-size:14.5px;line-height:1.5;margin:0 0 10px}
+.appdlpros{list-style:none;margin:0 0 13px;padding:0;text-align:left;display:grid;gap:7px;width:100%}
+.appdlpros li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.4}
 .appdlpros li::before{content:"✓";flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:12px;font-weight:800;margin-top:1px}
 .appdlcard .btn{width:100%;margin-top:auto}
-.appdlnote{margin:20px 0 6px;background:var(--alt);border:1px solid var(--border);border-radius:16px;
- padding:15px 17px;font-size:14.5px;line-height:1.65;color:var(--text)}
+.appdlnote{margin:14px 0 4px;background:var(--alt);border:1px solid var(--border);border-radius:16px;
+ padding:12px 14px;font-size:14.5px;line-height:1.5;color:var(--text)}
 .appdlnote b{color:var(--goldink)}
 /* demo phone mockup */
 .phone{width:186px;flex:none;border:3px solid #0b1e2c;border-radius:32px;padding:7px;
@@ -707,21 +702,21 @@ footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px
 @media(max-width:420px){.appdlhero{flex-direction:column;text-align:center;padding:20px 16px}
  .appdlhero img{width:64px;height:64px}}
 @media(min-width:760px) and (max-width:1023px){
- .foot{grid-template-columns:1fr 1fr;gap:20px}
+ .foot{grid-template-columns:1fr 1fr;gap:14px}
  .footlinks{grid-column:1/-1}
  .footlinks .qlinks{grid-template-columns:repeat(2,minmax(0,1fr))}
  .footlinks .qlogins{max-width:420px;margin-left:auto;margin-right:auto}}
 @media(min-width:1024px){
- .foot{grid-template-columns:1.12fr 1.28fr 1fr;gap:22px;padding-top:50px}
+ .foot{grid-template-columns:1.12fr 1.28fr 1fr;gap:16px;padding-top:34px}
  /* PC-te druto link 2 kore ak line-e */
  .footlinks .qlinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
-.foothead{display:flex;align-items:center;gap:11px;margin:0 0 16px!important;font-size:19px!important}
+footer.site h4{color:#fff;margin:0 0 8px;font-size:18px}
+.foothead{display:flex;align-items:center;gap:10px;margin:0 0 11px!important;font-size:19px!important}
 .foothead::before{content:"";width:26px;height:5px;border-radius:99px;flex:none;
  background:linear-gradient(90deg,#d9a13b,#57b981)}
 .foothead::after{content:"";flex:1;height:1px;
  background:linear-gradient(90deg,rgba(255,255,255,.35),transparent)}
-.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.qlinks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .qlink{display:flex;align-items:center;gap:9px;text-align:left;min-height:48px;
  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e8f1f9;
  border-radius:15px;padding:9px 12px;font-weight:700;font-size:15.5px;line-height:1.3;
@@ -739,7 +734,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
   transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.28)}
  .qlink:hover .qchev{opacity:1;color:#d9a13b;transform:translateX(3px)}
  .qlogin:hover{transform:translateY(-2px);filter:brightness(1.08)}}
-.qlogins{display:grid;grid-template-columns:1fr;gap:9px;margin-top:9px}
+.qlogins{display:grid;grid-template-columns:1fr;gap:7px;margin-top:7px}
 .qlogin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
  border-radius:15px;padding:11px 8px;font-weight:800;font-size:15.5px;line-height:1.3;
  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
@@ -749,7 +744,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .qlogin.on{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:380px){.qlink,.qlogin{font-size:14.5px;padding-left:9px;padding-right:9px}
  .qlink{gap:8px}.qlink .qic{width:32px;height:32px;font-size:15.5px}}
-.footfollow .socialrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.footfollow .socialrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .footfollow .socialbtn{justify-content:flex-start;padding:8px 11px 8px 8px;font-size:13.5px;
  line-height:1.3;min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.22);
  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
@@ -757,7 +752,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
 .footfollow .socialbtn .sic{width:28px;height:28px}
 @media(hover:hover){.footfollow .socialbtn:hover{transform:translateY(-2px);
  box-shadow:0 10px 22px rgba(0,0,0,.32)}}
-@media(max-width:380px){.footcol{padding:18px 15px}
+@media(max-width:380px){.footcol{padding:14px 12px}
  .footfollow .socialbtn{font-size:12.5px;padding-right:7px}}
 .footbar{grid-column:1/-1;border:1px solid rgba(217,161,59,.30);border-radius:15px;
  background:rgba(0,0,0,.24);padding:14px 18px;
@@ -819,7 +814,7 @@ footer.site h4{color:#fff;margin:0 0 11px;font-size:18px}
    nil decorative border frame, PASS/FAIL badge, Grades Reference,
    pichone Aura Academy logo watermark. Kagoj sada-i thake (print-er
    moto), tai dark mode-eo pora jay. */
-.resultcard{max-width:980px;margin:18px auto 0}
+.resultcard{max-width:980px;margin:12px auto 0}
 .ts-frame{padding:16px;border:2px solid #2f5a80;border-radius:8px;
  background-color:#93b8d6;
  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 2px,transparent 2px 8px),
@@ -1084,7 +1079,7 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 .qlink.shop{background:linear-gradient(120deg,rgba(169,116,26,.55),rgba(169,116,26,.40));
  border-color:rgba(236,194,122,.55);color:#fff}
 .qlink.shop .qic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
-.shopbanner{border-radius:22px;color:#fff;padding:26px 24px;margin-bottom:20px;
+.shopbanner{border-radius:22px;color:#fff;padding:19px 18px;margin-bottom:14px;
  background:linear-gradient(115deg,#5c3d0a,#7a4d0e 55%,#a8741a);box-shadow:var(--shadow)}
 .shopbanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
 .shopbanner p{margin:0;color:#f7ecd2;font-size:16.5px;max-width:640px}
@@ -1111,9 +1106,9 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 .shopprice.noprice{font-size:17px;line-height:1.35}
 @media(prefers-color-scheme:dark){.shopprice{color:var(--accent)}}
 .shopbody .btn{margin-top:auto;width:100%}
-.shopmore{display:flex;justify-content:center;margin-top:18px}
+.shopmore{display:flex;justify-content:center;margin-top:12px}
 .orderprod{display:flex;gap:14px;align-items:center;background:var(--alt);
- border:1px solid var(--border);border-radius:15px;padding:13px 15px;margin-bottom:16px}
+ border:1px solid var(--border);border-radius:15px;padding:11px 13px;margin-bottom:12px}
 .orderprod .oemoji{font-size:36px;width:62px;height:62px;flex:none;display:grid;place-items:center;
  background:var(--surface);border:1px solid var(--border);border-radius:15px;overflow:hidden;position:relative}
 .orderprod .oemoji img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1189,14 +1184,14 @@ nav.main .navpill.selfbtn{background:linear-gradient(120deg,#3b2d8f,#7b2d8b);col
  border-color:rgba(196,165,250,.55);color:#fff}
 .qlink.selftest .qic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
 a.navpill,a.qlink{text-decoration:none}
-.selfbanner{border-radius:22px;color:#fff;padding:26px 24px;margin:4px 0 18px;
+.selfbanner{border-radius:22px;color:#fff;padding:19px 18px;margin:4px 0 12px;
  background:linear-gradient(115deg,#241a5e,#3b2d8f 52%,#7b2d8b);box-shadow:var(--shadow)}
 .selfbanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
-.selfbanner p{margin:0 0 16px;color:#e4dcf7;font-size:16.5px;max-width:680px}
+.selfbanner p{margin:0 0 12px;color:#e4dcf7;font-size:16.5px;max-width:680px}
 .selfbanner .btn{background:linear-gradient(135deg,#e3b355,#b97f22);color:#2e1f00}
 /* home Self Test card (logo colours: navy, laurel green, gold) — সর্বশেষ নোটিশের ঠিক উপরে */
-.selfhome{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
- margin:38px 0 4px;padding:28px 30px;border-radius:24px;color:#fff;
+.selfhome{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+ margin:22px 0 4px;padding:20px 22px;border-radius:24px;color:#fff;
  background:linear-gradient(115deg,#07263b,#0d3a56 48%,#1f5c39);
  border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent);
  box-shadow:0 14px 34px rgba(7,38,59,.28)}
@@ -1213,9 +1208,9 @@ a.navpill,a.qlink{text-decoration:none}
 .selfhome-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 13px;border-radius:999px;
  background:linear-gradient(135deg,#e3b355,#c98f2b);color:#2e1f00;font-weight:800;font-size:13.5px;
  box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.selfhome h2{margin:10px 0 6px;font-size:clamp(28px,5vw,36px);line-height:1.2;color:#fff}
+.selfhome h2{margin:8px 0 4px;font-size:clamp(28px,5vw,36px);line-height:1.2;color:#fff}
 .selfhome p{margin:0;color:#dbe7f3;font-size:16.5px;max-width:620px}
-.selfhome-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.selfhome-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .selfhome-points span{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#eaf4ee;
  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
 .btn.selfhome-btn{position:relative;z-index:1;flex:none;min-height:58px;padding:14px 28px;
@@ -1238,24 +1233,24 @@ a.navpill,a.qlink{text-decoration:none}
  .selfhome-points{gap:8px}
  .selfhome-points span{font-size:13.5px;padding:5px 12px}}
 @media(max-width:640px){
- .selfhome{margin-top:30px;padding:22px 18px;gap:16px;border-radius:20px}
+ .selfhome{margin-top:20px;padding:17px 15px;gap:12px;border-radius:20px}
  .selfhome img.selfhome-logo,.selfhome span.selfhome-logo{width:68px;height:68px;border-radius:18px}
  .selfhome p{font-size:15.5px}
  .btn.selfhome-btn{width:100%;min-height:56px;font-size:16.5px;padding:13px 16px}}
-.paybanner{border-radius:22px;color:#fff;padding:26px 24px;margin-bottom:18px;
+.paybanner{border-radius:22px;color:#fff;padding:19px 18px;margin-bottom:12px;
  background:linear-gradient(115deg,#07263b,#0d3a56 52%,#1f5c39);box-shadow:var(--shadow)}
 .paybanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
 .paybanner p{margin:0;color:#dbe7f3;font-size:16.5px;max-width:680px}
-.paysteps{margin:0;padding-left:22px;line-height:1.9}
-.bookbanner{border-radius:22px;color:#fff;padding:26px 24px;margin-bottom:18px;
+.paysteps{margin:0;padding-left:22px;line-height:1.6}
+.bookbanner{border-radius:22px;color:#fff;padding:19px 18px;margin-bottom:12px;
  background:linear-gradient(115deg,var(--navydeep),#15506e 52%,#2e7d4f);box-shadow:var(--shadow)}
 .bookbanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
 .bookbanner p{margin:0;color:#d7ecf5;font-size:16.5px;max-width:680px}
-.tabs.booktabs{margin:0 0 18px}
+.tabs.booktabs{margin:0 0 12px}
 .tabs.booktabs button{flex:1 1 0;min-height:54px;font-size:17px;border-radius:15px;padding:10px 8px}
 .tabs.booktabs button.on{background:linear-gradient(120deg,#15506e,#2e7d4f);border-color:transparent;
  box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(46,125,79,.28)}
-.nctbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.nctbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .btn.nctbbtn{flex:1 1 300px;min-height:58px;font-size:18px;border-radius:15px;
  background:linear-gradient(120deg,#8a5a12,#f59e0b);color:#fff;
  box-shadow:0 10px 24px rgba(245,158,11,.38)}
@@ -1264,8 +1259,8 @@ a.navpill,a.qlink{text-decoration:none}
  .btn.nctbbtn{font-size:16.5px}}
 .booktablewrap{background:var(--surface);border:1px solid var(--border);border-radius:18px;
  box-shadow:var(--shadow-sm);overflow:hidden}
-table.booktable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:14px 12px}
-table.booktable td{padding:14px 12px}
+table.booktable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:10px}
+table.booktable td{padding:10px}
 table.booktable tbody tr:nth-child(even){background:color-mix(in srgb,var(--alt) 45%,var(--surface))}
 table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:17px;color:var(--navy)}
 @media(prefers-color-scheme:dark){table.booktable .serial{color:var(--accent)}}
@@ -1274,8 +1269,8 @@ table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:1
 .bookdls .btn{min-height:42px;padding:7px 13px;font-size:14px;border-radius:11px;white-space:nowrap}
 .bookdls .booksoon{background:var(--alt);color:var(--dim);border:1.5px dashed var(--border);
  box-shadow:none;cursor:not-allowed}
-.bookhome{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
-.bookhome button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:20px 10px;
+.bookhome{display:grid;gap:9px;grid-template-columns:repeat(4,1fr)}
+.bookhome button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 8px;
  border-radius:18px;border:1.5px solid var(--border);background:var(--surface);box-shadow:var(--shadow-sm);
  font-weight:800;font-size:19px;color:var(--text)}
 .bookhome button small{font-weight:600;font-size:13.5px;color:var(--dim)}
@@ -1302,14 +1297,14 @@ table.booktable .serial{width:58px;text-align:center;font-weight:800;font-size:1
  .bookhome button{padding:16px 8px;font-size:17.5px}}
 
 /* group subjects (class 9-10 Science / Commerce / Arts) */
-.tabs.subjtabs{margin:0 0 16px}
+.tabs.subjtabs{margin:0 0 11px}
 .tabs.subjtabs button{flex:1 1 160px;min-height:54px;font-size:16.5px;border-radius:15px;padding:10px 12px}
 .tabs.subjtabs button.on{background:linear-gradient(120deg,#15506e,#2e7d4f);color:#fff;border-color:transparent;
  box-shadow:inset 0 -3px 0 var(--gold),0 8px 18px rgba(46,125,79,.28)}
 .subjtablewrap{background:var(--surface);border:1px solid var(--border);border-radius:18px;
  box-shadow:var(--shadow-sm);overflow:hidden}
-table.subjtable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:14px}
-table.subjtable td{padding:13px 14px;vertical-align:middle}
+table.subjtable th{background:var(--alt);color:var(--text);font-size:14.5px;padding:10px}
+table.subjtable td{padding:10px 11px;vertical-align:middle}
 table.subjtable tbody tr:nth-child(even){background:color-mix(in srgb,var(--alt) 45%,var(--surface))}
 table.subjtable tbody tr:last-child td{border-bottom:0}
 table.subjtable .serial{width:64px;text-align:center;font-weight:800;font-size:16.5px;color:var(--navy)}
@@ -1359,11 +1354,11 @@ h1,h2,h3{overflow-wrap:anywhere}
 .headrow{justify-content:space-between}
 .brand{flex:0 1 auto;min-width:0}
 .brand>span{min-width:0;overflow:hidden}
-section.block{padding:36px 0 6px}
-@media(min-width:1024px){section.block{padding:46px 0 8px}
+section.block{padding:24px 0 4px}
+@media(min-width:1024px){section.block{padding:28px 0 5px}
  .wrap{padding:0 26px}
- .card{padding:22px}
- .grid{gap:18px}}
+ .card{padding:18px}
+ .grid{gap:12px}}
 @media(hover:hover){
  .card,.bookhome button,.shopcard{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
  .card.quick:hover,.grid .card:hover,.bookhome button:hover{transform:translateY(-3px)}
@@ -1409,35 +1404,35 @@ table th,table td{overflow-wrap:anywhere}
 details.faq summary{display:flex;align-items:center;gap:8px}
 /* phone (<=640) */
 @media(max-width:640px){
- section.block{padding:30px 0 4px}
- .card{padding:18px 16px;border-radius:17px}
- .grid{gap:12px}
+ section.block{padding:20px 0 3px}
+ .card{padding:15px 14px;border-radius:17px}
+ .grid{gap:10px}
  h2.sec{font-size:23px}
  .sub{font-size:15px}
  .hero p{font-size:16px}
  .hero .badge{font-size:13px;padding:5px 12px}
- .stats{gap:9px}
- .stat{padding:13px 5px;border-radius:15px}
+ .stats{gap:8px}
+ .stat{padding:11px 5px;border-radius:15px}
  .stat b{font-size:23px}
  .stat span{font-size:12.5px;line-height:1.35;display:block}
  .floatinstall{right:10px;padding:8px 12px;font-size:13px}
- .itemrow{padding:13px 14px}
+ .itemrow{padding:11px 12px}
  .itemrow .actions{flex:1 1 100%}
  .itemrow .actions .btn{flex:1 1 auto}
  .tabs{gap:7px}
  .tabs button{padding:9px 11px;font-size:14.5px}
  .avatar{width:62px;height:62px;font-size:26px}
  .codebox{font-size:25px;letter-spacing:5px;padding:12px 6px}
- .sloganbox,.featurecard{padding:18px}
+ .sloganbox,.featurecard{padding:15px}
  .featurelist li{font-size:15.5px}
- .shopbanner,.paybanner,.bookbanner{padding:22px 18px;border-radius:19px}
+ .shopbanner,.paybanner,.bookbanner{padding:17px 15px;border-radius:19px}
  .shopbanner p,.paybanner p,.bookbanner p{font-size:15.5px}
- .empty{padding:28px 14px}
+ .empty{padding:20px 12px}
  .sheet{padding:20px 16px calc(18px + env(safe-area-inset-bottom,0px))}
- .foot{gap:26px;padding-top:36px}
+ .foot{gap:16px;padding-top:26px}
  .footbrand{gap:12px}
  .footlogo{width:62px;height:62px;border-radius:16px}
- footer.site{margin-top:46px}
+ footer.site{margin-top:30px}
  .topbar{font-size:13px}
  .marquee-track{display:flex;width:max-content;animation:marquee-scroll 30s linear infinite}
  .marquee-group{display:flex;flex-wrap:nowrap;white-space:nowrap;padding:7px 0}
@@ -2670,8 +2665,8 @@ baseAdminRev=Math.max(adminRevOf(DB),adminRevOf(vaultPayload));
    RLS table thakle public data aura_public (public read,
    admin-only write), private vault aura_private (Admin-er
    nijer row), submission aura_inbox (insert-only).
-   Table na thakle ager aura_data row diyei cholbe (fallback),
-   tai SQL chalanor ageo site bhangbe na.
+   Purono aura_data row ar pora/lekha hoy na — anon key diye
+   keu data bodlate parbe na.
    Internet na thakle cache theke chole, online hole sync hoy. */
 var SUPA_URL="https://dlwxlsthpwszlfjghisx.supabase.co";
 var SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4";
@@ -2717,12 +2712,10 @@ function markReady(){supaReady=true;
      password diye khole (wrap/slice ciphertext public row-te
      thake, password chara pora jay na); tader submission
      inbox diye Admin-er kache jay.
-   SQL chalanor AGE (table na thakle) ager aura_data row diyei
-   sob cholbe — site bhangbe na. Table toiri hole Admin-er
-   porer save-ei data notun table-e uthbe; aura_public-e data
-   thakle purono row ar porao hobe na, mirror-o hobe na —
-   tai purono khola write policy diye keu data bodlate
-   parbe na. Service role key kokhonoi ekhane nei. */
+   Purono aura_data row ekhon ar porao hoy na, lekhao hoy na
+   (RLS SQL chalano hoye geche) — tai anon key diye keu
+   data/key bodlate parbe na. Service role key kokhonoi
+   ekhane nei. */
 var AUTH_LS_KEY="auraSupaAuthV1";
 var authSession=null,rlsMode=null,deliveredInboxIds={};
 try{authSession=JSON.parse(localStorage.getItem(AUTH_LS_KEY))}
@@ -2868,7 +2861,6 @@ function fetchInboxRows(){
 function fetchRemoteRow(){
  return Promise.all([
   fetchTableRow("aura_public",false),
-  fetchTableRow("aura_data",false),
   adminAuthReady()?authEnsure().then(function(ok){
    return ok?fetchTableRow("aura_private",true)
     :{missing:false,row:null}})
@@ -2876,17 +2868,14 @@ function fetchRemoteRow(){
    :Promise.resolve({missing:false,row:null}),
   fetchInboxRows()
  ]).then(function(res){
-  var pubRes=res[0],legacyRes=res[1],privRes=res[2],
-   inboxItems=res[3];
+  var pubRes=res[0],privRes=res[1],inboxItems=res[2];
   if(pubRes.missing)rlsMode=false;
   else if(!pubRes.error)rlsMode=true;
-  var legacy=legacyRes.row?legacyRes.row.data:null;
   var pub=pubRes.row?pubRes.row.data:null;
   if(pub&&pub._encV){
    /* Inbox: table row + purono payload union, duplicate bad */
    var seen={},inbox=[];
-   inboxItems.concat((legacy&&legacy.inbox)||[],
-    pub.inbox||[]).forEach(function(it){
+   inboxItems.concat(pub.inbox||[]).forEach(function(it){
     if(it&&it.id&&!seen[it.id]){
      seen[it.id]=1;inbox.push(it)}});
    pub=Object.assign({},pub,{inbox:inbox});
@@ -2894,19 +2883,11 @@ function fetchRemoteRow(){
       public row-te kichu holeo Admin-er data thik thakbe */
    var priv=privRes.row?privRes.row.data:null;
    if(priv&&priv.vault)pub.vault=priv.vault}
-  /* aura_public-e data thakle shetai asol — purono aura_data
-     row keu bodle dileo (beshi revision bosaleo) sheta
-     neoa hobe na. Legacy shudhu SQL chalanor age, ba table
-     toiri holeo prothom Admin save-er age migration source. */
-  var chosen=pub?pub:legacy;
-  if(!chosen){
-   if(legacyRes.error&&pubRes.error)
-    throw new Error("HTTP "+legacyRes.error);
+  if(!pub){
+   if(pubRes.error)throw new Error("HTTP "+pubRes.error);
    return null}
-  var updated=(chosen===pub&&pubRes.row)?
-   pubRes.row.updated_at:
-   (legacyRes.row?legacyRes.row.updated_at:null);
-  return{data:chosen,updated_at:updated}})}
+  return{data:pub,
+   updated_at:pubRes.row?pubRes.row.updated_at:null}})}
 function upsertTableRow(table,row,useAuth){
  var body=JSON.stringify(row);
  var opts={method:"POST",headers:supaHeaders(
@@ -2974,14 +2955,6 @@ function pushPayloadData(data,seq){
       _adminRev:adminRevOf(data)},
      updated_at:nowIso},true)})
   .then(function(){return true})}
- function writeLegacy(){
-  /* RLS table thakle purono row-te ar lekha hobe na —
-     anon key diye tamper-er rasta bondho. Legacy lekha
-     shudhu SQL chalanor age (table nei) fallback. */
-  if(rlsMode!==false)
-   return Promise.reject(new Error("rls-mode"));
-  return upsertTableRow("aura_data",
-   {id:"main",data:data,updated_at:nowIso},false)}
  var inboxOk=false;
  return insertInboxItems(inboxItems)
  .then(function(){inboxOk=true},
@@ -2990,12 +2963,6 @@ function pushPayloadData(data,seq){
   return writeNewTables()
   .then(function(){return{newOk:true}},
    function(){return{newOk:false}})})
- .then(function(res){
-  return writeLegacy()
-  .then(function(){
-   return{newOk:res.newOk,legacyOk:true}},
-   function(){
-    return{newOk:res.newOk,legacyOk:false}})})
  .then(function(res){
   /* RLS chalu hole student/public save payload likhte
      parbe na — tader submission inbox-e gelei save shesh.
@@ -3006,7 +2973,7 @@ function pushPayloadData(data,seq){
    !!currentTeacherId&&!adminAuthReady();
   var inboxOnlyOk=rlsMode===true&&inboxOk&&!teacherSave&&
    !(typeof isAdmin!=="undefined"&&isAdmin);
-  if(!res.newOk&&!res.legacyOk&&!inboxOnlyOk)
+  if(!res.newOk&&!inboxOnlyOk)
    throw new Error("save-failed");
   if(res.newOk&&isVault)
    deleteInboxItems(Object.keys(mergedInboxIds));
@@ -3886,7 +3853,7 @@ var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane n
 var subjectGroup="Science"; /* nobom-doshom group-er bishoy: Science / Commerce / Arts tab */
 var examDraft=null; /* Admin porikkha form-e sajano bishoy talika (save-er age) */
 var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="";
-var loginTab="student"; /* ekta Login page: Student / Teacher / Admin tab */
+var loginTab="student"; /* shesh login kora account-er dhoron (tab nei, ekta-i Login) */
 var currentStudentId=null;
 try{currentStudentId=localStorage.getItem("auraStudentSession")||null}catch(e){}
 if(vaultMode)currentStudentId=null; /* encrypted data password diye unlock korte hobe */
@@ -6479,15 +6446,182 @@ function resultsFor(stu){return DB.results.filter(function(r){
  return r.studentId===stu.id&&ex&&ex.published})}
 function todayStr(){return new Date().toISOString().slice(0,10)}
 
-function loginTabsHtml(){
- return '<div class="logintabs" role="tablist" aria-label="লগইনের ধরন বেছে নিন">'+
- [["student","🎓 Student"],["teacher","👩‍🏫 Teacher"],["admin","🔐 Admin"]].map(function(t){
-  return '<button type="button" role="tab" aria-selected="'+(loginTab===t[0])+
-   '" data-logintab="'+t[0]+'" class="'+(loginTab===t[0]?"on":"")+'">'+t[1]+"</button>"}).join("")+"</div>"}
+/* Ekta-i Login: Student ID dile Student, email dile Teacher/Admin —
+   ID/email + password dekhe account nije nije chena hoy, alada tab nei. */
+function loginBenefitsHtml(){
+ var benefits=[["নিজের প্রোফাইল ও তথ্য",""],
+  ["প্রকাশিত পরীক্ষার রেজাল্ট","নম্বর, গ্রেড, মেধাক্রম"],
+  ["আপনার শ্রেণির নোট ও নোটিশ",""],
+  ["ফি / পেমেন্টের হিসাব","কত বাকি, কত দেওয়া হয়েছে"],
+  ["হাজিরার হিসাব",""],
+  ["ID কার্ড, ভর্তি/যোগদান পত্র ও ছাড়পত্র ডাউনলোড",""],
+  ["নিজের পাসওয়ার্ড বদলানো",""]];
+ var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+ return '<div class="card loginbenefits"><h3>লগইন করে যা দেখতে পারবেন</h3>'+
+  '<ul class="benefitgrid">'+benefits.map(function(b){
+   return '<li class="benefit"><span class="bcheck">'+checkSvg+'</span><span><b>'+b[0]+'</b>'+
+    (b[1]?'<small>'+b[1]+'</small>':"")+'</span></li>'}).join("")+
+  '</ul></div>'}
 function vLogin(){
- if(loginTab==="admin")return isAdmin?vAdmin():vAdminLogin();
- if(loginTab==="teacher")return meTeacher()?vTeacher():vTeacherLogin();
- return me()?vStudent():vStudentLogin()}
+ if(isAdmin)return vAdmin();
+ if(meTeacher())return vTeacher();
+ if(me())return vStudent();
+ if(adminForget)return vAdminLogin();
+ if(authMode==="forgot"||authMode==="reset")return vStudentLogin();
+ return '<div class="wrap"><section class="block"><div class="loginwrap">'+
+  '<div class="card loginformcard">'+loginHead()+
+  '<h2 class="sec">🔐 Login</h2>'+
+  '<p class="sub">Student ID অথবা ইমেইল ও পাসওয়ার্ড দিন।</p>'+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required placeholder="Student ID অথবা ইমেইল দিন" autocomplete="username"></label>'+
+  '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
+  '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
+  '<div class="loginforgotrow">'+
+  '<button class="btn ghost small" data-act="stuForgot">🎓 Student পাসওয়ার্ড ভুলে গেছেন?</button>'+
+  '<button class="btn ghost small" data-act="adminForget">🔐 Admin পাসওয়ার্ড ভুলে গেছেন?</button></div>'+
+  '</div>'+loginBenefitsHtml()+
+  '</div></section></div>'}
+function adminLoginFail(){
+ var attempts=adminLockState().attempts+1;
+ if(attempts>=ADMIN_MAX_FAILS){
+  adminLockWrite({attempts:attempts,lockUntil:Date.now()+ADMIN_LOCK_MS});
+  render();toast("৩ বার ভুল ইমেইল/পাসওয়ার্ড — এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ থাকবে।")}
+ else{
+  adminLockWrite({attempts:attempts,lockUntil:0});
+  render();toast("ভুল ইমেইল বা পাসওয়ার্ড। আর "+bnNum(ADMIN_MAX_FAILS-attempts)+" বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা লগইন বন্ধ হয়ে যাবে।")}}
+function attemptAdminLogin(email,pw,onFail){
+ var lock=adminLockState();
+ var fail=onFail||adminLoginFail;
+ if(lock.locked){
+  if(onFail){onFail();return}
+  render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
+ function adminOk(){
+  adminLockClear();isAdmin=true;loginTab="admin";adminTab="dashboard";view="admin";
+  render();toast("স্বাগতম, Admin!")}
+ if(vaultMode){
+  if(!adminEmailMatches(email)||!vaultPayload||!vaultPayload.adminWrap){fail();return}
+  toast("লগইন হচ্ছে…");
+  authSignIn(email,pw).then(function(){
+   return unwrapKeyForPassword(pw,vaultPayload.adminWrap)})
+  .then(function(raw){
+   vaultKeyRaw=raw;
+   return unlockWithVaultKey(vaultPayload)})
+  .then(function(){
+   if(!adminEmailMatches(email)||
+      !verifyPw(pw,DB.settings.adminPassword)){
+    authSignOut();lockVaultToPublic();fail();return}
+   var filled=false;
+   if(!DB.settings.adminEmail){
+    DB.settings.adminEmail=String(email).trim().toLowerCase();filled=true}
+   if(!DB.settings.adminPassword){
+    DB.settings.adminPassword=hashPw(pw);filled=true}
+   adminOk();if(filled)save()})
+  .catch(function(){vaultKeyRaw=null;authSignOut();fail()});
+  return}
+ if(adminEmailMatches(email)&&verifyPw(pw,DB.settings.adminPassword)){
+  if(!DB.settings.adminEmail)
+   DB.settings.adminEmail=String(email).trim().toLowerCase();
+  if(!DB.settings.adminPassword)
+   DB.settings.adminPassword=hashPw(pw);
+  adminOk();
+  /* Purono plain data prothom Admin login-ei encrypted hobe;
+     age Supabase Auth login (RLS save-er jonno, na hole fallback) */
+  authSignIn(email,pw).then(function(){
+   return migrateToVault()}).then(function(ok){
+   if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
+   else if(!vaultMode)save()})}
+ else fail()}
+function teacherLoginFail(){
+ var lk=loginLockFail("teacher");
+ if(lk.locked){loginLockToast("teacher","Teacher Login");return}
+ toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")}
+function attemptTeacherLogin(email,pw,onFail){
+ if(loginLockToast("teacher","Teacher Login"))return;
+ var em=String(email||"").trim().toLowerCase();
+ var fail=onFail||teacherLoginFail;
+ function teacherOk(t){loginLockClear("teacher");
+  currentTeacherId=t.id;loginTab="teacher";view="teacher";teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
+  teacherAttClassId=null;teacherAttDate=null;
+  try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
+  render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
+ if(vaultMode){
+  var wrap=((vaultPayload&&vaultPayload.teacherWraps)||[])
+   .find(function(w){
+    return w.emailHash?w.emailHash===emailHashOf(em)
+     :w.email===em});
+  if(!wrap){fail();return}
+  toast("লগইন হচ্ছে…");
+  unwrapKeyForPassword(pw,wrap).then(function(raw){
+   vaultKeyRaw=raw;
+   return unlockWithVaultKey(vaultPayload)})
+  .then(function(){
+   var t=DB.teachers.find(function(x){return x.email&&x.password&&
+     String(x.email).trim().toLowerCase()===em});
+   if(t&&verifyPw(pw,t.password))teacherOk(t);
+   else{lockVaultToPublic();fail()}})
+  .catch(function(){vaultKeyRaw=null;fail()});
+  return}
+ var t=DB.teachers.find(function(x){return x.email&&x.password&&
+   String(x.email).trim().toLowerCase()===em});
+ if(t&&!verifyPw(pw,t.password))t=null;
+ if(t)teacherOk(t);else fail()}
+function studentLoginFail(){
+ var lk=loginLockFail("student");
+ if(lk.locked){loginLockToast("student","Student Login");return}
+ toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
+function attemptStudentLogin(sid,pw){
+ if(loginLockToast("student","Student Login"))return;
+ function stuOk(stu){loginLockClear("student");
+  currentStudentId=stu.id;loginTab="student";view="student";studentTab="profile";authMode="login";
+  try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
+  render();window.scrollTo(0,0);toast("স্বাগতম, "+stu.name+"! 🎓")}
+ if(vaultMode&&!vaultKeyRaw){
+  var upper=String(sid||"").trim().toUpperCase();
+  var blob=sliceBlobFor(vaultPayload,upper);
+  if(!blob||!blob.wrapStu){studentLoginFail();return}
+  toast("লগইন হচ্ছে…");
+  unwrapKeyForPassword(pw,blob.wrapStu)
+  .then(function(raw){
+   sliceKeyRaw=raw;
+   return decStr(raw,blob)})
+  .then(function(json){
+   var slice=JSON.parse(json);
+   if(!slice.student||
+      String(slice.student.studentId||"").toUpperCase()!==upper)
+    throw new Error("slice-mismatch");
+   DB=applySlice(vaultPayload.public,slice);migrate();
+   sliceStudentId=slice.student.id;
+   sliceRecoveryCode=slice.recoveryCode||"";
+   stuOk(slice.student)})
+  .catch(function(){sliceKeyRaw=null;sliceStudentId=null;studentLoginFail()});
+  return}
+ var stu=studentByLogin(sid);
+ if(stu&&stu.password&&verifyPw(pw,stu.password))stuOk(stu);
+ else studentLoginFail()}
+/* ID/email dekhe account chena: "@" thakle email (Teacher/Admin,
+   plain data-te Student email-o), na thakle Student ID. */
+function unifiedLogin(id,pw){
+ var raw=String(id||"").trim();
+ if(raw.indexOf("@")===-1){attemptStudentLogin(raw,pw);return}
+ var em=raw.toLowerCase();
+ var teacherKnown=vaultMode
+  ?((vaultPayload&&vaultPayload.teacherWraps)||[]).some(function(w){
+    return w.emailHash?w.emailHash===emailHashOf(em):w.email===em})
+  :DB.teachers.some(function(x){return x.email&&x.password&&
+    String(x.email).trim().toLowerCase()===em});
+ if(teacherKnown){
+  /* Eki email Admin-er-o hote pare: Teacher password na mille
+     Admin password diyeo ekbar jachai hobe, vul hole Teacher
+     lock-ei count hobe. */
+  attemptTeacherLogin(em,pw,function(){
+   attemptAdminLogin(em,pw,teacherLoginFail)});
+  return}
+ if(!vaultMode&&!adminEmailMatches(em)){
+  var stuByEmail=DB.students.find(function(x){return x.email&&
+   String(x.email).trim().toLowerCase()===em});
+  if(stuByEmail){attemptStudentLogin(stuByEmail.studentId,pw);return}
+  toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।");return}
+ attemptAdminLogin(em,pw)}
 function vStudentLogin(){
  var left="";
  if(authMode==="forgot"){
@@ -6516,22 +6650,9 @@ function vStudentLogin(){
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="stuForgot" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>';
  }
- var benefits=[["নিজের প্রোফাইল ও তথ্য",""],
-  ["প্রকাশিত পরীক্ষার রেজাল্ট","নম্বর, গ্রেড, মেধাক্রম"],
-  ["আপনার শ্রেণির নোট ও নোটিশ",""],
-  ["ফি / পেমেন্টের হিসাব","কত বাকি, কত দেওয়া হয়েছে"],
-  ["হাজিরার হিসাব",""],
-  ["ID কার্ড, ভর্তি/যোগদান পত্র ও ছাড়পত্র ডাউনলোড",""],
-  ["নিজের পাসওয়ার্ড বদলানো",""]];
- var checkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" '+
-  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
-  '<div class="card loginformcard">'+loginHead()+loginTabsHtml()+left+'</div>'+
-  '<div class="card loginbenefits"><h3>লগইন করে যা দেখতে পারবেন</h3>'+
-  '<ul class="benefitgrid">'+benefits.map(function(b){
-   return '<li class="benefit"><span class="bcheck">'+checkSvg+'</span><span><b>'+b[0]+'</b>'+
-    (b[1]?'<small>'+b[1]+'</small>':"")+'</span></li>'}).join("")+
-  '</ul></div>'+
+  '<div class="card loginformcard">'+loginHead()+left+'</div>'+
+  loginBenefitsHtml()+
   '</div></section></div>'}
 
 function stuTabsHtml(){
@@ -6542,7 +6663,7 @@ function stuTabsHtml(){
 
 function vStudent(){
  var stu=me();
- if(!stu)return vStudentLogin();
+ if(!stu)return vLogin();
  var inner="";
  if(studentTab==="results"){
   var rs=resultsFor(stu);
@@ -6908,7 +7029,7 @@ function teacherAttHistoryHtml(t){
     esc(g.date+"|"+g.classId)+'">দেখুন / বদলান</button></div></div>'}).join("")}
 function vTeacherLogin(){
  return '<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
-  loginHead()+loginTabsHtml()+
+  loginHead()+
   '<h2 class="sec">👩‍🏫 Teacher Login</h2>'+
   '<p class="sub">Admin-এর দেওয়া ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>'+
   '<form id="teacherLoginForm"><label class="f">ইমেইল *<input type="email" name="email" required placeholder="teacher@example.com" autocomplete="username"></label>'+
@@ -6916,7 +7037,7 @@ function vTeacherLogin(){
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   "</div></section></div>"}
 function vTeacher(){
- var t=meTeacher();if(!t)return vTeacherLogin();
+ var t=meTeacher();if(!t)return vLogin();
  var tabs=[["marks","📝 আমার বিষয়ের নম্বর"],["attendance","✅ হাজিরা"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
  var inner="";
  if(teacherTab==="attendance"){
@@ -7224,7 +7345,7 @@ function weakAdminPw(pw){var p=String(pw||"").toLowerCase();
 function vAdminLogin(){
  var lock=adminLockState();
  var head='<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
-  loginHead()+loginTabsHtml();
+  loginHead();
  var lockHtml=lock.locked
   ?'<div class="lockbar" id="adminLockMsg" role="alert">'+adminLockMessage(lock)+'</div>'
   :(lock.attempts>0?'<div class="lockbar" role="alert">⚠️ ভুল ইমেইল/পাসওয়ার্ড '+bnNum(lock.attempts)+' বার হয়েছে। আর '+bnNum(ADMIN_MAX_FAILS-lock.attempts)+' বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ হয়ে যাবে।</div>':"");
@@ -7518,7 +7639,7 @@ function vAttendanceAdmin(){
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="attendance">'+
   '<div id="list-attendance">'+collectionRows("attendance","")+"</div>"}
 function vAdmin(){
- if(!isAdmin)return vAdminLogin();
+ if(!isAdmin)return vLogin();
  var inner="";
  if(adminTab==="dashboard")inner=vDashboard();
  else if(adminTab==="applications")inner=vApplications();
@@ -8032,56 +8153,7 @@ function bindForms(){
    if((view==="admin"||(view==="login"&&loginTab==="admin"))&&!isAdmin){render();toast("Admin Login আবার চালু হয়েছে — এখন পাসওয়ার্ড দিয়ে লগইন করুন।")}return}
   el.textContent=adminLockMessage(st)},1000);
  if(f=$("loginForm"))f.onsubmit=function(e){e.preventDefault();
-  var lock=adminLockState();
-  if(lock.locked){render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
-  var ld=formData(e.target);
-  function adminFail(){
-   var attempts=lock.attempts+1;
-   if(attempts>=ADMIN_MAX_FAILS){
-    adminLockWrite({attempts:attempts,lockUntil:Date.now()+ADMIN_LOCK_MS});
-    render();toast("৩ বার ভুল ইমেইল/পাসওয়ার্ড — এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ থাকবে।")}
-   else{
-    adminLockWrite({attempts:attempts,lockUntil:0});
-    render();toast("ভুল ইমেইল বা পাসওয়ার্ড। আর "+bnNum(ADMIN_MAX_FAILS-attempts)+" বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা লগইন বন্ধ হয়ে যাবে।")}}
-  function adminOk(){
-   adminLockClear();isAdmin=true;adminTab="dashboard";view="admin";
-   render();toast("স্বাগতম, Admin!")}
-  if(vaultMode){
-   if(!adminEmailMatches(ld.email)||
-      !vaultPayload||!vaultPayload.adminWrap){adminFail();return}
-   toast("লগইন হচ্ছে…");
-   authSignIn(ld.email,ld.pw).then(function(){
-    return unwrapKeyForPassword(ld.pw,vaultPayload.adminWrap)})
-   .then(function(raw){
-    vaultKeyRaw=raw;
-    return unlockWithVaultKey(vaultPayload)})
-   .then(function(){
-    if(!adminEmailMatches(ld.email)||
-       !verifyPw(ld.pw,DB.settings.adminPassword)){
-     authSignOut();lockVaultToPublic();adminFail();return}
-    var filled=false;
-    if(!DB.settings.adminEmail){
-     DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
-     filled=true}
-    if(!DB.settings.adminPassword){
-     DB.settings.adminPassword=hashPw(ld.pw);filled=true}
-    adminOk();if(filled)save()})
-   .catch(function(){vaultKeyRaw=null;authSignOut();adminFail()});
-   return}
-  if(adminEmailMatches(ld.email)&&
-   verifyPw(ld.pw,DB.settings.adminPassword)){
-   if(!DB.settings.adminEmail)
-    DB.settings.adminEmail=String(ld.email).trim().toLowerCase();
-   if(!DB.settings.adminPassword)
-    DB.settings.adminPassword=hashPw(ld.pw);
-   adminOk();
-   /* Purono plain data prothom Admin login-ei encrypted hobe;
-      age Supabase Auth login (RLS save-er jonno, na hole fallback) */
-   authSignIn(ld.email,ld.pw).then(function(){
-    return migrateToVault()}).then(function(ok){
-    if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
-    else if(!vaultMode)save()})}
-  else adminFail() };
+  var ld=formData(e.target);attemptAdminLogin(ld.email,ld.pw)};
  if(f=$("adminForgetForm"))f.onsubmit=function(e){e.preventDefault();
   var lock=adminLockState();
   if(lock.locked){render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
@@ -8556,39 +8628,7 @@ function bindForms(){
  var ms=$("marksStudent");
  if(ms)ms.onchange=function(){openMarksForm($("marksForm").dataset.exam,ms.value);bindForms()};
  if(f=$("teacherLoginForm"))f.onsubmit=function(e){e.preventDefault();
-  if(loginLockToast("teacher","Teacher Login"))return;
-  var d=formData(e.target);
-  var em=String(d.email||"").trim().toLowerCase();
-  function teacherOk(t){loginLockClear("teacher");
-   currentTeacherId=t.id;view="teacher";teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
-   teacherAttClassId=null;teacherAttDate=null;
-   try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
-   render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
-  function teacherFail(){
-   var lk=loginLockFail("teacher");
-   if(lk.locked){loginLockToast("teacher","Teacher Login");return}
-   toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")}
-  if(vaultMode){
-   var wrap=((vaultPayload&&vaultPayload.teacherWraps)||[])
-    .find(function(w){
-     return w.emailHash?w.emailHash===emailHashOf(em)
-      :w.email===em});
-   if(!wrap){teacherFail();return}
-   toast("লগইন হচ্ছে…");
-   unwrapKeyForPassword(d.pw,wrap).then(function(raw){
-    vaultKeyRaw=raw;
-    return unlockWithVaultKey(vaultPayload)})
-   .then(function(){
-    var t=DB.teachers.find(function(x){return x.email&&x.password&&
-      String(x.email).trim().toLowerCase()===em});
-    if(t&&verifyPw(d.pw,t.password))teacherOk(t);
-    else{lockVaultToPublic();teacherFail()}})
-   .catch(function(){vaultKeyRaw=null;teacherFail()});
-   return}
-  var t=DB.teachers.find(function(x){return x.email&&x.password&&
-    String(x.email).trim().toLowerCase()===em});
-   if(t&&!verifyPw(d.pw,t.password))t=null;
-  if(t)teacherOk(t);else teacherFail()};
+  var d=formData(e.target);attemptTeacherLogin(d.email,d.pw)};
  if(f=$("teacherNoticeForm"))f.onsubmit=function(e){e.preventDefault();
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   var title=String(d.title||"").trim();
@@ -8688,40 +8728,10 @@ function bindForms(){
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
   t.password=hashPw(d.pw1);save();render();toast("পাসওয়ার্ড বদলানো হয়েছে ✅")};
+ if(f=$("unifiedLoginForm"))f.onsubmit=function(e){e.preventDefault();
+  var d=formData(e.target);unifiedLogin(d.id,d.pw)};
  if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
-  if(loginLockToast("student","Student Login"))return;
-  var d=formData(e.target);
-  function stuOk(stu){loginLockClear("student");
-   currentStudentId=stu.id;view="student";studentTab="profile";authMode="login";
-   try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
-   render();window.scrollTo(0,0);toast("স্বাগতম, "+stu.name+"! 🎓")}
-  function stuFail(){
-   var lk=loginLockFail("student");
-   if(lk.locked){loginLockToast("student","Student Login");return}
-   toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
-  if(vaultMode&&!vaultKeyRaw){
-   var upper=String(d.sid||"").trim().toUpperCase();
-   var blob=sliceBlobFor(vaultPayload,upper);
-   if(!blob||!blob.wrapStu){stuFail();return}
-   toast("লগইন হচ্ছে…");
-   unwrapKeyForPassword(d.pw,blob.wrapStu)
-   .then(function(raw){
-    sliceKeyRaw=raw;
-    return decStr(raw,blob)})
-   .then(function(json){
-    var slice=JSON.parse(json);
-    if(!slice.student||
-       String(slice.student.studentId||"").toUpperCase()!==upper)
-     throw new Error("slice-mismatch");
-    DB=applySlice(vaultPayload.public,slice);migrate();
-    sliceStudentId=slice.student.id;
-    sliceRecoveryCode=slice.recoveryCode||"";
-    stuOk(slice.student)})
-   .catch(function(){sliceKeyRaw=null;sliceStudentId=null;stuFail()});
-   return}
-  var stu=studentByLogin(d.sid);
-  if(stu&&stu.password&&verifyPw(d.pw,stu.password))stuOk(stu);
-  else stuFail()};
+  var d=formData(e.target);attemptStudentLogin(d.sid,d.pw)};
  if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   if(vaultMode&&!vaultKeyRaw){
    var upper2=String(d.sid||"").trim().toUpperCase();
@@ -8917,10 +8927,9 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-logintab],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
- if(t.dataset.logintab){loginTab=t.dataset.logintab;view="login";render();return}
  if(t.dataset.selftest){var su3=selfTestUrl();
   $("mobileMenu").classList.remove("open");
   var bg2=$("burger");if(bg2){bg2.textContent="☰";bg2.setAttribute("aria-expanded","false")}
