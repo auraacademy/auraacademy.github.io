@@ -1573,6 +1573,13 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  nav.main .navpill{padding:8px 9px;font-size:14.5px}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
+
+/* Password show/hide eye (2026-12-29) */
+.pwwrap{position:relative;display:block;margin-top:4px}
+.pwwrap>input{margin-top:0!important;padding-right:48px!important}
+.pweye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:#52677c;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.pweye:hover,.pweye:focus-visible{background:rgba(7,38,59,.08);outline:2px solid rgba(7,38,59,.25);outline-offset:-2px}
+.pweye:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -12044,6 +12051,29 @@ Promise.race([restoreDeviceSessions(),
  new Promise(function(res){setTimeout(res,4000)})])
 .then(function(){loadRemote()},
  function(){loadRemote()});
+</script>
+
+<script>
+(function(){
+ function enhance(root){
+  (root||document).querySelectorAll('input[type="password"]:not([data-pweye])').forEach(function(inp){
+   inp.dataset.pweye='1';
+   var wrap=document.createElement('span');wrap.className='pwwrap';
+   inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+   var b=document.createElement('button');b.type='button';b.className='pweye';b.textContent='👁️';
+   b.setAttribute('aria-label','পাসওয়ার্ড দেখান');b.title='পাসওয়ার্ড দেখান';b.setAttribute('aria-pressed','false');
+   if(inp.disabled)b.disabled=true;
+   b.addEventListener('click',function(){
+    var show=inp.type==='password';inp.type=show?'text':'password';
+    b.textContent=show?'🙈':'👁️';b.setAttribute('aria-pressed',show?'true':'false');
+    var t=show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান';b.setAttribute('aria-label',t);b.title=t;inp.focus();
+   });
+   wrap.appendChild(b);
+  });
+ }
+ enhance(document);
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)enhance(n.parentNode||document)})})}).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
