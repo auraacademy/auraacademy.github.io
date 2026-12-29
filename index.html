@@ -8717,9 +8717,9 @@ function vLogin(){
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
   '<div class="card loginformcard">'+loginHead()+
   '<h2 class="sec">🔐 Login</h2>'+
-  '<p class="sub">Student ID অথবা ইমেইল ও পাসওয়ার্ড দিন।</p>'+
+  '<p class="sub">Student ID / Teacher ID / ইমেইল ও পাসওয়ার্ড দিন।</p>'+
   deviceLockHtml()+
-  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID / Teacher ID (TCH-001) / ইমেইল দিন" autocomplete="username"></label>'+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID / Teacher ID / ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(dlock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%" '+(dlock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
