@@ -3724,14 +3724,68 @@ function markReady(){supaReady=true;
    data/key bodlate parbe na. Service role key kokhonoi
    ekhane nei. */
 var AUTH_LS_KEY="auraSupaAuthV1";
+var AUTH_LS_KEY_V2="auraSupaAuthV2";
 var authSession=null,rlsMode=null,deliveredInboxIds={};
+var authRestorePromise=null,authKeepTimer=null;
 try{authSession=JSON.parse(localStorage.getItem(AUTH_LS_KEY))}
 catch(e){}
 if(authSession&&!authSession.access_token)authSession=null;
+/* Auto sync ON: Supabase session (refresh token) password
+   save na kore device-er non-extractable IndexedDB key diye
+   encrypt kore rakha hoy. Ekbar session toiri hole reload /
+   app bondho / Admin logout-er poreo ei device-e session
+   nije nije restore+refresh hoye sync cholbe — Supabase
+   email/password bar bar dite hobe na. Session shudhu
+   Admin login thaklei data write-e use hoy (adminAuthReady). */
 function authStore(sess){authSession=sess;
- try{if(sess)localStorage.setItem(AUTH_LS_KEY,
-   JSON.stringify(sess));
-  else localStorage.removeItem(AUTH_LS_KEY)}catch(e){}}
+ try{
+  if(!sess){localStorage.removeItem(AUTH_LS_KEY);
+   localStorage.removeItem(AUTH_LS_KEY_V2);
+   clearTimeout(authKeepTimer);return}
+  var plain=JSON.stringify(sess);
+  if(typeof deviceKey==="function"&&subtleOk()){
+   deviceKey(true).then(function(dk){
+    if(!dk)throw new Error("no-device-key");
+    return encWithKey(dk,new TextEncoder().encode(plain))})
+   .then(function(blob){
+    try{localStorage.setItem(AUTH_LS_KEY_V2,JSON.stringify(
+     {v:2,iv:blob.iv,ct:blob.ct,at:Date.now()}));
+     localStorage.removeItem(AUTH_LS_KEY)}catch(e){}})
+   .catch(function(){
+    try{localStorage.setItem(AUTH_LS_KEY,plain)}catch(e){}})}
+  else localStorage.setItem(AUTH_LS_KEY,plain);
+  authScheduleKeepAlive()}catch(e){}}
+function authRestoreSession(){
+ if(authSession&&authSession.access_token){
+  /* purono plain session encrypted-e migrate koro */
+  if(localStorage.getItem(AUTH_LS_KEY))authStore(authSession);
+  return Promise.resolve(authSession)}
+ if(authRestorePromise)return authRestorePromise;
+ authRestorePromise=(function(){
+  var rec=null;
+  try{rec=JSON.parse(localStorage.getItem(AUTH_LS_KEY_V2))}
+  catch(e){}
+  if(!rec||!rec.iv||!rec.ct)return Promise.resolve(null);
+  if(typeof deviceKey!=="function"||!subtleOk())
+   return Promise.resolve(null);
+  return deviceKey(false).catch(function(){return null})
+  .then(function(dk){
+   if(!dk)return null;
+   return decWithKey(dk,rec).then(function(raw){
+    var sess=JSON.parse(new TextDecoder().decode(raw));
+    if(sess&&sess.access_token){authSession=sess;
+     authScheduleKeepAlive();return sess}
+    return null},function(){return null})})
+  .catch(function(){return null})})()
+ .then(function(sess){authRestorePromise=null;return sess});
+ return authRestorePromise}
+function authScheduleKeepAlive(){
+ clearTimeout(authKeepTimer);
+ if(!authSession||!authSession.refresh_token)return;
+ var ms=(authSession.expires_at||0)-Date.now()-5*60*1000;
+ if(ms<5000)ms=5000;
+ if(ms>30*60*1000)ms=30*60*1000;
+ authKeepTimer=setTimeout(authKeepAlive,ms)}
 function authSessionFrom(data,email){
  if(!data||!data.access_token)return null;
  return{access_token:data.access_token,
@@ -3809,9 +3863,16 @@ function authSignUp(email,password){
    na thakle nije nije toiri kore sign-in. */
 function authEnsureSession(email,password){
  var em=String(email||"").trim().toLowerCase();
- if(authSession&&authSession.email&&authSession.email!==em)
-  authStore(null); /* onno email-er purono session sync atke rakhe */
- return authSignIn(em,password).then(function(sess){
+ /* Auto sync: ei device-e age theke session thakle (Supabase
+    email Admin email theke alada holeo) setai restore+refresh
+    kore use hobe — email/password abar chaowa hobe na. */
+ return authRestoreSession().then(function(existing){
+  if(existing&&existing.access_token)
+   return authEnsure(true).then(function(ok){
+    return ok?authSession:null});
+  return null}).then(function(sess){
+  if(sess)return sess;
+  return authSignIn(em,password).then(function(sess){
   if(sess)return sess;
   if(authSession&&authSession.email===em)
    return authEnsure(true).then(function(ok){
@@ -3825,13 +3886,13 @@ function authEnsureSession(email,password){
     if(lastAuthError==="user_exists")
      return authSignIn(em,password);
     return null});
-  return null})}
+  return null})})}
 var authReauthShown=false;
 function openAuthReauthModal(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
  var em=(typeof currentAdminEmail==="function")?currentAdminEmail():"";
  openModal("<h3>🔐 Online sync চালু করুন</h3>"+
-  "<p class='sub'>Admin Login আছে, কিন্তু Supabase Auth session নেই বলে online save হচ্ছে না। Admin পাসওয়ার্ড দিয়ে যাচাই করুন, তারপর Supabase-এ Add user করা ইমেইল ও পাসওয়ার্ড দিন — নতুন ইমেইল হলেও চলবে, Admin ইমেইলের সঙ্গে মিলতে হবে না। পাসওয়ার্ড কোথাও সেভ হবে না।</p>"+
+  "<p class='sub'>Admin Login আছে, কিন্তু Supabase Auth session নেই বলে online save হচ্ছে না। Admin পাসওয়ার্ড দিয়ে যাচাই করুন, তারপর Supabase-এ Add user করা ইমেইল ও পাসওয়ার্ড দিন — নতুন ইমেইল হলেও চলবে, Admin ইমেইলের সঙ্গে মিলতে হবে না। পাসওয়ার্ড সেভ হবে না — একবার দিলেই এই ডিভাইসে session encrypted হয়ে থাকবে, পরে auto sync হবে, আবার দিতে হবে না।</p>"+
   "<form id='authReauthForm'>"+
   "<label class='f'>Admin Login ইমেইল<input name='email' type='email' required autocomplete='username' value='"+esc(em)+"'></label>"+
   "<label class='f'>Admin পাসওয়ার্ড *<input name='pw' type='password' required autocomplete='current-password' placeholder='Admin পাসওয়ার্ড দিন'></label>"+
@@ -3843,19 +3904,32 @@ function openAuthReauthModal(){
 function maybeAuthReauthPrompt(){
  if(authReauthShown)return;
  if(typeof isAdmin==="undefined"||!isAdmin)return;
- if(authSession&&authSession.access_token)return;
  if(!isOnline())return;
  if(typeof rlsMode!=="undefined"&&rlsMode===false)return;
- authReauthShown=true;
- setTimeout(openAuthReauthModal,600)}
+ /* Age encrypted session restore+refresh try — hole modal
+    asbe na, pending data nije nije sync hobe. */
+ authRestoreSession().then(function(){
+  return authEnsure(true)}).then(function(ok){
+  if(ok){if(localDirty&&typeof save==="function")save();
+   else if(typeof syncNow==="function")syncNow();return}
+  if(authReauthShown)return;
+  if(typeof isAdmin==="undefined"||!isAdmin)return;
+  authReauthShown=true;
+  setTimeout(openAuthReauthModal,600)})}
 var authRefreshPromise=null;
 function authEnsure(force){
+ if(!authSession||!authSession.access_token)
+  return authRestoreSession().then(function(sess){
+   if(!sess)return false;
+   return authEnsure(force)});
  if(!force&&authSession&&authSession.access_token&&
     authSession.expires_at>Date.now()+30000)
   return Promise.resolve(true);
  if(authRefreshPromise)return authRefreshPromise;
  if(!authSession||!authSession.refresh_token||!isOnline())
-  return Promise.resolve(false);
+  return Promise.resolve(!!(authSession&&
+   authSession.access_token&&
+   authSession.expires_at>Date.now()));
  var refreshToken=authSession.refresh_token;
  authRefreshPromise=authRequest(
   "/auth/v1/token?grant_type=refresh_token",
@@ -3883,24 +3957,29 @@ function authEnsure(force){
    lifetime thakbe — meyad sesh hoye online save bondho hobe
    na, abar login-o korte hobe na. */
 function authKeepAlive(){
- if(typeof isAdmin==="undefined"||!isAdmin)return;
- if(!authSession||!authSession.access_token){
-  maybeAuthReauthPrompt();return}
- if(!authSession.refresh_token)return;
- if(authSession.expires_at<Date.now()+10*60*1000)
-  authEnsure(true)}
-setInterval(authKeepAlive,5*60*1000);
+ authRestoreSession().then(function(sess){
+  if(!sess||!sess.access_token){
+   if(typeof isAdmin!=="undefined"&&isAdmin)
+    maybeAuthReauthPrompt();return}
+  authScheduleKeepAlive();
+  if(!sess.refresh_token)return;
+  if(sess.expires_at<Date.now()+15*60*1000)
+   authEnsure(true).then(function(ok){
+    if(ok&&typeof isAdmin!=="undefined"&&isAdmin&&localDirty&&
+       typeof save==="function")save()})})}
+setInterval(authKeepAlive,60*1000);
 document.addEventListener("visibilitychange",function(){
  if(!document.hidden)authKeepAlive()});
 window.addEventListener("pageshow",authKeepAlive);
+window.addEventListener("focus",authKeepAlive);
 window.addEventListener("online",authKeepAlive);
+authRestoreSession().then(function(){authKeepAlive()});
 function authSignOut(){
- var token=authSession&&authSession.access_token;
- authStore(null);
- if(token&&isOnline())
-  supaFetch(SUPA_URL+"/auth/v1/logout",{method:"POST",
-   headers:{apikey:SUPA_KEY,
-    Authorization:"Bearer "+token}}).catch(function(){})}
+ /* Auto sync ON rakhar jonno encrypted session ei device-ei
+    thake (password save hoy na); Admin login chara eta data
+    write-e use hoy na. Tai logout-e abar Supabase
+    email/password dite hoy na. */
+ authScheduleKeepAlive()}
 /* Admin Settings/Forget-e email/password bodlale Supabase
    Auth-eo eki-ta boshe, na hole RLS save bondho hoye jeto.
    Session na thakle chupchap skip. */
