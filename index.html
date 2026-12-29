@@ -1580,7 +1580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v126",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.1",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1655,12 +1655,7 @@ function hashAllPasswords(){
   st.password=ensureHashedPw(st.password);
   if(st.recoveryCode)st.recoveryCode=ensureHashedPw(st.recoveryCode)})}
 function studentPwIsDefault(stu){
- /* Admin approved admission-e prothom password = Student ID
-    (pwMustChange) — seta diye login hobe, kintu prothom
-    login-ei notun password dite hobe. Flag na thakle purono
-    niyom: ID password mane password set nei. */
- return !stu.password||
-  (!stu.pwMustChange&&verifyPw(stu.studentId,stu.password))}
+ return !stu.password||verifyPw(stu.studentId,stu.password)}
 /* ===== Admin login (malik-er set kora) =====
    Shudhu malik-er set kora Admin email + password diyei login
    hobe — onno kono email/password cholbe na. Email/password
@@ -1781,6 +1776,7 @@ var teacherKeyRaw=null,teacherSliceEmailHash="";
 var inboxPubJwk=null,wrapCache={},sliceCache={},teacherSliceCache={};
 var pendingInboxPromises=[],pendingTracking={},effHashByStudent={},effHashByTeacher={};
 var mergedInboxIds={},inboxErrorCount=0,plaintextRemoteProblem=false;
+var pwChangedInboxIds={},teacherPwChangedInboxIds={};
 var migratingVault=false,rotateKeysNext=false,forceNewSliceKeys=false;
 var saveSeq=0;
 /* Admin revision: Admin joto bar change kore save korben,
@@ -1796,35 +1792,6 @@ function adminRevOf(x){
   Number(x.public&&x.public._adminRev)||0)}
 function emailHashOf(email){
  return sha256Hex(String(email||"").trim().toLowerCase())}
-/* Tracking credential: Tracking ID + abedon-er mobile number
-   jana thaklei khulbe. Public payload-e shudhu encrypted blob
-   thake — ID/email/password plain thake na. */
-function normPhone(ph){
- var d=String(ph||"").replace(/\D/g,"");
- if(d.indexOf("880")===0)d=d.slice(2);
- if(d.length===10&&d.charAt(0)==="1")d="0"+d;
- return d}
-function trackPhoneHash(tid,phone){
- return sha256Hex(String(tid||"").trim().toUpperCase()+"|"+
-  normPhone(phone))}
-function makeTrackCred(a,stu){
- var tid=String(a.trackingId||"").trim().toUpperCase();
- var salt=b64enc(randBytes(16));
- var data={studentId:stu.studentId,loginEmail:stu.email||"",
-  initialPw:stu.pwMustChange?stu.studentId:""};
- return deriveKek(tid+"|"+normPhone(a.phone),salt,KDF_ITERATIONS)
-  .then(function(kek){
-   return encWithKey(kek,
-    new TextEncoder().encode(JSON.stringify(data)))})
-  .then(function(blob){
-   return{kdfSalt:salt,iter:KDF_ITERATIONS,
-    iv:blob.iv,ct:blob.ct}})}
-function openTrackCred(tid,phone,cred){
- return deriveKek(String(tid||"").trim().toUpperCase()+"|"+
-   normPhone(phone),cred.kdfSalt,cred.iter)
-  .then(function(kek){return decWithKey(kek,cred)})
-  .then(function(b){
-   return JSON.parse(new TextDecoder().decode(b))})}
 /* Purono payload-e thaka public secret-leak muche dao:
    Admin email hash, Teacher login email (hash boshe),
    student-er admission date (shudhu bochor thake). */
@@ -1948,7 +1915,8 @@ function seedWrapCache(payload,db){
       tai buildPayload-e sliceKey paoar por cache boshe.
       Hash kokhonoi payload-e lekha hoy na, shudhu memory-te. */
    effHashByStudent[String(st.studentId||"").toUpperCase()]=
-    eff.hashStr;
+    (sl.pwFp&&eff.hashStr&&
+     sl.pwFp!==sha256Hex(eff.hashStr))?"":eff.hashStr;
    if(sl.contentHash)
     sliceCache[String(st.studentId||"").toUpperCase()]=
      {contentHash:sl.contentHash}});
@@ -2010,7 +1978,7 @@ function expandPublic(pub){
   "blog","faqs","products","attendanceDays","notices","exams",
   "results","students","teachers"].forEach(function(k){
   if(!Array.isArray(db[k]))db[k]=[]});
- db.applications=[];db.payments=[];db.notes=[];db.attendance=[];db.promotions=[];
+ db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -2020,7 +1988,6 @@ function privatePart(db){
   students:cloneJson(db.students||[]),
   teachers:cloneJson(db.teachers||[]),
   applications:cloneJson(db.applications||[]),
-  promotions:cloneJson(db.promotions||[]),
   payments:cloneJson(db.payments||[]),
   notes:cloneJson(db.notes||[]),
   attendance:cloneJson(db.attendance||[]),
@@ -2031,7 +1998,7 @@ function privatePart(db){
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
 function mergePrivate(pub,priv){
  var db=expandPublic(pub);
- ["settings","students","teachers","applications","payments","promotions",
+ ["settings","students","teachers","applications","payments",
   "notes","attendance","notices","exams","results"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
@@ -2125,8 +2092,18 @@ function buildStudentSlice(db,stu,existing){
  function withSliceKey(sliceKey){
   if(eff){
    var ck=wrapCacheKey(eff.hashStr,sliceKey);
+   /* Purono wrap shudhu tokhon-i reuse hobe jokhon nishchit
+      jana ache sheta bortoman password-er-i wrap (pwFp mile,
+      ba legacy blob-e seeded hash mile) ebong inbox diye
+      password change merge hoy ni. Na hole notun password
+      diye wrap abar banano hobe — na hole password change
+      server-e set-i hoto na, purono password-i cholto. */
    if(existing&&existing.wrapStu&&
-      effHashByStudent[upper]===eff.hashStr)
+      !pwChangedInboxIds[stu.id]&&
+      ((existing.pwFp&&
+        existing.pwFp===sha256Hex(eff.hashStr))||
+       (!existing.pwFp&&
+        effHashByStudent[upper]===eff.hashStr)))
     wrapCache[ck]=existing.wrapStu}
   var recEff=effectiveHash({password:""},code,
    existing&&existing.recWrap);
@@ -2138,8 +2115,11 @@ function buildStudentSlice(db,stu,existing){
    Promise.resolve(null) /* recovery code ID+email diye khola jabe na */
   ]).then(function(r){
    var blob={id:stu.id,contentHash:contentHash,
+    pwFp:eff?sha256Hex(eff.hashStr):"",
     iv:r[0].iv,ct:r[0].ct,wrapStu:r[1],recWrap:r[2],
     wrapAdmin:r[3],recCodeEnc:r[4]};
+   delete pwChangedInboxIds[stu.id];
+   if(eff)effHashByStudent[upper]=eff.hashStr;
    sliceCache[upper]={contentHash:contentHash};
    return blob})}
  if(existing&&existing.wrapAdmin&&!forceNewSliceKeys){
@@ -2255,15 +2235,22 @@ function buildTeacherSlice(db,t,existing){
  function withKey(sliceKey){
   var ck=wrapCacheKey(eff.hashStr,sliceKey);
   if(existing&&existing.wrapTeacher&&
-     effHashByTeacher[key]===eff.hashStr)
+     !teacherPwChangedInboxIds[t.id]&&
+     ((existing.pwFp&&
+       existing.pwFp===sha256Hex(eff.hashStr))||
+      (!existing.pwFp&&
+       effHashByTeacher[key]===eff.hashStr)))
    wrapCache[ck]=existing.wrapTeacher;
   return Promise.all([
    encStr(sliceKey,contentJson),
    wrapKeyForHash(eff,sliceKey),
    encStr(vaultKeyRaw,b64enc(sliceKey))
   ]).then(function(r){
-   var blob={id:t.id,contentHash:contentHash,iv:r[0].iv,ct:r[0].ct,
+   var blob={id:t.id,contentHash:contentHash,
+    pwFp:sha256Hex(eff.hashStr),
+    iv:r[0].iv,ct:r[0].ct,
     wrapTeacher:r[1],wrapAdmin:r[2]};
+   delete teacherPwChangedInboxIds[t.id];
    teacherSliceCache[key]={contentHash:contentHash};
    effHashByTeacher[key]=eff.hashStr;
    return blob})}
@@ -2286,13 +2273,18 @@ function updateOwnTeacherSliceBlob(){
  ]).then(function(r){
   var existing=teacherBlobFor(vaultPayload,t.email)||{};
   vaultPayload.teacherSlices=vaultPayload.teacherSlices||{};
-  vaultPayload.teacherSlices[emailHashOf(t.email)]={
-   id:t.id,contentHash:sha256Hex(contentJson),
+  var blob={id:t.id,contentHash:sha256Hex(contentJson),
+   pwFp:sha256Hex(eff.hashStr),
    iv:r[0].iv,ct:r[0].ct,wrapTeacher:r[1],
    wrapAdmin:existing.wrapAdmin||null};
+  vaultPayload.teacherSlices[emailHashOf(t.email)]=blob;
   vaultPayload._ts=Number(DB._ts)||Date.now();
   try{localStorage.setItem("auraTeacherPendingSlice",
-   sha256Hex(contentJson))}catch(e){}})}
+   sha256Hex(contentJson))}catch(e){}
+  if(typeof setTeacherPending==="function")
+   setTeacherPending(t,blob);
+  if(typeof persistTeacherDeviceSession==="function")
+   persistTeacherDeviceSession(t)})}
 function buildPayload(db){
  var pub=splitPublic(db);
  var priv=privatePart(db);
@@ -2323,23 +2315,6 @@ function buildPayload(db){
    :Promise.resolve(null)
  ]).then(function(r){
   var slices={};r[3].forEach(function(pair){slices[pair[0]]=pair[1]});
-  /* Email diye Student Login: slice-er copy email-hash key-te
-     thake, tai email janlei Student ID jana jay na — slice
-     khulte password-i lagbe. Ek email ekadhik student/teacher
-     ba Admin-er hole email login boshe na (ID login thakbe). */
-  var emailSlices={},emailCount={};
-  (db.students||[]).forEach(function(st){
-   var em=String(st.email||"").trim().toLowerCase();
-   if(em)emailCount[em]=(emailCount[em]||0)+1});
-  (db.students||[]).forEach(function(st){
-   var em=String(st.email||"").trim().toLowerCase();
-   if(!em||emailCount[em]>1)return;
-   if((db.teachers||[]).some(function(t){
-     return String(t.email||"").trim().toLowerCase()===em}))return;
-   if(String((db.settings||{}).adminEmail||"").trim()
-     .toLowerCase()===em)return;
-   var blob=slices[sliceKeyFor(st.studentId)];
-   if(blob&&blob.wrapStu)emailSlices[emailHashOf(em)]=blob});
   var tSlices={};r[2].forEach(function(pair){
    tSlices[pair[0]]=pair[1]});
   var inbox=((vaultPayload&&vaultPayload.inbox)||[])
@@ -2347,32 +2322,22 @@ function buildPayload(db){
   var tracking=cloneJson((vaultPayload&&vaultPayload.tracking)||{});
   Object.keys(pendingTracking).forEach(function(k){
    tracking[k]=pendingTracking[k]});
-  var liveTid={},credJobs=[];
+  var liveTid={};
   (db.applications||[]).forEach(function(a){
    var h=sha256Hex(String(a.trackingId||"").toUpperCase());
    liveTid[h]=1;
    tracking[h]={status:a.status||"pending",paid:!!a.paid,
-    classId:a.classId||"",date:a.date||"",
-    ph:trackPhoneHash(a.trackingId,a.phone)};
-   if(a.status==="admitted"&&a.admittedStudentId){
-    var stu=(db.students||[]).find(function(x){
-     return String(x.studentId||"").toUpperCase()===
-      String(a.admittedStudentId).toUpperCase()});
-    if(stu)credJobs.push(makeTrackCred(a,stu)
-     .then(function(blob){tracking[h].cred=blob})
-     .catch(function(){}))}});
+    classId:a.classId||"",date:a.date||""}});
   inbox.forEach(function(it){if(it.tidHash)liveTid[it.tidHash]=1});
   Object.keys(tracking).forEach(function(h){
    if(!liveTid[h])delete tracking[h]});
-  return Promise.all(credJobs).then(function(){
-   return{_encV:2,_ts:Number(db._ts)||Date.now(),
-    _adminRev:Number(db._adminRev)||0,
-    _adminSavedAt:Number(db._adminSavedAt)||0,public:pub,
-    vault:r[0],adminWrap:r[1],adminRecWrap:r[4],
-    teacherSlices:tSlices,
-    studentSlices:slices,studentEmailSlices:emailSlices,
-    inbox:inbox,tracking:tracking,
-    inboxPub:inboxPubJwk}})})}
+  return{_encV:2,_ts:Number(db._ts)||Date.now(),
+   _adminRev:Number(db._adminRev)||0,
+   _adminSavedAt:Number(db._adminSavedAt)||0,public:pub,
+   vault:r[0],adminWrap:r[1],adminRecWrap:r[4],
+   teacherSlices:tSlices,
+   studentSlices:slices,inbox:inbox,tracking:tracking,
+   inboxPub:inboxPubJwk}})}
 function generateInboxKeys(){
  return window.crypto.subtle.generateKey(
   {name:"RSA-OAEP",modulusLength:2048,
@@ -2455,31 +2420,12 @@ function verifyInboxData(kind,data){
   .then(function(expected){return expected===sig})
   .catch(function(){return false})}
 function queueInbox(kind,data,tid){
- function make(){
-  return signInboxData(kind,data)
-   .then(function(signed){
-    return encryptInboxItem(kind,signed,tid)})
-   .catch(function(){return null})}
- var job=(vaultMode&&inboxPubJwk)?make():
-  waitInboxReady().then(function(ok){
-   return ok?make():null}).catch(function(){return null});
- pendingInboxPromises.push(job);return job}
-/* Admission submit-er age online data load shesh howa
-   porjonto opekkha: vault/inbox key ready na hole
-   queueInbox kichui pathay na, kintu age success
-   dekhiye dito — abedon hariye jeto. */
-function waitInboxReady(){
-  var t0=Date.now();
-  function check(){
-   if(vaultMode&&inboxPubJwk)
-    return Promise.resolve(true);
-   if(Date.now()-t0>25000)
-    return Promise.resolve(false);
-   if(!supaReady&&!remoteLoading&&isOnline())
-    loadRemote();
-   return new Promise(function(r){
-    setTimeout(r,400)}).then(check)}
-  return check()}function collectPendingInbox(){
+ if(!vaultMode||!inboxPubJwk)return;
+ pendingInboxPromises.push(
+  signInboxData(kind,data).then(function(signed){
+   return encryptInboxItem(kind,signed,tid)})
+  .catch(function(){return null}))}
+function collectPendingInbox(){
  if(!pendingInboxPromises.length)return Promise.resolve();
  var jobs=pendingInboxPromises.splice(0);
  return Promise.all(jobs).then(function(items){
@@ -2506,8 +2452,8 @@ function applyInboxData(kind,data){
  if(kind==="studentPassword"&&data&&data.studentId){
   var st=DB.students.find(function(x){return x.id===data.studentId});
   if(st){st.password=data.passwordHash||"";
-   st.pwMustChange=0;
-   st.recoveryCode="";st.recoveryExpiry=0}
+   st.recoveryCode="";st.recoveryExpiry=0;
+   pwChangedInboxIds[st.id]=1}
   return true}
  if(kind==="studentEmail"&&data&&data.studentId){
   var st2=DB.students.find(function(x){return x.id===data.studentId});
@@ -2573,7 +2519,8 @@ function applyInboxData(kind,data){
  if(kind==="teacherPassword"&&data&&data.teacherId){
   var pt=DB.teachers.find(function(x){return x.id===data.teacherId});
   if(pt&&isHashedPw(data.passwordHash)){
-   pt["pass"+"word"]=data["password"+"Hash"];return true}
+   pt["pass"+"word"]=data["password"+"Hash"];
+   teacherPwChangedInboxIds[pt.id]=1;return true}
   return false}
  if(kind==="recoveryCode"&&data&&data.studentId){
   var st3=DB.students.find(function(x){return x.id===data.studentId});
@@ -2751,9 +2698,12 @@ function problemStatusHtml(){
   "</div></div>"}
 function clearLockedSessions(){
  if(vaultKeyRaw||sliceKeyRaw||teacherKeyRaw)return;
- currentStudentId=null;currentTeacherId=null;isAdmin=false;
- try{localStorage.removeItem("auraStudentSession");
-  localStorage.removeItem("auraTeacherSession")}catch(e){}}
+ /* Shudhu memory-r login muche — device lifetime session
+    (student/teacher/admin) ekhane muchbe na, na hole sync/
+    reload-e auto logout hoye jeto. Lifetime session shudhu
+    nije Logout chaple, ba onno jayga theke password bodle
+    gele batil hobe. */
+ currentStudentId=null;currentTeacherId=null;isAdmin=false}
 function lockVaultToPublic(){
  vaultKeyRaw=null;sliceKeyRaw=null;sliceStudentId=null;
  teacherKeyRaw=null;teacherSliceEmailHash="";
@@ -3127,7 +3077,7 @@ function seed(){return {
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
-  applications:[],payments:[],notes:[],attendance:[],promotions:[],
+  applications:[],payments:[],notes:[],attendance:[],
   attendanceDays:[]
  }}
 var DB;
@@ -3408,7 +3358,8 @@ function persistAdminDeviceSession(){
      JSON.stringify({v:1,plain:1,email:email,at:Date.now()}));
     adminSessionEmail=email}
    return}
-  var fp=adminKeyFingerprint();
+  var fp=adminKeyFingerprint()+"|"+
+   wrapFingerprint(vaultPayload&&vaultPayload.adminWrap);
   if(fp===adminSessionFingerprint&&email===adminSessionEmail)
    return; /* eki key+email already save ache */
   if(adminSessionPersisting)return;
@@ -3418,8 +3369,10 @@ function persistAdminDeviceSession(){
    if(!dk)throw new Error("no-device-key");
    return encWithKey(dk,raw)}).then(function(blob){
    localStorage.setItem(ADMIN_DEVICE_LS_KEY,JSON.stringify(
-    {v:1,email:email,fp:fp,iv:blob.iv,ct:blob.ct,
-     at:Date.now()}));
+    {v:1,email:email,fp:fp,
+     wrapFp:wrapFingerprint(
+      vaultPayload&&vaultPayload.adminWrap),
+     iv:blob.iv,ct:blob.ct,at:Date.now()}));
    adminSessionFingerprint=fp;adminSessionEmail=email})
   .catch(function(){})
   .then(function(){adminSessionPersisting=false;
@@ -3433,6 +3386,289 @@ function persistAdminDeviceSession(){
 function clearAdminDeviceSession(){
  adminSessionFingerprint="";adminSessionEmail="";
  try{localStorage.removeItem(ADMIN_DEVICE_LS_KEY)}catch(e){}}
+
+/* ===== Student / Teacher lifetime login (ei device-e) =====
+   Admin-er motoi Student/Teacher ekbar login korle ei
+   device-e lifetime login thakbe — page reload, app bondho
+   kore abar khola, ba sync-e auto logout hobe na. Shudhu
+   nije Logout chaple, ba onno device/Admin theke password
+   bodle gele purono session batil hobe.
+   Slice key plain text-e save hoy na: device-er
+   non-extractable IndexedDB key diye encrypt kore rakha hoy.
+   Session record-e password hash-er fingerprint (pwFp) thake;
+   slice-er bortoman password hash na mille session cholbe na.
+   Password change Admin merge korar age porjonto pending
+   record-e thake, tai sync-e purono password fire ashe na
+   ebong ei device-e notun password-i set thake. */
+var STUDENT_DEVICE_LS_KEY="auraStudentDeviceSessionV1";
+var TEACHER_DEVICE_LS_KEY="auraTeacherDeviceSessionV1";
+var STUDENT_PENDING_LS_KEY="auraStudentPendingV1";
+var TEACHER_PENDING_LS_KEY="auraTeacherPendingV1";
+var studentSessionPersistKey="",teacherSessionPersistKey="";
+var deviceRestoreInProgress=false;
+function readJsonLs(key){
+ try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}}
+function writeJsonLs(key,val){
+ try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+function removeLs(key){try{localStorage.removeItem(key)}catch(e){}}
+function wrapFingerprint(wrap){
+ return wrap&&wrap.ct?sha256Hex(wrap.ct+"|"+(wrap.hsalt||"")):""}
+function pwHashFingerprint(hash){
+ return hash?sha256Hex(String(hash)):""}
+function getStudentPending(){
+ var r=readJsonLs(STUDENT_PENDING_LS_KEY);
+ return r&&r.studentId?r:null}
+function clearStudentPending(){removeLs(STUDENT_PENDING_LS_KEY)}
+function getTeacherPending(){
+ var r=readJsonLs(TEACHER_PENDING_LS_KEY);
+ if(r&&(r.email||r.contentHash))return r;
+ var legacy="";
+ try{legacy=localStorage.getItem("auraTeacherPendingSlice")||""}
+ catch(e){}
+ return legacy?{contentHash:legacy,legacy:1}:null}
+function clearTeacherPending(){
+ removeLs(TEACHER_PENDING_LS_KEY);
+ removeLs("auraTeacherPendingSlice")}
+function pendingSecret(enc){
+ if(!enc||!enc.ct)return Promise.resolve("");
+ return deviceKey(false).then(function(dk){
+  return dk?decWithKey(dk,enc):null})
+ .then(function(b){
+  return b?new TextDecoder().decode(b):""})
+ .catch(function(){return ""})}
+function setStudentPending(stu,blob,recCode){
+ if(!stu)return Promise.resolve();
+ var rec={v:1,
+  studentId:String(stu.studentId||"").toUpperCase(),
+  id:stu.id,pwFp:pwHashFingerprint(stu["pass"+"word"]),
+  email:stu.email||"",
+  wrapFp:blob?wrapFingerprint(blob.wrapStu):"",
+  contentHash:blob?blob.contentHash:"",
+  rev:(typeof baseAdminRev!=="undefined"?baseAdminRev:0),
+  at:Date.now()};
+ return deviceKey(true).then(function(dk){
+  if(!dk)throw new Error("no-device-key");
+  return Promise.all([
+   encWithKey(dk,new TextEncoder().encode(
+    String(stu["pass"+"word"]||""))),
+   recCode?encWithKey(dk,new TextEncoder().encode(
+    String(recCode))):Promise.resolve(null)])})
+ .then(function(r){
+  rec.pwHashEnc=r[0];
+  if(r[1])rec.recCodeEnc=r[1];
+  writeJsonLs(STUDENT_PENDING_LS_KEY,rec)})
+ .catch(function(){writeJsonLs(STUDENT_PENDING_LS_KEY,rec)})}
+function setTeacherPending(t,blob){
+ if(!t)return Promise.resolve();
+ var rec={v:1,
+  email:String(t.email||"").trim().toLowerCase(),
+  id:t.id,pwFp:pwHashFingerprint(t["pass"+"word"]),
+  wrapFp:blob?wrapFingerprint(blob.wrapTeacher):"",
+  contentHash:blob?blob.contentHash:"",
+  rev:(typeof baseAdminRev!=="undefined"?baseAdminRev:0),
+  at:Date.now()};
+ return deviceKey(true).then(function(dk){
+  if(!dk)throw new Error("no-device-key");
+  return encWithKey(dk,new TextEncoder().encode(
+   String(t["pass"+"word"]||"")))})
+ .then(function(enc){
+  rec.pwHashEnc=enc;
+  writeJsonLs(TEACHER_PENDING_LS_KEY,rec)})
+ .catch(function(){writeJsonLs(TEACHER_PENDING_LS_KEY,rec)})}
+function clearStudentDeviceSession(){
+ studentSessionPersistKey="";
+ removeLs(STUDENT_DEVICE_LS_KEY);
+ removeLs("auraStudentSession")}
+function clearTeacherDeviceSession(){
+ teacherSessionPersistKey="";
+ removeLs(TEACHER_DEVICE_LS_KEY);
+ removeLs("auraTeacherSession")}
+function persistStudentDeviceSession(stu){
+ try{
+  if(!vaultMode||!sliceKeyRaw)return;
+  if(!stu)stu=(DB.students||[]).find(function(x){
+   return x.id===sliceStudentId});
+  if(!stu||!stu.studentId)return;
+  var blob=sliceBlobFor(vaultPayload,stu.studentId);
+  var rec={v:1,
+   studentId:String(stu.studentId).toUpperCase(),
+   id:stu.id,pwFp:pwHashFingerprint(stu["pass"+"word"]),
+   wrapFp:blob?wrapFingerprint(blob.wrapStu):"",
+   at:Date.now()};
+  var key=rec.studentId+"|"+rec.pwFp+"|"+rec.wrapFp;
+  if(key===studentSessionPersistKey&&
+     readJsonLs(STUDENT_DEVICE_LS_KEY))return;
+  studentSessionPersistKey=key;
+  var raw=sliceKeyRaw;
+  deviceKey(true).then(function(dk){
+   if(!dk)throw new Error("no-device-key");
+   return encWithKey(dk,raw)}).then(function(enc){
+   rec.iv=enc.iv;rec.ct=enc.ct;
+   writeJsonLs(STUDENT_DEVICE_LS_KEY,rec);
+   try{localStorage.setItem("auraStudentSession",stu.id)}
+   catch(e){}})
+  .catch(function(){studentSessionPersistKey=""});
+ }catch(e){}}
+function persistTeacherDeviceSession(t){
+ try{
+  if(!vaultMode||!teacherKeyRaw)return;
+  if(!t)t=(DB.teachers||[]).find(function(x){
+   return x.id===currentTeacherId});
+  if(!t||!t.email)return;
+  var blob=teacherBlobFor(vaultPayload,t.email);
+  var rec={v:1,
+   email:String(t.email).trim().toLowerCase(),
+   id:t.id,pwFp:pwHashFingerprint(t["pass"+"word"]),
+   wrapFp:blob?wrapFingerprint(blob.wrapTeacher):"",
+   at:Date.now()};
+  var key=rec.email+"|"+rec.pwFp+"|"+rec.wrapFp;
+  if(key===teacherSessionPersistKey&&
+     readJsonLs(TEACHER_DEVICE_LS_KEY))return;
+  teacherSessionPersistKey=key;
+  var raw=teacherKeyRaw;
+  deviceKey(true).then(function(dk){
+   if(!dk)throw new Error("no-device-key");
+   return encWithKey(dk,raw)}).then(function(enc){
+   rec.iv=enc.iv;rec.ct=enc.ct;
+   writeJsonLs(TEACHER_DEVICE_LS_KEY,rec);
+   try{localStorage.setItem("auraTeacherSession",t.id)}
+   catch(e){}})
+  .catch(function(){teacherSessionPersistKey=""});
+ }catch(e){}}
+function restoreStudentSession(){
+ var rec=readJsonLs(STUDENT_DEVICE_LS_KEY);
+ if(!rec||!rec.studentId||!rec.iv||!rec.ct||
+    !vaultMode||!vaultPayload)return Promise.resolve(false);
+ if(typeof isAdmin!=="undefined"&&isAdmin)
+  return Promise.resolve(false);
+ if(vaultKeyRaw||teacherKeyRaw)return Promise.resolve(false);
+ if(sliceKeyRaw&&sliceStudentId)return Promise.resolve(true);
+ var blob=sliceBlobFor(vaultPayload,rec.studentId);
+ if(!blob)return Promise.resolve(false); /* session thaklo,
+  data ele abar chesta hobe — auto logout noy */
+ return deviceKey(false).catch(function(){return null})
+ .then(function(dk){
+  if(!dk)return null;
+  return decWithKey(dk,rec).then(function(raw){
+   return decStr(raw,blob).then(function(json){
+    return{raw:raw,content:JSON.parse(json)}})})})
+ .then(function(res){
+  if(!res||!res.content||!res.content.student)
+   return false;
+  var stu=res.content.student;
+  if(String(stu.studentId||"").toUpperCase()!==
+     String(rec.studentId).toUpperCase())return false;
+  var pwFp=pwHashFingerprint(stu["pass"+"word"]);
+  function finish(){
+   sliceKeyRaw=res.raw;sliceStudentId=stu.id;
+   currentStudentId=stu.id;loginTab="student";
+   DB=applySlice(vaultPayload.public,res.content);
+   sliceRecoveryCode=res.content.recoveryCode||"";
+   migrate();
+   if(view==="login"||view==="student"||
+      view==="teacher")view="student";
+   clearAdminDeviceSession();clearTeacherDeviceSession();
+   render();persistStudentDeviceSession(stu);
+   return true}
+  if(!rec.pwFp||rec.pwFp===pwFp)return finish();
+  /* Slice-er password bodle geche: nijer pending change
+     hole shetai set thakbe, na hole (Admin/onno device
+     theke bodleche) purono session batil. */
+  var pending=getStudentPending();
+  if(pending&&pending.studentId===rec.studentId&&
+     pending.pwFp===rec.pwFp)
+   return pendingSecret(pending.pwHashEnc)
+   .then(function(hash){
+    if(!hash||pwHashFingerprint(hash)!==rec.pwFp)
+     return false;
+    stu["pass"+"word"]=hash;
+    if(pending.email)stu.email=pending.email;
+    return pendingSecret(pending.recCodeEnc)
+    .then(function(code){
+     if(code)res.content.recoveryCode=code;
+     return finish()})});
+  clearStudentDeviceSession();
+  if(pending&&pending.studentId===rec.studentId)
+   clearStudentPending();
+  if(view==="student"||view==="login"){
+   view="login";render();
+   toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।")}
+  return false})
+ .catch(function(){return false})}
+function restoreTeacherSession(){
+ var rec=readJsonLs(TEACHER_DEVICE_LS_KEY);
+ if(!rec||!rec.email||!rec.iv||!rec.ct||
+    !vaultMode||!vaultPayload)return Promise.resolve(false);
+ if(typeof isAdmin!=="undefined"&&isAdmin)
+  return Promise.resolve(false);
+ if(vaultKeyRaw||sliceKeyRaw)return Promise.resolve(false);
+ if(teacherKeyRaw&&currentTeacherId)
+  return Promise.resolve(true);
+ var blob=teacherBlobFor(vaultPayload,rec.email);
+ if(!blob)return Promise.resolve(false);
+ return deviceKey(false).catch(function(){return null})
+ .then(function(dk){
+  if(!dk)return null;
+  return decWithKey(dk,rec).then(function(raw){
+   return decStr(raw,blob).then(function(json){
+    return{raw:raw,content:JSON.parse(json)}})})})
+ .then(function(res){
+  if(!res||!res.content||!res.content.teacher)
+   return false;
+  var t=res.content.teacher;
+  if(String(t.email||"").trim().toLowerCase()!==
+     String(rec.email).trim().toLowerCase())return false;
+  var pwFp=pwHashFingerprint(t["pass"+"word"]);
+  function finish(){
+   teacherKeyRaw=res.raw;
+   teacherSliceEmailHash=emailHashOf(rec.email);
+   currentTeacherId=t.id;loginTab="teacher";
+   DB=applyTeacherSlice(vaultPayload.public,res.content);
+   migrate();
+   if(view==="login"||view==="teacher"||
+      view==="student")view="teacher";
+   clearAdminDeviceSession();clearStudentDeviceSession();
+   render();persistTeacherDeviceSession(t);
+   return true}
+  if(!rec.pwFp||rec.pwFp===pwFp)return finish();
+  var pending=getTeacherPending();
+  if(pending&&pending.email===rec.email&&
+     pending.pwFp===rec.pwFp)
+   return pendingSecret(pending.pwHashEnc)
+   .then(function(hash){
+    if(!hash||pwHashFingerprint(hash)!==rec.pwFp)
+     return false;
+    t["pass"+"word"]=hash;
+    return finish()});
+  clearTeacherDeviceSession();
+  if(pending&&pending.email===rec.email)
+   clearTeacherPending();
+  if(view==="teacher"||view==="login"){
+   view="login";render();
+   toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।")}
+  return false})
+ .catch(function(){return false})}
+function restoreDeviceSessions(){
+ /* Shesh login kora account-tai fire asbe; onno account-er
+  purono session nije nije fire asbe na. */
+ var admin=readJsonLs(ADMIN_DEVICE_LS_KEY);
+ var stu=readJsonLs(STUDENT_DEVICE_LS_KEY);
+ var tea=readJsonLs(TEACHER_DEVICE_LS_KEY);
+ var best=null,kind="";
+ [[admin,"admin"],[stu,"student"],[tea,"teacher"]]
+ .forEach(function(pair){
+  if(pair[0]&&(!best||
+     (Number(pair[0].at)||0)>=(Number(best.at)||0))){
+   best=pair[0];kind=pair[1]}});
+ if(!best)return Promise.resolve(false);
+ deviceRestoreInProgress=true;
+ var job=kind==="admin"?restoreAdminSession()
+  :kind==="student"?restoreStudentSession()
+  :restoreTeacherSession();
+ return Promise.resolve(job).then(function(ok){
+  deviceRestoreInProgress=false;return ok},
+ function(){deviceRestoreInProgress=false;return false})}
+
 function restoreAdminSession(){
  var rec=null;
  try{rec=JSON.parse(
@@ -3468,8 +3704,10 @@ function restoreAdminSession(){
     if(!DB.settings.adminEmail)
      DB.settings.adminEmail=
       String(rec.email).trim().toLowerCase();
-    adminSessionFingerprint=adminKeyFingerprint();
+    adminSessionFingerprint=adminKeyFingerprint()+"|"+
+     wrapFingerprint(vaultPayload&&vaultPayload.adminWrap);
     adminSessionEmail=currentAdminEmail();
+    clearStudentDeviceSession();clearTeacherDeviceSession();
     isAdmin=true;loginTab="admin";adminForget=false;
     if(view==="login"||view==="admin"){
      view="admin";adminTab="dashboard"}
@@ -3477,14 +3715,15 @@ function restoreAdminSession(){
     if(typeof maybeSecurityMigrate==="function")
      maybeSecurityMigrate();
     return true})},
-  function(){ /* device key diye khulche na: purono
-   session batil, password diye login lagbe */
-   clearAdminDeviceSession();return false})})
+  function(){ /* device key diye ekhon khulche na:
+   session muchbe na, pore abar chesta hobe */
+   return false})})
  .catch(function(){
-  /* Vault key diye data khulche na mane password Forget/
-     Settings diye bodle geche — purono lifetime session ar
-     cholbe na, notun password diye login korte hobe. */
-  vaultKeyRaw=null;isAdmin=false;clearAdminDeviceSession();
+  /* Vault khulche na: password bodle gele manual login-e
+     notun password diye dhuklei session update hobe;
+     samoyik sync/data problem-e lifetime session muche
+     auto logout hobe na. */
+  vaultKeyRaw=null;isAdmin=false;
   lockVaultToPublic();
   if(view==="admin"||view==="login"){view="login";render();
    toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।")}
@@ -3734,21 +3973,7 @@ function rebaseOntoRemote(remote){
     vaultPayload.studentSlices=
      vaultPayload.studentSlices||{};
     vaultPayload.studentSlices[sliceKeyFor(stu.studentId)]=
-     oursBlob;
-    vaultPayload.studentEmailSlices=
-     vaultPayload.studentEmailSlices||{};
-    var stuEm=String(stu.email||"").trim().toLowerCase();
-    Object.keys(vaultPayload.studentEmailSlices)
-     .forEach(function(k){
-      var b=vaultPayload.studentEmailSlices[k];
-      if(b&&b.id===stu.id&&k!==emailHashOf(stuEm))
-       delete vaultPayload.studentEmailSlices[k]});
-    var stuEmKey=emailHashOf(stuEm),
-     stuEmPrev=vaultPayload.studentEmailSlices[stuEmKey];
-    if(stuEm&&oursBlob.wrapStu&&
-       (!stuEmPrev||stuEmPrev.id===stu.id))
-     vaultPayload.studentEmailSlices[stuEmKey]=
-      oursBlob}}}
+     oursBlob}}}
  vaultPayload._ts=Math.max(Number(vaultPayload._ts)||0,
   Number(ours._ts)||0,Date.now());
  vaultPayload._adminRev=Math.max(adminRevOf(remote),
@@ -3775,8 +4000,16 @@ function adoptNewerAdminRemote(remote){
     if(typeof render==="function")render();
     toast(msg);return false})
    .catch(function(){
-    /* Notun Admin save purono key diye khulche na: password
-       bodle geche — purono lifetime session batil. */
+    /* Wrap bodle gele-i password bodleche — tokhon purono
+       lifetime session batil. Wrap eki thakle samoyik
+       problem, session muche auto logout hobe na. */
+    var rec=typeof readJsonLs==="function"
+     ?readJsonLs(ADMIN_DEVICE_LS_KEY):null;
+    var wrapChanged=rec&&rec.wrapFp&&
+     typeof wrapFingerprint==="function"&&
+     wrapFingerprint(remote.adminWrap)!==rec.wrapFp;
+    if(!wrapChanged){syncFailed();
+     if(typeof render==="function")render();return false}
     clearAdminDeviceSession();lockVaultToPublic();
     if(typeof render==="function")render();
     toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।");
@@ -3901,33 +4134,14 @@ function updateOwnSliceBlob(){
   Promise.resolve(null)
  ]).then(function(r){
   vaultPayload.studentSlices=vaultPayload.studentSlices||{};
-  var ownBlob={
+  vaultPayload.studentSlices[sliceKeyFor(stu.studentId)]={
    id:stu.id,contentHash:sha256Hex(contentJson),
+   pwFp:eff?sha256Hex(eff.hashStr):"",
    iv:r[0].iv,ct:r[0].ct,wrapStu:r[1],recWrap:r[2],
    wrapAdmin:existing.wrapAdmin||null,recCodeEnc:r[3]};
-  vaultPayload.studentSlices[sliceKeyFor(stu.studentId)]=ownBlob;
-  /* Email login-er copy-o ek-i notun blob hobe, na hole purono
-     password email diye theke jeto. Email bodle gele purono
-     email key muche jabe. */
-  vaultPayload.studentEmailSlices=
-   vaultPayload.studentEmailSlices||{};
-  var ownEm=String(stu.email||"").trim().toLowerCase();
-  Object.keys(vaultPayload.studentEmailSlices).forEach(function(k){
-   var b=vaultPayload.studentEmailSlices[k];
-   if(b&&b.id===stu.id&&k!==emailHashOf(ownEm))
-    delete vaultPayload.studentEmailSlices[k]});
-  var ownEmKey=emailHashOf(ownEm),
-   ownEmPrev=vaultPayload.studentEmailSlices[ownEmKey];
-  if(ownEm&&ownBlob.wrapStu&&
-     (!ownEmPrev||ownEmPrev.id===stu.id))
-   vaultPayload.studentEmailSlices[ownEmKey]=ownBlob;
-  /* Password bodle gele Tracking-e prothom password ar
-     dekhabe na — credential blob ekhoni muche jabe. */
-  if(!stu.pwMustChange&&stu.trackingId&&vaultPayload.tracking){
-   var trk=vaultPayload.tracking[
-    sha256Hex(String(stu.trackingId).toUpperCase())];
-   if(trk)delete trk.cred}
-  vaultPayload._ts=Number(DB._ts)||Date.now()})}
+  vaultPayload._ts=Number(DB._ts)||Date.now();
+  if(typeof persistStudentDeviceSession==="function")
+   persistStudentDeviceSession(stu)})}
 function save(actor){
  /* Admin change save hole revision barbe — porer Admin
     change na asha porjonto ei version-i shesh kotha.
@@ -3975,6 +4189,11 @@ function adoptEncryptedPayload(remote){
   return}
  var stripped=stripPublicSecrets(remote);
  if(localDirty){pushRemote();return}
+ if(typeof deviceRestoreInProgress!=="undefined"&&
+    deviceRestoreInProgress&&!vaultKeyRaw&&
+    !sliceKeyRaw&&!teacherKeyRaw){
+  scheduleRetry();return} /* lifetime login fire asha
+   porjonto opekkha — majhkhane adopt kore logout noy */
  if(vaultPayload&&
     JSON.stringify(vaultPayload)===JSON.stringify(remote)){
   setSync(localDirty?"saving":"online");return}
@@ -3984,31 +4203,95 @@ function adoptEncryptedPayload(remote){
      .test(ae.tagName))||
     (modal&&modal.classList.contains("open")))){
   scheduleRetry();return} /* lekha hariye jabe na, pore nibe */
- var localTeacherBlob=(teacherKeyRaw&&teacherSliceEmailHash&&
+ var teaPending=typeof getTeacherPending==="function"
+  ?getTeacherPending():null;
+ var localTeaHash=teacherSliceEmailHash||
+  (teaPending&&teaPending.email
+   ?emailHashOf(teaPending.email):"");
+ var localTeacherBlob=(localTeaHash&&
   vaultPayload&&vaultPayload.teacherSlices)
-  ?vaultPayload.teacherSlices[teacherSliceEmailHash]:null;
- var pendingTeacherHash="";
- try{pendingTeacherHash=
-  localStorage.getItem("auraTeacherPendingSlice")||""}catch(e){}
+  ?vaultPayload.teacherSlices[localTeaHash]:null;
+ var pendingTeacherHash=teaPending
+  ?(teaPending.contentHash||""):"";
+ var stuPending=typeof getStudentPending==="function"
+  ?getStudentPending():null;
+ var localStuUpper="";
+ if(sliceKeyRaw&&sliceStudentId){
+  var curStu=(DB.students||[]).find(function(x){
+   return x.id===sliceStudentId});
+  if(curStu)localStuUpper=
+   String(curStu.studentId||"").toUpperCase()}
+ if(!localStuUpper&&stuPending)
+  localStuUpper=stuPending.studentId;
+ var localStudentBlob=(localStuUpper&&vaultPayload)
+  ?sliceBlobFor(vaultPayload,localStuUpper):null;
  vaultMode=true;vaultPayload=remote;
  inboxPubJwk=remote.inboxPub||inboxPubJwk;
  plaintextRemoteProblem=false;
  var remoteIsNewer=remoteRev>baseAdminRev;
  baseAdminRev=Math.max(baseAdminRev,remoteRev);
- if(localTeacherBlob&&pendingTeacherHash&&
-    localTeacherBlob.contentHash===pendingTeacherHash){
+ var remoteTeacherBlob=localTeaHash
+  ?(remote.teacherSlices||{})[localTeaHash]:null;
+ var teacherPendingActive=!!(localTeacherBlob&&
+  pendingTeacherHash&&
+  localTeacherBlob.contentHash===pendingTeacherHash&&
+  (!remoteTeacherBlob||
+   remoteTeacherBlob.contentHash!==pendingTeacherHash));
+ if(teacherPendingActive&&localTeaHash){
   /* Admin merge korar age teacher-er joma deya change
      ei device-ei dekhabe — remote purono slice diye muchbe na */
   vaultPayload.teacherSlices=vaultPayload.teacherSlices||{};
-  vaultPayload.teacherSlices[teacherSliceEmailHash]=localTeacherBlob}
+  vaultPayload.teacherSlices[localTeaHash]=localTeacherBlob}
+ if(stuPending&&localStudentBlob&&localStuUpper){
+  /* Student-er password change Admin merge korar age
+     porjonto ei device-er slice-i thakbe — sync-e purono
+     password fire asbe na. */
+  vaultPayload.studentSlices=vaultPayload.studentSlices||{};
+  vaultPayload.studentSlices[sliceKeyFor(localStuUpper)]=
+   localStudentBlob}
  cacheLocal();
  if(teacherKeyRaw&&teacherSliceEmailHash){
   var tBlob=(vaultPayload.teacherSlices||{})[teacherSliceEmailHash];
-  if(tBlob)return decStr(teacherKeyRaw,tBlob).then(function(json){
-   DB=applyTeacherSlice(remote.public,JSON.parse(json));
-   DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
-   migrate();setSync("online");
-   if(typeof render==="function")render()})
+  if(!tBlob){setSync("online");
+   if(typeof render==="function")render();return}
+  var adminSavedSince=teaPending&&
+   (teaPending.legacy?remoteIsNewer
+    :remoteRev>(Number(teaPending.rev)||0));
+  if(teacherPendingActive&&!adminSavedSince)
+   return decStr(teacherKeyRaw,tBlob).then(function(json){
+    var content=JSON.parse(json);
+    DB=applyTeacherSlice(remote.public,content);
+    DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
+    migrate();setSync("online");
+    if(typeof render==="function")render();
+    if(typeof persistTeacherDeviceSession==="function")
+     persistTeacherDeviceSession(content.teacher)})
+   .catch(function(){syncFailed()});
+  var remoteTBlob2=remoteTeacherBlob||tBlob;
+  return decStr(teacherKeyRaw,remoteTBlob2)
+  .then(function(json){
+   var content=JSON.parse(json);
+   var t=content.teacher||{};
+   var remotePwFp=pwHashFingerprint(t["pass"+"word"]);
+   function finishTeacher(){
+    DB=applyTeacherSlice(remote.public,content);
+    DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
+    migrate();setSync("online");
+    if(typeof render==="function")render();
+    if(typeof persistTeacherDeviceSession==="function")
+     persistTeacherDeviceSession(t);
+    if(stripped){markDirty();pushRemote()}}
+   if(teaPending&&teaPending.pwFp&&
+      remotePwFp!==teaPending.pwFp)
+    return pendingSecret(teaPending.pwHashEnc)
+    .then(function(hash){
+     if(hash&&pwHashFingerprint(hash)===teaPending.pwFp)
+      t["pass"+"word"]=hash;
+     finishTeacher()});
+   if(teaPending&&(adminSavedSince||
+      remotePwFp===teaPending.pwFp))
+    clearTeacherPending();
+   finishTeacher()})
   .catch(function(){syncFailed()})}
  if(vaultKeyRaw){
   return unlockWithVaultKey(remote).then(function(){
@@ -4016,12 +4299,16 @@ function adoptEncryptedPayload(remote){
    if(typeof render==="function")render();
    if(stripped){markDirty();pushRemote()}})
   .catch(function(){
-   if(!remoteIsNewer){syncFailed();return}
-   /* Admin-er notun save purono key diye khulche na:
-      password onno device theke Forget/Settings diye bodle
-      geche — purono lifetime session batil, notun password
-      diye login lagbe. Nijer save-er race-e (eki revision)
-      logout hobe na, shudhu retry hobe. */
+   var rec2=typeof readJsonLs==="function"
+    ?readJsonLs(ADMIN_DEVICE_LS_KEY):null;
+   var wrapChanged2=rec2&&rec2.wrapFp&&
+    typeof wrapFingerprint==="function"&&
+    wrapFingerprint(remote.adminWrap)!==rec2.wrapFp;
+   if(!remoteIsNewer||!wrapChanged2){
+    syncFailed();return}
+   /* Password onno device theke Forget/Settings diye
+      bodleche (wrap bodle geche) — purono lifetime
+      session batil, notun password diye login lagbe. */
    clearAdminDeviceSession();lockVaultToPublic();
    setSync("online");
    if(typeof render==="function")render();
@@ -4029,18 +4316,98 @@ function adoptEncryptedPayload(remote){
  if(sliceKeyRaw&&sliceStudentId){
   var stu=(DB.students||[]).find(function(x){
    return x.id===sliceStudentId});
-  var upper=stu?String(stu.studentId||"").toUpperCase():"";
+  var upper=stu?String(stu.studentId||"").toUpperCase()
+   :localStuUpper;
   var blob=sliceBlobFor(remote,upper);
-  if(blob)return decStr(sliceKeyRaw,blob).then(function(json){
-   DB=applySlice(remote.public,JSON.parse(json));
-   sliceRecoveryCode=JSON.parse(json).recoveryCode||"";
-   DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
-   migrate();setSync("online");
-   if(typeof render==="function")render();
-   if(stripped){markDirty();pushRemote()}})
-  .catch(function(){syncFailed()})}
+  if(!blob){
+   /* Remote-e slice nei (samoyik/Admin save baki):
+    login thakbe, auto logout hobe na. */
+   if(localStudentBlob){
+    vaultPayload.studentSlices=
+     vaultPayload.studentSlices||{};
+    vaultPayload.studentSlices[sliceKeyFor(upper)]=
+     localStudentBlob;cacheLocal()}
+   setSync("online");
+   if(typeof render==="function")render();return}
+  return decStr(sliceKeyRaw,blob).then(function(json){
+   var content=JSON.parse(json);
+   var stuR=content.student||{};
+   var remotePwFp=pwHashFingerprint(stuR["pass"+"word"]);
+   function finishStudent(){
+    DB=applySlice(remote.public,content);
+    sliceRecoveryCode=content.recoveryCode||"";
+    DB._adminRev=Math.max(Number(DB._adminRev)||0,remoteRev);
+    migrate();setSync("online");
+    if(typeof render==="function")render();
+    if(typeof persistStudentDeviceSession==="function")
+     persistStudentDeviceSession(stuR);
+    if(stripped){markDirty();pushRemote()}}
+   if(stuPending&&stuPending.studentId===upper&&
+      stuPending.pwFp&&remotePwFp!==stuPending.pwFp){
+    /* Password change ekhono Admin merge kore ni:
+     remote-er baki data (result/fee) asbe, kintu
+     password/email ei device-e set kora-tai thakbe. */
+    return Promise.all([
+     pendingSecret(stuPending.pwHashEnc),
+     pendingSecret(stuPending.recCodeEnc),
+     localStudentBlob
+      ?decStr(sliceKeyRaw,localStudentBlob)
+       .then(function(j){return JSON.parse(j)})
+       .catch(function(){return null})
+      :Promise.resolve(null)])
+    .then(function(r){
+     if(r[0]&&pwHashFingerprint(r[0])===stuPending.pwFp)
+      stuR["pass"+"word"]=r[0];
+     if(stuPending.email)stuR.email=stuPending.email;
+     if(r[1])content.recoveryCode=r[1];
+     if(r[2]&&Array.isArray(r[2].payments)){
+      content.payments=content.payments||[];
+      r[2].payments.forEach(function(pay){
+       if(!content.payments.some(function(x){
+         return x.id===pay.id}))
+        content.payments.unshift(pay)})}
+     finishStudent()})}
+   if(stuPending&&stuPending.studentId===upper&&
+      remotePwFp===stuPending.pwFp)
+    clearStudentPending(); /* Admin merge koreche,
+     notun password server-eo set hoye geche */
+   finishStudent()})
+  .catch(function(){
+   /* Slice key rotate hole (Admin security save) purono
+    key diye khulbe na; password eki thakle abar login
+    korlei hobe. Onno khetre session rekhe retry. */
+   var rec3=typeof readJsonLs==="function"
+    ?readJsonLs(STUDENT_DEVICE_LS_KEY):null;
+   if(remoteIsNewer&&blob.pwFp&&rec3&&
+      rec3.pwFp===blob.pwFp){
+    clearStudentDeviceSession();lockVaultToPublic();
+    if(view==="student"||view==="login"){
+     view="login";render();
+     toast("আবার লগইন করুন — আপনার পাসওয়ার্ড দিয়েই লগইন হবে।")}
+    else if(typeof render==="function")render();
+    setSync("online");return}
+   syncFailed()})}
  DB=expandPublic(remote.public);migrate();
- clearLockedSessions();setSync("online");
+ clearLockedSessions();
+ var stuRec=typeof readJsonLs==="function"
+  ?readJsonLs(STUDENT_DEVICE_LS_KEY):null;
+ var teaRec=typeof readJsonLs==="function"
+  ?readJsonLs(TEACHER_DEVICE_LS_KEY):null;
+ var admRec=typeof readJsonLs==="function"
+  ?readJsonLs(ADMIN_DEVICE_LS_KEY):null;
+ var admAt=admRec?(Number(admRec.at)||0):0;
+ var restoreJob=null;
+ if(stuRec&&(Number(stuRec.at)||0)>=admAt&&
+    (!teaRec||(Number(stuRec.at)||0)>=
+     (Number(teaRec.at)||0)))
+  restoreJob=restoreStudentSession();
+ else if(teaRec&&(Number(teaRec.at)||0)>=admAt)
+  restoreJob=restoreTeacherSession();
+ if(restoreJob)return restoreJob.then(function(ok){
+  setSync("online");
+  if(!ok&&typeof render==="function")render();
+  if(stripped){markDirty();pushRemote()}});
+ setSync("online");
  if(typeof render==="function")render();
  if(stripped){markDirty();pushRemote()}}
 function loadRemote(){
@@ -4362,7 +4729,7 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products","promotions"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
@@ -4474,15 +4841,10 @@ function migrate(){
  if(!adminFrozen)cleanupExamSubjects();
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
  DB.students.forEach(function(st){
-  if(st.status!=="graduated")st.status="active";
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
-  if(!st.pwMustChange&&(st.password==null||
-   st.password===st.studentId||
-   verifyPw(st.studentId,st.password)))st.password="";
-  /* khali mane password set nei — Student ID diye login hobe na;
-     pwMustChange thakle approved prothom password (ID) thakbe */
+  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane password set nei — Student ID diye login hobe na */
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
   if(st.discountValue==null)st.discountValue="0";
@@ -5243,7 +5605,7 @@ function discountLabel(type,value){value=moneyNum(value);
  if(type==="amount"&&value>0)return "৳"+Math.round(value);
  return "ছাড় নেই"}
 function feeInfoForStudent(stu){var lv=stu?classLevel(stu.classId):null;
- var fee=stu&&stu.status==="graduated"?0:classFeeForLevel(lv),cd=classDiscountForLevel(lv);
+ var fee=classFeeForLevel(lv),cd=classDiscountForLevel(lv);
  var classDiscount=discountCalc(fee,cd.type,cd.value);
  var rest=Math.max(0,fee-classDiscount);
  var sType=stu&&["percent","amount"].indexOf(stu.discountType)>-1?stu.discountType:"none";
@@ -5854,14 +6216,13 @@ function vAdmission(){var s=DB.settings;
  '<label class="f">আগের স্কুল<input name="prevSchool" placeholder="আগের স্কুলের নাম"></label></div>'+
  '<div class="row c2"><label class="f">অভিভাবকের নাম *<input name="guardian" required></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label></div>'+
- '<label class="f">শিক্ষার্থীর ইমেইল (Login ইমেইল হবে)<input type="email" name="email" placeholder="student@example.com"></label>'+
+ '<label class="f">শিক্ষার্থীর ইমেইল (পাসওয়ার্ড ভুলে গেলে কাজে লাগবে)<input type="email" name="email" placeholder="student@example.com"></label>'+
  '<label class="f">ঠিকানা<textarea name="address" placeholder="বাসা/গ্রাম, উপজেলা, জেলা"></textarea></label>'+
  '<div class="row c2"><label class="f">পেমেন্ট মাধ্যম<select name="payMethod"><option value="">পরে দিব</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>নগদে অফিসে</option></select></label>'+
  '<label class="f">Transaction ID<input name="trx" placeholder="যেমন: 9HX7K2LMNP"></label></div>'+
  '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button></form></div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
- '<label class="f">মোবাইল নম্বর<input name="phone" required inputmode="tel" placeholder="আবেদনের মোবাইল নম্বর"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div>'+
  '<div class="card"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি উপরের ফর্মে দিন (পরে দিলেও চলবে)।</p>'+
  '<button class="btn paybtn" data-go="payfee" style="width:100%">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div></section></div>'}
@@ -6471,7 +6832,6 @@ function resultCalc(exam,marks){
   gpa:gpa,letter:letter}}
 function examStudents(exam){
  return DB.students.filter(function(s){
-  if(s.status==="graduated")return false;
   if(s.classId!==exam.classId)return false;
   if(!exam.group)return true;
   var g=groupOfDept(s.department);
@@ -7299,6 +7659,7 @@ function attemptAdminLogin(email,pw,onFail){
   render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
  function adminOk(){
   adminLockClear();isAdmin=true;loginTab="admin";adminTab="dashboard";view="admin";
+  clearStudentDeviceSession();clearTeacherDeviceSession();
   persistAdminDeviceSession(); /* ei device-e lifetime login */
   render();toast("স্বাগতম, Admin! এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না।");
   if(typeof maybeSecurityMigrate==="function")
@@ -7372,7 +7733,9 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
   currentTeacherId=t.id;loginTab="teacher";view="teacher";teacherTab="marks";marksScopeTeacherId=null;teacherAssignFilter=null;
   teacherAttClassId=null;teacherAttDate=null;
   try{localStorage.setItem("auraTeacherSession",t.id)}catch(err){}
-  render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫")}
+  clearAdminDeviceSession();clearStudentDeviceSession();
+  persistTeacherDeviceSession(t); /* lifetime login */
+  render();window.scrollTo(0,0);toast("স্বাগতম, "+t.name+"! 👩‍🏫 এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না।")}
  if(vaultMode){
   var blob=teacherBlobFor(vaultPayload,em);
   if(blob&&blob.wrapTeacher){
@@ -7408,7 +7771,7 @@ function studentLoginFail(sid){
  var lk=loginLockFail("student",sid);
  if(lk.locked){loginLockToast("student","Student Login",sid);return}
  toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
-function attemptStudentLogin(sid,pw,delayed,onFail,emailBlob){
+function attemptStudentLogin(sid,pw,delayed){
  if(loginLockToast("student","Student Login",sid))return;
  var sAttempts=loginLockState("student",sid).attempts;
  if(!delayed&&sAttempts>=2){
@@ -7416,19 +7779,18 @@ function attemptStudentLogin(sid,pw,delayed,onFail,emailBlob){
   toast("অনেকবার ভুল হয়েছে — "+bnNum(Math.ceil(sDelay/1000))+
    " সেকেন্ড পরে আবার চেষ্টা হচ্ছে…");
   setTimeout(function(){
-   attemptStudentLogin(sid,pw,true,onFail,emailBlob)},sDelay);
+   attemptStudentLogin(sid,pw,true)},sDelay);
   return}
  function stuOk(stu){loginLockClear("student",sid);
   currentStudentId=stu.id;loginTab="student";view="student";studentTab="profile";authMode="login";
   try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
-  render();window.scrollTo(0,0);
-  toast(stu.pwMustChange?"নতুন পাসওয়ার্ড দিন 🔐":
-   "স্বাগতম, "+stu.name+"! 🎓")}
+  clearAdminDeviceSession();clearTeacherDeviceSession();
+  persistStudentDeviceSession(stu); /* lifetime login */
+  render();window.scrollTo(0,0);toast("স্বাগতম, "+stu.name+"! 🎓 এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না।")}
  if(vaultMode&&!vaultKeyRaw){
   var upper=String(sid||"").trim().toUpperCase();
-  var blob=emailBlob||sliceBlobFor(vaultPayload,upper);
-  if(!blob||!blob.wrapStu){
-   if(onFail)onFail();else studentLoginFail(sid);return}
+  var blob=sliceBlobFor(vaultPayload,upper);
+  if(!blob||!blob.wrapStu){studentLoginFail(sid);return}
   toast("লগইন হচ্ছে…");
   unwrapKeyForPassword(pw,blob.wrapStu)
   .then(function(raw){
@@ -7436,22 +7798,17 @@ function attemptStudentLogin(sid,pw,delayed,onFail,emailBlob){
    return decStr(raw,blob)})
   .then(function(json){
    var slice=JSON.parse(json);
-   if(!slice.student||(emailBlob?
-      String(slice.student.email||"").trim().toLowerCase()!==
-       String(sid||"").trim().toLowerCase():
-      String(slice.student.studentId||"").toUpperCase()!==upper))
+   if(!slice.student||
+      String(slice.student.studentId||"").toUpperCase()!==upper)
     throw new Error("slice-mismatch");
    DB=applySlice(vaultPayload.public,slice);migrate();
    sliceStudentId=slice.student.id;
    sliceRecoveryCode=slice.recoveryCode||"";
    stuOk(slice.student)})
-  .catch(function(){sliceKeyRaw=null;sliceStudentId=null;
-   if(onFail){loginLockFail("student",sid);onFail()}
-   else studentLoginFail(sid)});
+  .catch(function(){sliceKeyRaw=null;sliceStudentId=null;studentLoginFail(sid)});
   return}
  var stu=studentByLogin(sid);
  if(stu&&stu.password&&verifyPw(pw,stu.password))stuOk(stu);
- else if(onFail){loginLockFail("student",sid);onFail()}
  else studentLoginFail(sid)}
 /* ID/email dekhe account chena: "@" thakle email (Teacher/Admin,
    plain data-te Student email-o), na thakle Student ID. */
@@ -7464,38 +7821,17 @@ function unifiedLogin(id,pw){
     !!(vaultPayload&&vaultPayload._legacyTeacherWrap))
   :DB.teachers.some(function(x){return x.email&&x.password&&
     String(x.email).trim().toLowerCase()===em});
- var stuEmailBlob=vaultMode&&vaultPayload&&
-  vaultPayload.studentEmailSlices?
-  vaultPayload.studentEmailSlices[emailHashOf(em)]:null;
- function tryStudentEmail(nextFail){
-  if(vaultMode){
-   if(stuEmailBlob&&stuEmailBlob.wrapStu){
-    attemptStudentLogin(em,pw,false,nextFail,stuEmailBlob);
-    return true}
-   return false}
-  var stuByEmail=DB.students.find(function(x){return x.email&&
-   String(x.email).trim().toLowerCase()===em});
-  if(stuByEmail){
-   attemptStudentLogin(stuByEmail.studentId,pw,false,nextFail);
-   return true}
-  return false}
  if(teacherKnown){
   /* Eki email Admin-er-o hote pare: Teacher password na mille
      Admin password diyeo ekbar jachai hobe, vul hole Teacher
      lock-ei count hobe. */
   attemptTeacherLogin(em,pw,function(){
-   attemptAdminLogin(em,pw,function(){
-    if(!tryStudentEmail(function(){teacherLoginFail(em)}))
-     teacherLoginFail(em)})});
+   attemptAdminLogin(em,pw,function(){teacherLoginFail(em)})});
   return}
- if(tryStudentEmail(function(){
-   /* Student password na mille Admin hote pare — jachai hobe */
-   if(vaultMode||adminEmailMatches(em))
-    attemptAdminLogin(em,pw,function(){
-     toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")});
-   else toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}))
-  return;
  if(!vaultMode&&!adminEmailMatches(em)){
+  var stuByEmail=DB.students.find(function(x){return x.email&&
+   String(x.email).trim().toLowerCase()===em});
+  if(stuByEmail){attemptStudentLogin(stuByEmail.studentId,pw);return}
   toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।");return}
  attemptAdminLogin(em,pw)}
 /* Ekta-i "পাসওয়ার্ড ভুলে গেছেন?": Student ID dile Student
@@ -7552,18 +7888,6 @@ function stuTabsHtml(){
 function vStudent(){
  var stu=me();
  if(!stu)return vLogin();
- if(stu.pwMustChange){
-  /* Prothom login: notun password na dile dashboard khulbe na */
-  return '<div class="wrap"><section class="block">'+
-   '<div class="loginwrap"><div class="card loginformcard">'+
-   '<h2 class="sec">🔐 নতুন পাসওয়ার্ড দিন</h2>'+
-   '<p class="sub">Student ID: <b>'+esc(stu.studentId)+'</b></p>'+
-   '<form id="stuForcePwForm">'+
-   '<label class="f">নতুন পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৪ অক্ষর" autocomplete="new-password"></label>'+
-   '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required autocomplete="new-password"></label>'+
-   '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড সেট করুন</button></form>'+
-   '<button class="btn ghost" data-act="stuLogout" style="width:100%;margin-top:10px">লগআউট</button>'+
-   '</div></div></section></div>'}
  var inner="";
  if(studentTab==="results"){
   var rs=resultsFor(stu);
@@ -7739,7 +8063,7 @@ function attDayLabel(dateStr,classId){
   return "সাপ্তাহিক ছুটি ("+WEEKDAY_BN[attWeekday(dateStr)]+")";
  return ""}
 function classStudents(classId){
- return DB.students.filter(function(x){return x.classId===classId&&x.status!=="graduated"})
+ return DB.students.filter(function(x){return x.classId===classId})
   .sort(function(a,b){return (Number(a.roll)||0)-(Number(b.roll)||0)||
    String(a.name).localeCompare(String(b.name))})}
 function attRecordFor(studentId,dateStr){
@@ -8117,7 +8441,7 @@ function downloadDoc(type,stu){
 /* ===== Admin ===== */
 var COLS={
  students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
-   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(x.status==="graduated"?" • 🎓 পাস করে বেরিয়ে গেছে (Graduated"+(x.graduatedYear?" "+bnNum(x.graduatedYear):"")+")":"")+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
+   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
@@ -8186,7 +8510,7 @@ var COLS={
      (x.teacherName?"দিয়েছেন: "+x.teacherName+" • ":"")+(x.note||"")]}}
 };
 var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি আবেদন","📝"],
- ["students","শিক্ষার্থী","🎓"],["promotion","প্রমোশন","⬆️"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
+ ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
  ["subjects","বিষয়","📖"],["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা ও রেজাল্ট","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
  ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন ও ছাড়","🧾"],
@@ -8360,8 +8684,7 @@ function appRow(a){
  return '<div class="itemrow">'+(studentPhoto(a)?'<img class="rowphoto" src="'+esc(a.photo)+'" alt="শিক্ষার্থীর ছবি">':"")+
  '<div class="grow"><b class="t">'+esc(a.name)+' '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+'</b>'+
  '<small>'+esc(a.trackingId)+' • '+esc(className(a.classId))+' • '+(deptOf(a)?"বিভাগ: "+esc(deptOf(a))+" • ":"")+'অভিভাবক: '+esc(a.guardian||"—")+'</small>'+
-  '<small>📞 '+esc(a.phone||"")+(a.email?" • ✉️ "+esc(a.email):"")+(a.prevSchool?" • আগের স্কুল: "+esc(a.prevSchool):"")+(a.trx?" • "+esc(a.payMethod||"")+" Trx: "+esc(a.trx):"")+'</small>'+
-  (a.admittedStudentId?'<small>🎓 Student ID: <b>'+esc(a.admittedStudentId)+'</b>'+(a.loginEmail?' • Login ইমেইল: <b>'+esc(a.loginEmail)+'</b>':' • Login: Student ID')+'</small>':"")+'</div>'+
+  '<small>📞 '+esc(a.phone||"")+(a.email?" • ✉️ "+esc(a.email):"")+(a.prevSchool?" • আগের স্কুল: "+esc(a.prevSchool):"")+(a.trx?" • "+esc(a.payMethod||"")+" Trx: "+esc(a.trx):"")+'</small></div>'+
  '<div class="actions">'+
  (a.status!=="admitted"?'<button class="btn small" data-app="admit" data-id="'+a.id+'">ভর্তি নিশ্চিত</button>':"")+
  (a.status!=="rejected"?'<button class="btn ghost small" data-app="reject" data-id="'+a.id+'">বাতিল</button>':"")+
@@ -8607,188 +8930,6 @@ function vAttendanceAdmin(){
   '<button class="btn small" data-add="attendance">+ নতুন যোগ করুন</button></div>'+
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="attendance">'+
   '<div id="list-attendance">'+collectionRows("attendance","")+"</div>"}
-
-/* ===== Student Promotion (Admin) =====
-   Class select -> pass/fail onujayi default promote/repeat,
-   roll o (9+ hole) bibhag bodlano jay, bulk confirm-e porer
-   class-e jay. Ager result/hajira/payment record muche na —
-   batch record DB.promotions-e thake, shesh batch Undo hoy.
-   Class 12 theke promote mane Graduated (archive), class 13 noy. */
-var promoClassId=null,promoTargetId=null,promoYear=null,promoPending=null;
-var PROMO_LEVEL_NAMES={1:"প্রথম",2:"দ্বিতীয়",3:"তৃতীয়",4:"চতুর্থ",5:"পঞ্চম",6:"ষষ্ঠ",7:"সপ্তম",8:"অষ্টম",9:"নবম",10:"দশম",11:"একাদশ",12:"দ্বাদশ"};
-function promoDefaultYear(){var d=new Date();
- return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear()}
-function promoSortedClasses(){return DB.classes.slice().sort(function(a,b){
- var la=classLevel(a.id),lb=classLevel(b.id);
- return (la==null?99:la)-(lb==null?99:lb)||
-  String(a.section||"").localeCompare(String(b.section||""))||
-  String(a.name).localeCompare(String(b.name))})}
-function promoNextClasses(cls){var lv=classLevel(cls.id);if(lv==null||lv>=12)return[];
- return promoSortedClasses().filter(function(c){return classLevel(c.id)===lv+1})}
-function promoResultInfo(stu){
- var best=null;
- (DB.results||[]).forEach(function(r,ri){
-  if(r.studentId!==stu.id)return;
-  var ex=(DB.exams||[]).find(function(e){return e.id===r.examId});
-  if(!ex||ex.classId!==stu.classId)return;
-  var calc=resultCalc(ex,r.marks);
-  if(!calc.entered)return;
-  var key=String(ex.publishedDate||"")+"|"+String(ri).padStart(8,"0");
-  if(!best||key>best.key)best={key:key,exam:ex,calc:calc}});
- if(!best)return{status:"none",label:"রেজাল্ট নেই",total:-1};
- var st=best.calc.passAll?"pass":best.calc.fail?"fail":"none";
- return{status:st,total:best.calc.total,
-  label:best.exam.name+" • "+(st==="pass"?"✅ পাস":st==="fail"?"❌ ফেল":"রেজাল্ট অসম্পূর্ণ")+
-   " • GPA "+best.calc.gpa.toFixed(2)+" • মোট "+bnNum(best.calc.total)}}
-function promoStudents(cls){
- return DB.students.filter(function(x){
-   return x.classId===cls.id&&x.status!=="graduated"})
-  .map(function(st){return{stu:st,info:promoResultInfo(st)}})
-  .sort(function(a,b){
-   return (Number(a.stu.roll)||0)-(Number(b.stu.roll)||0)||
-    String(a.stu.name).localeCompare(String(b.stu.name))})}
-function promoSuggestedRolls(rows,targetId){
- var used={},maxRoll=0;
- DB.students.forEach(function(x){
-  if(x.classId===targetId&&x.status!=="graduated"){
-   var r=Number(x.roll)||0;if(r>maxRoll)maxRoll=r}});
- var promoted=rows.filter(function(r){return r.info.status!=="fail"})
-  .slice().sort(function(a,b){
-   return b.info.total-a.info.total||
-    (Number(a.stu.roll)||0)-(Number(b.stu.roll)||0)});
- var map={};promoted.forEach(function(r,i){map[r.stu.id]=String(maxRoll+i+1)});
- return map}
-function vPromotion(){
- var classes=promoSortedClasses();
- if(!classes.length)return '<div class="empty">আগে শ্রেণি যোগ করুন।</div>';
- if(!promoClassId||!classes.some(function(c){return c.id===promoClassId}))
-  promoClassId=classes[0].id;
- if(!promoYear)promoYear=promoDefaultYear();
- var cls=classes.find(function(c){return c.id===promoClassId});
- var lv=classLevel(cls.id),graduating=lv===12;
- var nexts=promoNextClasses(cls);
- if(!graduating&&nexts.length&&
-    !nexts.some(function(c){return c.id===promoTargetId})){
-  var sameSec=nexts.find(function(c){
-   return String(c.section||"")===String(cls.section||"")});
-  promoTargetId=(sameSec||nexts[0]).id}
- var target=graduating?null:nexts.find(function(c){return c.id===promoTargetId});
- var targetLv=graduating?13:(target?classLevel(target.id):(lv==null?null:lv+1));
- var rows=promoStudents(cls);
- var sugg=target?promoSuggestedRolls(rows,target.id):{};
- var showDept=targetLv!=null&&targetLv>=9&&!graduating;
- var head='<div class="card" style="margin-bottom:16px"><h3>⬆️ প্রমোশন (Promotion)</h3>'+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">'+
-  '<label class="f" style="flex:1;min-width:170px">শ্রেণি<select id="promoClassSel">'+
-  classes.map(function(c){
-   var n=DB.students.filter(function(x){
-    return x.classId===c.id&&x.status!=="graduated"}).length;
-   return '<option value="'+esc(c.id)+'"'+(c.id===promoClassId?" selected":"")+'>'+
-    esc(className(c.id))+" ("+bnNum(n)+" জন)</option>"}).join("")+
-  '</select></label>'+
-  '<label class="f" style="width:130px">শিক্ষাবর্ষ<input id="promoYearInp" type="number" min="2020" max="2100" value="'+esc(promoYear)+'"></label>'+
-  (graduating
-   ?'<label class="f" style="flex:1;min-width:170px">পরের অবস্থা<input value="🎓 Graduated" disabled></label>'
-   :nexts.length
-    ?'<label class="f" style="flex:1;min-width:170px">পরের শ্রেণি<select id="promoTargetSel">'+
-     nexts.map(function(c){return '<option value="'+esc(c.id)+'"'+
-      (c.id===promoTargetId?" selected":"")+'>'+esc(className(c.id))+"</option>"}).join("")+
-     '</select></label>'
-    :'<div style="flex:1;min-width:170px"><button type="button" class="btn" data-act="promoCreateNext" style="width:100%">'+
-     esc((PROMO_LEVEL_NAMES[lv+1]||(lv+1))+" শ্রেণি তৈরি করুন")+"</button></div>")+
-  '</div></div>';
- var body;
- if(!graduating&&!target)
-  body='<div class="empty">পরের শ্রেণি নেই — উপরের বাটনে তৈরি করুন।</div>';
- else if(!rows.length)
-  body='<div class="empty">এই শ্রেণিতে শিক্ষার্থী নেই।</div>';
- else body='<form id="promoForm"><div class="card" style="margin-bottom:16px">'+
-  rows.map(function(r){
-   var st=r.stu,promote=r.info.status!=="fail";
-   return '<div class="itemrow"><div class="grow">'+
-    '<b class="t">'+esc(st.name)+'</b>'+
-    '<small>রোল '+esc(st.roll||"—")+" • "+esc(st.studentId||"")+
-     (deptOf(st)?" • বিভাগ: "+esc(deptOf(st)):"")+"</small>"+
-    '<small>'+esc(r.info.label)+"</small></div>"+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">'+
-    '<label class="f" style="margin:0">অবস্থা<select name="act_'+esc(st.id)+'">'+
-     '<option value="promote"'+(promote?" selected":"")+">"+
-      (graduating?"🎓 Graduated":"⬆️ প্রমোশন")+"</option>"+
-     '<option value="repeat"'+(promote?"":" selected")+'>🔁 একই শ্রেণিতে থাকবে</option>'+
-    '</select></label>'+
-    '<label class="f" style="margin:0;width:90px">নতুন রোল<input name="roll_'+esc(st.id)+
-     '" value="'+esc(sugg[st.id]||st.roll||"")+'"></label>'+
-    (showDept?'<label class="f" style="margin:0;min-width:150px">বিভাগ<select name="dept_'+esc(st.id)+'">'+
-     '<option value="">— বিভাগ বেছে নিন —</option>'+
-     DB.departments.map(function(d){
-      return '<option value="'+esc(d.name)+'"'+
-       (st.department===d.name?" selected":"")+">"+esc(d.name)+"</option>"}).join("")+
-     '</select></label>':"")+
-    '</div></div>'}).join("")+
-  '<button class="btn" type="submit" style="width:100%;margin-top:14px">✅ প্রমোশন নিশ্চিত করুন</button>'+
-  '</div></form>';
- var hist=(DB.promotions||[]).slice().reverse();
- var histHtml=hist.length?'<div class="card"><h3>প্রমোশন ইতিহাস</h3>'+
-  hist.map(function(b,i){
-   var np=b.items.filter(function(x){return x.action!=="repeat"}).length;
-   var nr=b.items.length-np;
-   return '<div class="itemrow"><div class="grow"><b class="t">'+
-    esc(b.fromLabel)+" → "+esc(b.toLabel)+" • "+bnNum(b.year)+
-    (b.undone?' <span class="tag bad">Undo করা হয়েছে</span>':"")+"</b>"+
-    '<small>'+esc(fmtDate(b.date))+" • প্রমোশন "+bnNum(np)+" জন • একই শ্রেণিতে "+bnNum(nr)+" জন</small></div>"+
-    (i===0&&!b.undone
-     ?'<div class="actions"><button type="button" class="btn danger small" data-act="promoUndo">↩️ Undo</button></div>'
-     :"")+"</div>"}).join("")+"</div>":"";
- return head+body+histHtml}
-function promoApply(){
- var p=promoPending;if(!p)return;promoPending=null;
- var cls=DB.classes.find(function(c){return c.id===p.fromClassId});
- var target=p.toClassId?DB.classes.find(function(c){return c.id===p.toClassId}):null;
- var batch={id:uid("promo"),date:todayStr(),year:p.year,
-  fromClassId:p.fromClassId,toClassId:p.toClassId||"",
-  fromLabel:cls?className(cls.id):"",toLabel:target?className(target.id):"🎓 Graduated",
-  undone:false,items:[]};
- p.items.forEach(function(it){
-  var st=DB.students.find(function(x){return x.id===it.id});if(!st)return;
-  var rec={id:st.id,name:st.name,studentId:st.studentId||"",
-   action:it.action,result:it.result,
-   fromClassId:st.classId,toClassId:it.action==="repeat"?st.classId:(p.toClassId||st.classId),
-   oldRoll:st.roll||"",newRoll:it.action==="repeat"?(st.roll||""):it.roll,
-   oldDept:st.department||"",newDept:it.action==="repeat"?(st.department||""):it.dept,
-   oldStatus:st.status||"active",
-   newStatus:it.action==="graduate"?"graduated":"active",
-   oldGraduatedYear:st.graduatedYear||""};
-  if(it.action==="promote"){
-   st.classId=p.toClassId;st.roll=it.roll;
-   st.department=hasDepartment(p.toClassId)?it.dept:"";
-   st.status="active";delete st.graduatedYear}
-  else if(it.action==="graduate"){
-   st.status="graduated";st.graduatedYear=p.year;st.roll=it.roll}
-  batch.items.push(rec)});
- DB.promotions=DB.promotions||[];DB.promotions.push(batch);
- syncUnpaidMonthlyPayments();
- var pr=save();closeModal();render();
- var np=batch.items.filter(function(x){return x.action!=="repeat"}).length;
- pr.then(function(ok){toast(ok?
-  "✅ প্রমোশন হয়েছে — "+bnNum(np)+" জন "+batch.toLabel+
-   " ("+bnNum(batch.year)+")":
-  "প্রমোশন এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই sync হবে।")})}
-function promoUndoLast(){
- var hist=DB.promotions||[];
- var batch=hist[hist.length-1];
- if(!batch||batch.undone)return;
- batch.items.forEach(function(rec){
-  var st=DB.students.find(function(x){return x.id===rec.id});if(!st)return;
-  st.classId=rec.fromClassId;st.roll=rec.oldRoll;
-  st.department=rec.oldDept;st.status=rec.oldStatus||"active";
-  if(rec.oldGraduatedYear)st.graduatedYear=rec.oldGraduatedYear;
-  else delete st.graduatedYear});
- batch.undone=true;batch.undoneDate=todayStr();
- syncUnpaidMonthlyPayments();
- var pr=save();closeModal();render();
- pr.then(function(ok){toast(ok?"↩️ প্রমোশন Undo হয়েছে — আগের শ্রেণি ও রোল ফিরে এসেছে।":
-  "Undo এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই sync হবে।")})}
-
 function vAdmin(){
  if(!isAdmin)return vLogin();
  var inner="";
@@ -8799,7 +8940,6 @@ function vAdmin(){
  else if(adminTab==="fees")inner=vFees();
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
- else if(adminTab==="promotion")inner=vPromotion();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -9268,83 +9408,30 @@ function bindForms(){
   if(String(d.address||"").trim())lines.push("ঠিকানা/নোট: "+String(d.address).trim());
   window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
   closeModal();toast("WhatsApp-এ অর্ডার পাঠানো হচ্ছে ✅")};
- if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();
-  var form=e.target;if(form.dataset.sending)return;
-  var d=formData(form);
+ if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
   if(!hasDepartment(d.classId))d.department="";
   var tid="AURA-"+Math.random().toString(36).slice(2,8).toUpperCase();
   var app={id:uid("app"),trackingId:tid,name:d.name,photo:studentPhoto(d),classId:d.classId,department:d.department,
    dob:d.dob,prevSchool:d.prevSchool,guardian:d.guardian,phone:d.phone,email:d.email,address:d.address,
    payMethod:d.payMethod,trx:d.trx,status:"pending",paid:false,date:new Date().toISOString().slice(0,10)};
-  if(vaultKeyRaw){DB.applications.push(app);save();
-   lastTrack=tid;render();
-   toast("আবেদন জমা হয়েছে! Tracking ID: "+tid);return}
-  form.dataset.sending="1";
-  var btn=form.querySelector('button[type="submit"]');
-  if(btn)btn.disabled=true;
-  var pushed=false;
-  function fail(){
-   if(pushed)DB.applications=DB.applications.filter(
-    function(a){return a.id!==app.id});
-   delete form.dataset.sending;
-   if(btn)btn.disabled=false;
-   toast("আবেদন পাঠানো যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন।")}
-  function succeed(){lastTrack=tid;render();
-   toast("আবেদন জমা হয়েছে! Tracking ID: "+tid)}
-  waitInboxReady().then(function(ok){
-   if(!ok){fail();return null}
-   return queueInbox("application",cloneJson(app),tid)
-    .then(function(item){
-     if(!item){fail();return null}
-     pendingTracking[sha256Hex(tid)]={status:"pending",
-      paid:false,classId:app.classId,date:app.date,
-      ph:trackPhoneHash(tid,app.phone)};
-     DB.applications.push(app);pushed=true;
-     return save().then(function(){
-      if(deliveredInboxIds[item.id]){succeed();return}
-      markDirty();
-      return pushRemote().then(function(){
-       if(deliveredInboxIds[item.id])succeed();
-       else fail()})})})})
-  .catch(fail)};
- if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();
-  var td=formData(e.target),tid=td.tid.trim().toUpperCase(),
-   tphone=td.phone||"";
+  DB.applications.push(app);
+  if(vaultMode&&!vaultKeyRaw){
+   /* Private totho encrypted inbox-e Admin-er kache jabe */
+   queueInbox("application",cloneJson(app),tid);
+   pendingTracking[sha256Hex(tid)]={status:"pending",paid:false,
+    classId:app.classId,date:app.date}}
+  save();lastTrack=tid;render();toast("আবেদন জমা হয়েছে! Tracking ID: "+tid)};
+ if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var tid=formData(e.target).tid.trim().toUpperCase();
   var a=DB.applications.find(function(x){return x.trackingId===tid});
-  if(a&&normPhone(a.phone)!==normPhone(tphone))a=null;
   var tr=!a&&vaultPayload&&vaultPayload.tracking?
    vaultPayload.tracking[sha256Hex(tid)]:null;
-  if(tr&&tr.ph&&tr.ph!==trackPhoneHash(tid,tphone))tr=null;
-  function credHtml(c){
-   if(!c||!c.studentId)return"";
-   return '<small>🎓 Student ID: <b>'+esc(c.studentId)+'</b></small>'+
-    (c.loginEmail?'<small>✉️ Login ইমেইল: <b>'+
-     esc(c.loginEmail)+'</b></small>':
-     '<small>✉️ Login: Student ID</small>')+
-    (c.initialPw?'<small>🔐 প্রথম পাসওয়ার্ড: <b>'+
-     esc(c.initialPw)+'</b></small>':
-     '<small>🔐 পাসওয়ার্ড বদলানো হয়েছে</small>')}
-  function show(cred){
-   $("trackOut").innerHTML=a?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">'+esc(a.name)+'</b>'+
-    '<small>'+esc(className(a.classId))+(deptOf(a)?' • বিভাগ: '+esc(deptOf(a)):"")+' • আবেদন: '+esc(a.date||"")+'</small>'+
-    '<small>অবস্থা: '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+"</small>"+credHtml(cred)+"</div></div>"
-    :tr?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">আবেদন পাওয়া গেছে</b>'+
-    '<small>'+esc(className(tr.classId))+' • আবেদন: '+esc(tr.date||"")+'</small>'+
-    '<small>অবস্থা: '+statusTag(tr.status)+' '+(tr.paid?statusTag("paid"):statusTag("unpaid"))+"</small>"+credHtml(cred)+"</div></div>"
-    :'<p style="color:var(--danger);font-weight:600">Tracking ID ও মোবাইল নম্বর মিলছে না। ঠিকমতো লিখেছেন কিনা দেখুন।</p>'}
-  if(a&&a.status==="admitted"&&a.admittedStudentId){
-   var stu=DB.students.find(function(x){
-    return String(x.studentId||"").toUpperCase()===
-     String(a.admittedStudentId).toUpperCase()});
-   show(stu?{studentId:stu.studentId,loginEmail:stu.email||"",
-    initialPw:stu.pwMustChange?stu.studentId:""}:null);return}
-  if(tr&&tr.cred){
-   $("trackOut").innerHTML='<p class="sub">দেখা হচ্ছে…</p>';
-   openTrackCred(tid,tphone,tr.cred)
-    .then(function(c){show(c)})
-    .catch(function(){tr=null;show(null)});
-   return}
-  show(null)};
+  $("trackOut").innerHTML=a?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">'+esc(a.name)+'</b>'+
+   '<small>'+esc(className(a.classId))+(deptOf(a)?' • বিভাগ: '+esc(deptOf(a)):"")+' • আবেদন: '+esc(a.date||"")+'</small>'+
+   '<small>অবস্থা: '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+"</small></div></div>"
+   :tr?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">আবেদন পাওয়া গেছে</b>'+
+   '<small>'+esc(className(tr.classId))+' • আবেদন: '+esc(tr.date||"")+'</small>'+
+   '<small>অবস্থা: '+statusTag(tr.status)+' '+(tr.paid?statusTag("paid"):statusTag("unpaid"))+"</small></div></div>"
+   :'<p style="color:var(--danger);font-weight:600">এই Tracking ID-তে কোনো আবেদন পাওয়া যায়নি। ID ঠিকমতো লিখেছেন কিনা দেখুন।</p>'};
  clearInterval(adminLockTimer);adminLockTimer=null;
  if($("adminLockMsg"))adminLockTimer=setInterval(function(){
   var st=adminLockState(),el=$("adminLockMsg");
@@ -9535,40 +9622,6 @@ function bindForms(){
     toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
    toast(ok?"মাসিক বেতন ও ছাড় সেভ হয়েছে ✅ বাকি (unpaid) মাসিক বেতন অটো হিসাব হয়েছে।"
            :"মাসিক বেতন ও ছাড় এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
- if(f=$("promoClassSel"))f.onchange=function(){
-  promoClassId=f.value;promoTargetId=null;render()};
- if(f=$("promoTargetSel"))f.onchange=function(){
-  promoTargetId=f.value;render()};
- if(f=$("promoYearInp"))f.onchange=function(){
-  var y=Number(f.value);if(y>=2020&&y<=2100)promoYear=y};
- if(f=$("promoForm"))f.onsubmit=function(e){e.preventDefault();
-  if(!isAdmin)return;
-  var cls=DB.classes.find(function(c){return c.id===promoClassId});if(!cls)return;
-  var lv=classLevel(cls.id),graduating=lv===12;
-  var target=graduating?null:DB.classes.find(function(c){return c.id===promoTargetId});
-  if(!graduating&&!target){toast("পরের শ্রেণি বেছে নিন।");return}
-  var d=formData(e.target),items=[],seenRoll={};
-  var rows=promoStudents(cls);
-  for(var i=0;i<rows.length;i++){
-   var st=rows[i].stu,act=d["act_"+st.id]==="repeat"?"repeat":
-    graduating?"graduate":"promote";
-   var roll=String(d["roll_"+st.id]||"").trim();
-   if(act!=="repeat"&&!roll){toast(st.name+"-এর নতুন রোল দিন।");return}
-   if(act==="promote"){
-    if(seenRoll[roll]){toast("রোল "+roll+" দুইজনকে দেওয়া হয়েছে — ঠিক করুন।");return}
-    seenRoll[roll]=1}
-   items.push({id:st.id,action:act,roll:roll,
-    dept:String(d["dept_"+st.id]||st.department||""),
-    result:rows[i].info.status})}
-  var np=items.filter(function(x){return x.action!=="repeat"}).length;
-  promoPending={fromClassId:cls.id,toClassId:target?target.id:"",
-   year:promoYear||promoDefaultYear(),items:items};
-  openModal("<h3>নিশ্চিত তো?</h3><p>"+esc(className(cls.id))+" থেকে "+
-   bnNum(np)+" জন "+(target?esc(className(target.id)):"🎓 Graduated")+
-   " হবে ("+bnNum(promoPending.year)+")। বাকি "+
-   bnNum(items.length-np)+" জন একই শ্রেণিতে থাকবে।</p>"+
-   "<div class='actions'><button class='btn' data-act='promoConfirmYes' style='flex:1'>হ্যাঁ, প্রমোশন করুন</button>"+
-   "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
   if(key==="products"){
    var pr=Number(d.price),sd2=Number(d.sold);
@@ -9689,10 +9742,9 @@ function bindForms(){
    item.discountValue=String(dvv);
    item.studentId=uniqueStudentId(item.studentId||("AURA"+(item.roll||"")),item.id);
     if(!item.password&&prev&&prev.password)item.password=prev.password;
-    else if(item.password){
+    else if(item.password)
      item.password=String(item.password)===String(item.studentId)
-      ?"":hashPw(item.password);
-     item.pwMustChange=0}}
+      ?"":hashPw(item.password)}
   if(key==="teachers")item.photo=studentPhoto(item);
   if(key==="classes"){
    item.name=String(item.name||"").trim();
@@ -9990,8 +10042,13 @@ function bindForms(){
   t["pass"+"word"]=hashPw(d.pw1);
   if(vaultMode)queueInbox("teacherPassword",
    {teacherId:t.id,passwordHash:t["pass"+"word"],ts:Date.now()});
-  save();render();
-  toast("পাসওয়ার্ড বদলানো হয়েছে ✅ নতুন পাসওয়ার্ড দিয়েই লগইন করুন।")};
+  toast("পাসওয়ার্ড সেভ হচ্ছে…");
+  save().then(function(){
+   var blob=teacherBlobFor(vaultPayload,t.email);
+   return setTeacherPending(t,blob)}).then(function(){
+   persistTeacherDeviceSession(t);
+   render();
+   toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এই ডিভাইসে নতুন পাসওয়ার্ডেই লগইন থাকবে।")})};
  if(f=$("unifiedLoginForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target);unifiedLogin(d.id,d.pw)};
  if(f=$("forgotUnifiedForm"))f.onsubmit=function(e){e.preventDefault();
@@ -10049,19 +10106,26 @@ function bindForms(){
     sliceStudentId=slice.student.id;
     var newCode=String(Math.floor(100000+Math.random()*900000));
     sliceRecoveryCode=newCode;
-    stu3.password=hashPw(d.pw1);stu3.pwMustChange=0;
+    stu3.password=hashPw(d.pw1);
     stu3.recoveryCode="";stu3.recoveryExpiry=0;
     queueInbox("studentPassword",
      {studentId:stu3.id,passwordHash:stu3.password});
     queueInbox("recoveryCode",
      {studentId:stu3.id,code:newCode});
-    return save()})
-   .then(function(){
-    lockVaultToPublic();
-    authMode="login";lastRecoveryCode="";render();
+    return save().then(function(){
+     var blob=sliceBlobFor(vaultPayload,stu3.studentId);
+     return setStudentPending(stu3,blob,newCode)})
+    .then(function(){return stu3})})
+   .then(function(stu3){
+    currentStudentId=stu3.id;loginTab="student";
+    authMode="login";lastRecoveryCode="";
+    view="student";studentTab="profile";
+    clearAdminDeviceSession();clearTeacherDeviceSession();
+    persistStudentDeviceSession(stu3);
+    cacheLocal();render();
     window.scrollTo(0,0);
     loginLockClear("recovery");
-    toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")})
+    toast("পাসওয়ার্ড বদলানো হয়েছে ✅ নতুন পাসওয়ার্ড সেট হয়ে গেছে — এই ডিভাইসে লগইন থাকবে।")})
    .catch(function(){
     sliceKeyRaw=null;sliceStudentId=null;
     var lk=loginLockFail("recovery");
@@ -10075,8 +10139,7 @@ function bindForms(){
    toast("Recovery Code ভুল। আবার চেষ্টা করুন।");return}
   if(!stu.recoveryExpiry||Date.now()>stu.recoveryExpiry){
    toast("কোডের মেয়াদ শেষ। আবার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে নতুন কোড নিন।");return}
-  stu.password=hashPw(d.pw1);stu.pwMustChange=0;
-  stu.recoveryCode="";stu.recoveryExpiry=0;save();
+  stu.password=hashPw(d.pw1);stu.recoveryCode="";stu.recoveryExpiry=0;save();
   authMode="login";lastRecoveryCode="";render();window.scrollTo(0,0);
   toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")};
  if(f=$("payApplyForm"))f.onsubmit=function(e){e.preventDefault();
@@ -10152,36 +10215,31 @@ function bindForms(){
    if(d.date)target.paidDate=d.date;
    save();closeModal();render();
    toast("✅ "+stu.name+"-এর পেমেন্ট Paid হয়েছে — শিক্ষার্থী এখন রিসিট ডাউনলোড করতে পারবে।")}}
- if(f=$("stuForcePwForm"))f.onsubmit=function(e){e.preventDefault();
-  var d=formData(e.target);var stu=me();if(!stu)return;
-  if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
-  if(String(d.pw1).trim().toUpperCase()===
-     String(stu.studentId||"").toUpperCase()){
-   toast("Student ID পাসওয়ার্ড হিসেবে দেওয়া যাবে না — অন্য পাসওয়ার্ড দিন।");return}
-  if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
-  stu.password=hashPw(d.pw1);stu.pwMustChange=0;
-  if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
-   queueInbox("studentPassword",
-    {studentId:stu.id,passwordHash:stu.password});
-  save();studentTab="profile";render();
-  toast("পাসওয়ার্ড সেট হয়েছে ✅ স্বাগতম, "+stu.name+"! 🎓")};
  if(f=$("stuPwForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);var stu=me();if(!stu)return;
   if(!(stu.password&&verifyPw(d.cur,stu.password))){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
-  if(String(d.pw1).trim().toUpperCase()===
-     String(stu.studentId||"").toUpperCase()){
-   toast("Student ID পাসওয়ার্ড হিসেবে দেওয়া যাবে না — অন্য পাসওয়ার্ড দিন।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
-  stu.password=hashPw(d.pw1);stu.pwMustChange=0;
+  stu.password=hashPw(d.pw1);
   if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
    queueInbox("studentPassword",
     {studentId:stu.id,passwordHash:stu.password});
-  save();render();toast("পাসওয়ার্ড বদলানো হয়েছে ✅")};
+  toast("পাসওয়ার্ড সেভ হচ্ছে…");
+  save().then(function(){
+   var blob=sliceBlobFor(vaultPayload,stu.studentId);
+   return setStudentPending(stu,blob,sliceRecoveryCode)})
+  .then(function(){
+   persistStudentDeviceSession(stu);
+   cacheLocal();render();
+   toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এই ডিভাইসে নতুন পাসওয়ার্ডেই লগইন থাকবে — sync-এ পুরোনো পাসওয়ার্ড ফিরবে না।")})};
  if(f=$("stuEmailForm"))f.onsubmit=function(e){e.preventDefault();var stu=me();if(!stu)return;
   stu.email=String(formData(e.target).email||"").trim();
   if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
    queueInbox("studentEmail",{studentId:stu.id,email:stu.email});
-  save();render();toast("ইমেইল সেভ হয়েছে ✅")};
+  save().then(function(){
+   var blob=sliceBlobFor(vaultPayload,stu.studentId);
+   return setStudentPending(stu,blob,sliceRecoveryCode)})
+  .then(function(){cacheLocal();render();
+   toast("ইমেইল সেভ হয়েছে ✅")})};
  var imp=$("importFile");
  if(imp)imp.onchange=function(){var file=imp.files[0];if(!file)return;
   var rd=new FileReader();rd.onload=function(){try{var data=JSON.parse(rd.result);
@@ -10346,48 +10404,14 @@ document.addEventListener("click",function(e){
   else if(act==="paid"){a.paid=!a.paid;toast(a.paid?"Paid হিসেবে চিহ্নিত ✅":"Unpaid করা হয়েছে")}
   else if(act==="admit"){a.status="admitted";
    var existStu=DB.students.find(function(s){return s.phone===a.phone&&s.name===a.name});
-   /* Login email = abedon-er email; prothom password =
-      Student ID (hash save hoy), prothom login-e bodlate hobe.
-      Email na thakle ba onno account-e thakle email login hobe
-      na — Student ID diye login hobe, Admin toast-e janben. */
-   var appEmail=String(a.email||"").trim().toLowerCase();
-   var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(appEmail);
-   var emailTaken=emailOk&&(
-    DB.students.some(function(s){
-     return String(s.email||"").trim().toLowerCase()===appEmail&&
-      !(existStu&&s.id===existStu.id)})||
-    DB.teachers.some(function(t){
-     return String(t.email||"").trim().toLowerCase()===appEmail})||
-    adminEmailMatches(appEmail));
-   var loginEmail=emailOk&&!emailTaken?appEmail:"";
-   var emailNote=!appEmail?" • ⚠️ ইমেইল নেই — Student ID দিয়ে Login":
-    !emailOk?" • ⚠️ ইমেইল ঠিক নেই — Student ID দিয়ে Login":
-    emailTaken?" • ⚠️ এই ইমেইল অন্য অ্যাকাউন্টে আছে — Student ID দিয়ে Login":
-    " • Login ইমেইল: "+loginEmail;
    if(!existStu){
     var maxRoll=DB.students.filter(function(s){return s.classId===a.classId})
       .reduce(function(m,s){return Math.max(m,Number(s.roll)||0)},0);
     var newRoll=String(maxRoll+1),newSid=uniqueStudentId("AURA"+newRoll);
-    DB.students.push({id:uid("st"),studentId:newSid,
-     password:hashPw(newSid),pwMustChange:1,email:loginEmail,
-     name:a.name,photo:studentPhoto(a),roll:newRoll,
-     classId:a.classId,department:deptOf(a),guardian:a.guardian,
-     phone:a.phone,trackingId:a.trackingId||"",
-     dob:a.dob||"",admissionDate:todayStr(),
-     address:a.address||""});
-    a.admittedStudentId=newSid;a.loginEmail=loginEmail;
-    toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+
-     " • Student ID ও প্রথম পাসওয়ার্ড: "+newSid+emailNote)}
+    DB.students.push({id:uid("st"),studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""});
+    toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+" • Student ID ও পাসওয়ার্ড: "+newSid)}
    else{if(!studentPhoto(existStu)&&studentPhoto(a))existStu.photo=a.photo;
-    if(!existStu.email&&loginEmail)existStu.email=loginEmail;
-    if(!existStu.trackingId)existStu.trackingId=a.trackingId||"";
-    if(!existStu.password){
-     existStu.password=hashPw(existStu.studentId);
-     existStu.pwMustChange=1}
-    a.admittedStudentId=existStu.studentId;
-    a.loginEmail=existStu.email||"";
-    toast("ভর্তি নিশ্চিত ✅ Student ID: "+existStu.studentId+
-     emailNote)}}
+    toast("ভর্তি নিশ্চিত ✅")}}
   else if(act==="reject"){a.status="rejected";toast("আবেদন বাতিল করা হয়েছে")}
   else if(act==="pending"){a.status="pending";toast("অপেক্ষমাণ করা হয়েছে")}
   save();render();return}
@@ -10399,12 +10423,12 @@ document.addEventListener("click",function(e){
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
- else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
-  try{localStorage.removeItem("auraStudentSession")}catch(err){}
+ else if(act2==="stuLogout"){currentStudentId=null;authMode="login";
+  clearStudentDeviceSession();lockVaultToPublic();
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
- else if(act2==="teacherLogout"){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;lockVaultToPublic();
+ else if(act2==="teacherLogout"){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;
+  clearTeacherDeviceSession();lockVaultToPublic();
   teacherAttClassId=null;teacherAttDate=null;
-  try{localStorage.removeItem("auraTeacherSession")}catch(err){}
   loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
  else if(act2==="stuForgot"){authMode="forgot";render();window.scrollTo(0,0)}
  else if(act2==="stuBackLogin"){authMode="login";lastRecoveryCode="";forgotPrefill="";render();window.scrollTo(0,0)}
@@ -10433,25 +10457,7 @@ document.addEventListener("click",function(e){
   toast("শ্রেণি/গ্রুপ অনুযায়ী বিষয় আবার লোড হয়েছে।")}
  else if(act2==="marksNext"){var mf=$("marksForm");
   if(mf)saveMarksFromForm(mf,true)}
-  else if(act2==="promoCreateNext"){if(!isAdmin)return;
-  var pc=DB.classes.find(function(c){return c.id===promoClassId});
-  var plv=pc?classLevel(pc.id):null;
-  if(!pc||plv==null||plv>=12)return;
-  var nc={id:uid("c"),name:(PROMO_LEVEL_NAMES[plv+1]||(plv+1))+" শ্রেণি",
-   section:pc.section||"A",group:"",classTeacherId:""};
-  DB.classes.push(nc);promoTargetId=nc.id;save();render();
-  toast("✅ "+className(nc.id)+" তৈরি হয়েছে")}
- else if(act2==="promoConfirmYes"){if(!isAdmin)return;promoApply()}
- else if(act2==="promoUndo"){if(!isAdmin)return;
-  var hist2=DB.promotions||[],lastB=hist2[hist2.length-1];
-  if(!lastB||lastB.undone)return;
-  openModal("<h3>Undo করবেন?</h3><p>"+esc(lastB.fromLabel)+" → "+
-   esc(lastB.toLabel)+" ("+bnNum(lastB.year)+
-   ") প্রমোশন বাতিল হয়ে আগের শ্রেণি ও রোল ফিরে আসবে।</p>"+
-   "<div class='actions'><button class='btn danger' data-act='promoUndoYes' style='flex:1'>হ্যাঁ, Undo করুন</button>"+
-   "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="promoUndoYes"){if(!isAdmin)return;promoUndoLast()}
- else if(act2==="export"){if(!isAdmin)return;
+  else if(act2==="export"){if(!isAdmin)return;
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
    delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
@@ -10559,8 +10565,13 @@ if("serviceWorker" in navigator&&window.self===window.top&&
   fb.classList.toggle("footnear",es[0].isIntersecting)
  },{rootMargin:"0px 0px -90px 0px"}).observe(ft)})();
 if(!applyHash(true))render();
-restoreAdminSession(); /* Admin ekbar login kore thakle ei device-e lifetime login fire asbe */
-loadRemote(); /* Supabase theke asol data ano; na thakle ekhonkar data-i prothombar tule dao */
+/* Ekbar login kore thakle ei device-e lifetime login
+   (Admin/Student/Teacher) fire asbe; tarpor online data
+   nambe, jate sync-e auto logout na hoy. */
+Promise.race([restoreDeviceSessions(),
+ new Promise(function(res){setTimeout(res,4000)})])
+.then(function(){loadRemote()},
+ function(){loadRemote()});
 </script>
 </body>
 </html>
