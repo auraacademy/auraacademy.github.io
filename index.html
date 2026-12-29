@@ -2330,22 +2330,16 @@ function buildStudentSlice(db,stu,existing){
    kore merge hoy. */
 function teacherClassIds(db,t){
  var seen={},out=[];
- (t.assignments||[]).forEach(function(a){
-  if(a.classId&&!seen[a.classId]){seen[a.classId]=1;out.push(a.classId)}});
  (db.classes||[]).forEach(function(c){
   if(c.classTeacherId===t.id&&!seen[c.id]){
    seen[c.id]=1;out.push(c.id)}});
  return out}
-function teacherAllowedSubs(t,exam){
- var mine=(t.assignments||[]).filter(function(a){
-  return a.classId===exam.classId});
- if(!mine.length)return[];
- var subs=(exam.subjects&&exam.subjects.length)?exam.subjects:[];
- return subs.filter(function(sub){
-  return mine.some(function(a){
-   return String(a.subject).toLowerCase()===
-     String(sub.name).toLowerCase()||
-    (a.code&&sub.code&&String(a.code)===String(sub.code))})})}
+function teacherAllowedSubs(t,exam,db){
+ var classes=(db&&db.classes)||(typeof DB!=="undefined"&&DB.classes)||[];
+ var isClassTeacher=classes.some(function(c){
+  return c.id===exam.classId&&c.classTeacherId===t.id});
+ if(!isClassTeacher)return[];
+ return (exam.subjects&&exam.subjects.length)?exam.subjects.slice():[]}
 function teacherContent(db,t){
  var classIds=teacherClassIds(db,t);
  var inClass={};classIds.forEach(function(id){inClass[id]=1});
@@ -2353,7 +2347,7 @@ function teacherContent(db,t){
   return inClass[e.classId]}));
  var allowedByExam={};
  exams.forEach(function(e){
-  allowedByExam[e.id]=teacherAllowedSubs(t,e)});
+  allowedByExam[e.id]=teacherAllowedSubs(t,e,db)});
  var results=[];
  (db.results||[]).forEach(function(r){
   var allowed=allowedByExam[r.examId];
@@ -2882,8 +2876,8 @@ function applyInboxData(kind,data){
   var notice=data.notice;
   if(!nt||notice.authorTeacherId!==nt.id)return false;
   var okClass=notice.classId==="all"||!notice.classId||
-   (nt.assignments||[]).some(function(a){
-    return a.classId===notice.classId});
+   (DB.classes||[]).some(function(c){
+    return c.id===notice.classId&&c.classTeacherId===nt.id});
   if(!okClass||!String(notice.title||"").trim())return false;
   if(!DB.notices.some(function(n){return n.id===notice.id}))
    DB.notices.unshift(cloneJson(notice));
@@ -2896,9 +2890,7 @@ function applyInboxData(kind,data){
  if(kind==="teacherAttendance"&&data&&data.teacherId){
   var at=DB.teachers.find(function(x){return x.id===data.teacherId});
   if(!at)return false;
-  var attClassOk=(at.assignments||[]).some(function(a){
-    return a.classId===data.classId})||
-   (DB.classes||[]).some(function(c){
+  var attClassOk=(DB.classes||[]).some(function(c){
     return c.id===data.classId&&c.classTeacherId===at.id});
   if(!attClassOk||typeof upsertAttendance!=="function"||
      !/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||"")))
@@ -5510,8 +5502,7 @@ function migrate(){
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
-  if(!Array.isArray(t.assignments))t.assignments=[];
-  t.assignments=t.assignments.filter(function(a){return a&&a.classId&&a.subject})});
+  t.assignments=[]});
  /* Teacher ID auto + ID-tai login email (purono email-o cholbe) */
  ensureTeacherIds(DB.teachers);
  DB.classes.forEach(function(c){
@@ -9276,51 +9267,21 @@ function attendanceFormHtml(opts){
    Notice dite paren; onno kono Admin access nei. */
 function meTeacher(){if(vaultMode&&!vaultKeyRaw&&!teacherKeyRaw)return null;
  return DB.teachers.find(function(x){return x.id===currentTeacherId})||null}
-function teacherAssignments(t){return t&&Array.isArray(t.assignments)?t.assignments:[]}
-function assignmentLabel(t){
- var a=teacherAssignments(t);
- if(!a.length)return "কোনো ক্লাস/বিষয় assign করা হয়নি";
- return a.map(function(x){return className(x.classId)+" — "+x.subject}).join("; ")}
-function subjectOptionsForClass(classId){
- var lv=classLevel(classId),out=[],seen={};
- function add(name,code){name=String(name||"").trim();
-  code=String(code==null?"":code).trim();
-  if(!name||seen[name.toLowerCase()])return;seen[name.toLowerCase()]=1;
-  out.push({name:name,code:code})}
- if(lv!=null&&lv>=9){
-  ["Science","Commerce","Arts"].forEach(function(g){
-   autoExamSubjects(classId,g).forEach(function(x){add(x.name,x.code)})});
-  optionalSubjects910(lv).forEach(function(x){add(x.name,x.code)})}
- else autoExamSubjects(classId,"").forEach(function(x){add(x.name,x.code)});
+function teacherAssignments(t){
+ /* Shob data class-teacher assign thekei: oi shrenir shob bishoy */
+ var out=[];
+ classTeacherClassIds(t).forEach(function(classId){
+  subjectOptionsForClass(classId).forEach(function(o){
+   out.push({classId:classId,subject:o.name,code:o.code||""})})});
  return out}
-function teacherAssignHtml(item){
- var mine=teacherAssignments(item);
- return '<div class="assignbox"><h4>👩‍🏫 Teacher Login — ক্লাস ও বিষয় assign করুন</h4>'+
-  '<p class="feehint" style="margin:0 0 6px">Teacher ID অটো তৈরি হয়ে সেটাই Teacher Login ইমেইল হবে — উপরে পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে। শ্রেণি শিক্ষক হিসেবে assign করতে Admin → শ্রেণি → সম্পাদনা থেকে এই শিক্ষককে বেছে দিন — তাহলেও ওই শ্রেণির হাজিরা দিতে পারবেন, আর রেজাল্ট কার্ডে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে।</p>'+
-  DB.classes.map(function(c){
-   var opts=subjectOptionsForClass(c.id);
-   mine.filter(function(a){return a.classId===c.id}).forEach(function(a){
-    if(!opts.some(function(o){return o.name.toLowerCase()===String(a.subject).toLowerCase()}))
-     opts.push({name:a.subject,code:a.code||""})});
-   var n=mine.filter(function(a){return a.classId===c.id}).length;
-   return '<details'+(n?" open":"")+'><summary>'+esc(className(c.id))+
-    (n?' — <span class="tag ok">'+bnNum(n)+'টি বিষয় assign</span>':"")+'</summary>'+
-    (opts.length?'<div class="edu-chips">'+opts.map(function(o){
-      var on=mine.some(function(a){return a.classId===c.id&&
-       String(a.subject).toLowerCase()===o.name.toLowerCase()});
-      return '<label class="edu-chip"><input type="checkbox" name="assign" value="'+
-       esc(encodeURIComponent(c.id)+"|"+encodeURIComponent(o.name)+"|"+encodeURIComponent(o.code||""))+'"'+
-       (on?" checked":"")+'><span>'+esc(o.name)+(o.code?" ("+esc(o.code)+")":"")+"</span></label>"}).join("")+"</div>"
-     :'<p class="feehint">এই শ্রেণির কোনো বিষয় তালিকায় নেই — আগে Admin → বিষয় থেকে যোগ করুন।</p>')+
-    "</details>"}).join("")+"</div>"}
+function assignmentLabel(t){
+ var ids=classTeacherClassIds(t);
+ if(!ids.length)return "শ্রেণি শিক্ষক assign করা হয়নি";
+ return ids.map(function(id){return className(id)+" — সব বিষয়"}).join("; ")}
 function assignedSubjectsForExam(t,exam){
  if(!t||!exam)return[];
- var mine=teacherAssignments(t).filter(function(a){return a.classId===exam.classId});
- if(!mine.length)return[];
- return examSubjects(exam).filter(function(sub){
-  return mine.some(function(a){
-   return String(a.subject).toLowerCase()===String(sub.name).toLowerCase()||
-    (a.code&&sub.code&&String(a.code)===String(sub.code))})})}
+ if(classTeacherClassIds(t).indexOf(exam.classId)===-1)return[];
+ return examSubjects(exam)}
 function teacherExamRows(t){
  return DB.exams.map(function(e){
   return{exam:e,subs:assignedSubjectsForExam(t,e)}})
@@ -9362,34 +9323,29 @@ function vTeacherLogin(){
   "</div></section></div>"}
 function vTeacher(){
  var t=meTeacher();if(!t)return vLogin();
- var tabs=[["marks","📝 আমার বিষয়ের নম্বর"],["attendance","✅ হাজিরা"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
+ var tabs=[["marks","📝 আমার শ্রেণির নম্বর"],["attendance","✅ হাজিরা"],["notices","📢 নোটিশ"],["password","পাসওয়ার্ড"]];
  var inner="";
  if(teacherTab==="attendance"){
   var attClassIds=[],seenAttC={},attLabels={};
   classTeacherClassIds(t).forEach(function(id){
    if(!seenAttC[id]){seenAttC[id]=1;attClassIds.push(id);
     attLabels[id]="শ্রেণি শিক্ষক"}});
-  teacherAssignments(t).forEach(function(a){
-   if(!seenAttC[a.classId]&&DB.classes.some(function(c){return c.id===a.classId})){
-    seenAttC[a.classId]=1;attClassIds.push(a.classId)}});
   if(!attClassIds.length){
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ক্লাস assign করে দিতে, অথবা Admin → শ্রেণি → সম্পাদনা থেকে আপনাকে শ্রেণি শিক্ষক করে দিতে — তারপর সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
+    '<div class="empty">Admin এখনো আপনাকে কোনো শ্রেণির শ্রেণি শিক্ষক assign করেননি। Admin → শ্রেণি → সম্পাদনা থেকে শ্রেণি শিক্ষক assign হলেই সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
   }else{
    if(!teacherAttClassId||attClassIds.indexOf(teacherAttClassId)===-1)
     teacherAttClassId=attClassIds[0];
    if(!attDateOk(teacherAttDate))teacherAttDate=todayStr();
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Classes Held / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
+    '<p class="sub">আপনার শ্রেণি শিক্ষক assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Classes Held / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
     attendanceFormHtml({formId:"teacherAttForm",classId:teacherAttClassId,
      date:teacherAttDate,classes:attClassIds,labels:attLabels,
      submitLabel:"✅ Admin-এর কাছে হাজিরা জমা দিন"})+
     teacherAttHistoryHtml(t);
   }
  }else if(teacherTab==="notices"){
-  var myClasses=[],seenC={};
-  teacherAssignments(t).forEach(function(a){
-   if(!seenC[a.classId]){seenC[a.classId]=1;myClasses.push(a.classId)}});
+  var myClasses=classTeacherClassIds(t);
   var mine=DB.notices.filter(function(n){return n.authorTeacherId===t.id});
   inner='<h3>নোটিশ দিন</h3><p class="sub">সকল শ্রেণির নোটিশ পাবলিক নোটিশ বোর্ডে দেখাবে। নির্দিষ্ট শ্রেণির নোটিশ পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</p>'+
    '<div class="card" style="margin-bottom:18px"><form id="teacherNoticeForm">'+
@@ -9413,30 +9369,23 @@ function vTeacher(){
    '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required autocomplete="new-password"></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form></div>';
  }else{
-  var assigns=teacherAssignments(t);
-  function assignMatch(a,b){return a&&b&&a.classId===b.classId&&
-   (String(a.subject).toLowerCase()===String(b.subject).toLowerCase()||
-    (a.code&&b.code&&String(a.code)===String(b.code)))}
-  if(teacherAssignFilter&&!assigns.some(function(a){return assignMatch(a,teacherAssignFilter)}))
+  var myClassIds=classTeacherClassIds(t);
+  if(teacherAssignFilter&&myClassIds.indexOf(teacherAssignFilter.classId)===-1)
    teacherAssignFilter=null;
-  var selAssign=teacherAssignFilter;
+  var selClassId=teacherAssignFilter?teacherAssignFilter.classId:null;
   var rows=teacherExamRows(t);
-  if(selAssign)rows=rows.filter(function(r){return r.exam.classId===selAssign.classId})
-   .map(function(r){return{exam:r.exam,subs:r.subs.filter(function(sub){
-     return String(sub.name).toLowerCase()===String(selAssign.subject).toLowerCase()||
-      (selAssign.code&&sub.code&&String(selAssign.code)===String(sub.code))})}})
-   .filter(function(r){return r.subs.length});
-  inner='<h3>আমার বিষয়ের নম্বর</h3>'+
-   (assigns.length
-    ?'<div class="noticebar tassignbar"><div class="tassignlabel">আপনার assign করা বিষয়:</div>'+
-     '<div class="tassignchips" role="group" aria-label="Assign করা ক্লাস ও বিষয়">'+
-     '<button type="button" class="tassignchip'+(selAssign?"":" on")+'" data-tassign="all" aria-pressed="'+(selAssign?"false":"true")+'">সব ক্লাস-বিষয়</button>'+
-     assigns.map(function(a,i){
-      var on=assignMatch(a,selAssign);
+  if(selClassId)rows=rows.filter(function(r){return r.exam.classId===selClassId});
+  inner='<h3>আমার শ্রেণির নম্বর</h3>'+
+   (myClassIds.length
+    ?'<div class="noticebar tassignbar"><div class="tassignlabel">শ্রেণি শিক্ষক assign করা শ্রেণি (সব বিষয়):</div>'+
+     '<div class="tassignchips" role="group" aria-label="Assign করা শ্রেণি">'+
+     '<button type="button" class="tassignchip'+(selClassId?"":" on")+'" data-tassign="all" aria-pressed="'+(selClassId?"false":"true")+'">সব শ্রেণি</button>'+
+     myClassIds.map(function(id,i){
+      var on=id===selClassId;
       return '<button type="button" class="tassignchip'+(on?" on":"")+'" data-tassign="'+i+'" aria-pressed="'+(on?"true":"false")+'">'+
-       esc(className(a.classId))+" — "+esc(a.subject)+"</button>"}).join("")+
+       esc(className(id))+"</button>"}).join("")+
      "</div></div>"
-    :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস/বিষয় assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ইমেইল, পাসওয়ার্ড ও ক্লাস-বিষয় assign করে দিতে।</div>')+
+    :'<div class="empty">Admin এখনো আপনাকে কোনো শ্রেণির শ্রেণি শিক্ষক assign করেননি। Admin → শ্রেণি → সম্পাদনা থেকে শ্রেণি শিক্ষক assign হলেই সেই শ্রেণির সব বিষয়ের নম্বর এখান থেকে দিতে পারবেন।</div>')+
    '<div id="teacherExamList">'+
    (rows.length?rows.map(function(r){
      var e=r.exam,studs=examStudents(e);
@@ -9446,11 +9395,11 @@ function vTeacher(){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(e.name)+' '+
       (e.published?'<span class="tag ok">প্রকাশিত</span>':'<span class="tag warn">খসড়া • অপ্রকাশিত</span>')+'</b>'+
       '<small>'+esc(className(e.classId))+(e.group?" • "+esc(examGroupLabel(e.group)):"")+
-      ' • আপনার বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+'</small>'+
-      '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের আপনার বিষয়ের নম্বর দেওয়া হয়েছে</small></div>'+
+      ' • সব বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+'</small>'+
+      '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের সব বিষয়ের নম্বর দেওয়া হয়েছে</small></div>'+
       '<div class="actions"><button class="btn small" data-tmarks="'+e.id+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
-    :(selAssign?'<div class="empty">'+esc(className(selAssign.classId))+" — "+esc(selAssign.subject)+'-এর কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>'
-      :(assigns.length?'<div class="empty">আপনার assign করা ক্লাস/বিষয়ের কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>':"")))+"</div>";
+    :(selClassId?'<div class="empty">'+esc(className(selClassId))+'-এর কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>'
+      :(myClassIds.length?'<div class="empty">আপনার শ্রেণির কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>':"")))+"</div>";
  }
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
@@ -9551,7 +9500,7 @@ var COLS={
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
    "🆔 Teacher ID: "+(x.teacherId||"অটো হবে")+" • 🔐 Login: "+(x.teacherId||"—")+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"— (পাসওয়ার্ড দিলে Login চালু হবে)"),
-   "Assign: "+assignmentLabel(x)].concat(ctc.length?
+].concat(ctc.length?
     ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
       return className(id)}).join(", ")]:[])}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
@@ -10217,10 +10166,10 @@ function openItemForm(key,id){
   item={group:subjectGroup,serial:gcur.length?Math.max.apply(null,gcur.map(function(s){return Number(s.serial)||0}))+1:1,name:"",code:""}}
  openModal("<h3>"+(id?"সম্পাদনা: ":"নতুন ")+c.label+'</h3><form id="itemForm" data-key="'+key+'" data-id="'+(id||"")+'">'+
   c.fields.map(function(f){return fieldHtml(f,item[f[0]],item)}).join("")+
-  (key==="teachers"?teacherAssignHtml(item):
+  (key==="teachers"?"":
    key==="payments"?'<div class="paybreak" id="payFeeHint" hidden></div>':
    key==="students"?'<p class="feehint">ছাড় শুধু মাসিক বেতনে প্রযোজ্য। শ্রেণির বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করা যায়; বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে।</p>':
-   key==="classes"?'<p class="feehint">শ্রেণি শিক্ষক বেছে দিলে ওই শিক্ষক Teacher Login থেকে এই শ্রেণির হাজিরা (Present/Absent) দিতে পারবেন, আর রেজাল্ট কার্ড ও চিঠিতে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
+   key==="classes"?'<p class="feehint">শ্রেণি শিক্ষক বেছে দিলেই ওই শিক্ষক Teacher Login থেকে এই শ্রেণির সব data manage করতে পারবেন — সব বিষয়ের নম্বর, হাজিরা (Present/Absent) ও নোটিশ। রেজাল্ট কার্ড ও চিঠিতে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
    key==="subjects"?'<p class="feehint">বিষয়ের নাম ও কোড অবশ্যই দিন। নতুন বিষয় একসাথে একাধিক শ্রেণিতে যোগ করা যাবে — শ্রেণিতে টিক দিন, নবম শ্রেণি থেকে গ্রুপও বেছে নিন (ষষ্ঠ-অষ্টমে গ্রুপ নেই)। একই শ্রেণি+গ্রুপে একই বিষয় দুইবার যোগ হবে না। সেভ করলেই ঐ শ্রেণি/গ্রুপের নতুন পরীক্ষায় বিষয়টি অটো আসবে, আর আগে মুছে ফেলা বিষয় আবার যোগ করলে রেজাল্টেও আগের নম্বরসহ ফিরে আসবে। বিষয় মুছলে রেজাল্ট থেকেও বাদ যাবে (নম্বর মুছবে না)।</p>':"")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
@@ -10941,11 +10890,6 @@ function bindForms(){
    d.image=blogImageSrc({image:d.image})}
   if(key==="teachers"){
    var tPw=String(d.password||"");
-   var tAssign=[];
-   e.target.querySelectorAll('input[name="assign"]:checked').forEach(function(cb){
-    var parts=String(cb.value).split("|");
-    tAssign.push({classId:decodeURIComponent(parts[0]||""),
-     subject:decodeURIComponent(parts[1]||""),code:decodeURIComponent(parts[2]||"")})});
    var existTeacher=id?DB.teachers.find(function(x){return x.id===id}):null;
    /* Teacher ID auto; ID-tai login email */
    var tId=teacherIdNorm(d.teacherId)||
@@ -10956,13 +10900,11 @@ function bindForms(){
    if(DB.teachers.some(function(x){return x.id!==id&&
      teacherIdNorm(x.teacherId)===tId})){
     toast("এই Teacher ID দিয়ে আগেই আরেকজন শিক্ষক আছেন — আলাদা ID দিন বা খালি রাখুন।");return}
-   if(tAssign.length&&!tPw&&!(existTeacher&&existTeacher.password)){
-    toast("বিষয় assign করলে Teacher Login-এর পাসওয়ার্ড দিতেই হবে।");return}
    d.teacherId=tId;d.email=tId.toLowerCase();
    d.loginEmailOld=(existTeacher&&existTeacher.loginEmailOld)||
     ((existTeacher&&String(existTeacher.email||"").indexOf("@")>-1)
      ?String(existTeacher.email).trim().toLowerCase():"");
-   d.assignments=tAssign;delete d.assign;
+   d.assignments=[];delete d.assign;
     d.password=tPw?hashPw(tPw):(existTeacher?existTeacher.password||"":"")}
   if(key==="classes"){var clv=classLevel(d.name);
    if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
@@ -11255,8 +11197,8 @@ function bindForms(){
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   var title=String(d.title||"").trim();
   if(!title){toast("নোটিশের শিরোনাম দিন।");return}
-  var okClass=d.classId==="all"||teacherAssignments(t).some(function(a){return a.classId===d.classId});
-  if(!okClass){toast("শুধু আপনার assign করা ক্লাস বা সব শ্রেণির জন্য নোটিশ দিতে পারবেন।");return}
+  var okClass=d.classId==="all"||classTeacherClassIds(t).indexOf(d.classId)>-1;
+  if(!okClass){toast("শুধু আপনার শ্রেণি শিক্ষক assign করা শ্রেণি বা সব শ্রেণির জন্য নোটিশ দিতে পারবেন।");return}
   var newNotice={id:uid("notice"),title:title,classId:d.classId||"all",
    date:todayStr(),body:String(d.body||"").trim(),
    author:t.name,authorTeacherId:t.id};
@@ -11290,9 +11232,8 @@ function bindForms(){
    var meta;
    if(isTeacherForm){
     var tt=meTeacher();if(!tt)return;
-    if(!teacherAssignments(tt).some(function(a){return a.classId===classId})&&
-     classTeacherClassIds(tt).indexOf(classId)===-1){
-     toast("শুধু আপনার assign করা শ্রেণির হাজিরা দিতে পারবেন।");return}
+    if(classTeacherClassIds(tt).indexOf(classId)===-1){
+     toast("শুধু আপনার শ্রেণি শিক্ষক assign করা শ্রেণির হাজিরা দিতে পারবেন।");return}
     meta={source:"teacher",teacherId:tt.id,teacherName:tt.name};
    }else{
     if(!isAdmin)return;
@@ -11635,10 +11576,9 @@ document.addEventListener("click",function(e){
  if(t.dataset.teachtab){if(!meTeacher())return;teacherTab=t.dataset.teachtab;render();window.scrollTo(0,0);return}
  if(t.dataset.tassign!=null){var ttA=meTeacher();if(!ttA)return;
   if(t.dataset.tassign==="all")teacherAssignFilter=null;
-  else{var aSel=teacherAssignments(ttA)[Number(t.dataset.tassign)];if(!aSel)return;
-   var sameSel=teacherAssignFilter&&teacherAssignFilter.classId===aSel.classId&&
-    String(teacherAssignFilter.subject).toLowerCase()===String(aSel.subject).toLowerCase();
-   teacherAssignFilter=sameSel?null:{classId:aSel.classId,subject:aSel.subject,code:aSel.code||""}}
+  else{var selId=classTeacherClassIds(ttA)[Number(t.dataset.tassign)];if(!selId)return;
+   teacherAssignFilter=(teacherAssignFilter&&teacherAssignFilter.classId===selId)
+    ?null:{classId:selId}}
   teacherTab="marks";render();
   var tBar=document.querySelector(".tassignbar");
   if(tBar)tBar.scrollIntoView({behavior:"smooth",block:"start"});
@@ -11656,8 +11596,7 @@ document.addEventListener("click",function(e){
   save();render();toast("ক্যালেন্ডার থেকে দিনটি মুছে ফেলা হয়েছে");return}
  if(t.dataset.tattdate){var tt3=meTeacher();if(!tt3)return;
   var attParts=String(t.dataset.tattdate).split("|");
-  if(!teacherAssignments(tt3).some(function(a){return a.classId===attParts[1]})&&
-     classTeacherClassIds(tt3).indexOf(attParts[1])===-1)return;
+  if(classTeacherClassIds(tt3).indexOf(attParts[1])===-1)return;
   teacherAttDate=attParts[0];teacherAttClassId=attParts[1];
   teacherTab="attendance";render();
   var tAttForm=$("teacherAttForm");
