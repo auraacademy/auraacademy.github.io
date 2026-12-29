@@ -9935,18 +9935,33 @@ function collectionRows(key,q){
    return JSON.stringify(r.x).toLowerCase()
     .indexOf(q.toLowerCase())>-1});
   var sord={Compulsory:0,Science:1,Commerce:2,Arts:3,Optional:4};
+  function subjClassKey(r){
+   return r.src==="groupSubjects"?"9-10":
+    String(Number(r.x.classLevel)||99)}
+  function subjClassSort(r){
+   return r.src==="groupSubjects"?10.5:
+    (Number(r.x.classLevel)||99)}
   rows.sort(function(a,b){
-   var la=a.src==="groupSubjects"?9:(Number(a.x.classLevel)||99);
-   var lb=b.src==="groupSubjects"?9:(Number(b.x.classLevel)||99);
-   return la-lb||
+   return subjClassSort(a)-subjClassSort(b)||
     (sord[a.x.group]==null?-1:sord[a.x.group])-
      (sord[b.x.group]==null?-1:sord[b.x.group])||
     (Number(a.x.serial)||0)-(Number(b.x.serial)||0)||
     String(a.x.name||"").localeCompare(String(b.x.name||""))});
   if(!rows.length)return '<div class="empty">কিছু পাওয়া যায়নি।</div>';
+  /* Class-wise group: prottek shrenir heading-er niche oi
+     shrenir bishoy; nobom-doshom group bishoy alada heading-e. */
+  var classCounts={};
+  rows.forEach(function(r){
+   var k=subjClassKey(r);classCounts[k]=(classCounts[k]||0)+1});
+  var lastClassKey=null;
   return rows.map(function(r){
-   var cc=COLS[r.src],x=r.x;
-   return '<div class="itemrow"><div class="grow"><b class="t">'+
+   var cc=COLS[r.src],x=r.x,head="",k=subjClassKey(r);
+   if(k!==lastClassKey){lastClassKey=k;
+    head='<h3 style="margin:22px 0 12px">🏫 '+
+     (k==="9-10"?"নবম-দশম শ্রেণি (গ্রুপ বিষয়)":
+      subjectClassLabel(Number(k)))+
+     ' — '+bnNum(classCounts[k])+'টি বিষয়</h3>'}
+   return head+'<div class="itemrow"><div class="grow"><b class="t">'+
     esc(x.name||"—")+'</b>'+
     cc.line(x).filter(Boolean).map(function(l){
      return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
