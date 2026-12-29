@@ -4,14 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
-<!-- Full online live (v129.5: bhorti form PDF download kaj kore): offline backup/cache off.
+<!-- v129.6: Self Test-e kono data nei — shudhu Admin Settings theke
+     link dewar option; link bosalei button dekhabe, na bosale Self Test
+     kothao dekhabe na. Google Analytics / Tag Manager puro website
+     theke bad. Shop update: payment number na thakle order-e call/
+     WhatsApp note, search shudhu naam/dhoron/biborone.
+     Full online live (v129.5: bhorti form PDF download kaj kore): offline backup/cache off.
      WiFi / mobile data chara website ba APK kichui khulbe na;
      prottekbar server theke live data ashe. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-bd214j2LLqSuhXo4mwR3ojOOTk/R6ibPwHUp1vXB+qA=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-ji+lLUQXTMh+MQ/cQzwmBVoLzRIYntfD+j/YIpkSE6c=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-EuDmHA/gNVGKbY42LNP/RigJwDZLlL8eDIcQsK31gyo=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-moaZxwQH+GNNAZd20Y+nHlM6z3RPgnDlz25sI49/D/M=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co; frame-src 'none'; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -23,11 +28,6 @@
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="MEqwH7w1LLn-ysKK10qmw_X2QsQ-pU0UFriS5OcGIMg" />
 <link rel="canonical" href="https://auraacademy.github.io/">
-<!-- Google Analytics (G-5KZ1C8M0K4) + Tag Manager (GTM-NT45KNWD):
-     page halka rakhte head-e script na bosiye load-er pore
-     applyGoogleTags() diye async load hoy. ID Admin Settings
-     theke bodlano jay; khali rakhle oi tag load hobe na. -->
-<link rel="preconnect" href="https://www.googletagmanager.com">
 <!-- Google Search Console verification: Admin Panel > সেটিংস ও ব্যাকআপ >
      Google Index / Verification ঘরে HTML tag-এর content কোড বসালে
      google-site-verification meta tag এখানে নিজে নিজে যোগ হয়।
@@ -1279,7 +1279,7 @@ a.navpill,a.qlink{text-decoration:none}
 .selfbanner{border-radius:22px;color:#fff;padding:19px 18px;margin:4px 0 12px;
 background:linear-gradient(115deg,#241a5e,#3b2d8f 52%,#7b2d8b);box-shadow:var(--shadow)}
 .selfbanner h2{margin:0 0 6px;font-size:clamp(26px,5vw,34px);color:#fff}
-.selfbanner p{margin:0 0 12px;color:#e4dcf7;font-size:16.5px;max-width:680px}
+.selfbanner h2{margin-bottom:12px}
 .selfbanner .btn{background:linear-gradient(135deg,#e3b355,#b97f22);color:#2e1f00}
 /* home Self Test card (logo colours: navy, laurel green, gold) — সর্বশেষ নোটিশের ঠিক উপরে */
 .selfhome{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
@@ -1298,17 +1298,9 @@ border:2px solid color-mix(in srgb,var(--gold) 75%,#fff);box-shadow:0 10px 26px 
 background:linear-gradient(140deg,var(--navy),var(--accent))}
 .selfhome-body{flex:1 1 320px;min-width:min(320px,100%);position:relative;z-index:1}
 .selfhome-head{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;margin-bottom:6px}
-.selfhome-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;
-background:linear-gradient(135deg,#e3b355,#c98f2b);color:#2e1f00;font-weight:800;font-size:13.5px;
-line-height:1.35;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25),
-inset 0 1px 0 rgba(255,255,255,.55)}
 .selfhome h2{margin:0;padding-bottom:3px;font-size:clamp(25px,5vw,34px);line-height:1.15;color:#fff;
 letter-spacing:.2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.35);
 background:linear-gradient(90deg,#e3b355,#57b981) left bottom/100% 3px no-repeat}
-.selfhome p{margin:0;color:#dbe7f3;font-size:16.5px;max-width:620px}
-.selfhome-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.selfhome-points span{padding:5px 13px;border-radius:999px;font-size:14px;font-weight:700;color:#eaf4ee;
-background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
 .btn.selfhome-btn{position:relative;z-index:1;flex:none;min-height:58px;padding:14px 28px;
 border-radius:16px;font-size:17.5px;font-weight:800;color:#2e1f00;
 background:linear-gradient(135deg,#f0cd7e,#d9a13b 55%,#b97f22);
@@ -1318,23 +1310,11 @@ transition:transform .18s ease,filter .18s ease}
 @media(hover:hover){.btn.selfhome-btn:hover{filter:brightness(1.07);transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.btn.selfhome-btn{transition:none}
 .btn.selfhome-btn:hover{transform:none}}
-/* PC-te Self Test chip gulo ek line-e; mobile/tablet-e ager moto wrap */
-@media(min-width:1024px){
-.selfhome{gap:16px}
-.selfhome-body{min-width:0}
-.selfhome-points{flex-wrap:nowrap;gap:6px}
-.selfhome-points span{white-space:nowrap;font-size:12px;padding:4px 9px}
-.btn.selfhome-btn{padding:14px 20px;font-size:16.5px}}
-@media(min-width:1280px){
-.selfhome-points{gap:8px}
-.selfhome-points span{font-size:13.5px;padding:5px 12px}}
 @media(max-width:640px){
 .selfhome{margin-top:20px;padding:17px 15px;gap:12px;border-radius:20px}
 .selfhome img.selfhome-logo,.selfhome span.selfhome-logo{width:68px;height:68px;border-radius:18px}
 .selfhome-head{gap:6px 10px}
-.selfhome-tag{font-size:13px;padding:4px 11px}
 .selfhome h2{font-size:24px}
-.selfhome p{font-size:15.5px}
 .btn.selfhome-btn{width:100%;min-height:56px;font-size:16.5px;padding:13px 16px}}
 .paybanner{border-radius:22px;color:#fff;padding:19px 18px;margin-bottom:12px;
 background:linear-gradient(115deg,#07263b,#0d3a56 52%,#1f5c39);box-shadow:var(--shadow)}
@@ -1656,26 +1636,9 @@ nav.main .navpill:focus-visible{outline:2px solid var(--gold);outline-offset:2px
 @media(prefers-reduced-motion:reduce){.bottomnav button{transition:none}
 .bottomnav button:active{transform:none}}
 
-.quizq{margin-bottom:12px}
-.quizq h3{margin-bottom:10px}
-.quizopts{display:grid;gap:8px}
-.quizopts{grid-template-columns:1fr 1fr}
-.quizopt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;
- padding:10px 14px;border-radius:14px;text-align:left;font-weight:700;font-size:15.5px;
- background:var(--alt);color:var(--text);border:1.5px solid var(--border)}
-.quizopt .qletter{flex:none;width:30px;height:30px;border-radius:50%;display:grid;
- place-items:center;background:var(--surface);border:1.5px solid var(--border);font-size:14px}
-.quizscore{text-align:center;margin-bottom:14px}
-.quizscore b{font-size:34px;display:block;color:var(--navy);line-height:1.2}
-.quizscore b{color:var(--accent)}
-@media(min-width:640px){.quizopts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NT45KNWD"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 <div class="topbar" id="topbar" aria-label="যোগাযোগ ও ভর্তির খবর">📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।</div>
 <header class="site"><div class="wrap">
   <div class="headrow">
@@ -1697,7 +1660,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v129.5",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129.6",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -2242,7 +2205,8 @@ lagbe, tai public payload-e thake (shudhu shikkhagoto
 joggota Admin-er kachei thake, public-e jay na). */
 if(k!=="adminPassword"&&k!=="adminEmail"&&
 k!=="adminRecoveryHash"&&k!=="adminEmailHash"&&
-k!=="subAdmins"&&k!=="adminPwChangedAt"&&
+k!=="subAdmins"&&k!=="googleAnalyticsId"&&
+k!=="googleTagManagerId"&&k!=="analyticsSetV1"&&k!=="adminPwChangedAt"&&
 k!=="principalSignEducation"&&
 k!=="teacherSignEducation")
 pub.settings[k]=cloneJson(db.settings[k])});
@@ -2271,6 +2235,9 @@ db.settings=db.settings||{};delete db.settings.adminEmailHash;
 db.settings.adminPassword="";
 db.settings.adminEmail="";db.settings.adminRecoveryHash="";
 db.settings.subAdmins=[];delete db.settings.adminPwChangedAt;
+delete db.settings.googleAnalyticsId;
+delete db.settings.googleTagManagerId;
+delete db.settings.analyticsSetV1;
 ["departments","classes","subjects","groupSubjects","textbooks",
 "blog","faqs","products","attendanceDays","notices","exams",
 "results","students","teachers"].forEach(function(k){
@@ -3403,10 +3370,10 @@ feeLevels.map(function(lv){return bnNum(lv)+"ম"}).join(", ")+
 if(["ঢাকা, বাংলাদেশ","ঢাকা"].indexOf(
 String(s.address||"").trim())>-1)
 p.push("ঠিকানা এখনো পুরোনো default আছে — সেটিংস থেকে আসল ঠিকানা বসান।");
-if(!String(s.selfTestLink||"").trim())
-p.push("Self Test লিংক এখনো বসানো হয়নি — সেটিংস ও ব্যাকআপ → 📝 Self Test থেকে আসল পরীক্ষার লিংক বসান। লিংক না থাকলে Self Test বাটনে চাপ দিলে শুধু ‘লিংক যোগ করা হয়নি’ লেখা আসবে।");
-if(!String(s.googleAnalyticsId||"").trim()&&!String(s.googleTagManagerId||"").trim())
-p.push("Google Analytics / Tag Manager ID বসানো নেই — visitor সংখ্যা দেখতে সেটিংস ও ব্যাকআপ → Google Index / Verification থেকে ID বসান।");
+/* Self Test-e kono data nei, shudhu link dewar option ache —
+link khali thakle Self Test dekhabe na, warning deya hoy na.
+Google Analytics / Tag Manager puro bad, tai sheta niyeo
+kono warning nei. */
 var classNames=(DB.classes||[]).map(function(c){return String(c.name||"")}).join(" ");
 var missingClasses=[];
 if(classNames.indexOf("একাদশ")===-1)missingClasses.push("একাদশ");
@@ -3822,7 +3789,7 @@ DB.products.push(sp)})}
 function seed(){return {
 _adminRev:0,_adminSavedAt:0,
 subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
-settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",googleAnalyticsId:"G-5KZ1C8M0K4",googleTagManagerId:"GTM-NT45KNWD",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",googleSiteVerification:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"",nagad:"",rocket:"",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",subAdmins:[],attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
 departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
 classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""},{id:"c6",name:"একাদশ শ্রেণি",section:"A",group:""},{id:"c7",name:"দ্বাদশ শ্রেণি",section:"A",group:""}],
 subjects:seedClassSubjects(),
@@ -5770,16 +5737,17 @@ na — Admin-er set kora credential-i thakbe, na thakle
 Admin Login hobe na. */
 if(typeof DB.settings.adminRecoveryHash!=="string")
 DB.settings.adminRecoveryHash="";
-if(!DB.settings.googleAnalyticsId&&!DB.settings.analyticsSetV1)
-DB.settings.googleAnalyticsId="G-5KZ1C8M0K4";
-if(!DB.settings.googleTagManagerId&&!DB.settings.analyticsSetV1)
-DB.settings.googleTagManagerId="GTM-NT45KNWD";
+/* Google Analytics / Tag Manager puro bad (v129.6): purono save-e
+ID thakleo muche jabe, ar kokhono load hobe na. */
+delete DB.settings.googleAnalyticsId;
+delete DB.settings.googleTagManagerId;
+delete DB.settings.analyticsSetV1;
 /* Principal / teacher shakkhor: chhobi (data URL), lekha naam,
 podobi o teacher-er shesh shikkhagoto joggota */
 ["principalSignText","principalSignImage","principalSignEducation",
 "principalSignStyle","teacherSignStyle",
 "teacherSignText","teacherSignImage","teacherSignEducation","selfTestLink",
-"googleSiteVerification","googleAnalyticsId","googleTagManagerId"].forEach(function(k){
+"googleSiteVerification"].forEach(function(k){
 if(typeof DB.settings[k]!=="string")DB.settings[k]=""});
 ["principalSignDesignation","teacherSignDesignation"].forEach(function(k){
 if(typeof DB.settings[k]!=="string")
@@ -7287,12 +7255,15 @@ else{currentStudentId=null;authMode="login";
 clearStudentDeviceSession();lockVaultToPublic();
 loginTab="student";view="login"}
 render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
-/* Self Test: admin Settings theke link set koren; link thakle click-e
-sorasori oi link (notun tab), na thakle link nei bole message */
+/* Self Test: website-er bhitore kono data/question nei.
+Shudhu Admin Settings theke link dewar option ache — link
+bosalei Self Test button/banner/menu dekhabe ebong click-e
+oi link notun tab-e khulbe; link khali thakle Self Test
+kothao dekhabe na. */
 function selfTestUrl(){return safeBookUrl(DB.settings&&DB.settings.selfTestLink)}
 function selfTestBtn(cls,label){var u=selfTestUrl();
-if(u)return '<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+label+"</a>";
-return '<button type="button" class="'+cls+'" data-selftest="1">'+label+"</button>"}
+if(!u)return "";
+return '<a class="'+cls+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+label+"</a>"}
 function taglineFull(s){s=s||DB.settings;var x=String(s.tagline||"").trim();
 if(!x)return s.name;return (x.indexOf(s.name)>-1||x.indexOf("Aura")===0)?x:s.name+" — "+x}
 function sloganFull(s){s=s||DB.settings;var x=String(s.slogan||"").trim();
@@ -7327,28 +7298,16 @@ var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidde
 .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
 /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
 return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
-/* Google Index / Verification (Admin Settings theke):
-- googleSiteVerification: Search Console HTML tag-er content code
--> head-e google-site-verification meta tag boshe.
-- googleAnalyticsId (G-...): gtag.js load + config.
-- googleTagManagerId (GTM-...): GTM script + noscript iframe.
-ID gulo regex diye jachai kore tobei script boshe, jate bhul/kharap
-value diye onno script dhukte na pare. Ek ID ekbar-i load hoy. */
-var googleTagsApplied={},googleTagsReady=false,lastPageView="";
+/* Google Search Console verification (Admin Settings theke):
+googleSiteVerification code head-e meta tag hishebe boshe.
+Google Analytics / Tag Manager puro website theke bad (v129.6) —
+kono visitor tracking script load hoy na. */
+var googleVerifyReady=false;
 window.addEventListener("load",function(){
-setTimeout(function(){googleTagsReady=true;
-if(typeof DB!=="undefined"&&DB){applyGoogleTags();analyticsPageView()}},1200)});
-function analyticsPageView(){
-var ga=String((DB.settings||{}).googleAnalyticsId||"")
-.trim().toUpperCase();
-if(!/^G-[A-Z0-9]+$/.test(ga)||!window.gtag)return;
-var path=window.location.pathname+(window.location.hash||"#home");
-if(path===lastPageView)return;
-lastPageView=path;
-window.gtag("event","page_view",
-{page_path:path,page_location:window.location.href,page_title:document.title})}
-function applyGoogleTags(){
-if(!googleTagsReady&&document.readyState!=="complete")return;
+setTimeout(function(){googleVerifyReady=true;
+if(typeof DB!=="undefined"&&DB)applyGoogleVerification()},1200)});
+function applyGoogleVerification(){
+if(!googleVerifyReady&&document.readyState!=="complete")return;
 var s=DB.settings||{};
 var code=String(s.googleSiteVerification||"").trim();
 var meta=document.querySelector('meta[name="google-site-verification"]');
@@ -7358,33 +7317,10 @@ meta.setAttribute("name","google-site-verification");
 document.head.appendChild(meta)}
 if(meta.getAttribute("content")!==code)meta.setAttribute("content",code);
 meta.dataset.fromSettings="1";
-}else if(meta&&meta.dataset.fromSettings)meta.remove();
-var ga=String(s.googleAnalyticsId||"").trim().toUpperCase();
-if(/^G-[A-Z0-9]+$/.test(ga)&&googleTagsApplied.ga!==ga){
-googleTagsApplied.ga=ga;
-window.dataLayer=window.dataLayer||[];
-if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments)};
-var gs=document.createElement("script");gs.async=true;
-gs.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ga);
-document.head.appendChild(gs);
-window.gtag("js",new Date());window.gtag("config",ga,{send_page_view:false})} /* manual page_view: double count bondho */
-var gtm=String(s.googleTagManagerId||"").trim().toUpperCase();
-if(/^GTM-[A-Z0-9]+$/.test(gtm)&&googleTagsApplied.gtm!==gtm){
-googleTagsApplied.gtm=gtm;
-window.dataLayer=window.dataLayer||[];
-window.dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});
-var ts=document.createElement("script");ts.async=true;
-ts.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(gtm);
-document.head.appendChild(ts);
-var ns=document.createElement("noscript");
-var fr=document.createElement("iframe");
-fr.src="https://www.googletagmanager.com/ns.html?id="+encodeURIComponent(gtm);
-fr.height="0";fr.width="0";fr.style.display="none";fr.style.visibility="hidden";
-ns.appendChild(fr);
-if(document.body)document.body.insertBefore(ns,document.body.firstChild)}}
+}else if(meta&&meta.dataset.fromSettings)meta.remove()}
 function renderChrome(){
 var s=DB.settings;
-applyGoogleTags();analyticsPageView();
+applyGoogleVerification();
 var mq=marqueeHtml(s);
 if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
 $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
@@ -7393,10 +7329,10 @@ document.title=pageTitle();
 var md=document.querySelector('meta[name="description"]');
 if(md)md.setAttribute("content",view==="home"?taglineFull(s)+" "+(s.about||""):pageTitle()+"। "+(s.about||""));
 function navPills(list){return list.map(function(n){
-if(n[0]==="selftest"){var su=selfTestUrl(),
-sinner='<span class="nic" aria-hidden="true">'+NAV_ICONS.selftest+'</span><span>'+n[1]+"</span>";
-return su?'<a href="'+esc(su)+'" target="_blank" rel="noopener" class="navpill selfbtn">'+sinner+"</a>"
-:'<button data-selftest="1" class="navpill selfbtn">'+sinner+"</button>"}
+if(n[0]==="selftest"){var su=selfTestUrl();
+if(!su)return "";
+var sinner='<span class="nic" aria-hidden="true">'+NAV_ICONS.selftest+'</span><span>'+n[1]+"</span>";
+return '<a href="'+esc(su)+'" target="_blank" rel="noopener" class="navpill selfbtn">'+sinner+"</a>"}
 if(n[0]==="login"&&loggedInRole()){
 if(onDashboardView())
 return '<button data-act="navLogout" class="navpill loginbtn logoutbtn">'+
@@ -7489,12 +7425,14 @@ return '<div class="hero"><img src="data:image/webp;base64,UklGRsrBAABXRUJQVlA4I
 feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
 '</ul></div></div></section>'+
 homeShopHtml()+
-/* Self Test: সর্বশেষ নোটিশের ঠিক উপরে */
-'<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
-'<div class="selfhome-body"><div class="selfhome-head"><span class="selfhome-tag">🎯 পরীক্ষার প্রস্তুতি</span>'+
-'<h2>📝 Self Test</h2></div><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও। বাটনে ক্লিক করলেই Self Test খুলে যাবে।</p>'+
-'<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
-selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'+
+/* Self Test: shudhu Admin link bosalei dekhabe (সর্বশেষ নোটিশের
+ঠিক উপরে) — bhitore kono data nei, shudhu button. */
+(selfTestUrl()
+?'<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
+'<div class="selfhome-body"><div class="selfhome-head">'+
+'<h2>📝 Self Test</h2></div></div>'+
+selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'
+:"")+
 '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(homeNotices.slice(0,4))+'</section>'+
 /* ভর্তি আবেদন ট্র্যাকিং: সর্বশেষ নোটিশের নিচে */
 '<section class="block">'+trackBoxHtml("home",true)+'</section>'+
@@ -7962,6 +7900,7 @@ return '<article class="card shopcard"><div class="shopmedia">'+productCoverHtml
 '<span class="tag stocktag '+(canOrder?"ok":stock==="স্টক শেষ"?"bad":"warn")+'">'+esc(stock)+'</span></div>'+
 '<div class="shopbody">'+(best?'<span class="tag bestpill">🔥 Best Selling</span>':"")+
 '<h3>'+esc(p.name)+'</h3>'+
+(p.category?'<div class="shopcat">'+esc(p.category)+'</div>':"")+
 (p.description?'<p class="shopdesc">'+esc(p.description)+'</p>':"")+
 '<div class="shopprice'+((Number(p.price)||0)>0?"":" noprice")+'">'+
 productPriceText(p)+'</div>'+
@@ -7977,7 +7916,8 @@ function shopListHtml(){
 var q=shopQuery.trim().toLowerCase();
 var list=(DB.products||[]).filter(function(p){
 return (shopCat==="all"||p.category===shopCat)&&
-(!q||JSON.stringify(p).toLowerCase().indexOf(q)>-1)});
+(!q||(String(p.name||"")+" "+String(p.category||"")+" "+
+String(p.description||"")).toLowerCase().indexOf(q)>-1)});
 return list.length?'<div class="shopgrid">'+list.map(function(p){return productCard(p)}).join("")+"</div>"
 :'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 /* ===== পাঠ্যপুস্তক (ষষ্ঠ, সপ্তম, অষ্টম ও নবম-দশম শ্রেণি) ===== */
@@ -8073,8 +8013,16 @@ return '<div class="wrap"><section class="block">'+
 return '<button data-shopcat="'+esc(c)+'" class="'+(shopCat===c?"on":"")+'">'+(c==="all"?"সব পণ্য":esc(c))+"</button>"}).join("")+"</div>"+
 '<div id="shopList">'+shopListHtml()+"</div>"+
 '<section class="block"><h2 class="sec">কীভাবে অর্ডার করবেন?</h2>'+
-'<p class="sub">১) পণ্যের নিচে <b>অর্ডার করুন</b> চাপ দিন → ২) নাম, মোবাইল নম্বর ও ঠিকানা লিখুন → ৩) WhatsApp-এ অর্ডার পাঠান। আমরা কল করে নিশ্চিত করব। পেমেন্টের নম্বর দেখতে:</p>'+
-'<button class="btn paybtn" data-go="payfee">💳 ফি পরিশোধ — পেমেন্ট নম্বর দেখুন</button></section></section></div>'}
+'<p class="sub">১) পণ্যের নিচে <b>অর্ডার করুন</b> চাপ দিন → ২) নাম, মোবাইল নম্বর ও ঠিকানা লিখুন → ৩) WhatsApp-এ অর্ডার পাঠান। আমরা কল করে নিশ্চিত করব।</p>'+
+(["bkash","nagad","rocket"].some(function(k){
+var d=String(s[k]||"").replace(/\D/g,"");
+return d&&d!=="01700000000"&&d!=="8801700000000"})
+?'<button class="btn paybtn" data-go="payfee">💳 পেমেন্ট নম্বর দেখুন</button>'
+:'<div class="actions"><a class="btn" href="tel:'+
+esc(String(s.phone).replace(/\D/g,""))+'">📞 কল করুন: '+esc(s.phone)+'</a>'+
+'<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+
+waNumber()+'">💬 WhatsApp করুন</a></div>')+
+'</section></section></div>'}
 /* Home shop: 4ti best selling ponno. Admin Panel > শপের পণ্য-te
 "বিক্রির সংখ্যা" bosale sei onujayi sajbe; sell na thakle (ba 4tir
 kom ponner sell hole) baki jayga random ponno diye puron hobe.
@@ -8123,96 +8071,27 @@ openModal("<h3>🛍️ অর্ডার করুন</h3>"+
 '<label class="f">ঠিকানা / নোট<textarea name="address" placeholder="বাসা/এলাকা, শ্রেণি বা অন্য কিছু লিখুন"></textarea></label>'+
 '<div class="actions"><button class="btn shopbtn" type="submit" style="flex:1">💬 WhatsApp-এ অর্ডার পাঠান</button>'+
 '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div>'+
-'<p style="color:var(--dim);font-size:13.5px;margin:12px 0 0">WhatsApp না থাকলে কল করুন: <a href="tel:'+esc(String(DB.settings.phone).replace(/\D/g,""))+'">'+esc(DB.settings.phone)+"</a></p></form>")}
-/* ===== Self Test: website-er bhitorei MCQ practice =====
-   Admin Settings-e bahirer Self Test link bosale button oi link-e
-   jabe; link na thakle ekhane bisoy bechhe ১০টি MCQ diye
-   nije nije jachai kora jabe, seshe score + sothik uttor dekhabe. */
-var SELFTEST_Q={
- bangla:{label:"📚 বাংলা",qs:[
-  ["বাংলা বর্ণমালায় স্বরবর্ণ কয়টি?",["১০টি","১১টি","১২টি","৩৯টি"],1],
-  ["বাংলা বর্ণমালায় ব্যঞ্জনবর্ণ কয়টি?",["৩৯টি","১১টি","৫০টি","২৯টি"],0],
-  ["বাংলাদেশের জাতীয় কবি কে?",["রবীন্দ্রনাথ ঠাকুর","জসীমউদ্দীন","কাজী নজরুল ইসলাম","সুকান্ত ভট্টাচার্য"],2],
-  ["‘আমার সোনার বাংলা’ কে লিখেছেন?",["কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","দ্বিজেন্দ্রলাল রায়","জীবনানন্দ দাশ"],1],
-  ["কোনটি বিশেষ্য পদ?",["সুন্দর","ধীরে","খায়","বই"],3],
-  ["‘সূর্য’-এর সমার্থক শব্দ কোনটি?",["রবি","চাঁদ","তারা","মেঘ"],0],
-  ["‘দিন’-এর বিপরীত শব্দ কোনটি?",["সকাল","রাত","দুপুর","বিকেল"],1],
-  ["কোন বানানটি শুদ্ধ?",["বিদ্ধালয়","বিদ্যলয়","বিদ্যালয়","বিধ্যালয়"],2],
-  ["‘মেঘনাদবধ কাব্য’ কার লেখা?",["মাইকেল মধুসূদন দত্ত","বঙ্কিমচন্দ্র চট্টোপাধ্যায়","রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম"],0],
-  ["ভাষা আন্দোলন কোন সালে হয়েছিল?",["১৯৪৭","১৯৫২","১৯৭১","১৯৯০"],1]]},
- english:{label:"🔤 English",qs:[
-  ["What is the plural of “child”?",["childs","childes","children","childrens"],2],
-  ["He ___ to school every day.",["go","goes","going","gone"],1],
-  ["Which word means the same as “happy”?",["sad","angry","glad","tired"],2],
-  ["What is the opposite of “hot”?",["warm","cold","dry","bright"],1],
-  ["What is the past tense of “go”?",["goed","gone","went","going"],2],
-  ["___ apple a day keeps the doctor away.",["A","An","The","One"],1],
-  ["Which one is a noun?",["quickly","beautiful","very","book"],3],
-  ["She is good ___ English.",["in","at","on","for"],1],
-  ["What is the comparative form of “big”?",["biggest","more big","bigger","bigly"],2],
-  ["I have lived here ___ 2020.",["for","from","since","at"],2]]},
- math:{label:"➗ গণিত",qs:[
-  ["১৫ + ২৭ = কত?",["৩২","৪২","৫২","৪১"],1],
-  ["৯ × ৮ = কত?",["৬৪","৮১","৭২","৫৬"],2],
-  ["১০০-এর ২৫% = কত?",["২৫","৫০","৭৫","১৫"],0],
-  ["x + ৫ = ১২ হলে x = কত?",["৫","৬","৭","১৭"],2],
-  ["ত্রিভুজের তিন কোণের সমষ্টি কত?",["৯০°","১৮০°","২৭০°","৩৬০°"],1],
-  ["২, ৩, ৫, ৭ — এগুলো কোন ধরনের সংখ্যা?",["জোড়","মৌলিক","ভগ্নাংশ","দশমিক"],1],
-  ["১ কিলোমিটার = কত মিটার?",["১০০ মিটার","৫০০ মিটার","১০০০ মিটার","১০০০০ মিটার"],2],
-  ["বর্গের এক বাহু ৫ সেমি হলে ক্ষেত্রফল কত?",["২০ বর্গ সেমি","২৫ বর্গ সেমি","১০ বর্গ সেমি","৫০ বর্গ সেমি"],1],
-  ["৩/৪-এর দশমিক মান কত?",["০.৩৪","০.৪৩","০.৭৫","১.৩৩"],2],
-  ["১২ ও ১৮-এর গসাগু কত?",["২","৩","৪","৬"],3]]},
- science:{label:"🔬 বিজ্ঞান ও সাধারণ জ্ঞান",qs:[
-  ["পানির রাসায়নিক সংকেত কোনটি?",["CO₂","H₂O","O₂","NaCl"],1],
-  ["সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?",["শুক্র","পৃথিবী","বুধ","মঙ্গল"],2],
-  ["বাংলাদেশ স্বাধীন হয় কোন সালে?",["১৯৪৭","১৯৫২","১৯৭১","১৯৯১"],2],
-  ["বাংলাদেশের জাতীয় ফল কোনটি?",["আম","কাঁঠাল","লিচু","কলা"],1],
-  ["প্রাপ্তবয়স্ক মানুষের শরীরে হাড় কয়টি?",["২০৬টি","১০৬টি","৩০৬টি","৪০৬টি"],0],
-  ["কোনটি নবায়নযোগ্য শক্তি?",["কয়লা","তেল","গ্যাস","সৌরশক্তি"],3],
-  ["উদ্ভিদ কোন প্রক্রিয়ায় খাদ্য তৈরি করে?",["শ্বসন","সালোকসংশ্লেষণ","বাষ্পীভবন","পচন"],1],
-  ["পৃথিবীর উপগ্রহ কোনটি?",["সূর্য","মঙ্গল","চাঁদ","শুক্র"],2],
-  ["শ্বাস-প্রশ্বাসের জন্য কোন গ্যাস দরকার?",["অক্সিজেন","নাইট্রোজেন","হাইড্রোজেন","হিলিয়াম"],0],
-  ["বাংলাদেশের জাতীয় পাখি কোনটি?",["কাক","দোয়েল","শালিক","ময়না"],1]]}};
-var selfQuiz={subject:"bangla",answers:{},done:false};
+(function(){var s=DB.settings;
+var pays=[["বিকাশ",s.bkash],["নগদ",s.nagad],["রকেট",s.rocket]]
+.filter(function(x){var d=String(x[1]||"").replace(/\D/g,"");
+return d&&d!=="01700000000"&&d!=="8801700000000"});
+return '<p style="color:var(--dim);font-size:13.5px;margin:12px 0 0">'+
+(pays.length
+?"পেমেন্ট: "+pays.map(function(x){return x[0]+" "+esc(x[1])}).join(" • ")+"<br>"
+:"পেমেন্টের নম্বর কল / WhatsApp-এ জানিয়ে দেওয়া হবে।<br>")+
+'WhatsApp না থাকলে কল করুন: <a href="tel:'+
+esc(String(s.phone).replace(/\D/g,""))+'">'+esc(s.phone)+"</a></p>"})()+
+"</form>")}
+/* ===== Self Test: kono data nei, shudhu link =====
+Admin Settings-e link bosale button oi link-e jabe; link na
+thakle ekhaneo kichu dekhabe na. */
 function vSelfTest(){
- var cur=SELFTEST_Q[selfQuiz.subject]||SELFTEST_Q.bangla;
- var qs=cur.qs,answered=Object.keys(selfQuiz.answers).length;
- var score=qs.reduce(function(n,q,i){
-  return n+(selfQuiz.answers[i]===q[2]?1:0)},0);
- var letters=["ক","খ","গ","ঘ"];
- return '<div class="wrap"><section class="block">'+
-  '<div class="selfbanner"><h2>📝 Self Test</h2>'+
-  '<p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও। বিষয় বেছে নিয়ে ১০টি প্রশ্নের উত্তর দাও — শেষে ফলাফল ও সঠিক উত্তর দেখতে পাবে।</p></div>'+
-  '<div class="tabs" role="tablist" aria-label="বিষয় বেছে নিন">'+
-  Object.keys(SELFTEST_Q).map(function(k){
-   return '<button type="button" role="tab" aria-selected="'+
-    (selfQuiz.subject===k)+'" data-selfsubject="'+k+'" class="'+
-    (selfQuiz.subject===k?"on":"")+'">'+SELFTEST_Q[k].label+"</button>"}).join("")+
-  "</div>"+
-  (selfQuiz.done
-   ?'<div class="card quizscore"><b>'+bnNum(score)+" / "+bnNum(qs.length)+"</b>"+
-    "<p>"+(score===qs.length?"🎉 অসাধারণ! সব উত্তর সঠিক হয়েছে।":
-     score>=7?"👏 খুব ভালো! আরেকটু অনুশীলন করলেই পুরো নম্বর পাবে।":
-     score>=4?"💪 ভালো চেষ্টা! নিচে সঠিক উত্তরগুলো দেখে আবার চেষ্টা করো।":
-     "📚 নিচে সঠিক উত্তরগুলো দেখে নাও, তারপর আবার চেষ্টা করো।")+"</p>"+
-    '<button class="btn" data-act="selfRetry" style="margin-top:10px">↻ আবার চেষ্টা করুন</button></div>'
-   :'<p class="sub">উত্তর দেওয়া হয়েছে: <b>'+bnNum(answered)+" / "+bnNum(qs.length)+"</b></p>")+
-  qs.map(function(q,i){
-   return '<div class="card quizq"><h3>'+bnNum(i+1)+". "+esc(q[0])+"</h3>"+
-    '<div class="quizopts">'+q[1].map(function(opt,oi){
-     var cls="quizopt",mark="";
-     if(selfQuiz.done){
-      if(oi===q[2]){cls+=" right";mark=" ✓"}
-      else if(selfQuiz.answers[i]===oi){cls+=" wrong";mark=" ✗"}}
-     else if(selfQuiz.answers[i]===oi)cls+=" sel";
-     return '<button type="button" class="'+cls+'" data-selfans="'+i+":"+oi+'"'+
-      (selfQuiz.done?" disabled":"")+' aria-pressed="'+
-      (selfQuiz.answers[i]===oi)+'"><span class="qletter">'+letters[oi]+
-      "</span><span>"+esc(opt)+mark+"</span></button>"}).join("")+
-    "</div></div>"}).join("")+
-  (selfQuiz.done?""
-   :'<button class="btn" data-act="selfSubmit" style="width:100%">✅ উত্তর জমা দিয়ে ফলাফল দেখুন</button>')+
-  "</section></div>"}
+if(!selfTestUrl())
+return '<div class="wrap"><section class="block"></section></div>';
+return '<div class="wrap"><section class="block">'+
+'<div class="selfbanner"><h2>📝 Self Test</h2>'+
+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+
+"</div></section></div>"}
 function vNotices(){return '<div class="wrap"><section class="block"><h2 class="sec">নোটিশ বোর্ড</h2><p class="sub">স্কুলের সব ঘোষণা এক জায়গায়।</p>'+noticeCards(publicNotices())+"</section></div>"}
 function vBlog(){
 if(blogOpen){var b=DB.blog.find(function(x){return x.id===blogOpen});
@@ -9841,7 +9720,7 @@ var inner="";
 if(studentTab==="results"){
 var rs=resultsFor(stu);
 inner='<h3>আমার রেজাল্ট</h3><p class="sub">শুধু প্রকাশিত পরীক্ষার ফলাফল দেখানো হচ্ছে।</p>'+
-'<div class="selfbanner"><h2>📝 Self Test</h2><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>'+
+(selfTestUrl()?'<div class="selfbanner"><h2>📝 Self Test</h2>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>':"")+
 (rs.length?rs.map(resultHtml).join(""):'<div class="empty">এখনো কোনো প্রকাশিত রেজাল্ট নেই।</div>');
 }else if(studentTab==="notes"){
 var ns=notesFor(stu),nt=noticesFor(stu);
@@ -11018,18 +10897,17 @@ f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+
 f("bkash","বিকাশ নম্বর",String(s.bkash||"").replace(/\D/g,"")==="01700000000"?"":s.bkash,"tel")+
 f("nagad","নগদ নম্বর",String(s.nagad||"").replace(/\D/g,"")==="01700000000"?"":s.nagad,"tel")+
 f("rocket","রকেট নম্বর",String(s.rocket||"").replace(/\D/g,"")==="01700000000"?"":s.rocket,"tel")+
-'<h3 style="margin-top:8px">Google (Search / Analytics)</h3>'+
-'<p class="feehint">Search Console verification কোড, Analytics ID (G-...) ও Tag Manager ID (GTM-...) বসান। ID খালি রাখলে ওই tag লোড হবে না।</p>'+
+'<h3 style="margin-top:8px">Google Search Console</h3>'+
+'<p class="feehint">Search Console verification কোড বসান।</p>'+
 f("googleSiteVerification","Google Site Verification কোড",s.googleSiteVerification||"")+
-f("googleAnalyticsId","Google Analytics ID (G-...)",s.googleAnalyticsId||"")+
-f("googleTagManagerId","Google Tag Manager ID (GTM-...)",s.googleTagManagerId||"")+
 '<h3 style="margin-top:8px">সোশ্যাল লিংক</h3>'+
 f("telegram","Telegram লিংক",s.telegram)+f("youtube","YouTube Channel লিংক",s.youtube)+
 f("whatsappChannel","WhatsApp Channel লিংক",s.whatsappChannel)+
 f("facebookPage","Facebook Page লিংক",s.facebookPage)+f("facebookGroup","Facebook Group লিংক",s.facebookGroup)+
 '<h3 style="margin-top:8px">📝 Self Test (পরীক্ষা)</h3>'+
 '<label class="f">Self Test লিংক<input name="selfTestLink" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com/self-test" value="'+esc(s.selfTestLink||"")+'"></label>'+
-(selfTestUrl()?'<p class="feehint">বর্তমান লিংক: <a href="'+esc(selfTestUrl())+'" target="_blank" rel="noopener">'+esc(selfTestUrl())+'</a></p>':"")+
+(selfTestUrl()?'<p class="feehint">বর্তমান লিংক: <a href="'+esc(selfTestUrl())+'" target="_blank" rel="noopener">'+esc(selfTestUrl())+'</a></p>'
+:'<p class="feehint">Self Test-এর লিংক বসালে ওয়েবসাইটে Self Test বাটন দেখাবে এবং বাটনে ক্লিক করলে সেই লিংক খুলবে। লিংক খালি থাকলে Self Test কোথাও দেখাবে না।</p>')+
 '<h3 style="margin-top:8px">✍️ স্বাক্ষর (Principal ও Teacher)</h3>'+
 signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
 signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
@@ -11873,14 +11751,6 @@ gsv=gsv.trim().replace(/^["']|["']$/g,"");
 if(!/^[A-Za-z0-9_-]{10,}$/.test(gsv)){
 toast("Google Site Verification কোডটি ঠিক নয় — Search Console-এর HTML tag-এর content কোডটি বসান, অথবা খালি রাখুন।");return}
 d.googleSiteVerification=gsv}
-if(d.googleAnalyticsId){
-d.googleAnalyticsId=String(d.googleAnalyticsId).trim().toUpperCase();
-if(!/^G-[A-Z0-9]+$/.test(d.googleAnalyticsId)){
-toast("Google Analytics ID ঠিক নয় — G- দিয়ে শুরু হওয়া ID বসান (যেমন G-XXXXXXXXXX), অথবা খালি রাখুন।");return}}
-if(d.googleTagManagerId){
-d.googleTagManagerId=String(d.googleTagManagerId).trim().toUpperCase();
-if(!/^GTM-[A-Z0-9]+$/.test(d.googleTagManagerId)){
-toast("Google Tag Manager ID ঠিক নয় — GTM- দিয়ে শুরু হওয়া ID বসান (যেমন GTM-XXXXXXX), অথবা খালি রাখুন।");return}}
 if(d.marquee){if(DB.settings.phone&&d.phone&&DB.settings.phone!==d.phone)
 d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
 if(DB.settings.email&&d.email&&DB.settings.email!==d.email)
@@ -11889,7 +11759,6 @@ if(vaultMode&&vaultKeyRaw&&
 d.adminPassword!==DB.settings.adminPassword)
 rotateKeysNext=true; /* password bodlale vault key-o notun hobe */
 Object.keys(d).forEach(function(k){DB.settings[k]=d[k]});
-DB.settings.analyticsSetV1=1;
 if(adminCredChanged)DB.settings.adminCredSetV1=1;
 /* Shreni onujayi beton/chhar ekhon "💳 মাসিক বেতন ও ছাড়"
 tab theke save hoy — settings save-e sheta bodlay na. */
@@ -12727,14 +12596,14 @@ inp.oninput=function(){$("list-"+inp.dataset.search).innerHTML=collectionRows(in
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
 render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
-var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-adminpw-random],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-selfsubject],[data-selfans],[data-payapply],[data-payact],[data-receipt],[data-admform],[data-admissionform],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-subadmin-act],[data-subadmin-del],[data-appdel-confirm]");
+var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-adminpw-random],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-admform],[data-admissionform],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-subadmin-act],[data-subadmin-del],[data-appdel-confirm]");
 if(e.target.id==="modal"){closeModal();return}
 if(!t)return;
 if(t.dataset.selftest){var su3=selfTestUrl();
 $("mobileMenu").classList.remove("open");
 var bg2=$("burger");if(bg2){bg2.textContent="☰";bg2.setAttribute("aria-expanded","false")}
 if(su3)window.open(su3,"_blank","noopener");
-else go("selftest"); return} if(t.dataset.selfsubject){selfQuiz={subject:t.dataset.selfsubject,answers:{},done:false};render();return} if(t.dataset.selfans!=null){if(selfQuiz.done)return;var sp=t.dataset.selfans.split(":");selfQuiz.answers[Number(sp[0])]=Number(sp[1]);render();return}
+return}
 if(t.dataset.admform){if(lastApp)downloadAdmissionForm(lastApp);else downloadBlankAdmissionForm();return} if(t.dataset.admissionform){downloadBlankAdmissionForm();return}
 if(t.dataset.go){go(t.dataset.go);return}
 if(t.dataset.order){openOrderForm(t.dataset.order);bindForms();return}
@@ -12993,7 +12862,7 @@ else if(act2==="installApp")installApp();
 else if(act2==="navLogout")doLogout();
 else if(act2==="closeModal")closeModal();
 else if(act2==="authReauth")openAuthReauthModal();
-else if(act2==="selfSubmit"){var sq=(SELFTEST_Q[selfQuiz.subject]||SELFTEST_Q.bangla).qs;var left=sq.length-Object.keys(selfQuiz.answers).length;if(left>0)toast("আরো "+bnNum(left)+"টি প্রশ্নের উত্তর বাকি আছে।");else{selfQuiz.done=true;render();window.scrollTo(0,0)}} else if(act2==="selfRetry"){selfQuiz.answers={};selfQuiz.done=false;render();window.scrollTo(0,0)} else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
+else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
 else if(act2==="forgotUnified"){authMode="forgotUnified";forgotPrefill="";render();window.scrollTo(0,0)}
 else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
 else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
@@ -13037,7 +12906,10 @@ cleanupSampleData();hashAllPasswords();
 var exportDb=cloneJson(DB);
 delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
 delete exportDb._admKeyCache;
-if(exportDb.settings){delete exportDb.settings.adminPassword;
+if(exportDb.settings){delete exportDb.settings.googleAnalyticsId;
+delete exportDb.settings.googleTagManagerId;
+delete exportDb.settings.analyticsSetV1;
+delete exportDb.settings.adminPassword;
 delete exportDb.settings.adminEmail;
 delete exportDb.settings.adminRecoveryHash;
 delete exportDb.settings.adminEmailHash;
