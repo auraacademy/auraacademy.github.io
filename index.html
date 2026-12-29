@@ -2393,13 +2393,15 @@ function verifyInboxData(kind,data){
   .then(function(expected){return expected===sig})
   .catch(function(){return false})}
 function queueInbox(kind,data,tid){
-  if(!vaultMode||!inboxPubJwk)
-   return Promise.resolve(null);
-  var job=signInboxData(kind,data)
+ function make(){
+  return signInboxData(kind,data)
    .then(function(signed){
     return encryptInboxItem(kind,signed,tid)})
-   .catch(function(){return null});
-  pendingInboxPromises.push(job);return job}
+   .catch(function(){return null})}
+ var job=(vaultMode&&inboxPubJwk)?make():
+  waitInboxReady().then(function(ok){
+   return ok?make():null}).catch(function(){return null});
+ pendingInboxPromises.push(job);return job}
 /* Admission submit-er age online data load shesh howa
    porjonto opekkha: vault/inbox key ready na hole
    queueInbox kichui pathay na, kintu age success
