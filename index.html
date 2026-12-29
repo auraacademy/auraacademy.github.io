@@ -1581,6 +1581,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 .pweye:active{transform:translateY(-50%) scale(.96)!important}
 .pweye:hover,.pweye:focus-visible{background:rgba(7,38,59,.08);outline:2px solid rgba(7,38,59,.25);outline-offset:-2px}
 .pweye:disabled{opacity:.45;cursor:not-allowed}
+.edu-hint,.feehint,.examhint,.photo-hint,.hint,.helptext,.note-text{display:none!important}
 </style>
 </head>
 <body>
@@ -9563,7 +9564,7 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["promotionClass","প্রমোশন শ্রেণি (শ্রেণি বাছলেই পরের শ্রেণি অটো বসবে)","promotionclass"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; ভর্তি নিশ্চিত হলে প্রথম পাসওয়ার্ড Student ID)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["promotionClass","প্রমোশন শ্রেণি (শ্রেণি বাছলেই পরের শ্রেণি অটো বসবে)","promotionclass"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(promotionClassLabel(x)?" • প্রমোশন শ্রেণি: "+promotionClassLabel(x):"")+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
@@ -10064,8 +10065,8 @@ function vSettings(){var s=DB.settings;
  '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
  '<p class="feehint">একবার লগইন করলে এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না। ইমেইল/পাসওয়ার্ড নিজে নিজে বদলাবে না; শুধু Forget password বা এখান থেকে বদলালেই বদলাবে।</p>'+
  f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
-  '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
-  '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
+  '<label class="f">বর্তমান Admin পাসওয়ার্ড<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
   '<label class="f">নতুন Admin পাসওয়ার্ড আবার (নতুন পাসওয়ার্ড দিলে)<input name="adminPasswordConfirm" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন"></label>'+
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
  '</form>'+
