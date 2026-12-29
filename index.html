@@ -1580,7 +1580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v123",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -2539,6 +2539,11 @@ function maybeSecurityMigrate(){
 function unlockWithVaultKey(payload){
  return decryptVaultToDB(payload).then(function(db){
   DB=db;migrate();seedWrapCache(payload,DB);
+  /* Admin login thaka obosthay notun data ele lifetime
+     session-ta bortoman email/key-er shathe miliye rakho. */
+  if(typeof isAdmin!=="undefined"&&isAdmin&&
+     typeof persistAdminDeviceSession==="function")
+   persistAdminDeviceSession();
   baseAdminRev=Math.max(baseAdminRev,adminRevOf(payload),
    adminRevOf(DB));
   return mergeInboxItems(payload.inbox).then(function(merged){
@@ -3077,7 +3082,13 @@ function cacheLocal(){
     JSON.stringify(vaultPayload));
    localStorage.removeItem(LS_KEY) /* plain private cache muche dao */}
   else localStorage.setItem(LS_KEY,JSON.stringify(DB))}
- catch(e){}}
+ catch(e){}
+ /* Admin login thakle lifetime device session-o hamesha
+    bortoman vault key/email-er shathe miliye rakho — password
+    bodle key rotate hole notun key-i save hobe, tai reload-e
+    abar password dite hobe na. */
+ if(typeof persistAdminDeviceSession==="function")
+  persistAdminDeviceSession()}
 /* Sync status lekha dekhano hoy na — sync pichone nirobe chole.
    Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
    Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
@@ -3174,17 +3185,27 @@ function authSignIn(email,password){
   if(sess)authStore(sess);
   return sess})
  .catch(function(){return null})}
-function authEnsure(){
- if(authSession&&authSession.access_token&&
+var authRefreshPromise=null;
+function authEnsure(force){
+ if(!force&&authSession&&authSession.access_token&&
     authSession.expires_at>Date.now()+30000)
   return Promise.resolve(true);
+ if(authRefreshPromise)return authRefreshPromise;
  if(!authSession||!authSession.refresh_token||!isOnline())
   return Promise.resolve(false);
- return authRequest("/auth/v1/token?grant_type=refresh_token",
-  {refresh_token:authSession.refresh_token})
+ var refreshToken=authSession.refresh_token;
+ authRefreshPromise=authRequest(
+  "/auth/v1/token?grant_type=refresh_token",
+  {refresh_token:refreshToken})
  .then(function(r){
   if(r.status===400||r.status===401){
-   authStore(null);return null}
+   /* Refresh token batil mane password bodle geche ba session
+      revoke hoyeche — purono session muche felo, tokhon notun
+      password diye login lagbe. Network problem-e session
+      muche felo na, pore abar chesta hobe. */
+   if(authSession&&authSession.refresh_token===refreshToken)
+    authStore(null);
+   return null}
   if(!r.ok)return null;return r.json()})
  .then(function(data){
   var sess=authSessionFrom(data,
@@ -3192,7 +3213,22 @@ function authEnsure(){
   if(sess){authStore(sess);return true}
   return !!(authSession&&authSession.access_token&&
    authSession.expires_at>Date.now())})
- .catch(function(){return false})}
+ .catch(function(){return false})
+ .then(function(ok){authRefreshPromise=null;return ok});
+ return authRefreshPromise}
+/* Admin login thakle Supabase session nije nije refresh hoye
+   lifetime thakbe — meyad sesh hoye online save bondho hobe
+   na, abar login-o korte hobe na. */
+function authKeepAlive(){
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ if(!authSession||!authSession.refresh_token)return;
+ if(authSession.expires_at<Date.now()+10*60*1000)
+  authEnsure(true)}
+setInterval(authKeepAlive,5*60*1000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)authKeepAlive()});
+window.addEventListener("pageshow",authKeepAlive);
+window.addEventListener("online",authKeepAlive);
 function authSignOut(){
  var token=authSession&&authSession.access_token;
  authStore(null);
@@ -3226,6 +3262,152 @@ function authUpdateCredentials(email,password){
 function adminAuthReady(){
  return typeof isAdmin!=="undefined"&&isAdmin&&
   !!(authSession&&authSession.access_token)}
+/* ===== Admin lifetime login (ei device-e) =====
+   Admin ekbar login korle ei device-e lifetime login thakbe —
+   page reload / app bondho kore abar khulleo email/password
+   dite hobe na, shudhu nije Logout chaplei ber hoben.
+   Login info (email+password) nije nije bodlay na ba expire
+   hoy na: eki info lifetime cholbe. Shudhu Forget password-e
+   Recovery Key diye, ba Settings-e bortoman password diye
+   bodlalei change hobe — tokhon purono password/session ar
+   cholbe na, notun password diye login korte hobe.
+   Vault key plain text-e save hoy na: device-er
+   non-extractable IndexedDB key diye encrypt kore rakha hoy,
+   tai localStorage copy kore onno device-e neoa jabe na. */
+var ADMIN_DEVICE_LS_KEY="auraAdminDeviceSessionV1";
+var adminSessionFingerprint="",adminSessionEmail="";
+var adminSessionPersisting=false;
+function idbOpen(){
+ return new Promise(function(res,rej){
+  if(!window.indexedDB||!subtleOk()){
+   rej(new Error("no-idb"));return}
+  var req=indexedDB.open("aura-academy-device",1);
+  req.onupgradeneeded=function(){
+   req.result.createObjectStore("keys")};
+  req.onsuccess=function(){res(req.result)};
+  req.onerror=function(){rej(req.error)};
+  req.onblocked=function(){rej(new Error("idb-blocked"))}})}
+function idbReq(mode,fn){
+ return idbOpen().then(function(db){
+  return new Promise(function(res,rej){
+   var tx=db.transaction("keys",mode);
+   var rq=fn(tx.objectStore("keys"));
+   rq.onsuccess=function(){res(rq.result||null)};
+   rq.onerror=function(){rej(rq.error)};
+   tx.oncomplete=function(){db.close()};
+   tx.onerror=function(){db.close()}})})}
+function deviceKey(create){
+ return idbReq("readonly",function(s){
+  return s.get("adminDeviceKey")})
+ .then(function(k){
+  if(k)return k;
+  if(!create||!subtleOk())return null;
+  return window.crypto.subtle.generateKey(
+   {name:"AES-GCM",length:256},false,["encrypt","decrypt"])
+  .then(function(nk){
+   return idbReq("readwrite",function(s){
+    return s.put(nk,"adminDeviceKey")})
+   .then(function(){return nk})})})}
+function currentAdminEmail(){
+ return String((DB&&DB.settings&&DB.settings.adminEmail)||
+  (authSession&&authSession.email)||"").trim().toLowerCase()}
+function adminKeyFingerprint(){
+ return vaultKeyRaw?sha256Hex(b64enc(vaultKeyRaw)):""}
+function persistAdminDeviceSession(){
+ try{
+  if(typeof isAdmin==="undefined"||!isAdmin)return;
+  if(typeof ADMIN_DEVICE_LS_KEY==="undefined")return;
+  var email=currentAdminEmail();
+  if(!vaultMode||!vaultKeyRaw){
+   /* Plain data mode: shudhu email flag thake; login info
+      bodlale email milbe na, tokhon abar login lagbe. */
+   if(email&&DB&&DB.settings&&DB.settings.adminPassword){
+    localStorage.setItem(ADMIN_DEVICE_LS_KEY,
+     JSON.stringify({v:1,plain:1,email:email,at:Date.now()}));
+    adminSessionEmail=email}
+   return}
+  var fp=adminKeyFingerprint();
+  if(fp===adminSessionFingerprint&&email===adminSessionEmail)
+   return; /* eki key+email already save ache */
+  if(adminSessionPersisting)return;
+  adminSessionPersisting=true;
+  var raw=vaultKeyRaw;
+  deviceKey(true).then(function(dk){
+   if(!dk)throw new Error("no-device-key");
+   return encWithKey(dk,raw)}).then(function(blob){
+   localStorage.setItem(ADMIN_DEVICE_LS_KEY,JSON.stringify(
+    {v:1,email:email,fp:fp,iv:blob.iv,ct:blob.ct,
+     at:Date.now()}));
+   adminSessionFingerprint=fp;adminSessionEmail=email})
+  .catch(function(){})
+  .then(function(){adminSessionPersisting=false;
+   /* Encrypt cholar majhe key/email bodle gele notun-ta
+      abar save koro; na bodlale loop hobe na. */
+   if(typeof isAdmin!=="undefined"&&isAdmin&&
+      (adminKeyFingerprint()!==fp||
+       currentAdminEmail()!==email))
+    persistAdminDeviceSession()});
+ }catch(e){}}
+function clearAdminDeviceSession(){
+ adminSessionFingerprint="";adminSessionEmail="";
+ try{localStorage.removeItem(ADMIN_DEVICE_LS_KEY)}catch(e){}}
+function restoreAdminSession(){
+ var rec=null;
+ try{rec=JSON.parse(
+  localStorage.getItem(ADMIN_DEVICE_LS_KEY))}catch(e){}
+ if(!rec||!rec.email)return Promise.resolve(false);
+ if(typeof isAdmin!=="undefined"&&isAdmin)
+  return Promise.resolve(true);
+ if(!vaultMode){
+  if(DB&&DB.settings&&DB.settings.adminPassword&&
+     String(DB.settings.adminEmail||"").trim().toLowerCase()===
+      String(rec.email).trim().toLowerCase()){
+   isAdmin=true;loginTab="admin";
+   adminSessionEmail=String(rec.email).trim().toLowerCase();
+   if(view==="login"||view==="admin")view="admin";
+   render();authEnsure();return Promise.resolve(true)}
+  return Promise.resolve(false)}
+ if(!rec.iv||!rec.ct||!vaultPayload||!vaultPayload.vault)
+  return Promise.resolve(false);
+ return deviceKey(false).catch(function(){return null})
+ .then(function(dk){
+  if(!dk)return false; /* device key nei: session thaklo,
+   password diye login lagbe */
+  return decWithKey(dk,rec).then(function(raw){
+   if(isAdmin||sliceKeyRaw||teacherKeyRaw)return true;
+   if(!vaultMode||!vaultPayload||!vaultPayload.vault)
+    return false;
+   vaultKeyRaw=raw;
+   return unlockWithVaultKey(vaultPayload).then(function(){
+    if(!DB.settings.adminPassword||
+       (DB.settings.adminEmail&&
+        !adminEmailMatches(rec.email)))
+     throw new Error("admin-session-mismatch");
+    if(!DB.settings.adminEmail)
+     DB.settings.adminEmail=
+      String(rec.email).trim().toLowerCase();
+    adminSessionFingerprint=adminKeyFingerprint();
+    adminSessionEmail=currentAdminEmail();
+    isAdmin=true;loginTab="admin";adminForget=false;
+    if(view==="login"||view==="admin"){
+     view="admin";adminTab="dashboard"}
+    render();authEnsure();
+    if(typeof maybeSecurityMigrate==="function")
+     maybeSecurityMigrate();
+    return true})},
+  function(){ /* device key diye khulche na: purono
+   session batil, password diye login lagbe */
+   clearAdminDeviceSession();return false})})
+ .catch(function(){
+  /* Vault key diye data khulche na mane password Forget/
+     Settings diye bodle geche — purono lifetime session ar
+     cholbe na, notun password diye login korte hobe. */
+  vaultKeyRaw=null;isAdmin=false;clearAdminDeviceSession();
+  lockVaultToPublic();
+  if(view==="admin"||view==="login"){view="login";render();
+   toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।")}
+  else render();
+  return false})}
 function supaHeaders(extra,useAuth){
  var h={apikey:SUPA_KEY,
   Authorization:"Bearer "+((useAuth&&authSession&&
@@ -3497,9 +3679,12 @@ function adoptNewerAdminRemote(remote){
     if(typeof render==="function")render();
     toast(msg);return false})
    .catch(function(){
-    lockVaultToPublic();
+    /* Notun Admin save purono key diye khulche na: password
+       bodle geche — purono lifetime session batil. */
+    clearAdminDeviceSession();lockVaultToPublic();
     if(typeof render==="function")render();
-    toast(msg);return false});
+    toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।");
+    return false});
   DB=expandPublic(remote.public);migrate();
   clearLockedSessions();
   if(typeof render==="function")render();
@@ -3569,7 +3754,7 @@ function doPush(){
    vaultMode=true;vaultPayload=remote;
    inboxPubJwk=remote.inboxPub||null;
    baseAdminRev=Math.max(baseAdminRev,adminRevOf(remote));
-   pendingAdminSave=false;
+   pendingAdminSave=false;clearAdminDeviceSession();
    DB=expandPublic(remote.public);migrate();cacheLocal();
    clearDirty();setSync("online");
    if(typeof render==="function")render();
@@ -3690,6 +3875,7 @@ function adoptEncryptedPayload(remote){
  vaultMode=true;vaultPayload=remote;
  inboxPubJwk=remote.inboxPub||inboxPubJwk;
  plaintextRemoteProblem=false;
+ var remoteIsNewer=remoteRev>baseAdminRev;
  baseAdminRev=Math.max(baseAdminRev,remoteRev);
  if(localTeacherBlob&&pendingTeacherHash&&
     localTeacherBlob.contentHash===pendingTeacherHash){
@@ -3711,7 +3897,17 @@ function adoptEncryptedPayload(remote){
    setSync(localDirty?"saving":"online");
    if(typeof render==="function")render();
    if(stripped){markDirty();pushRemote()}})
-  .catch(function(){syncFailed()})}
+  .catch(function(){
+   if(!remoteIsNewer){syncFailed();return}
+   /* Admin-er notun save purono key diye khulche na:
+      password onno device theke Forget/Settings diye bodle
+      geche — purono lifetime session batil, notun password
+      diye login lagbe. Nijer save-er race-e (eki revision)
+      logout hobe na, shudhu retry hobe. */
+   clearAdminDeviceSession();lockVaultToPublic();
+   setSync("online");
+   if(typeof render==="function")render();
+   toast("আবার লগইন করুন — নতুন পাসওয়ার্ড সেট করে থাকলে সেটি দিয়ে লগইন করুন।")})}
  if(sliceKeyRaw&&sliceStudentId){
   var stu=(DB.students||[]).find(function(x){
    return x.id===sliceStudentId});
@@ -3773,6 +3969,14 @@ function loadRemote(){
   var raw=JSON.stringify(DB);migrate();
   baseAdminRev=Math.max(baseAdminRev,remoteRev);
   pendingAdminSave=false;
+  /* Online data-te Admin email bodle gele purono lifetime
+     session ar cholbe na — notun login info diye login. */
+  if(typeof isAdmin!=="undefined"&&isAdmin&&
+     adminSessionEmail&&DB.settings&&
+     DB.settings.adminEmail&&
+     !adminEmailMatches(adminSessionEmail)){
+   isAdmin=false;clearAdminDeviceSession();authSignOut();
+   if(view==="admin")view="login"}
   lastPushed=raw;clearDirty();cacheLocal();
   if(JSON.stringify(DB)!==displayed){
    if(currentStudentId&&!DB.students.some(function(x){return x.id===currentStudentId}))currentStudentId=null;
@@ -6970,13 +7174,15 @@ function attemptAdminLogin(email,pw,onFail){
   render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
  function adminOk(){
   adminLockClear();isAdmin=true;loginTab="admin";adminTab="dashboard";view="admin";
-  render();toast("স্বাগতম, Admin!");
+  persistAdminDeviceSession(); /* ei device-e lifetime login */
+  render();toast("স্বাগতম, Admin! এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না।");
   if(typeof maybeSecurityMigrate==="function")
    maybeSecurityMigrate()}
  if(vaultMode){
   if(!adminEmailMatches(email)||!vaultPayload||!vaultPayload.adminWrap){fail();return}
   toast("লগইন হচ্ছে…");
-  authSignIn(email,pw).then(function(){
+  var authSess=null;
+  authSignIn(email,pw).then(function(s){authSess=s;
    return unwrapKeyForPassword(pw,vaultPayload.adminWrap)})
   .then(function(raw){
    vaultKeyRaw=raw;
@@ -6990,7 +7196,15 @@ function attemptAdminLogin(email,pw,onFail){
     DB.settings.adminEmail=String(email).trim().toLowerCase();filled=true}
    if(!DB.settings.adminPassword){
     DB.settings.adminPassword=hashPw(pw);filled=true}
-   adminOk();if(filled)save()})
+   adminOk();if(filled)save();
+   /* Supabase Auth-e purono password roye gele (Forget-er
+      somoy update pouchayni) ekhon eki login info diye
+      miliye dao — lifetime eki email+password-i cholbe. */
+   if(!authSess&&authSession&&
+      authSession.email===
+       String(email).trim().toLowerCase())
+    authEnsure(true).then(function(ok){
+     if(ok)authUpdateCredentials(email,pw)})})
   .catch(function(){vaultKeyRaw=null;authSignOut();fail()});
   return}
  if(adminEmailMatches(email)&&verifyPw(pw,DB.settings.adminPassword)){
@@ -7001,7 +7215,13 @@ function attemptAdminLogin(email,pw,onFail){
   adminOk();
   /* Purono plain data prothom Admin login-ei encrypted hobe;
      age Supabase Auth login (RLS save-er jonno, na hole fallback) */
-  authSignIn(email,pw).then(function(){
+  authSignIn(email,pw).then(function(s){
+   if(!s&&authSession&&
+      authSession.email===
+       String(email).trim().toLowerCase())
+    return authEnsure(true).then(function(ok){
+     if(ok)return authUpdateCredentials(email,pw)});
+   return null}).then(function(){
    return migrateToVault()}).then(function(ok){
    if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
    else if(!vaultMode)save()})}
@@ -8126,6 +8346,7 @@ function vSettings(){var s=DB.settings;
  signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
  '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
+ '<p class="feehint">একবার লগইন করলে এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না। ইমেইল/পাসওয়ার্ড নিজে নিজে বদলাবে না; শুধু Forget password বা এখান থেকে বদলালেই বদলাবে।</p>'+
  f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
   '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
   '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
@@ -8750,7 +8971,9 @@ function bindForms(){
    DB.settings.adminPassword=hashPw(d.pw1);
    DB.settings.adminCredSetV1=1;rotateKeysNext=true;
    adminLockClear();adminForget=false;
-   isAdmin=true;adminTab="dashboard";view="admin";render();
+   isAdmin=true;adminTab="dashboard";view="admin";
+   persistAdminDeviceSession(); /* notun password-ei lifetime login thakbe */
+   render();
    toast("নতুন Admin পাসওয়ার্ড সেট হয়েছে ✅ এখন শুধু এই পাসওয়ার্ড দিয়েই লগইন হবে।");
    authUpdateCredentials(d.email,d.pw1);
    if(vaultMode&&vaultKeyRaw)save();
@@ -9686,7 +9909,7 @@ document.addEventListener("click",function(e){
  else if(act2==="forgotUnified"){authMode="forgotUnified";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
- else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+ else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
@@ -9742,7 +9965,7 @@ document.addEventListener("click",function(e){
    openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে খালি ডেটা ও default সেটিংস ফিরে আসবে (Admin Login থাকবে)। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword;DB=seed();DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword,keepAdminRec=DB.settings.adminRecoveryHash;DB=seed();DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminRecoveryHash=keepAdminRec||"";DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
   teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("রিসেট হয়েছে — খালি ডেটা ফিরিয়ে আনা হয়েছে")}
@@ -9829,6 +10052,7 @@ if("serviceWorker" in navigator&&window.self===window.top&&
   fb.classList.toggle("footnear",es[0].isIntersecting)
  },{rootMargin:"0px 0px -90px 0px"}).observe(ft)})();
 if(!applyHash(true))render();
+restoreAdminSession(); /* Admin ekbar login kore thakle ei device-e lifetime login fire asbe */
 loadRemote(); /* Supabase theke asol data ano; na thakle ekhonkar data-i prothombar tule dao */
 </script>
 </body>
