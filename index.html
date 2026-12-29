@@ -8613,30 +8613,29 @@ function vLogin(){
  if(adminForget)return vAdminLogin();
  if(authMode==="forgotUnified")return vForgotUnified();
  if(authMode==="forgot"||authMode==="reset")return vStudentLogin();
+ var dlock=deviceLockState();
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
   '<div class="card loginformcard">'+loginHead()+
   '<h2 class="sec">🔐 Login</h2>'+
   '<p class="sub">Student ID অথবা ইমেইল ও পাসওয়ার্ড দিন।</p>'+
-  '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required placeholder="Student ID অথবা ইমেইল দিন" autocomplete="username"></label>'+
-  '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
-  '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
+  deviceLockHtml()+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID অথবা ইমেইল দিন" autocomplete="username"></label>'+
+  '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(dlock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
+  '<button class="btn" type="submit" style="width:100%" '+(dlock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
   '</div>'+loginBenefitsHtml()+
   '</div></section></div>'}
 function adminLoginFail(){
- var attempts=adminLockState().attempts+1;
- if(attempts>=ADMIN_MAX_FAILS){
-  adminLockWrite({attempts:attempts,lockUntil:Date.now()+ADMIN_LOCK_MS});
-  render();toast("৩ বার ভুল ইমেইল/পাসওয়ার্ড — এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ থাকবে।")}
- else{
-  adminLockWrite({attempts:attempts,lockUntil:0});
-  render();toast("ভুল ইমেইল বা পাসওয়ার্ড। আর "+bnNum(ADMIN_MAX_FAILS-attempts)+" বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা লগইন বন্ধ হয়ে যাবে।")}}
+ var lk=deviceLockFail();
+ render();
+ if(lk.locked)toast(deviceLockMessage(lk));
+ else toast("ভুল ইমেইল বা পাসওয়ার্ড। "+deviceLockWarnText(lk))}
 function attemptAdminLogin(email,pw,onFail){
  var lock=adminLockState();
  var fail=onFail||adminLoginFail;
  if(lock.locked){
   if(onFail){onFail();return}
-  render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
+  render();toast(deviceLockMessage(lock));return}
  function adminOk(){
   adminLockClear();isAdmin=true;loginTab="admin";adminTab="dashboard";view="admin";
   clearStudentDeviceSession();clearTeacherDeviceSession();clearSubAdminLogin();
@@ -8687,9 +8686,9 @@ function attemptAdminLogin(email,pw,onFail){
    else if(!vaultMode)save()})}
  else fail()}
 function teacherLoginFail(email){
- var lk=loginLockFail("teacher",email);
- if(lk.locked){loginLockToast("teacher","Teacher Login",email);return}
- toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Teacher Login ইমেইল ও পাসওয়ার্ড দিন।")}
+ var lk=deviceLockFail();render();
+ if(lk.locked){toast(deviceLockMessage(lk));return}
+ toast("ইমেইল বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptTeacherLogin(email,pw,onFail,delayed){
  var em0=String(email||"").trim().toLowerCase();
  if(loginLockToast("teacher","Teacher Login",em0))return;
@@ -8742,9 +8741,9 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
  if(t&&!verifyPw(pw,t.password))t=null;
  if(t)teacherOk(t);else fail()}
 function studentLoginFail(sid){
- var lk=loginLockFail("student",sid);
- if(lk.locked){loginLockToast("student","Student Login",sid);return}
- toast("Student ID বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।")}
+ var lk=deviceLockFail();render();
+ if(lk.locked){toast(deviceLockMessage(lk));return}
+ toast("Student ID বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptStudentLogin(sid,pw,delayed){
  if(loginLockToast("student","Student Login",sid))return;
  var sAttempts=loginLockState("student",sid).attempts;
@@ -8790,10 +8789,9 @@ function attemptStudentLogin(sid,pw,delayed){
    shudhu nijer scoped slice khulbe — Admin page-er puro
    khomota (settings/delete/backup) paben na. */
 function subAdminLoginFail(email){
- var lk=loginLockFail("subadmin",email);
- if(lk.locked){
-  loginLockToast("subadmin","Sub Admin Login",email);return}
- toast("ইমেইল বা পাসওয়ার্ড ভুল। Admin-এর দেওয়া Sub Admin ইমেইল ও পাসওয়ার্ড দিন।")}
+ var lk=deviceLockFail();render();
+ if(lk.locked){toast(deviceLockMessage(lk));return}
+ toast("ইমেইল বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptSubAdminLogin(email,pw,onFail){
  var em=String(email||"").trim().toLowerCase();
  if(loginLockToast("subadmin","Sub Admin Login",em))return;
@@ -8841,6 +8839,7 @@ function attemptSubAdminLogin(email,pw,onFail){
    password-i lagbe — onno karo email/password-e Admin
    Panel khulbe na. */
 function unifiedLogin(id,pw){
+ if(deviceLockToast()){render();return}
  var raw=String(id||"").trim();
  if(raw.indexOf("@")===-1){attemptStudentLogin(raw,pw);return}
  var em=raw.toLowerCase();
@@ -8871,7 +8870,10 @@ function unifiedLogin(id,pw){
   var stuByEmail=DB.students.find(function(x){return x.email&&
    String(x.email).trim().toLowerCase()===em});
   if(stuByEmail){attemptStudentLogin(stuByEmail.studentId,pw);return}
-  toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।");return}
+  var lk=deviceLockFail();render();
+  if(lk.locked)toast(deviceLockMessage(lk));
+  else toast("ID / ইমেইল বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk));
+  return}
  attemptAdminLogin(em,pw)}
 /* Ekta-i "পাসওয়ার্ড ভুলে গেছেন?": Student ID dile Student
    recovery, Admin email dile Admin recovery khulbe. */
@@ -9563,11 +9565,15 @@ var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applicat
    abedon approve, payment confirm, shikkharthi talika
    (dekha). Settings/backup/delete — kichui na. */
 var SUBADMIN_TABS=["dashboard","applications","payments","students"];
-/* ===== Admin login lockout (shudhu ei device-e) =====
-   3 bar bhul password dile ei device-e 24 ghonta Admin Login bondho.
-   Attempts/lock-until localStorage-e thake, Supabase-e noy — tai
-   ek device lock hole onno device theke login kora jay. */
-var ADMIN_LOCK_KEY="auraAdminLockV1",ADMIN_MAX_FAILS=3,ADMIN_LOCK_MS=24*60*60*1000,adminLockTimer=null;
+/* ===== Device login lockout (shudhu ei device-e) =====
+   Ek device-e 3 bar bhul password = 2 minute sob Login bondho.
+   Lock kholar por abar 3 bar bhul = 30 minute, tarpor proti
+   3 bar bhul-e somoi barbe (1, 2, 4, 8, 16 ghonta, sorboccho
+   24 ghonta). Sothik login hole counter/level reset hobe.
+   Attempts/level/lock-until localStorage+IndexedDB-te thake,
+   Supabase-e noy — tai ek device lock hole onno device theke
+   login kora jay, kintu ei device-e account bodlaleo lock thakbe. */
+var ADMIN_LOCK_KEY="auraAdminLockV1",ADMIN_MAX_FAILS=3,adminLockTimer=null;
 function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})}
 /* Lockout shudhu localStorage-e noy: memory + IndexedDB-teo
    mirror thake, tai localStorage muche felleo ei session-e
@@ -9618,51 +9624,101 @@ lockIdbOpen(function(db){
    keys.forEach(function(k,i){
     var cur=lockReadRaw(k),v=vals[i]||{};
     if((Number(v.lockUntil)||0)>(Number(cur.lockUntil)||0)||
+       (Number(v.level)||0)>(Number(cur.level)||0)||
        (Number(v.attempts)||0)>(Number(cur.attempts)||0)){
      lockMem[k]=v;
-     try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}})}}
+     try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+     if(k==="auraDeviceLoginLockV2"&&
+        typeof render==="function"&&
+        typeof view!=="undefined"&&
+        (view==="login"||view==="admin"))render()}})}}
  catch(e){}});
-function adminLockRead(){var o=lockReadRaw(ADMIN_LOCK_KEY);
- return{attempts:Number(o.attempts)||0,lockUntil:Number(o.lockUntil)||0}}
-function adminLockWrite(o){lockWriteRaw(ADMIN_LOCK_KEY,o)}
-function adminLockClear(){lockClearRaw(ADMIN_LOCK_KEY)}
-/* Teacher/Student/Recovery login lockout (ei device-e):
-   5 bar bhul hole 15 minute bondho — brute-force rodh. */
-function loginLockKey(kind,account){
- return "auraLoginLock_"+kind+(account?
-  "_"+sha256Hex(String(account).trim().toLowerCase()).slice(0,16):"")}
-function loginLockState(kind,account){
- var o=lockReadRaw(loginLockKey(kind,account));
- var st={attempts:Number(o.attempts)||0,
+var DEVICE_LOCK_KEY="auraDeviceLoginLockV2";
+function deviceLockDurationMs(level){
+ if(level<=1)return 2*60*1000;
+ return Math.min(30*60*1000*Math.pow(2,level-2),
+  24*60*60*1000)}
+function deviceLockDurationText(ms){
+ var mins=Math.round(ms/60000);
+ if(mins<60)return bnNum(mins)+" মিনিট";
+ var h=mins/60;
+ return bnNum(h)+" ঘণ্টা"}
+function deviceLockState(){
+ var o=lockReadRaw(DEVICE_LOCK_KEY),now=Date.now();
+ var st={attempts:Math.max(0,Number(o.attempts)||0),
+  level:Math.max(0,Number(o.level)||0),
   lockUntil:Number(o.lockUntil)||0};
- if(st.lockUntil&&st.lockUntil<=Date.now()){
-  loginLockClear(kind,account);
-  return{attempts:0,lockUntil:0,locked:false}}
- st.locked=st.lockUntil>Date.now();return st}
-function loginLockFail(kind,account){
- var a=loginLockState(kind,account).attempts+1;
- var lockUntil=a>=5?Date.now()+15*60*1000:0;
- lockWriteRaw(loginLockKey(kind,account),
-  {attempts:a,lockUntil:lockUntil});
- return{attempts:a,locked:!!lockUntil}}
-function loginLockClear(kind,account){
- lockClearRaw(loginLockKey(kind,account))}
-function loginLockToast(kind,label,account){
- var st=loginLockState(kind,account);
- if(!st.locked)return false;
- var mins=Math.max(1,Math.ceil(
-  (st.lockUntil-Date.now())/60000));
- toast("🔒 অনেকবার ভুল হয়েছে — এই ডিভাইসে "+label+
-  " "+bnNum(mins)+" মিনিট বন্ধ থাকবে।");
- return true}
-function adminLockState(){var o=adminLockRead(),now=Date.now();
- if(o.lockUntil&&o.lockUntil<=now){adminLockClear();return{attempts:0,lockUntil:0,locked:false,remainingMs:0}}
- return{attempts:o.attempts,lockUntil:o.lockUntil,locked:o.lockUntil>now,remainingMs:Math.max(0,o.lockUntil-now)}}
-function adminLockRemainingText(ms){var s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+ if(st.lockUntil&&st.lockUntil<=now){
+  /* Lock sesh: notun 3 barer batch shuru, kintu level thakbe —
+     tai porer 3 bar bhul-e aro beshi somoi lock hobe. */
+  st.attempts=0;st.lockUntil=0;
+  lockWriteRaw(DEVICE_LOCK_KEY,
+   {attempts:0,level:st.level,lockUntil:0})}
+ st.locked=st.lockUntil>now;
+ st.remainingMs=Math.max(0,st.lockUntil-now);
+ st.nextDurationMs=deviceLockDurationMs(st.level+1);
+ return st}
+function deviceLockFail(){
+ var st=deviceLockState();
+ if(st.locked)return st;
+ st.attempts++;
+ if(st.attempts>=3){
+  st.level++;st.attempts=0;
+  st.durationMs=deviceLockDurationMs(st.level);
+  st.lockUntil=Date.now()+st.durationMs;
+  st.locked=true;st.remainingMs=st.durationMs;
+  st.justLocked=true}
+ lockWriteRaw(DEVICE_LOCK_KEY,{attempts:st.attempts,
+  level:st.level,lockUntil:st.lockUntil});
+ st.nextDurationMs=deviceLockDurationMs(st.level+1);
+ return st}
+function deviceLockClear(){
+ lockClearRaw(DEVICE_LOCK_KEY);
+ lockClearRaw(ADMIN_LOCK_KEY)}
+function deviceLockRemainingText(ms){
+ var s=Math.ceil(ms/1000),h=Math.floor(s/3600),
+  m=Math.floor(s%3600/60),sec=s%60;
  if(h>0)return bnNum(h)+" ঘণ্টা "+bnNum(m)+" মিনিট "+bnNum(sec)+" সেকেন্ড";
  if(m>0)return bnNum(m)+" মিনিট "+bnNum(sec)+" সেকেন্ড";
  return bnNum(sec)+" সেকেন্ড"}
-function adminLockMessage(st){return "🔒 এই ডিভাইস থেকে "+bnNum(ADMIN_MAX_FAILS)+" বার ভুল পাসওয়ার্ড দেওয়া হয়েছে, তাই এই ডিভাইসে Admin Login ২৪ ঘণ্টার জন্য বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(st.remainingMs)+" পরে। অন্য ডিভাইস থেকে লগইন করা যাবে।"}
+function deviceLockMessage(st){
+ return "🔒 এই ডিভাইসে ৩ বার ভুল পাসওয়ার্ড দেওয়া হয়েছে, তাই এই ডিভাইসে সব Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+
+  deviceLockRemainingText(st.remainingMs)+
+  " পরে। অন্য ডিভাইস থেকে লগইন করা যাবে।"}
+function deviceLockWarnText(st){
+ return "⚠️ এই ডিভাইসে ভুল পাসওয়ার্ড "+bnNum(st.attempts)+
+  " বার হয়েছে। আর "+bnNum(3-st.attempts)+
+  " বার ভুল হলে এই ডিভাইসে "+
+  deviceLockDurationText(st.nextDurationMs)+
+  " Login বন্ধ হয়ে যাবে।"}
+function deviceLockHtml(){
+ var st=deviceLockState();
+ if(st.locked)return '<div class="lockbar" id="deviceLockMsg" role="alert">'+
+  deviceLockMessage(st)+'</div>';
+ if(st.attempts>0)return '<div class="lockbar" role="alert">'+
+  deviceLockWarnText(st)+'</div>';
+ return ""}
+function deviceLockToast(){
+ var st=deviceLockState();
+ if(!st.locked)return false;
+ toast(deviceLockMessage(st));return true}
+function adminLockRead(){return deviceLockState()}
+function adminLockWrite(o){
+ lockWriteRaw(DEVICE_LOCK_KEY,{attempts:Number(o.attempts)||0,
+  level:Number(o.level)||0,lockUntil:Number(o.lockUntil)||0})}
+function adminLockClear(){deviceLockClear()}
+/* Sob login (Admin/Teacher/Student/Sub Admin/Recovery) eki
+   device counter use kore — account bodle lock eriye jawa jabe na. */
+function loginLockKey(kind,account){return DEVICE_LOCK_KEY}
+function loginLockState(kind,account){return deviceLockState()}
+function loginLockFail(kind,account){return deviceLockFail()}
+function loginLockClear(kind,account){deviceLockClear()}
+function loginLockToast(kind,label,account){
+ return deviceLockToast()}
+function adminLockState(){return deviceLockState()}
+function adminLockRemainingText(ms){
+ return deviceLockRemainingText(ms)}
+function adminLockMessage(st){return deviceLockMessage(st)}
 function adminEmail(){return String(DB.settings.adminEmail||"").trim()}
 var adminForget=false,adminRecoveryKeyShown="";
 /* Shudhu set kora Admin email + password diyei login hobe —
@@ -9675,9 +9731,7 @@ function vAdminLogin(){
  var lock=adminLockState();
  var head='<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
   loginHead();
- var lockHtml=lock.locked
-  ?'<div class="lockbar" id="adminLockMsg" role="alert">'+adminLockMessage(lock)+'</div>'
-  :(lock.attempts>0?'<div class="lockbar" role="alert">⚠️ ভুল ইমেইল/পাসওয়ার্ড '+bnNum(lock.attempts)+' বার হয়েছে। আর '+bnNum(ADMIN_MAX_FAILS-lock.attempts)+' বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ হয়ে যাবে।</div>':"");
+ var lockHtml=deviceLockHtml();
  if(adminForget){
   var noKey=vaultMode&&!(vaultPayload&&vaultPayload.adminRecWrap);
   return head+
@@ -10595,30 +10649,26 @@ function bindForms(){
  bindTrackForm("trackForm","trackOut");
  bindTrackForm("homeTrackForm","homeTrackOut");
  clearInterval(adminLockTimer);adminLockTimer=null;
- if($("adminLockMsg"))adminLockTimer=setInterval(function(){
-  var st=adminLockState(),el=$("adminLockMsg");
+ if($("deviceLockMsg"))adminLockTimer=setInterval(function(){
+  var st=deviceLockState(),el=$("deviceLockMsg");
   if(!el){clearInterval(adminLockTimer);adminLockTimer=null;return}
   if(!st.locked){clearInterval(adminLockTimer);adminLockTimer=null;
-   if((view==="admin"||(view==="login"&&loginTab==="admin"))&&!isAdmin){render();toast("Admin Login আবার চালু হয়েছে — এখন পাসওয়ার্ড দিয়ে লগইন করুন।")}return}
-  el.textContent=adminLockMessage(st)},1000);
+   render();toast("Login আবার চালু হয়েছে — এখন পাসওয়ার্ড দিয়ে লগইন করুন।");return}
+  el.textContent=deviceLockMessage(st)},1000);
  if(f=$("loginForm"))f.onsubmit=function(e){e.preventDefault();
   var ld=formData(e.target);attemptAdminLogin(ld.email,ld.pw)};
  if(f=$("adminForgetForm"))f.onsubmit=function(e){e.preventDefault();
   var lock=adminLockState();
-  if(lock.locked){render();toast("এই ডিভাইসে Admin Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+adminLockRemainingText(lock.remainingMs)+" পরে।");return}
+  if(lock.locked){render();toast(deviceLockMessage(lock));return}
   var d=formData(e.target);
   var key=String(d.key||"").trim().toUpperCase();
   if(String(d.pw1).length<6){toast("নতুন Admin পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}
   if(weakAdminPw(d.pw1)){toast("এই সহজ পাসওয়ার্ডটি চলবে না — অন্য পাসওয়ার্ড দিন।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া নতুন পাসওয়ার্ড মিলছে না।");return}
   function forgetFail(){
-   var attempts=lock.attempts+1;
-   if(attempts>=ADMIN_MAX_FAILS){
-    adminLockWrite({attempts:attempts,lockUntil:Date.now()+ADMIN_LOCK_MS});
-    render();toast("৩ বার ভুল হয়েছে — এই ডিভাইসে ২৪ ঘণ্টা Admin Login বন্ধ থাকবে।")}
-   else{
-    adminLockWrite({attempts:attempts,lockUntil:0});
-    render();toast("Admin ইমেইল বা Recovery Key ভুল। আর "+bnNum(ADMIN_MAX_FAILS-attempts)+" বার ভুল হলে এই ডিভাইসে ২৪ ঘণ্টা লগইন বন্ধ হয়ে যাবে।")}}
+   var lk=deviceLockFail();render();
+   if(lk.locked)toast(deviceLockMessage(lk));
+   else toast("Admin ইমেইল বা Recovery Key ভুল। "+deviceLockWarnText(lk))}
   function forgetOk(){
    DB.settings.adminPassword=hashPw(d.pw1);
    DB.settings.adminCredSetV1=1;rotateKeysNext=true;
@@ -11350,13 +11400,13 @@ function bindForms(){
     sliceKeyRaw=null;sliceStudentId=null;
     var lk=loginLockFail("recovery");
     if(lk.locked){loginLockToast("recovery","Recovery Code");return}
-    toast("Recovery Code ভুল। আবার চেষ্টা করুন।")});
+    toast("Recovery Code ভুল। "+deviceLockWarnText(lk))});
    return}
   var stu=studentByLogin(d.sid);
   if(!stu||!stu.recoveryCode||!verifyPw(String(d.code).trim(),stu.recoveryCode)){
    var lk2=loginLockFail("recovery");
    if(lk2.locked){loginLockToast("recovery","Recovery Code");return}
-   toast("Recovery Code ভুল। আবার চেষ্টা করুন।");return}
+   toast("Recovery Code ভুল। "+deviceLockWarnText(lk2));return}
   if(!stu.recoveryExpiry||Date.now()>stu.recoveryExpiry){
    toast("কোডের মেয়াদ শেষ। আবার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে নতুন কোড নিন।");return}
   stu.password=hashPw(d.pw1);stu.recoveryCode="";stu.recoveryExpiry=0;save();
