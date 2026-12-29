@@ -1679,7 +1679,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v126.3",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v126.3.1",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* Teacher ID: prottek shikkhoker unique ID (TCH-001, TCH-002...)
    auto toiri hoy, ar ei ID-tai Teacher Login email hishebe
@@ -12468,7 +12468,6 @@ function fullWebsiteUpdate(){
      !(modal&&modal.classList.contains("open")))render();
   if(res[1]===null)
    toast("আপডেট check হয়নি — ইন্টারনেট check করে আবার Home-এ click করুন");
-  else toast("ওয়েবসাইট আপডেট হয়েছে ✅ ("+APP_VERSION+")");
  },function(){homeUpdateBusy=false})}
 if("serviceWorker" in navigator){
  navigator.serviceWorker.addEventListener("controllerchange",function(){
@@ -12484,8 +12483,7 @@ if(isRealSite()&&"serviceWorker" in navigator){
    if(reg&&reg.update)reg.update().catch(function(){});
   }).catch(function(){/* sw.js nei — site tobu cholbe */})});
 }
-/* Update reload-er por URL theke auraUpdate param muche felo,
-   ar update hoyeche bole janiye dao. */
+/* Update reload-er por URL theke auraUpdate param muche felo. */
 (function(){try{
  var sp2=new URLSearchParams(window.location.search);
  if(!sp2.has("auraUpdate"))return;
@@ -12493,8 +12491,7 @@ if(isRealSite()&&"serviceWorker" in navigator){
  var qs=sp2.toString();
  window.history.replaceState(null,"",
   window.location.pathname+(qs?"?"+qs:"")+window.location.hash);
- setTimeout(function(){
-  toast("ওয়েবসাইট আপডেট হয়েছে ✅ ("+APP_VERSION+")")},700);
+
 }catch(e){}})();
 /* footer screen-e ele gol App button lukiye jay — footer-ei boro
    App Download button ache, tai footer-er lekha ar dhake na */
