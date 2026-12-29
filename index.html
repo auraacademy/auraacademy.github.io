@@ -2393,12 +2393,29 @@ function verifyInboxData(kind,data){
   .then(function(expected){return expected===sig})
   .catch(function(){return false})}
 function queueInbox(kind,data,tid){
- if(!vaultMode||!inboxPubJwk)return;
- pendingInboxPromises.push(
-  signInboxData(kind,data).then(function(signed){
-   return encryptInboxItem(kind,signed,tid)})
-  .catch(function(){return null}))}
-function collectPendingInbox(){
+  if(!vaultMode||!inboxPubJwk)
+   return Promise.resolve(null);
+  var job=signInboxData(kind,data)
+   .then(function(signed){
+    return encryptInboxItem(kind,signed,tid)})
+   .catch(function(){return null});
+  pendingInboxPromises.push(job);return job}
+/* Admission submit-er age online data load shesh howa
+   porjonto opekkha: vault/inbox key ready na hole
+   queueInbox kichui pathay na, kintu age success
+   dekhiye dito — abedon hariye jeto. */
+function waitInboxReady(){
+  var t0=Date.now();
+  function check(){
+   if(vaultMode&&inboxPubJwk)
+    return Promise.resolve(true);
+   if(Date.now()-t0>25000)
+    return Promise.resolve(false);
+   if(!supaReady&&!remoteLoading&&isOnline())
+    loadRemote();
+   return new Promise(function(r){
+    setTimeout(r,400)}).then(check)}
+  return check()}function collectPendingInbox(){
  if(!pendingInboxPromises.length)return Promise.resolve();
  var jobs=pendingInboxPromises.splice(0);
  return Promise.all(jobs).then(function(items){
@@ -8918,19 +8935,44 @@ function bindForms(){
   if(String(d.address||"").trim())lines.push("ঠিকানা/নোট: "+String(d.address).trim());
   window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
   closeModal();toast("WhatsApp-এ অর্ডার পাঠানো হচ্ছে ✅")};
- if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
+ if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();
+  var form=e.target;if(form.dataset.sending)return;
+  var d=formData(form);
   if(!hasDepartment(d.classId))d.department="";
   var tid="AURA-"+Math.random().toString(36).slice(2,8).toUpperCase();
   var app={id:uid("app"),trackingId:tid,name:d.name,photo:studentPhoto(d),classId:d.classId,department:d.department,
    dob:d.dob,prevSchool:d.prevSchool,guardian:d.guardian,phone:d.phone,email:d.email,address:d.address,
    payMethod:d.payMethod,trx:d.trx,status:"pending",paid:false,date:new Date().toISOString().slice(0,10)};
-  DB.applications.push(app);
-  if(vaultMode&&!vaultKeyRaw){
-   /* Private totho encrypted inbox-e Admin-er kache jabe */
-   queueInbox("application",cloneJson(app),tid);
-   pendingTracking[sha256Hex(tid)]={status:"pending",paid:false,
-    classId:app.classId,date:app.date}}
-  save();lastTrack=tid;render();toast("আবেদন জমা হয়েছে! Tracking ID: "+tid)};
+  if(vaultKeyRaw){DB.applications.push(app);save();
+   lastTrack=tid;render();
+   toast("আবেদন জমা হয়েছে! Tracking ID: "+tid);return}
+  form.dataset.sending="1";
+  var btn=form.querySelector('button[type="submit"]');
+  if(btn)btn.disabled=true;
+  var pushed=false;
+  function fail(){
+   if(pushed)DB.applications=DB.applications.filter(
+    function(a){return a.id!==app.id});
+   delete form.dataset.sending;
+   if(btn)btn.disabled=false;
+   toast("আবেদন পাঠানো যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন।")}
+  function succeed(){lastTrack=tid;render();
+   toast("আবেদন জমা হয়েছে! Tracking ID: "+tid)}
+  waitInboxReady().then(function(ok){
+   if(!ok){fail();return null}
+   return queueInbox("application",cloneJson(app),tid)
+    .then(function(item){
+     if(!item){fail();return null}
+     pendingTracking[sha256Hex(tid)]={status:"pending",
+      paid:false,classId:app.classId,date:app.date};
+     DB.applications.push(app);pushed=true;
+     return save().then(function(){
+      if(deliveredInboxIds[item.id]){succeed();return}
+      markDirty();
+      return pushRemote().then(function(){
+       if(deliveredInboxIds[item.id])succeed();
+       else fail()})})})})
+  .catch(fail)};
  if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var tid=formData(e.target).tid.trim().toUpperCase();
   var a=DB.applications.find(function(x){return x.trackingId===tid});
   var tr=!a&&vaultPayload&&vaultPayload.tracking?
