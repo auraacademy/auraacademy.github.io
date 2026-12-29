@@ -2334,6 +2334,47 @@ function teacherClassIds(db,t){
   if(c.classTeacherId===t.id&&!seen[c.id]){
    seen[c.id]=1;out.push(c.id)}});
  return out}
+/* Bishoy shikkhok: Admin -> Bishoy -> Sompadona theke teacherId
+   assign hoy. Assign na thakle teacher-er profile bishoy naam
+   mile gele-o bishoy shikkhok dhora hoy, jate purono teacher-ra
+   notun assign charai notice dite paren. */
+function subjectTeacherEntries(db,t){
+ if(!db||!t)return[];
+ var profile=subNameKey(t.subject||"");
+ function isMine(s){
+  if(!s)return false;
+  if(s.teacherId)return s.teacherId===t.id;
+  return !!profile&&subNameKey(s.name||"")===profile}
+ var out=[];
+ (db.subjects||[]).forEach(function(s){
+  if(isMine(s))out.push({name:s.name||"",code:s.code||"",
+   classLevel:Number(s.classLevel)||0,group:s.group||"",
+   levels:Number(s.classLevel)?[Number(s.classLevel)]:[]})});
+ (db.groupSubjects||[]).forEach(function(s){
+  if(isMine(s))out.push({name:s.name||"",code:s.code||"",
+   classLevel:0,group:s.group||"",levels:[9,10]})});
+ return out}
+function subjectTeacherClassIds(db,t){
+ var entries=subjectTeacherEntries(db,t),seen={},out=[];
+ (db.classes||[]).forEach(function(c){
+  var lv=classLevel(c.name||c.id);
+  var hit=entries.some(function(e){
+   return !e.levels.length||e.levels.indexOf(lv)>-1});
+  if(hit&&!seen[c.id]){seen[c.id]=1;out.push(c.id)}});
+ return out}
+function teacherNoticeClassIds(db,t){
+ var seen={},out=[];
+ teacherClassIds(db,t).concat(subjectTeacherClassIds(db,t))
+  .forEach(function(id){
+   if(!seen[id]){seen[id]=1;out.push(id)}});
+ return out}
+function teacherCanNotice(db,t,classId){
+ if(!db||!t)return false;
+ var isClassTeacher=teacherClassIds(db,t).length>0;
+ var isSubjectTeacher=subjectTeacherEntries(db,t).length>0;
+ if(!classId||classId==="all")
+  return isClassTeacher||isSubjectTeacher;
+ return teacherNoticeClassIds(db,t).indexOf(classId)>-1}
 function teacherAllowedSubs(t,exam,db){
  var classes=(db&&db.classes)||(typeof DB!=="undefined"&&DB.classes)||[];
  var isClassTeacher=classes.some(function(c){
@@ -2373,7 +2414,8 @@ function teacherContent(db,t){
    return inClass[a.classId]||stuIds[a.studentId]})),
   notices:cloneJson((db.notices||[]).filter(function(n){
    return n.authorTeacherId===t.id||isAllClassNotice(n)||
-    inClass[n.classId]})),
+    inClass[n.classId]||
+    teacherNoticeClassIds(db,t).indexOf(n.classId)>-1})),
   signSettings:(function(){var o={};
    SIGN_SETTING_KEYS.forEach(function(k){
     if(db.settings&&db.settings[k]!=null)
@@ -2875,10 +2917,14 @@ function applyInboxData(kind,data){
   var nt=DB.teachers.find(function(x){return x.id===data.teacherId});
   var notice=data.notice;
   if(!nt||notice.authorTeacherId!==nt.id)return false;
-  var okClass=notice.classId==="all"||!notice.classId||
-   (DB.classes||[]).some(function(c){
-    return c.id===notice.classId&&c.classTeacherId===nt.id});
-  if(!okClass||!String(notice.title||"").trim())return false;
+  var okClass=teacherCanNotice(DB,nt,notice.classId||"all");
+  var noticeSubject=String(notice.subject||"").trim();
+  var okSubject=!noticeSubject||
+   subNameKey(noticeSubject)===subNameKey(nt.subject||"")||
+   subjectTeacherEntries(DB,nt).some(function(e){
+    return subNameKey(e.name)===subNameKey(noticeSubject)});
+  if(!okClass||!okSubject||!String(notice.title||"").trim())
+   return false;
   if(!DB.notices.some(function(n){return n.id===notice.id}))
    DB.notices.unshift(cloneJson(notice));
   return true}
@@ -5509,6 +5555,11 @@ function migrate(){
   if(!c.classTeacherId||
    !DB.teachers.some(function(t){return t.id===c.classTeacherId}))
    c.classTeacherId=""});
+ /* Bishoy shikkhok assign: teacher muche gele assign-o bad */
+ (DB.subjects||[]).concat(DB.groupSubjects||[]).forEach(function(s){
+  if(s.teacherId&&
+   !DB.teachers.some(function(t){return t.id===s.teacherId}))
+   s.teacherId=""});
  /* Hajira calendar: Admin on-day/off-day (chhuti/weekend) set koren.
     Off day Classes Held/Present/Absent-e count hobe na; on day
     Classes Held-e count hobe. Saptahik chhuti settings-e thake. */
@@ -7022,6 +7073,8 @@ function publicNotices(){return DB.notices.filter(isAllClassNotice)}
 function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(function(n){
  return '<article class="card"><span class="date">'+esc(n.date)+'</span>'+
  (isAllClassNotice(n)?'':' <span class="tag ok">শুধু '+esc(className(n.classId))+'-এর জন্য</span>')+
+ (n.subject?' <span class="tag">'+esc(n.subject)+'</span>':"")+
+ (n.author?' <span class="tag">👩‍🏫 '+esc(n.author)+'</span>':"")+
  '<h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p></article>'}).join("")+"</div>"
  :'<div class="empty">কোনো নোটিশ নেই।</div>'}
 function trackBoxHtml(prefix,home){
@@ -9345,20 +9398,41 @@ function vTeacher(){
     teacherAttHistoryHtml(t);
   }
  }else if(teacherTab==="notices"){
-  var myClasses=classTeacherClassIds(t);
+  var classClasses=classTeacherClassIds(t);
+  var subjectEntries=subjectTeacherEntries(DB,t);
+  var subjectClasses=subjectTeacherClassIds(DB,t);
+  var myClasses=teacherNoticeClassIds(DB,t);
+  var canNotice=teacherCanNotice(DB,t,"all");
+  var subjectNames=[];
+  subjectEntries.forEach(function(e){
+   if(e.name&&subjectNames.indexOf(e.name)===-1)
+    subjectNames.push(e.name)});
+  if(t.subject&&subjectNames.indexOf(t.subject)===-1)
+   subjectNames.push(t.subject);
   var mine=DB.notices.filter(function(n){return n.authorTeacherId===t.id});
-  inner='<h3>নোটিশ দিন</h3><p class="sub">সকল শ্রেণির নোটিশ পাবলিক নোটিশ বোর্ডে দেখাবে। নির্দিষ্ট শ্রেণির নোটিশ পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</p>'+
+  inner='<h3>নোটিশ দিন</h3><p class="sub">শ্রেণি শিক্ষক ও বিষয় শিক্ষক — দুজনেই সকল শ্রেণির নোটিশ দিতে পারবেন, তা পাবলিক নোটিশ বোর্ডে দেখাবে। নির্দিষ্ট শ্রেণির নোটিশ পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</p>'+
+   (classClasses.length?'<p class="sub">👩‍🏫 শ্রেণি শিক্ষক: '+esc(classClasses.map(function(id){return className(id)}).join(", "))+'</p>':"")+
+   (subjectEntries.length?'<p class="sub">📚 বিষয় শিক্ষক: '+esc(subjectNames.join(", "))+
+    (subjectClasses.length?" — "+esc(subjectClasses.map(function(id){return className(id)}).join(", ")):"")+'</p>':"")+
+   (canNotice?
    '<div class="card" style="margin-bottom:18px"><form id="teacherNoticeForm">'+
    '<label class="f">শিরোনাম *<input name="title" required placeholder="নোটিশের শিরোনাম"></label>'+
    '<label class="f">কার জন্য (Audience)<select name="classId"><option value="all">সকল শ্রেণি — পাবলিক নোটিশ বোর্ডে দেখাবে</option>'+
-   myClasses.map(function(id){return '<option value="'+esc(id)+'">'+esc(className(id))+"</option>"}).join("")+
+   myClasses.map(function(id){
+    var role=classClasses.indexOf(id)>-1?"শ্রেণি শিক্ষক":"বিষয় শিক্ষক";
+    return '<option value="'+esc(id)+'">'+esc(className(id))+" ("+role+")</option>"}).join("")+
    '</select></label>'+
+   (subjectNames.length?'<label class="f">বিষয় (ঐচ্ছিক)<select name="subject"><option value="">— বিষয় নির্দিষ্ট নয় —</option>'+
+    subjectNames.map(function(nm){
+     return '<option value="'+esc(nm)+'">'+esc(nm)+"</option>"}).join("")+
+    '</select></label>':"")+
    '<label class="f">বিবরণ<textarea name="body" placeholder="নোটিশের বিবরণ লিখুন"></textarea></label>'+
-   '<button class="btn" type="submit" style="width:100%">📢 নোটিশ প্রকাশ করুন</button></form></div>'+
+   '<button class="btn" type="submit" style="width:100%">📢 নোটিশ প্রকাশ করুন</button></form></div>'
+   :'<div class="empty">Admin এখনো আপনাকে শ্রেণি শিক্ষক বা বিষয় শিক্ষক assign করেননি। Admin → শ্রেণি → সম্পাদনা থেকে শ্রেণি শিক্ষক, অথবা Admin → বিষয় → সম্পাদনা থেকে বিষয় শিক্ষক assign হলেই এখান থেকে সকল শ্রেণি ও নিজের শ্রেণির নোটিশ দিতে পারবেন।</div>')+
    '<h3>আমার দেওয়া নোটিশ ('+bnNum(mine.length)+')</h3>'+
    (mine.length?mine.slice().reverse().map(function(n){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(n.title)+'</b>'+
-     '<small>'+esc(n.date||"")+" • "+(isAllClassNotice(n)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":esc(className(n.classId))+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+'</small>'+
+     '<small>'+esc(n.date||"")+" • "+(isAllClassNotice(n)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":esc(className(n.classId))+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(n.subject?" • 📚 "+esc(n.subject):"")+'</small>'+
      '<small>'+esc(String(n.body||"").slice(0,120))+'</small></div>'+
      '<div class="actions"><button class="btn danger small" data-tnoticedel="'+n.id+'">মুছুন</button></div></div>'}).join("")
     :'<div class="empty">আপনি এখনো কোনো নোটিশ দেননি।</div>');
@@ -9498,25 +9572,37 @@ var COLS={
     "পাসওয়ার্ড: "+(!x.password?"সেট করা নেই (Login হবে না)":studentPwIsDefault(x)?"প্রথম পাসওয়ার্ড (Student ID)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["teacherId","Teacher ID (খালি রাখলে অটো হবে — এই ID-টাই Teacher Login ইমেইল)","text",0,"যেমন TCH-001। শিক্ষক এই ID আর পাসওয়ার্ড দিয়ে লগইন করবেন, আলাদা ইমেইল লাগবে না।"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
+   var ste=subjectTeacherEntries(DB,x),stn=[];
+   ste.forEach(function(e){
+    if(e.name&&stn.indexOf(e.name)===-1)stn.push(e.name)});
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
    "🆔 Teacher ID: "+(x.teacherId||"অটো হবে")+" • 🔐 Login: "+(x.teacherId||"—")+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"— (পাসওয়ার্ড দিলে Login চালু হবে)"),
 ].concat(ctc.length?
     ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
-      return className(id)}).join(", ")]:[])}},
+      return className(id)}).join(", ")]:[])
+   .concat(stn.length?["📚 বিষয় শিক্ষক: "+stn.join(", ")+
+    " • 📢 সকল শ্রেণির নোটিশ দিতে পারবেন"]:[])}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
  subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড (অবশ্যই দিতে হবে)","text",1],
-   ["classLevel","শ্রেণি — একসাথে একাধিক শ্রেণিতে যোগ করতে টিক দিন","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"]],
+   ["classLevel","শ্রেণি — একসাথে একাধিক শ্রেণিতে যোগ করতে টিক দিন","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"],
+   ["teacherId","বিষয় শিক্ষক (সকল শ্রেণি ও এই বিষয়ের শ্রেণিতে নোটিশ দিতে পারবেন)","subjectteacher",0,"শিক্ষক বেছে দিলে তিনি Teacher Login থেকে নোটিশ দিতে পারবেন। খালি রাখলে শিক্ষকের প্রোফাইলের বিষয় নাম মিললেও তিনি বিষয় শিক্ষক হিসেবে নোটিশ দিতে পারবেন।"]],
   line:function(x){var lv=Number(x.classLevel);
+   var st=(DB.teachers||[]).find(function(t){return t.id===x.teacherId});
    return["কোড: "+(x.code||"—")+" • "+subjectClassLabel(lv)+
-    (lv>=9?" • গ্রুপ: "+subjectGroupLabel(x.group||"Compulsory"):"")]}},
+    (lv>=9?" • গ্রুপ: "+subjectGroupLabel(x.group||"Compulsory"):"")+
+    " • 📚 বিষয় শিক্ষক: "+(st?st.name:"assign করা হয়নি")]}},
  groupSubjects:{label:"নবম-দশম শ্রেণির বিষয়",
   fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
    ["serial","ক্রমিক","number",1],
    ["name","বিষয়ের নাম","text",1],
-   ["code","Code (বিষয় কোড — অবশ্যই দিতে হবে)","text",1]],
-  line:function(x){return[groupSubjectCatLabel(x.group||"Science")+
+   ["code","Code (বিষয় কোড — অবশ্যই দিতে হবে)","text",1],
+   ["teacherId","বিষয় শিক্ষক (সকল শ্রেণি ও নবম-দশম শ্রেণিতে নোটিশ দিতে পারবেন)","subjectteacher",0,"শিক্ষক বেছে দিলে তিনি Teacher Login থেকে নোটিশ দিতে পারবেন।"]],
+  line:function(x){var st=(DB.teachers||[]).find(function(t){
+    return t.id===x.teacherId});
+   return[groupSubjectCatLabel(x.group||"Science")+
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
-   " • Code: "+(x.code||"—")]}},
+   " • Code: "+(x.code||"—")+
+   " • 📚 বিষয় শিক্ষক: "+(st?st.name:"assign করা হয়নি")]}},
  classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"]],
   line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv),
    ct=classTeacherOf(x.id);
@@ -9525,7 +9611,7 @@ var COLS={
     "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
      discountLabel(cd.type,cd.value)+" (💳 মাসিক বেতন ও ছাড় থেকে বদলানো যাবে)"]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কার জন্য (Audience)","noticeAudience"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
-   title:"title",line:function(x){return[(x.date||"")+" • "+(isAllClassNotice(x)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":className(x.classId)+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
+   title:"title",line:function(x){return[(x.date||"")+" • "+(isAllClassNotice(x)?"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)":className(x.classId)+" — শুধু এই শ্রেণির শিক্ষার্থীদের Login-এ")+(x.subject?" • 📚 "+x.subject:"")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["image","ছবি (ঐচ্ছিক)","blogimage"],["youtube","YouTube ভিডিও লিংক (ঐচ্ছিক)","youtube"],["body","লেখা","textarea"]],
   title:"title",line:function(x){return[(x.date||"")+(blogImageSrc(x)?" • 🖼️ ছবি আছে":"")+(youtubeId(x.youtube)?" • ▶ YouTube ভিডিও আছে":""),String(x.body||"").slice(0,90)]}},
  faqs:{label:"জিজ্ঞাসা (FAQ)",fields:[["q","প্রশ্ন","text",1],["a","উত্তর","textarea"]],
@@ -10137,13 +10223,18 @@ function fieldHtml(f,val,item){
    "</select></label>"}
  if(type==="department")return deptFieldHtml(val,item&&item.classId?item.classId:(DB.classes.length?DB.classes[0].id:""));
  if(type==="classgroup")return classGroupFieldHtml(val,item?item.name:"");
- if(type==="classteacher")return '<label class="f">'+label+'<select name="'+name+'">'+
-  '<option value=""'+(!val?" selected":"")+'>— শ্রেণি শিক্ষক নির্ধারণ করা হয়নি —</option>'+
+ if(type==="classteacher"||type==="subjectteacher")
+  return '<label class="f">'+label+'<select name="'+name+'">'+
+  '<option value=""'+(!val?" selected":"")+">— "+
+   (type==="classteacher"?"শ্রেণি শিক্ষক":"বিষয় শিক্ষক")+
+   " নির্ধারণ করা হয়নি —</option>"+
   (DB.teachers.length?DB.teachers.map(function(t){
     return '<option value="'+esc(t.id)+'"'+(t.id===val?" selected":"")+">"+
      esc(t.name)+(t.subject?" ("+esc(t.subject)+")":"")+"</option>"}).join("")
    :'<option value="" disabled>আগে Admin → শিক্ষক থেকে শিক্ষক যোগ করুন</option>')+
-  "</select></label>";
+  "</select>"+
+  (f[4]?'<span class="feehint" style="display:block;margin:6px 0 0;font-weight:400">'+esc(f[4])+"</span>":"")+
+  "</label>";
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
  if(type==="noticeAudience")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সকল শ্রেণি — পাবলিক নোটিশ বোর্ড ও হোম পেজে দেখাবে</option>'+classOptions(val)+'</select><span class="feehint" style="display:block;margin:6px 0 0;font-weight:400">নির্দিষ্ট শ্রেণি বেছে নিলে নোটিশটি পাবলিকে দেখাবে না — শুধু ওই শ্রেণির শিক্ষার্থীদের Login ড্যাশবোর্ডের নোটিশ বোর্ডে দেখাবে।</span></label>';
  if(type==="student"||type==="studentOpt")return '<label class="f">'+label+'<select name="'+name+'">'+
@@ -10955,7 +11046,8 @@ function bindForms(){
       if(Number(x.classLevel)===lv&&(x.group||"")===grp)
        serial=Math.max(serial,(Number(x.serial)||0)+1)});
      var entry={id:uid("subjects"),name:sName,code:sCode,
-      classLevel:lv,group:grp,serial:serial};
+      classLevel:lv,group:grp,serial:serial,
+      teacherId:d.teacherId||""};
      DB.subjects.push(entry);
      revived+=unhideExamSubjectsForAdminSubject(entry,"subjects");
      added.push(subjectClassLabel(lv))});
@@ -11197,9 +11289,10 @@ function bindForms(){
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   var title=String(d.title||"").trim();
   if(!title){toast("নোটিশের শিরোনাম দিন।");return}
-  var okClass=d.classId==="all"||classTeacherClassIds(t).indexOf(d.classId)>-1;
-  if(!okClass){toast("শুধু আপনার শ্রেণি শিক্ষক assign করা শ্রেণি বা সব শ্রেণির জন্য নোটিশ দিতে পারবেন।");return}
+  var okClass=teacherCanNotice(DB,t,d.classId||"all");
+  if(!okClass){toast("শ্রেণি শিক্ষক/বিষয় শিক্ষক assign করা থাকলেই সব শ্রেণি বা নিজের শ্রেণির জন্য নোটিশ দিতে পারবেন।");return}
   var newNotice={id:uid("notice"),title:title,classId:d.classId||"all",
+   subject:String(d.subject||"").trim(),
    date:todayStr(),body:String(d.body||"").trim(),
    author:t.name,authorTeacherId:t.id};
   DB.notices.unshift(newNotice);
