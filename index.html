@@ -6926,6 +6926,25 @@ function classOptions(sel){return DB.classes.map(function(c){return '<option val
    Login email/password ber korar nirdeshona form-ei lekha */
 function downloadAdmissionForm(app){
  if(!app){toast("ভর্তি ফর্ম পাওয়া যায়নি, আবার আবেদন করুন।");return}
+ toast("ভর্তি ফর্ম PDF তৈরি হচ্ছে…");
+ var signImg=null,signDone=false,fontDone=false,built=false;
+ function maybeBuild(){if(signDone&&fontDone&&!built){built=true;buildAdmissionForm()}}
+ var signSrc=signData("principal").image;
+ if(signSrc){var simg=new Image();
+  simg.onload=function(){signImg=simg;signDone=true;maybeBuild()};
+  simg.onerror=function(){signDone=true;maybeBuild()};
+  simg.src=signSrc}
+ else signDone=true;
+ if(document.fonts&&document.fonts.ready){
+  var timer=setTimeout(function(){fontDone=true;maybeBuild()},2500);
+  var ready=document.fonts.ready;
+  if(document.fonts.load){try{ready=Promise.all(
+   [document.fonts.ready].concat(signFontLoads()))}catch(e){}}
+  ready.then(function(){clearTimeout(timer);fontDone=true;maybeBuild()},
+   function(){clearTimeout(timer);fontDone=true;maybeBuild()})}
+ else fontDone=true;
+ maybeBuild();
+ function buildAdmissionForm(){
  try{
   var s=DB.settings,W=1240,H=1754;
   var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
@@ -6980,12 +6999,43 @@ function downloadAdmissionForm(app){
   ty=wrap("১. Tracking ID ও মোবাইল নম্বরটি যত্নে লিখে/সংরক্ষণ করে রাখুন — হারালে চলবে না।",x+28,ty+8,cw-56,29,600,ink,40);
   ty=wrap("২. ভর্তি নিশ্চিত হলে ওয়েবসাইটের ভর্তি আবেদন ট্র্যাকিং-এ এই Tracking ID + মোবাইল নম্বর দিয়ে আপনার Login ইমেইল ও প্রথম পাসওয়ার্ড বের করে নিতে হবে।",x+28,ty+6,cw-56,29,600,ink,40);
   wrap("৩. Tracking ID বা মোবাইল নম্বর ভুল/হারানো হলে Login ইমেইল ও পাসওয়ার্ড বের করা যাবে না।",x+28,ty+6,cw-56,29,600,ink,40);
-  y+=380;
+  y+=355;
+  var lineY=y+105,px=x+cw-340;
+  /* অধ্যক্ষের স্বাক্ষর auto: Admin settings-e chhobi thakle chhobi,
+     na thakle naam cursive style-e; pashe gol sil auto boshe. */
+  var pd=signData("principal");
+  if(signImg&&signImg.naturalWidth){
+   var sc=Math.min(215/signImg.naturalWidth,88/signImg.naturalHeight);
+   var iw=signImg.naturalWidth*sc,ih=signImg.naturalHeight*sc;
+   ctx.drawImage(signImg,px+118-iw/2,lineY-6-ih,iw,ih)}
+  else if(pd.text){
+   var measure=document.createElement("canvas").getContext("2d");
+   var size=Math.round(52*pd.style.scale);
+   while(size>12){measure.font=signCanvasFont(pd.style,size);
+    if(measure.measureText(pd.text).width<=225)break;size-=2}
+   ctx.save();ctx.translate(px+118,lineY-14);
+   ctx.rotate(pd.style.rotate*Math.PI/180);
+   ctx.fillStyle="#14365e";ctx.font=signCanvasFont(pd.style,size);
+   ctx.textAlign="center";ctx.textBaseline="alphabetic";
+   ctx.fillText(pd.text,0,0);ctx.restore();
+   ctx.textBaseline="top";ctx.textAlign="left"}
+  /* gol sil: protisthaner naam + podobi, settings theke auto */
+  ctx.save();ctx.translate(px+282,lineY-52);ctx.rotate(-0.14);
+  ctx.globalAlpha=0.88;ctx.strokeStyle=navy;ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,52,0,Math.PI*2);ctx.stroke();
+  ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,44,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=navy;ctx.textAlign="center";
+  var sealName=String(s.name||"Aura Academy");
+  var nfs=sealName.length>14?15:18;
+  ctx.font=F(800,nfs);ctx.fillText(sealName,0,-30);
+  ctx.font=F(700,17);ctx.fillText(pd.designation||"অধ্যক্ষ",0,-6);
+  ctx.font=F(600,13);ctx.fillText(String(s.address||"").slice(0,26),0,16);
+  ctx.restore();ctx.textAlign="left";
   ctx.strokeStyle="#555555";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(x,y+70);ctx.lineTo(x+340,y+70);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x+cw-340,y+70);ctx.lineTo(x+cw,y+70);ctx.stroke();
-  wrap("অভিভাবকের স্বাক্ষর",x,y+82,340,26,600,dim,34);
-  wrap("অধ্যক্ষের স্বাক্ষর ও সিল",x+cw-340,y+82,340,26,600,dim,34);
+  ctx.beginPath();ctx.moveTo(x,lineY);ctx.lineTo(x+340,lineY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px,lineY);ctx.lineTo(x+cw,lineY);ctx.stroke();
+  wrap("অভিভাবকের স্বাক্ষর",x,lineY+12,340,26,600,dim,34);
+  wrap("অধ্যক্ষের স্বাক্ষর ও সিল",px,lineY+12,340,26,600,dim,34);
   center("ধন্যবাদ — "+(s.name||"Aura Academy")+" • "+(s.phone||""),H-105,25,600,dim);
   var dataUrl=canvas.toDataURL("image/jpeg",0.92);
   var bin=atob(dataUrl.split(",")[1]);
@@ -7024,6 +7074,7 @@ function downloadAdmissionForm(app){
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
   toast("ভর্তি ফর্ম PDF ডাউনলোড হয়েছে ✅");
  }catch(err){toast("ভর্তি ফর্ম তৈরি করা যায়নি, আবার চেষ্টা করুন।")}}
+ }
 function vAdmission(){var s=DB.settings;
  /* Abedon shomponno hole sotorkobarta na dekhiye vorti form
     download option: Tracking ID + mobile + Login nirdeshona
