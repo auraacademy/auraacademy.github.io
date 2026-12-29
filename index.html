@@ -270,7 +270,8 @@ span.loginlogo{display:grid}
  background:linear-gradient(140deg,var(--navy),var(--accent))}
 @media(max-width:560px){.hero img.herologo,.hero span.herologo{width:88px;height:88px;border-radius:22px}}
 body.installed-app [data-install-btn]{display:none!important}
-.floatinstall{display:none;text-decoration:none}
+.floatinstall{display:none;text-decoration:none;transition:opacity .2s ease,transform .2s ease}
+.floatinstall.footnear{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media(max-width:1023px){.floatinstall{display:inline-flex;align-items:center;gap:5px;position:fixed;right:12px;z-index:65;
  bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  background:linear-gradient(135deg,var(--gold),#b97f22);color:#2e1f00;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;
@@ -629,7 +630,7 @@ footer.site{position:relative;color:#dbe7f3;margin-top:34px;overflow:hidden;
 footer.site .wrap{max-width:1280px}
 footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
  background:linear-gradient(90deg,#d9a13b,#2e7d4f 55%,#d9a13b)}
-.foot{display:grid;gap:12px;padding:28px 0 calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot{display:grid;gap:12px;padding:28px 0 16px}
 .footcol{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);
  border-radius:20px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
 .footbrandcol .footbrand{margin-bottom:10px}
@@ -1498,11 +1499,13 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 @media(max-width:380px){.footlinks .qlogin .qic{width:32px;height:32px}}
 /* home page-e footer-e druto link nei — brand + follow 2 column-e */
 @media(min-width:1024px){.foot.footnolinks{grid-template-columns:1.15fr 1fr}}
-/* fix (2026-12-26): mobile-e App button lekha dhakbe na (chhoto gol
-   icon button + footer-er sesh lekha button-er niche jabe na),
-   tablet menu 3 column, PC menu bar-e faka jayga thakbe na
+/* fix (2026-12-29): footer-er niche boro faka gap bad — age .foot-er
+   padding + footer-er 58px + body-r bottom-nav padding tinte jog hoye
+   boro gap hoto. Ekhon sudhu body-r padding-i bottom nav-er jayga rakhe,
+   ar footer dekhale gol App button-ta lukiye jay (niche JS) tai lekha
+   dhake na. Tablet menu 3 column, PC menu bar-e faka jayga thakbe na
    (brand bame, menu dane — ek sarite) */
-@media(max-width:1023px){footer.site{padding-bottom:58px}}
+@media(max-width:1023px){footer.site{padding-bottom:0}}
 @media(max-width:640px){
  .floatinstall{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;
   right:10px;border-radius:50%;font-size:19px;
@@ -9252,6 +9255,14 @@ if("serviceWorker" in navigator&&window.self===window.top&&
  window.addEventListener("load",function(){
   navigator.serviceWorker.register("sw.js").catch(function(){/* sw.js nei — site tobu cholbe */})});
 }
+/* footer screen-e ele gol App button lukiye jay — footer-ei boro
+   App Download button ache, tai footer-er lekha ar dhake na */
+(function(){var fb=document.querySelector(".floatinstall"),
+ ft=document.querySelector("footer.site");
+ if(!fb||!ft||!("IntersectionObserver" in window))return;
+ new IntersectionObserver(function(es){
+  fb.classList.toggle("footnear",es[0].isIntersecting)
+ },{rootMargin:"0px 0px -90px 0px"}).observe(ft)})();
 if(!applyHash(true))render();
 loadRemote(); /* Supabase theke asol data ano; na thakle ekhonkar data-i prothombar tule dao */
 </script>
