@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-r3UwGNWdoUAqDUre1JYdBprpAaNWZPOyH+TYqF+yOkM=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-HvUOPs0QWUMhPFGltKVxxZQnjH+gzhu0d3YpKl4QD9w=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -1684,7 +1684,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v127.2",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v127.3",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -11278,9 +11278,9 @@ var lock=adminLockState();
 if(lock.locked){render();toast(deviceLockMessage(lock));return}
 var d=formData(e.target);
 var key=String(d.key||"").trim().toUpperCase();
-var apwErr=pwPolicyError(d.pw1,"নতুন Admin পাসওয়ার্ড",d.email);
+var apwErr=pwPolicyError(cleanPw(d.pw1),"নতুন Admin পাসওয়ার্ড",d.email);
 if(apwErr){toast(apwErr);return}
-if(d.pw1!==d.pw2){toast("দুইবার দেওয়া নতুন পাসওয়ার্ড মিলছে না।");return}
+if(cleanPw(d.pw1)!==cleanPw(d.pw2)){toast("দুইবার দেওয়া নতুন পাসওয়ার্ড মিলছে না।");return}
 function forgetFail(){
 var lk=deviceLockFail();render();
 if(lk.locked)toast(deviceLockMessage(lk));
@@ -11293,7 +11293,7 @@ isAdmin=true;adminTab="dashboard";view="admin";
 persistAdminDeviceSession(); /* notun password-ei lifetime login thakbe */
 render();
 toast("নতুন Admin পাসওয়ার্ড সেট হয়েছে ✅ এখন শুধু এই পাসওয়ার্ড দিয়েই লগইন হবে।");
-authUpdateCredentials(d.email,d.pw1);
+authUpdateCredentials(d.email,cleanPw(d.pw1));
 if(vaultMode&&vaultKeyRaw)save();
 else migrateToVault().then(function(ok){if(!ok)save();render()})}
 if(vaultMode){
@@ -11355,12 +11355,13 @@ var newAdminPwPlain="";
 if(!String(d.adminPassword||"").trim()){
 d.adminPassword=DB.settings.adminPassword||""} /* khali = ager password-i thakbe */
 else{
-var setPwErr=pwPolicyError(d.adminPassword,"Admin পাসওয়ার্ড",d.adminEmail);
+var setPwErr=pwPolicyError(cleanPw(d.adminPassword),"Admin পাসওয়ার্ড",d.adminEmail);
 if(setPwErr){toast(setPwErr+" পাসওয়ার্ডটি ঠিক করে আবার সেভ করুন।");return}
-if(d.adminPassword!==String(d.adminPasswordConfirm||"")){
+if(cleanPw(d.adminPassword)!==cleanPw(d.adminPasswordConfirm||"")){
 toast("দুইবার দেওয়া নতুন Admin পাসওয়ার্ড মিলছে না — আবার লিখে সেভ করুন।");return}
-newAdminPwPlain=String(d.adminPassword);
+newAdminPwPlain=cleanPw(d.adminPassword);
 d.adminPassword=hashPw(d.adminPassword)}
+var oldAdminPwPlain=cleanPw(d.adminCurrentPassword||"");
 delete d.adminCurrentPassword;delete d.adminPasswordConfirm;
 if(!d.adminPassword){toast("Admin পাসওয়ার্ড সেট করা নেই — নতুন পাসওয়ার্ড লিখে সেভ করুন।");return}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.adminEmail||""))){
@@ -11417,19 +11418,38 @@ if(adminCredChanged)DB.settings.adminCredSetV1=1;
 tab theke save hoy — settings save-e sheta bodlay na. */
 syncUnpaidMonthlyPayments();
 var p=save(); /* localStorage + Supabase-e ekhoni pathano hoy */
-if(adminCredChanged)
-authUpdateCredentials(d.adminEmail,newAdminPwPlain||null);
+/* Password bodlano sotti kaj koreche kina save-er porei
+verify hobe: notun password save kora hash-er shathe milte
+hobe, purono password ar cholbe na. Supabase Auth update
+fail hole success toast-e seta lukano hobe na. */
+var pwChangeVerified=!newAdminPwPlain||
+(verifyPw(newAdminPwPlain,DB.settings.adminPassword)&&
+(oldAdminPwPlain===newAdminPwPlain||
+!verifyPw(oldAdminPwPlain,DB.settings.adminPassword)));
+var hadAuthSession=!!(typeof authSession!=="undefined"&&
+authSession&&authSession.access_token);
+var authP=adminCredChanged?
+authUpdateCredentials(d.adminEmail,newAdminPwPlain||null)
+:Promise.resolve(true);
 render(); /* header, hero, footer shoho puro page-e notun totho */
 var btn=document.querySelector("#settingsForm [type=submit]");
 if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
-p.then(function(ok){
+Promise.all([p,authP]).then(function(res){
+var ok=res[0],authOk=res[1];
 if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent="সেভ করুন"}
 if(!ok&&adminConflictNotice){adminConflictNotice=false;
 toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
+if(adminCredChanged&&newAdminPwPlain&&!pwChangeVerified){
+toast("⚠️ পাসওয়ার্ড বদলানো যাচাই করা যায়নি — বর্তমান পাসওয়ার্ড দিয়ে আবার চেষ্টা করুন।");return}
+if(ok&&adminCredChanged&&hadAuthSession&&isOnline()&&!authOk){
+toast("Admin পাসওয়ার্ড ওয়েবসাইটে বদলেছে ✅ কিন্তু Supabase sync-এর পাসওয়ার্ড আপডেট হয়নি — পরের Login-এ sync modal এলে নতুন পাসওয়ার্ড দিন।");return}
 toast(ok?(adminCredChanged
-?"Admin Login সেট হয়েছে ✅ এখন শুধু এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল/পাসওয়ার্ড চলবে না।"
+?(newAdminPwPlain
+?"Admin Login সেট হয়েছে ✅ নতুন পাসওয়ার্ড যাচাই হয়েছে — এখন শুধু এই ইমেইল ও নতুন পাসওয়ার্ড দিয়েই লগইন হবে, পুরোনো পাসওয়ার্ড চলবে না।"
+:"Admin Login ইমেইল সেট হয়েছে ✅ এখন এই ইমেইল ও বর্তমান পাসওয়ার্ড দিয়েই লগইন হবে।")
 :"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।")
 :"সেটিংস এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
+
 if(f=$("subAdminForm"))f.onsubmit=function(e){e.preventDefault();
 if(!isAdmin)return;
 var d=formData(e.target);
