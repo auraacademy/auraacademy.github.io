@@ -1611,6 +1611,37 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 var LS_KEY="auraAcademyGithubV1";
 var APP_VERSION="v126",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+/* Teacher ID: prottek shikkhoker unique ID (TCH-001, TCH-002...)
+   auto toiri hoy, ar ei ID-tai Teacher Login email hishebe
+   boshe (t.email = ID chhoto hater). Purono login email
+   loginEmailOld-e thake, tai purono email diyeo login cholbe. */
+function teacherIdNorm(v){return String(v||"").trim().toUpperCase()}
+function isTeacherId(v){return /^TCH-\d+$/.test(teacherIdNorm(v))}
+function nextTeacherId(list){
+ var max=0;(list||[]).forEach(function(t){
+  var m=/^TCH-(\d+)$/.exec(teacherIdNorm(t&&t.teacherId));
+  if(m)max=Math.max(max,Number(m[1]))});
+ return "TCH-"+String(max+1).padStart(3,"0")}
+function ensureTeacherIds(list){
+ if(!Array.isArray(list))return;
+ var seen={};
+ /* Age existing valid ID gulo rakha hoy, tarpor baki gulo
+    talikar krom onujayi auto ID pay */
+ list.forEach(function(t){
+  if(!t||typeof t!=="object")return;
+  var tid=teacherIdNorm(t.teacherId);
+  if(isTeacherId(tid)&&!seen[tid]){seen[tid]=1;t.teacherId=tid}
+  else t.teacherId=""});
+ list.forEach(function(t){
+  if(!t||typeof t!=="object")return;
+  var tid=t.teacherId;
+  if(!tid){var n=1;
+   while(seen["TCH-"+String(n).padStart(3,"0")])n++;
+   tid="TCH-"+String(n).padStart(3,"0");seen[tid]=1;t.teacherId=tid}
+  var em=String(t.email||"").trim().toLowerCase();
+  if(em&&em!==tid.toLowerCase()&&em.indexOf("@")>-1&&
+     !t.loginEmailOld)t.loginEmailOld=em;
+  t.email=tid.toLowerCase()})}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
    plain text-e save ba Supabase-e sync hoy na — shudhu
@@ -2607,11 +2638,15 @@ function buildPayload(db){
  var recEff=db.settings.adminRecoveryHash?
   effectiveHash({password:db.settings.adminRecoveryHash},"",
    vaultPayload&&vaultPayload.adminRecWrap):null;
- var teacherJobs=(db.teachers||[]).filter(function(t){
-  return t.email&&t.password}).map(function(t){
-  return buildTeacherSlice(db,t,
-   teacherBlobFor(vaultPayload,t.email))
-  .then(function(blob){return[emailHashOf(t.email),blob]})});
+ var teacherJobs=[];
+ (db.teachers||[]).filter(function(t){
+  return t.email&&t.password}).forEach(function(t){
+  /* ID (login email) + purono email — duto diyei login cholbe */
+  [t.email,t.loginEmailOld].forEach(function(em){
+   em=String(em||"").trim().toLowerCase();if(!em)return;
+   teacherJobs.push(buildTeacherSlice(db,t,
+    teacherBlobFor(vaultPayload,em))
+   .then(function(blob){return[emailHashOf(em),blob]}))})});
  var admCache=(db._admKeyCache&&
    typeof db._admKeyCache==="object")?db._admKeyCache:{};
  var admMats={};
@@ -4107,8 +4142,11 @@ function restoreTeacherSession(){
   if(!res||!res.content||!res.content.teacher)
    return false;
   var t=res.content.teacher;
-  if(String(t.email||"").trim().toLowerCase()!==
-     String(rec.email).trim().toLowerCase())return false;
+  var recEm=String(rec.email).trim().toLowerCase();
+  if(String(t.email||"").trim().toLowerCase()!==recEm&&
+     String(t.loginEmailOld||"").trim().toLowerCase()!==recEm&&
+     teacherIdNorm(t.teacherId)!==teacherIdNorm(recEm))
+   return false;
   var pwFp=pwHashFingerprint(t["pass"+"word"]);
   function finish(){
    teacherKeyRaw=res.raw;
@@ -5474,6 +5512,8 @@ function migrate(){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
   if(!Array.isArray(t.assignments))t.assignments=[];
   t.assignments=t.assignments.filter(function(a){return a&&a.classId&&a.subject})});
+ /* Teacher ID auto + ID-tai login email (purono email-o cholbe) */
+ ensureTeacherIds(DB.teachers);
  DB.classes.forEach(function(c){
   if(!c.classTeacherId||
    !DB.teachers.some(function(t){return t.id===c.classTeacherId}))
@@ -8627,7 +8667,7 @@ function vLogin(){
   '<h2 class="sec">🔐 Login</h2>'+
   '<p class="sub">Student ID অথবা ইমেইল ও পাসওয়ার্ড দিন।</p>'+
   deviceLockHtml()+
-  '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID অথবা ইমেইল দিন" autocomplete="username"></label>'+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required '+(dlock.locked?"disabled":"")+' placeholder="Student ID / Teacher ID (TCH-001) / ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required '+(dlock.locked?"disabled":"")+' placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%" '+(dlock.locked?"disabled":"")+'>লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
@@ -8696,7 +8736,7 @@ function attemptAdminLogin(email,pw,onFail){
 function teacherLoginFail(email){
  var lk=deviceLockFail();render();
  if(lk.locked){toast(deviceLockMessage(lk));return}
- toast("ইমেইল বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
+ toast("Teacher ID বা পাসওয়ার্ড ভুল। "+deviceLockWarnText(lk))}
 function attemptTeacherLogin(email,pw,onFail,delayed){
  var em0=String(email||"").trim().toLowerCase();
  if(loginLockToast("teacher","Teacher Login",em0))return;
@@ -8729,7 +8769,9 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
    .then(function(json){
     var content=JSON.parse(json);
     var t=content.teacher;
-    if(!t||String(t.email||"").trim().toLowerCase()!==em||
+    if(!t||(String(t.email||"").trim().toLowerCase()!==em&&
+       String(t.loginEmailOld||"").trim().toLowerCase()!==em&&
+       teacherIdNorm(t.teacherId)!==teacherIdNorm(em))||
        !verifyPw(pw,t["pass"+"word"]))
      throw new Error("teacher-slice-mismatch");
     DB=applyTeacherSlice(vaultPayload.public,content);
@@ -8744,8 +8786,10 @@ function attemptTeacherLogin(email,pw,onFail,delayed){
    toast("নিরাপত্তা আপডেট চলছে — Admin একবার Login করে সেভ করলেই Teacher Login আবার চালু হবে।");
    return}
   fail();return}
- var t=DB.teachers.find(function(x){return x.email&&x.password&&
-   String(x.email).trim().toLowerCase()===em});
+ var t=DB.teachers.find(function(x){return x.password&&
+   (String(x.email||"").trim().toLowerCase()===em||
+    String(x.loginEmailOld||"").trim().toLowerCase()===em||
+    teacherIdNorm(x.teacherId)===teacherIdNorm(em))});
  if(t&&!verifyPw(pw,t.password))t=null;
  if(t)teacherOk(t);else fail()}
 function studentLoginFail(sid){
@@ -8849,13 +8893,16 @@ function attemptSubAdminLogin(email,pw,onFail){
 function unifiedLogin(id,pw){
  if(deviceLockToast()){render();return}
  var raw=String(id||"").trim();
- if(raw.indexOf("@")===-1){attemptStudentLogin(raw,pw);return}
+ if(raw.indexOf("@")===-1){
+  if(isTeacherId(raw)){attemptTeacherLogin(raw.toLowerCase(),pw);return}
+  attemptStudentLogin(raw,pw);return}
  var em=raw.toLowerCase();
  var teacherKnown=vaultMode
   ?(!!teacherBlobFor(vaultPayload,em)||
     !!(vaultPayload&&vaultPayload._legacyTeacherWrap))
-  :DB.teachers.some(function(x){return x.email&&x.password&&
-    String(x.email).trim().toLowerCase()===em});
+  :DB.teachers.some(function(x){return x.password&&
+    (String(x.email||"").trim().toLowerCase()===em||
+     String(x.loginEmailOld||"").trim().toLowerCase()===em)});
  var subKnown=vaultMode
   ?!!subAdminBlobFor(vaultPayload,em)
   :subAdminList(DB).some(function(x){
@@ -9249,7 +9296,7 @@ function subjectOptionsForClass(classId){
 function teacherAssignHtml(item){
  var mine=teacherAssignments(item);
  return '<div class="assignbox"><h4>👩‍🏫 Teacher Login — ক্লাস ও বিষয় assign করুন</h4>'+
-  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে। শ্রেণি শিক্ষক হিসেবে assign করতে Admin → শ্রেণি → সম্পাদনা থেকে এই শিক্ষককে বেছে দিন — তাহলেও ওই শ্রেণির হাজিরা দিতে পারবেন, আর রেজাল্ট কার্ডে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে।</p>'+
+  '<p class="feehint" style="margin:0 0 6px">Teacher ID অটো তৈরি হয়ে সেটাই Teacher Login ইমেইল হবে — উপরে পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে। শ্রেণি শিক্ষক হিসেবে assign করতে Admin → শ্রেণি → সম্পাদনা থেকে এই শিক্ষককে বেছে দিন — তাহলেও ওই শ্রেণির হাজিরা দিতে পারবেন, আর রেজাল্ট কার্ডে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে।</p>'+
   DB.classes.map(function(c){
    var opts=subjectOptionsForClass(c.id);
    mine.filter(function(a){return a.classId===c.id}).forEach(function(a){
@@ -9308,8 +9355,8 @@ function vTeacherLogin(){
  return '<div class="wrap"><section class="block"><div class="card" style="max-width:440px;margin:0 auto">'+
   loginHead()+
   '<h2 class="sec">👩‍🏫 Teacher Login</h2>'+
-  '<p class="sub">Admin-এর দেওয়া ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>'+
-  '<form id="teacherLoginForm"><label class="f">ইমেইল *<input type="email" name="email" required placeholder="teacher@example.com" autocomplete="username"></label>'+
+  '<p class="sub">Admin-এর দেওয়া Teacher ID ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>'+
+  '<form id="teacherLoginForm"><label class="f">Teacher ID *<input type="text" name="email" required placeholder="TCH-001" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   "</div></section></div>"}
@@ -9410,7 +9457,7 @@ function vTeacher(){
   logoImg("dashlogo logoinline")+
   '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(t.name)+'</h2>'+
   '<button class="btn ghost small" data-act="teacherLogout">লগআউট</button></div>'+
-  '<p class="sub">👩‍🏫 Teacher Panel'+(t.subject?" • "+esc(t.subject):"")+(t.email?" • ✉️ "+esc(t.email):"")+'</p>'+
+  '<p class="sub">👩‍🏫 Teacher Panel'+(t.subject?" • "+esc(t.subject):"")+(t.teacherId?" • 🆔 "+esc(t.teacherId):"")+'</p>'+
   '<div class="tabs">'+tabs.map(function(x){
    return '<button data-teachtab="'+x[0]+'" class="'+(teacherTab===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("")+"</div>"+
   inner+"</section></div>"}
@@ -9500,10 +9547,10 @@ var COLS={
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(!x.password?"সেট করা নেই (Login হবে না)":studentPwIsDefault(x)?"প্রথম পাসওয়ার্ড (Student ID)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["teacherId","Teacher ID (খালি রাখলে অটো হবে — এই ID-টাই Teacher Login ইমেইল)","text",0,"যেমন TCH-001। শিক্ষক এই ID আর পাসওয়ার্ড দিয়ে লগইন করবেন, আলাদা ইমেইল লাগবে না।"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
-   x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"—"):"🔐 Teacher Login দেওয়া হয়নি — সম্পাদনা করে ইমেইল ও পাসওয়ার্ড দিন",
+   "🆔 Teacher ID: "+(x.teacherId||"অটো হবে")+" • 🔐 Login: "+(x.teacherId||"—")+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"— (পাসওয়ার্ড দিলে Login চালু হবে)"),
    "Assign: "+assignmentLabel(x)].concat(ctc.length?
     ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
       return className(id)}).join(", ")]:[])}},
@@ -10893,25 +10940,29 @@ function bindForms(){
    d.youtube=ytId?"https://www.youtube.com/watch?v="+ytId:"";
    d.image=blogImageSrc({image:d.image})}
   if(key==="teachers"){
-   var tEmail=String(d.email||"").trim(),tPw=String(d.password||"");
+   var tPw=String(d.password||"");
    var tAssign=[];
    e.target.querySelectorAll('input[name="assign"]:checked').forEach(function(cb){
     var parts=String(cb.value).split("|");
     tAssign.push({classId:decodeURIComponent(parts[0]||""),
      subject:decodeURIComponent(parts[1]||""),code:decodeURIComponent(parts[2]||"")})});
-   if(tAssign.length&&!tEmail){toast("বিষয় assign করলে Teacher Login ইমেইল দিতেই হবে।");return}
-    var existTeacher=id?DB.teachers.find(function(x){return x.id===id}):null;
-    if(tEmail&&!tPw&&!(existTeacher&&existTeacher.password)){toast("Teacher Login-এর জন্য পাসওয়ার্ড দিন।");return}
-   if(tEmail&&tEmail.toLowerCase()===adminEmail().toLowerCase()){
-    toast("এই ইমেইলটি Admin Login-এর — শিক্ষকের জন্য আলাদা ইমেইল দিন।");return}
-   if(tEmail&&subAdminList(DB).some(function(x){
-     return String(x.email||"").trim().toLowerCase()===
-      tEmail.toLowerCase()})){
-    toast("এই ইমেইলটি Sub Admin Login-এর — শিক্ষকের জন্য আলাদা ইমেইল দিন।");return}
-   if(tEmail&&DB.teachers.some(function(x){return x.id!==id&&
-     String(x.email||"").trim().toLowerCase()===tEmail.toLowerCase()})){
-    toast("এই ইমেইল দিয়ে আগেই আরেকজন শিক্ষকের Login আছে — আলাদা ইমেইল দিন।");return}
-   d.email=tEmail;d.assignments=tAssign;delete d.assign;
+   var existTeacher=id?DB.teachers.find(function(x){return x.id===id}):null;
+   /* Teacher ID auto; ID-tai login email */
+   var tId=teacherIdNorm(d.teacherId)||
+    teacherIdNorm(existTeacher&&existTeacher.teacherId)||
+    nextTeacherId(DB.teachers);
+   if(!isTeacherId(tId)){
+    toast("Teacher ID TCH-001 এই রকম হতে হবে — অথবা খালি রাখুন, অটো হবে।");return}
+   if(DB.teachers.some(function(x){return x.id!==id&&
+     teacherIdNorm(x.teacherId)===tId})){
+    toast("এই Teacher ID দিয়ে আগেই আরেকজন শিক্ষক আছেন — আলাদা ID দিন বা খালি রাখুন।");return}
+   if(tAssign.length&&!tPw&&!(existTeacher&&existTeacher.password)){
+    toast("বিষয় assign করলে Teacher Login-এর পাসওয়ার্ড দিতেই হবে।");return}
+   d.teacherId=tId;d.email=tId.toLowerCase();
+   d.loginEmailOld=(existTeacher&&existTeacher.loginEmailOld)||
+    ((existTeacher&&String(existTeacher.email||"").indexOf("@")>-1)
+     ?String(existTeacher.email).trim().toLowerCase():"");
+   d.assignments=tAssign;delete d.assign;
     d.password=tPw?hashPw(tPw):(existTeacher?existTeacher.password||"":"")}
   if(key==="classes"){var clv=classLevel(d.name);
    if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
