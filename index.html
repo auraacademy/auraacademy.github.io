@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-NpsNKo7zy0FrqTHF5P1UuWN2HsGLmL005Gxy6Xn7wbU=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-NpsNKo7zy0FrqTHF5P1UuWN2HsGLmL005Gxy6Xn7wbU=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -1684,7 +1684,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v127.4",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v127.5",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -7292,7 +7292,7 @@ value diye onno script dhukte na pare. Ek ID ekbar-i load hoy. */
 var googleTagsApplied={},googleTagsReady=false,lastPageView="";
 window.addEventListener("load",function(){
 setTimeout(function(){googleTagsReady=true;
-if(typeof DB!=="undefined"&&DB)applyGoogleTags()},1200)});
+if(typeof DB!=="undefined"&&DB){applyGoogleTags();analyticsPageView()}},1200)});
 function analyticsPageView(){
 var ga=String((DB.settings||{}).googleAnalyticsId||"")
 .trim().toUpperCase();
@@ -7301,7 +7301,7 @@ var path=window.location.pathname+(window.location.hash||"#home");
 if(path===lastPageView)return;
 lastPageView=path;
 window.gtag("event","page_view",
-{page_path:path,page_title:document.title})}
+{page_path:path,page_location:window.location.href,page_title:document.title})}
 function applyGoogleTags(){
 if(!googleTagsReady&&document.readyState!=="complete")return;
 var s=DB.settings||{};
@@ -7322,7 +7322,7 @@ if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments)};
 var gs=document.createElement("script");gs.async=true;
 gs.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(ga);
 document.head.appendChild(gs);
-window.gtag("js",new Date());window.gtag("config",ga)}
+window.gtag("js",new Date());window.gtag("config",ga,{send_page_view:false})} /* manual page_view: double count bondho */
 var gtm=String(s.googleTagManagerId||"").trim().toUpperCase();
 if(/^GTM-[A-Z0-9]+$/.test(gtm)&&googleTagsApplied.gtm!==gtm){
 googleTagsApplied.gtm=gtm;
