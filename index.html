@@ -1129,6 +1129,12 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 @media(prefers-color-scheme:dark){.shopprice{color:var(--accent)}}
 .shopbody .btn{margin-top:auto;width:100%}
 .shopmore{display:flex;justify-content:center;margin-top:12px}
+/* Home shop-er 4ti ponno: mobile/tablet-e 2x2, boro screen-e ek line-e 4 */
+.shopgrid.homeshop{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){
+ .shopgrid.homeshop{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+.shopbody .bestpill{align-self:flex-start;color:#fff;border-color:transparent;
+ background:linear-gradient(120deg,#7a4d0e,#a8741a);font-weight:800}
 .orderprod{display:flex;gap:14px;align-items:center;background:var(--alt);
  border:1px solid var(--border);border-radius:15px;padding:11px 13px;margin-bottom:12px}
 .orderprod .oemoji{font-size:36px;width:62px;height:62px;flex:none;display:grid;place-items:center;
@@ -2580,34 +2586,34 @@ function seedShopProducts(){return [
  {id:"ssc2027-common",name:"SSC সাজেশন বই ২০২৭ আবশ্যিক বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
   description:"📚 আবশ্যিক বিষয়ের সাজেশন",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-science",name:"SSC সাজেশন বই ২০২৭ বিজ্ঞান বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
   description:"🔬 বিজ্ঞান বিষয়ের সাজেশন",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-business",name:"SSC সাজেশন বই ২০২৭ ব্যবসা বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
   description:"💼 ব্যবসা বিষয়ের সাজেশন",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-arts",name:"SSC সাজেশন বই ২০২৭ মানবিক বিষয়",
   category:"সাজেশন বই",price:0,emoji:"📚",image:"",
   description:"🎨 মানবিক বিষয়ের সাজেশন",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-combo-science",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + বিজ্ঞান কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
   description:"🎁 আবশ্যিক + বিজ্ঞান — দুই বই এক প্যাকে",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-combo-business",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + ব্যবসায় শিক্ষা কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
   description:"🎁 আবশ্যিক + ব্যবসায় শিক্ষা — দুই বই এক প্যাকে",
-  stock:"স্টকে আছে"},
+  stock:"স্টকে আছে",sold:0},
  {id:"ssc2027-combo-arts",
   name:"SSC সাজেশন বই ২০২৭ — আবশ্যিক + মানবিক কম্বো প্যাক",
   category:"সাজেশন বই / কম্বো প্যাক",price:0,emoji:"🎁",image:"",
   description:"🎁 আবশ্যিক + মানবিক — দুই বই এক প্যাকে",
-  stock:"স্টকে আছে"}]}
+  stock:"স্টকে আছে",sold:0}]}
 /* Seed ponno jog: id ba naam mile gele duplicate hobe na. */
 function addMissingShopProducts(list){
  (list||[]).forEach(function(sp){
@@ -5177,11 +5183,12 @@ function productImg(p){var u=String(p.image||"").trim();
  return /^https?:\/\//i.test(u)?'<img src="'+esc(u)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.remove()">':""}
 function productPriceText(p){var pr=Number(p.price)||0;
  return pr>0?"৳"+bnNum(pr):"দাম জানতে কল করুন"}
-function productCard(p){
+function productCard(p,best){
  var stock=p.stock||"স্টকে আছে",canOrder=stock==="স্টকে আছে";
  return '<article class="card shopcard"><div class="shopmedia"><span aria-hidden="true">'+esc(p.emoji||"🛍️")+'</span>'+productImg(p)+
   '<span class="tag stocktag '+(canOrder?"ok":stock==="স্টক শেষ"?"bad":"warn")+'">'+esc(stock)+'</span></div>'+
-  '<div class="shopbody"><h3>'+esc(p.name)+'</h3>'+
+  '<div class="shopbody">'+(best?'<span class="tag bestpill">🔥 Best Selling</span>':"")+
+  '<h3>'+esc(p.name)+'</h3>'+
   (p.description?'<p class="shopdesc">'+esc(p.description)+'</p>':"")+
   '<div class="shopprice'+((Number(p.price)||0)>0?"":" noprice")+'">'+
   productPriceText(p)+'</div>'+
@@ -5193,7 +5200,7 @@ function shopListHtml(){
  var list=(DB.products||[]).filter(function(p){
   return (shopCat==="all"||p.category===shopCat)&&
    (!q||JSON.stringify(p).toLowerCase().indexOf(q)>-1)});
- return list.length?'<div class="shopgrid">'+list.map(productCard).join("")+"</div>"
+ return list.length?'<div class="shopgrid">'+list.map(function(p){return productCard(p)}).join("")+"</div>"
   :'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 /* ===== পাঠ্যপুস্তক (ষষ্ঠ, সপ্তম, অষ্টম ও নবম-দশম শ্রেণি) ===== */
 function bookClassLabel(lv){return lv===6?"ষষ্ঠ শ্রেণি":lv===7?"সপ্তম শ্রেণি":
@@ -5290,11 +5297,39 @@ function vShop(){var s=DB.settings;
   '<section class="block"><h2 class="sec">কীভাবে অর্ডার করবেন?</h2>'+
   '<p class="sub">১) পণ্যের নিচে <b>অর্ডার করুন</b> চাপ দিন → ২) নাম, মোবাইল নম্বর ও ঠিকানা লিখুন → ৩) WhatsApp-এ অর্ডার পাঠান। আমরা কল করে নিশ্চিত করব। পেমেন্টের নম্বর দেখতে:</p>'+
   '<button class="btn paybtn" data-go="payfee">💳 ফি পরিশোধ — পেমেন্ট নম্বর দেখুন</button></section></section></div>'}
+/* Home shop: 4ti best selling ponno. Admin Panel > শপের পণ্য-te
+   "বিক্রির সংখ্যা" bosale sei onujayi sajbe; sell na thakle (ba 4tir
+   kom ponner sell hole) baki jayga random ponno diye puron hobe.
+   Random bachai ek session-e sthir thake, re-render-e bodlay na. */
+var homeShopCache={key:"",list:[]};
+function productSold(p){var n=Number(p&&(p.sold!=null?p.sold:p.soldCount));
+ return isFinite(n)&&n>0?n:0}
+function homeShopProducts(){
+ var all=(DB.products||[]).slice();
+ var key=all.map(function(p){return p.id+":"+productSold(p)+":"+(p.stock||"")}).join("|");
+ if(homeShopCache.key===key)return homeShopCache.list;
+ var picked=all.filter(function(p){return productSold(p)>0})
+  .sort(function(a,b){return productSold(b)-productSold(a)||
+   ((b.stock==="স্টকে আছে")-(a.stock==="স্টকে আছে"))})
+  .slice(0,4);
+ if(picked.length<4){
+  var rest=all.filter(function(p){return picked.indexOf(p)===-1});
+  for(var i=rest.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+   var t=rest[i];rest[i]=rest[j];rest[j]=t}
+  rest.sort(function(a,b){
+   return (b.stock==="স্টকে আছে")-(a.stock==="স্টকে আছে")});
+  picked=picked.concat(rest.slice(0,4-picked.length))}
+ homeShopCache={key:key,list:picked};
+ return picked}
 function homeShopHtml(){
- var list=(DB.products||[]).slice(0,3);
+ var list=homeShopProducts();
+ var hasBest=list.some(function(p){return productSold(p)>0});
  return '<section class="block"><h2 class="sec">🛍️ আমাদের শপ</h2>'+
-  '<p class="sub">বই, নোট, সাজেশন ও স্টেশনারি — WhatsApp-এ সহজে অর্ডার করুন।</p>'+
-  (list.length?'<div class="shopgrid">'+list.map(productCard).join("")+"</div>"
+  '<p class="sub">'+(hasBest
+   ?"🔥 সবচেয়ে বেশি বিক্রিত পণ্য — WhatsApp-এ সহজে অর্ডার করুন।"
+   :"বই, নোট, সাজেশন ও স্টেশনারি — WhatsApp-এ সহজে অর্ডার করুন।")+'</p>'+
+  (list.length?'<div class="shopgrid homeshop">'+list.map(function(p){
+    return productCard(p,productSold(p)>0)}).join("")+"</div>"
               :'<div class="empty">শীঘ্রই নতুন পণ্য আসছে।</div>')+
   '<div class="shopmore"><button class="btn shopbtn" data-go="shop">🛍️ সব পণ্য দেখুন</button></div></section>'}
 function openOrderForm(id){
@@ -7301,8 +7336,8 @@ var COLS={
    title:"title",line:function(x){return[(x.subject?x.subject+" • ":"")+(x.date||"")+" • "+
     (x.studentId?"শুধু: "+studentLabel(x.studentId):(!x.classId||x.classId==="all"?"সব শিক্ষার্থী":className(x.classId))),
     String(x.body||"").slice(0,90)]}},
- products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["emoji","ইমোজি (ছবি না থাকলে দেখাবে)","text"],["image","ছবির লিংক (Image URL, ঐচ্ছিক)","text"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
-   line:function(x){return[(x.category||"")+" • "+productPriceText(x)+" • "+(x.stock||"স্টকে আছে"),
+ products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["sold","বিক্রির সংখ্যা — বেশি বিক্রি হলে Home-এ Best Selling হিসেবে আগে দেখাবে (০ = এখনো বিক্রি হয়নি)","number"],["emoji","ইমোজি (ছবি না থাকলে দেখাবে)","text"],["image","ছবির লিংক (Image URL, ঐচ্ছিক)","text"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
+   line:function(x){return[(x.category||"")+" • "+productPriceText(x)+" • "+(x.stock||"স্টকে আছে")+(productSold(x)>0?" • 🔥 বিক্রি: "+bnNum(productSold(x))+"টি":""),
     String(x.description||"").slice(0,90)]},
    tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
  textbooks:{label:"পাঠ্যপুস্তক",title:"bnName",
