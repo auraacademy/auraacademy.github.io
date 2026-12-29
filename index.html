@@ -1580,7 +1580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v125",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1976,7 +1976,7 @@ function expandPublic(pub){
   "blog","faqs","products","attendanceDays","notices","exams",
   "results","students","teachers"].forEach(function(k){
   if(!Array.isArray(db[k]))db[k]=[]});
- db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
+ db.applications=[];db.payments=[];db.notes=[];db.attendance=[];db.promotions=[];
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -1986,6 +1986,7 @@ function privatePart(db){
   students:cloneJson(db.students||[]),
   teachers:cloneJson(db.teachers||[]),
   applications:cloneJson(db.applications||[]),
+  promotions:cloneJson(db.promotions||[]),
   payments:cloneJson(db.payments||[]),
   notes:cloneJson(db.notes||[]),
   attendance:cloneJson(db.attendance||[]),
@@ -1996,7 +1997,7 @@ function privatePart(db){
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
 function mergePrivate(pub,priv){
  var db=expandPublic(pub);
- ["settings","students","teachers","applications","payments",
+ ["settings","students","teachers","applications","payments","promotions",
   "notes","attendance","notices","exams","results"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
@@ -3064,7 +3065,7 @@ function seed(){return {
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
-  applications:[],payments:[],notes:[],attendance:[],
+  applications:[],payments:[],notes:[],attendance:[],promotions:[],
   attendanceDays:[]
  }}
 var DB;
@@ -4263,7 +4264,7 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products","promotions"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
@@ -4375,6 +4376,7 @@ function migrate(){
  if(!adminFrozen)cleanupExamSubjects();
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
  DB.students.forEach(function(st){
+  if(st.status!=="graduated")st.status="active";
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
@@ -5139,7 +5141,7 @@ function discountLabel(type,value){value=moneyNum(value);
  if(type==="amount"&&value>0)return "৳"+Math.round(value);
  return "ছাড় নেই"}
 function feeInfoForStudent(stu){var lv=stu?classLevel(stu.classId):null;
- var fee=classFeeForLevel(lv),cd=classDiscountForLevel(lv);
+ var fee=stu&&stu.status==="graduated"?0:classFeeForLevel(lv),cd=classDiscountForLevel(lv);
  var classDiscount=discountCalc(fee,cd.type,cd.value);
  var rest=Math.max(0,fee-classDiscount);
  var sType=stu&&["percent","amount"].indexOf(stu.discountType)>-1?stu.discountType:"none";
@@ -6366,6 +6368,7 @@ function resultCalc(exam,marks){
   gpa:gpa,letter:letter}}
 function examStudents(exam){
  return DB.students.filter(function(s){
+  if(s.status==="graduated")return false;
   if(s.classId!==exam.classId)return false;
   if(!exam.group)return true;
   var g=groupOfDept(s.department);
@@ -7592,7 +7595,7 @@ function attDayLabel(dateStr,classId){
   return "সাপ্তাহিক ছুটি ("+WEEKDAY_BN[attWeekday(dateStr)]+")";
  return ""}
 function classStudents(classId){
- return DB.students.filter(function(x){return x.classId===classId})
+ return DB.students.filter(function(x){return x.classId===classId&&x.status!=="graduated"})
   .sort(function(a,b){return (Number(a.roll)||0)-(Number(b.roll)||0)||
    String(a.name).localeCompare(String(b.name))})}
 function attRecordFor(studentId,dateStr){
@@ -7970,7 +7973,7 @@ function downloadDoc(type,stu){
 /* ===== Admin ===== */
 var COLS={
  students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
-   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
+   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(x.status==="graduated"?" • 🎓 পাস করে বেরিয়ে গেছে (Graduated"+(x.graduatedYear?" "+bnNum(x.graduatedYear):"")+")":"")+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
@@ -8039,7 +8042,7 @@ var COLS={
      (x.teacherName?"দিয়েছেন: "+x.teacherName+" • ":"")+(x.note||"")]}}
 };
 var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি আবেদন","📝"],
- ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
+ ["students","শিক্ষার্থী","🎓"],["promotion","প্রমোশন","⬆️"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
  ["subjects","বিষয়","📖"],["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা ও রেজাল্ট","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
  ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন ও ছাড়","🧾"],
@@ -8459,6 +8462,188 @@ function vAttendanceAdmin(){
   '<button class="btn small" data-add="attendance">+ নতুন যোগ করুন</button></div>'+
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="attendance">'+
   '<div id="list-attendance">'+collectionRows("attendance","")+"</div>"}
+
+/* ===== Student Promotion (Admin) =====
+   Class select -> pass/fail onujayi default promote/repeat,
+   roll o (9+ hole) bibhag bodlano jay, bulk confirm-e porer
+   class-e jay. Ager result/hajira/payment record muche na —
+   batch record DB.promotions-e thake, shesh batch Undo hoy.
+   Class 12 theke promote mane Graduated (archive), class 13 noy. */
+var promoClassId=null,promoTargetId=null,promoYear=null,promoPending=null;
+var PROMO_LEVEL_NAMES={1:"প্রথম",2:"দ্বিতীয়",3:"তৃতীয়",4:"চতুর্থ",5:"পঞ্চম",6:"ষষ্ঠ",7:"সপ্তম",8:"অষ্টম",9:"নবম",10:"দশম",11:"একাদশ",12:"দ্বাদশ"};
+function promoDefaultYear(){var d=new Date();
+ return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear()}
+function promoSortedClasses(){return DB.classes.slice().sort(function(a,b){
+ var la=classLevel(a.id),lb=classLevel(b.id);
+ return (la==null?99:la)-(lb==null?99:lb)||
+  String(a.section||"").localeCompare(String(b.section||""))||
+  String(a.name).localeCompare(String(b.name))})}
+function promoNextClasses(cls){var lv=classLevel(cls.id);if(lv==null||lv>=12)return[];
+ return promoSortedClasses().filter(function(c){return classLevel(c.id)===lv+1})}
+function promoResultInfo(stu){
+ var best=null;
+ (DB.results||[]).forEach(function(r,ri){
+  if(r.studentId!==stu.id)return;
+  var ex=(DB.exams||[]).find(function(e){return e.id===r.examId});
+  if(!ex||ex.classId!==stu.classId)return;
+  var calc=resultCalc(ex,r.marks);
+  if(!calc.entered)return;
+  var key=String(ex.publishedDate||"")+"|"+String(ri).padStart(8,"0");
+  if(!best||key>best.key)best={key:key,exam:ex,calc:calc}});
+ if(!best)return{status:"none",label:"রেজাল্ট নেই",total:-1};
+ var st=best.calc.passAll?"pass":best.calc.fail?"fail":"none";
+ return{status:st,total:best.calc.total,
+  label:best.exam.name+" • "+(st==="pass"?"✅ পাস":st==="fail"?"❌ ফেল":"রেজাল্ট অসম্পূর্ণ")+
+   " • GPA "+best.calc.gpa.toFixed(2)+" • মোট "+bnNum(best.calc.total)}}
+function promoStudents(cls){
+ return DB.students.filter(function(x){
+   return x.classId===cls.id&&x.status!=="graduated"})
+  .map(function(st){return{stu:st,info:promoResultInfo(st)}})
+  .sort(function(a,b){
+   return (Number(a.stu.roll)||0)-(Number(b.stu.roll)||0)||
+    String(a.stu.name).localeCompare(String(b.stu.name))})}
+function promoSuggestedRolls(rows,targetId){
+ var used={},maxRoll=0;
+ DB.students.forEach(function(x){
+  if(x.classId===targetId&&x.status!=="graduated"){
+   var r=Number(x.roll)||0;if(r>maxRoll)maxRoll=r}});
+ var promoted=rows.filter(function(r){return r.info.status!=="fail"})
+  .slice().sort(function(a,b){
+   return b.info.total-a.info.total||
+    (Number(a.stu.roll)||0)-(Number(b.stu.roll)||0)});
+ var map={};promoted.forEach(function(r,i){map[r.stu.id]=String(maxRoll+i+1)});
+ return map}
+function vPromotion(){
+ var classes=promoSortedClasses();
+ if(!classes.length)return '<div class="empty">আগে শ্রেণি যোগ করুন।</div>';
+ if(!promoClassId||!classes.some(function(c){return c.id===promoClassId}))
+  promoClassId=classes[0].id;
+ if(!promoYear)promoYear=promoDefaultYear();
+ var cls=classes.find(function(c){return c.id===promoClassId});
+ var lv=classLevel(cls.id),graduating=lv===12;
+ var nexts=promoNextClasses(cls);
+ if(!graduating&&nexts.length&&
+    !nexts.some(function(c){return c.id===promoTargetId})){
+  var sameSec=nexts.find(function(c){
+   return String(c.section||"")===String(cls.section||"")});
+  promoTargetId=(sameSec||nexts[0]).id}
+ var target=graduating?null:nexts.find(function(c){return c.id===promoTargetId});
+ var targetLv=graduating?13:(target?classLevel(target.id):(lv==null?null:lv+1));
+ var rows=promoStudents(cls);
+ var sugg=target?promoSuggestedRolls(rows,target.id):{};
+ var showDept=targetLv!=null&&targetLv>=9&&!graduating;
+ var head='<div class="card" style="margin-bottom:16px"><h3>⬆️ প্রমোশন (Promotion)</h3>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">'+
+  '<label class="f" style="flex:1;min-width:170px">শ্রেণি<select id="promoClassSel">'+
+  classes.map(function(c){
+   var n=DB.students.filter(function(x){
+    return x.classId===c.id&&x.status!=="graduated"}).length;
+   return '<option value="'+esc(c.id)+'"'+(c.id===promoClassId?" selected":"")+'>'+
+    esc(className(c.id))+" ("+bnNum(n)+" জন)</option>"}).join("")+
+  '</select></label>'+
+  '<label class="f" style="width:130px">শিক্ষাবর্ষ<input id="promoYearInp" type="number" min="2020" max="2100" value="'+esc(promoYear)+'"></label>'+
+  (graduating
+   ?'<label class="f" style="flex:1;min-width:170px">পরের অবস্থা<input value="🎓 Graduated" disabled></label>'
+   :nexts.length
+    ?'<label class="f" style="flex:1;min-width:170px">পরের শ্রেণি<select id="promoTargetSel">'+
+     nexts.map(function(c){return '<option value="'+esc(c.id)+'"'+
+      (c.id===promoTargetId?" selected":"")+'>'+esc(className(c.id))+"</option>"}).join("")+
+     '</select></label>'
+    :'<div style="flex:1;min-width:170px"><button type="button" class="btn" data-act="promoCreateNext" style="width:100%">'+
+     esc((PROMO_LEVEL_NAMES[lv+1]||(lv+1))+" শ্রেণি তৈরি করুন")+"</button></div>")+
+  '</div></div>';
+ var body;
+ if(!graduating&&!target)
+  body='<div class="empty">পরের শ্রেণি নেই — উপরের বাটনে তৈরি করুন।</div>';
+ else if(!rows.length)
+  body='<div class="empty">এই শ্রেণিতে শিক্ষার্থী নেই।</div>';
+ else body='<form id="promoForm"><div class="card" style="margin-bottom:16px">'+
+  rows.map(function(r){
+   var st=r.stu,promote=r.info.status!=="fail";
+   return '<div class="itemrow"><div class="grow">'+
+    '<b class="t">'+esc(st.name)+'</b>'+
+    '<small>রোল '+esc(st.roll||"—")+" • "+esc(st.studentId||"")+
+     (deptOf(st)?" • বিভাগ: "+esc(deptOf(st)):"")+"</small>"+
+    '<small>'+esc(r.info.label)+"</small></div>"+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">'+
+    '<label class="f" style="margin:0">অবস্থা<select name="act_'+esc(st.id)+'">'+
+     '<option value="promote"'+(promote?" selected":"")+">"+
+      (graduating?"🎓 Graduated":"⬆️ প্রমোশন")+"</option>"+
+     '<option value="repeat"'+(promote?"":" selected")+'>🔁 একই শ্রেণিতে থাকবে</option>'+
+    '</select></label>'+
+    '<label class="f" style="margin:0;width:90px">নতুন রোল<input name="roll_'+esc(st.id)+
+     '" value="'+esc(sugg[st.id]||st.roll||"")+'"></label>'+
+    (showDept?'<label class="f" style="margin:0;min-width:150px">বিভাগ<select name="dept_'+esc(st.id)+'">'+
+     '<option value="">— বিভাগ বেছে নিন —</option>'+
+     DB.departments.map(function(d){
+      return '<option value="'+esc(d.name)+'"'+
+       (st.department===d.name?" selected":"")+">"+esc(d.name)+"</option>"}).join("")+
+     '</select></label>':"")+
+    '</div></div>'}).join("")+
+  '<button class="btn" type="submit" style="width:100%;margin-top:14px">✅ প্রমোশন নিশ্চিত করুন</button>'+
+  '</div></form>';
+ var hist=(DB.promotions||[]).slice().reverse();
+ var histHtml=hist.length?'<div class="card"><h3>প্রমোশন ইতিহাস</h3>'+
+  hist.map(function(b,i){
+   var np=b.items.filter(function(x){return x.action!=="repeat"}).length;
+   var nr=b.items.length-np;
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    esc(b.fromLabel)+" → "+esc(b.toLabel)+" • "+bnNum(b.year)+
+    (b.undone?' <span class="tag bad">Undo করা হয়েছে</span>':"")+"</b>"+
+    '<small>'+esc(fmtDate(b.date))+" • প্রমোশন "+bnNum(np)+" জন • একই শ্রেণিতে "+bnNum(nr)+" জন</small></div>"+
+    (i===0&&!b.undone
+     ?'<div class="actions"><button type="button" class="btn danger small" data-act="promoUndo">↩️ Undo</button></div>'
+     :"")+"</div>"}).join("")+"</div>":"";
+ return head+body+histHtml}
+function promoApply(){
+ var p=promoPending;if(!p)return;promoPending=null;
+ var cls=DB.classes.find(function(c){return c.id===p.fromClassId});
+ var target=p.toClassId?DB.classes.find(function(c){return c.id===p.toClassId}):null;
+ var batch={id:uid("promo"),date:todayStr(),year:p.year,
+  fromClassId:p.fromClassId,toClassId:p.toClassId||"",
+  fromLabel:cls?className(cls.id):"",toLabel:target?className(target.id):"🎓 Graduated",
+  undone:false,items:[]};
+ p.items.forEach(function(it){
+  var st=DB.students.find(function(x){return x.id===it.id});if(!st)return;
+  var rec={id:st.id,name:st.name,studentId:st.studentId||"",
+   action:it.action,result:it.result,
+   fromClassId:st.classId,toClassId:it.action==="repeat"?st.classId:(p.toClassId||st.classId),
+   oldRoll:st.roll||"",newRoll:it.action==="repeat"?(st.roll||""):it.roll,
+   oldDept:st.department||"",newDept:it.action==="repeat"?(st.department||""):it.dept,
+   oldStatus:st.status||"active",
+   newStatus:it.action==="graduate"?"graduated":"active",
+   oldGraduatedYear:st.graduatedYear||""};
+  if(it.action==="promote"){
+   st.classId=p.toClassId;st.roll=it.roll;
+   st.department=hasDepartment(p.toClassId)?it.dept:"";
+   st.status="active";delete st.graduatedYear}
+  else if(it.action==="graduate"){
+   st.status="graduated";st.graduatedYear=p.year;st.roll=it.roll}
+  batch.items.push(rec)});
+ DB.promotions=DB.promotions||[];DB.promotions.push(batch);
+ syncUnpaidMonthlyPayments();
+ var pr=save();closeModal();render();
+ var np=batch.items.filter(function(x){return x.action!=="repeat"}).length;
+ pr.then(function(ok){toast(ok?
+  "✅ প্রমোশন হয়েছে — "+bnNum(np)+" জন "+batch.toLabel+
+   " ("+bnNum(batch.year)+")":
+  "প্রমোশন এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই sync হবে।")})}
+function promoUndoLast(){
+ var hist=DB.promotions||[];
+ var batch=hist[hist.length-1];
+ if(!batch||batch.undone)return;
+ batch.items.forEach(function(rec){
+  var st=DB.students.find(function(x){return x.id===rec.id});if(!st)return;
+  st.classId=rec.fromClassId;st.roll=rec.oldRoll;
+  st.department=rec.oldDept;st.status=rec.oldStatus||"active";
+  if(rec.oldGraduatedYear)st.graduatedYear=rec.oldGraduatedYear;
+  else delete st.graduatedYear});
+ batch.undone=true;batch.undoneDate=todayStr();
+ syncUnpaidMonthlyPayments();
+ var pr=save();closeModal();render();
+ pr.then(function(ok){toast(ok?"↩️ প্রমোশন Undo হয়েছে — আগের শ্রেণি ও রোল ফিরে এসেছে।":
+  "Undo এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই sync হবে।")})}
+
 function vAdmin(){
  if(!isAdmin)return vLogin();
  var inner="";
@@ -8469,6 +8654,7 @@ function vAdmin(){
  else if(adminTab==="fees")inner=vFees();
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
+ else if(adminTab==="promotion")inner=vPromotion();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -9176,6 +9362,40 @@ function bindForms(){
     toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
    toast(ok?"মাসিক বেতন ও ছাড় সেভ হয়েছে ✅ বাকি (unpaid) মাসিক বেতন অটো হিসাব হয়েছে।"
            :"মাসিক বেতন ও ছাড় এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
+ if(f=$("promoClassSel"))f.onchange=function(){
+  promoClassId=f.value;promoTargetId=null;render()};
+ if(f=$("promoTargetSel"))f.onchange=function(){
+  promoTargetId=f.value;render()};
+ if(f=$("promoYearInp"))f.onchange=function(){
+  var y=Number(f.value);if(y>=2020&&y<=2100)promoYear=y};
+ if(f=$("promoForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var cls=DB.classes.find(function(c){return c.id===promoClassId});if(!cls)return;
+  var lv=classLevel(cls.id),graduating=lv===12;
+  var target=graduating?null:DB.classes.find(function(c){return c.id===promoTargetId});
+  if(!graduating&&!target){toast("পরের শ্রেণি বেছে নিন।");return}
+  var d=formData(e.target),items=[],seenRoll={};
+  var rows=promoStudents(cls);
+  for(var i=0;i<rows.length;i++){
+   var st=rows[i].stu,act=d["act_"+st.id]==="repeat"?"repeat":
+    graduating?"graduate":"promote";
+   var roll=String(d["roll_"+st.id]||"").trim();
+   if(act!=="repeat"&&!roll){toast(st.name+"-এর নতুন রোল দিন।");return}
+   if(act==="promote"){
+    if(seenRoll[roll]){toast("রোল "+roll+" দুইজনকে দেওয়া হয়েছে — ঠিক করুন।");return}
+    seenRoll[roll]=1}
+   items.push({id:st.id,action:act,roll:roll,
+    dept:String(d["dept_"+st.id]||st.department||""),
+    result:rows[i].info.status})}
+  var np=items.filter(function(x){return x.action!=="repeat"}).length;
+  promoPending={fromClassId:cls.id,toClassId:target?target.id:"",
+   year:promoYear||promoDefaultYear(),items:items};
+  openModal("<h3>নিশ্চিত তো?</h3><p>"+esc(className(cls.id))+" থেকে "+
+   bnNum(np)+" জন "+(target?esc(className(target.id)):"🎓 Graduated")+
+   " হবে ("+bnNum(promoPending.year)+")। বাকি "+
+   bnNum(items.length-np)+" জন একই শ্রেণিতে থাকবে।</p>"+
+   "<div class='actions'><button class='btn' data-act='promoConfirmYes' style='flex:1'>হ্যাঁ, প্রমোশন করুন</button>"+
+   "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
   if(key==="products"){
    var pr=Number(d.price),sd2=Number(d.sold);
@@ -9988,7 +10208,25 @@ document.addEventListener("click",function(e){
   toast("শ্রেণি/গ্রুপ অনুযায়ী বিষয় আবার লোড হয়েছে।")}
  else if(act2==="marksNext"){var mf=$("marksForm");
   if(mf)saveMarksFromForm(mf,true)}
-  else if(act2==="export"){if(!isAdmin)return;
+  else if(act2==="promoCreateNext"){if(!isAdmin)return;
+  var pc=DB.classes.find(function(c){return c.id===promoClassId});
+  var plv=pc?classLevel(pc.id):null;
+  if(!pc||plv==null||plv>=12)return;
+  var nc={id:uid("c"),name:(PROMO_LEVEL_NAMES[plv+1]||(plv+1))+" শ্রেণি",
+   section:pc.section||"A",group:"",classTeacherId:""};
+  DB.classes.push(nc);promoTargetId=nc.id;save();render();
+  toast("✅ "+className(nc.id)+" তৈরি হয়েছে")}
+ else if(act2==="promoConfirmYes"){if(!isAdmin)return;promoApply()}
+ else if(act2==="promoUndo"){if(!isAdmin)return;
+  var hist2=DB.promotions||[],lastB=hist2[hist2.length-1];
+  if(!lastB||lastB.undone)return;
+  openModal("<h3>Undo করবেন?</h3><p>"+esc(lastB.fromLabel)+" → "+
+   esc(lastB.toLabel)+" ("+bnNum(lastB.year)+
+   ") প্রমোশন বাতিল হয়ে আগের শ্রেণি ও রোল ফিরে আসবে।</p>"+
+   "<div class='actions'><button class='btn danger' data-act='promoUndoYes' style='flex:1'>হ্যাঁ, Undo করুন</button>"+
+   "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
+ else if(act2==="promoUndoYes"){if(!isAdmin)return;promoUndoLast()}
+ else if(act2==="export"){if(!isAdmin)return;
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
    delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
