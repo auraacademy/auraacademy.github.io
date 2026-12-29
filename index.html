@@ -3012,7 +3012,7 @@ function securityProblemsList(){
     typeof rlsMode!=="undefined"&&rlsMode===true&&
     !(typeof authSession!=="undefined"&&authSession&&
       authSession.access_token))
-  p.push("Supabase Auth session নেই — online save হবে না। Admin Login আবার করুন; Supabase Auth user-এর ইমেইল ও পাসওয়ার্ড Admin Login-এর সঙ্গে মিলতে হবে।");
+  p.push("Supabase Auth session নেই — online save হচ্ছে না। নিচের বোতামে Admin পাসওয়ার্ড দিলেই session নিজে নিজে তৈরি হয়ে sync হবে।");
  if(inboxErrorCount>0)
   p.push("কিছু জমা দেওয়া তথ্য (inbox) পড়া যায়নি — Admin ব্যাকআপ নিয়ে যাচাই করুন।");
  var s=(DB&&DB.settings)||{};
@@ -3078,6 +3078,11 @@ function problemStatusHtml(){
   '<span class="wic" aria-hidden="true">⚠️</span>'+
   '<div class="wbody"><h3>খেয়াল করুন</h3>'+
   p.map(function(x){return "<p>"+esc(x)+"</p>"}).join("")+
+  ((typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof rlsMode!=="undefined"&&rlsMode===true&&
+    !(typeof authSession!=="undefined"&&authSession&&
+      authSession.access_token))
+   ?"<button class='btn small' data-act='authReauth' style='margin-top:8px'>🔐 Admin পাসওয়ার্ড দিয়ে sync চালু করুন</button>":"")+
   "</div></div>"}
 function clearLockedSessions(){
  if(vaultKeyRaw||sliceKeyRaw||teacherKeyRaw||subAdminKeyRaw)return;
@@ -3591,17 +3596,102 @@ function authRequest(path,body){
 /* Admin login-er email+password diyei Supabase Auth login.
    Auth user na thakle / password na mille null ashe, tokhon
    ager vault login-i cholbe (fallback) — login atke jabe na. */
-function authSignIn(email,password){
- if(!isOnline())return Promise.resolve(null);
- return authRequest("/auth/v1/token?grant_type=password",
+var lastAuthError="";
+function authErrCode(data,status){
+ var c=String((data&&(data.error_code||data.code||data.error))||"");
+ var m=String((data&&(data.msg||data.message||data.error_description))||"");
+ if(/signup.*disabled|signups not allowed/i.test(c+" "+m))return "signup_disabled";
+ if(/already registered|already exists|user_already/i.test(c+" "+m))return "user_exists";
+ if(/email not confirmed|not confirmed/i.test(c+" "+m))return "email_not_confirmed";
+ if(/weak|at least 6|password.*short/i.test(c+" "+m))return "weak_password";
+ if(/invalid login|invalid credentials/i.test(c+" "+m))return "invalid_credentials";
+ if(status===429)return "rate_limited";
+ return c||("http_"+status)}
+function authErrorText(){
+ if(lastAuthError==="signup_disabled")
+  return "Supabase-এ নতুন Auth user তৈরি বন্ধ আছে (signup disabled) এবং এই ইমেইলের Auth user নেই/পাসওয়ার্ড মিলছে না। একবারের setup: Supabase Dashboard → Authentication → Users → Add user-এ Admin Login-এর একই ইমেইল ও পাসওয়ার্ড দিয়ে Auto Confirm চালু করে user বানান — তারপর Admin Login-এই session নিজে নিজে তৈরি হয়ে sync হবে।";
+ if(lastAuthError==="email_not_confirmed")
+  return "Supabase Auth user-এর ইমেইল confirm করা নেই। Supabase Dashboard → Authentication → Users-এ ওই user-কে confirm করুন, তারপর আবার চেষ্টা করুন।";
+ if(lastAuthError==="weak_password")
+  return "Admin পাসওয়ার্ড Supabase-এর জন্য ছোট (কমপক্ষে ৬ অক্ষর লাগবে)। সেটিংস থেকে Admin পাসওয়ার্ড বদলে কমপক্ষে ৬ অক্ষর করুন।";
+ if(lastAuthError==="rate_limited")
+  return "Supabase Auth-এ অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+ if(lastAuthError==="invalid_credentials"||lastAuthError==="user_exists")
+  return "Supabase Auth user-এর পাসওয়ার্ড Admin Login পাসওয়ার্ডের সঙ্গে মিলছে না। Supabase Dashboard → Authentication → Users-এ ওই user-এর পাসওয়ার্ড Admin Login পাসওয়ার্ডের সমান করে দিন, তারপর আবার চেষ্টা করুন।";
+ return "Supabase Auth session তৈরি হয়নি — ইন্টারনেট ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।"}
+function authPost(path,email,password){
+ return authRequest(path,
   {email:String(email||"").trim().toLowerCase(),
    password:String(password||"")})
- .then(function(r){if(!r.ok)return null;return r.json()})
- .then(function(data){
-  var sess=authSessionFrom(data,email);
-  if(sess)authStore(sess);
-  return sess})
- .catch(function(){return null})}
+ .then(function(r){
+  return r.json().catch(function(){return null})
+  .then(function(data){return{ok:r.ok,status:r.status,data:data}})})}
+function authSignIn(email,password){
+ if(!isOnline()){lastAuthError="offline";return Promise.resolve(null)}
+ return authPost("/auth/v1/token?grant_type=password",email,password)
+ .then(function(res){
+  var sess=res.ok?authSessionFrom(res.data,email):null;
+  if(sess){lastAuthError="";authStore(sess);return sess}
+  lastAuthError=authErrCode(res.data,res.status);return null})
+ .catch(function(){lastAuthError="network";return null})}
+/* Auth user na thakle eki email+password diye nije nije
+   toiri kore session nao. Shudhu Admin password jachai
+   howar POREi daka hoy, tai onno keu Admin Auth user
+   banate parbe na. Signup bondho thakle error code-e
+   bojha jabe, tokhon ekbarer dashboard setup lagbe. */
+function authSignUp(email,password){
+ if(!isOnline()){lastAuthError="offline";return Promise.resolve(null)}
+ return authPost("/auth/v1/signup",email,password)
+ .then(function(res){
+  var sess=res.ok?authSessionFrom(res.data,email):null;
+  if(sess){lastAuthError="";authStore(sess);return sess}
+  if(res.ok&&res.data&&(res.data.id||res.data.user)){
+   lastAuthError="email_not_confirmed";return null}
+  lastAuthError=authErrCode(res.data,res.status);return null})
+ .catch(function(){lastAuthError="network";return null})}
+/* Admin login-er pore Supabase session nishchit koro:
+   1) eki email+password-e sign-in, 2) purono session
+   thakle password miliye abar sign-in, 3) Auth user
+   na thakle nije nije toiri kore sign-in. */
+function authEnsureSession(email,password){
+ var em=String(email||"").trim().toLowerCase();
+ if(authSession&&authSession.email&&authSession.email!==em)
+  authStore(null); /* onno email-er purono session sync atke rakhe */
+ return authSignIn(em,password).then(function(sess){
+  if(sess)return sess;
+  if(authSession&&authSession.email===em)
+   return authEnsure(true).then(function(ok){
+    if(!ok)return null;
+    return authUpdateCredentials(em,password)
+    .then(function(){return authSignIn(em,password)})});
+  if(lastAuthError==="invalid_credentials")
+   return authSignUp(em,password).then(function(s2){
+    if(s2)return s2;
+    /* signup-er asol karon (disabled/confirm) muche felo na */
+    if(lastAuthError==="user_exists")
+     return authSignIn(em,password);
+    return null});
+  return null})}
+var authReauthShown=false;
+function openAuthReauthModal(){
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ var em=(typeof currentAdminEmail==="function")?currentAdminEmail():"";
+ openModal("<h3>🔐 Online sync চালু করুন</h3>"+
+  "<p class='sub'>Admin Login আছে, কিন্তু Supabase Auth session নেই বলে online save হচ্ছে না। Admin পাসওয়ার্ডটি আবার দিন — একই ইমেইল ও পাসওয়ার্ড দিয়ে session নিজে নিজে তৈরি হয়ে sync চালু হবে। পাসওয়ার্ড কোথাও সেভ হবে না।</p>"+
+  "<form id='authReauthForm'>"+
+  "<label class='f'>Admin Login ইমেইল<input name='email' type='email' required autocomplete='username' value='"+esc(em)+"'></label>"+
+  "<label class='f'>Admin পাসওয়ার্ড *<input name='pw' type='password' required autocomplete='current-password' placeholder='Admin পাসওয়ার্ড দিন'></label>"+
+  "<div class='actions'><button class='btn' type='submit' style='flex:1'>Session তৈরি করে sync করুন</button>"+
+  "<button class='btn ghost' type='button' data-act='closeModal'>পরে</button></div></form>");
+ bindForms()}
+function maybeAuthReauthPrompt(){
+ if(authReauthShown)return;
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ if(authSession&&authSession.access_token)return;
+ if(!isOnline())return;
+ if(typeof rlsMode!=="undefined"&&rlsMode===false)return;
+ authReauthShown=true;
+ setTimeout(openAuthReauthModal,600)}
 var authRefreshPromise=null;
 function authEnsure(force){
  if(!force&&authSession&&authSession.access_token&&
@@ -3638,7 +3728,9 @@ function authEnsure(force){
    na, abar login-o korte hobe na. */
 function authKeepAlive(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
- if(!authSession||!authSession.refresh_token)return;
+ if(!authSession||!authSession.access_token){
+  maybeAuthReauthPrompt();return}
+ if(!authSession.refresh_token)return;
  if(authSession.expires_at<Date.now()+10*60*1000)
   authEnsure(true)}
 setInterval(authKeepAlive,5*60*1000);
@@ -4172,7 +4264,7 @@ function restoreAdminSession(){
    isAdmin=true;loginTab="admin";
    adminSessionEmail=String(rec.email).trim().toLowerCase();
    if(view==="login"||view==="admin")view="admin";
-   render();authEnsure();return Promise.resolve(true)}
+   render();authEnsure().then(function(ok){if(!ok)maybeAuthReauthPrompt()});return Promise.resolve(true)}
   return Promise.resolve(false)}
  if(!rec.iv||!rec.ct||!vaultPayload||!vaultPayload.vault)
   return Promise.resolve(false);
@@ -4200,7 +4292,7 @@ function restoreAdminSession(){
     isAdmin=true;loginTab="admin";adminForget=false;
     if(view==="login"||view==="admin"){
      view="admin";adminTab="dashboard"}
-    render();authEnsure();
+    render();authEnsure().then(function(ok){if(!ok)maybeAuthReauthPrompt()});
     if(typeof maybeSecurityMigrate==="function")
      maybeSecurityMigrate();
     return true})},
@@ -8545,31 +8637,28 @@ function attemptAdminLogin(email,pw,onFail){
  if(vaultMode){
   if(!adminEmailMatches(email)||!vaultPayload||!vaultPayload.adminWrap){fail();return}
   toast("লগইন হচ্ছে…");
-  var authSess=null;
-  authSignIn(email,pw).then(function(s){authSess=s;
-   return unwrapKeyForPassword(pw,vaultPayload.adminWrap)})
+  unwrapKeyForPassword(pw,vaultPayload.adminWrap)
   .then(function(raw){
    vaultKeyRaw=raw;
    return unlockWithVaultKey(vaultPayload)})
   .then(function(){
    if(!adminEmailMatches(email)||
       !verifyPw(pw,DB.settings.adminPassword)){
-    authSignOut();lockVaultToPublic();fail();return}
+    lockVaultToPublic();fail();return}
    var filled=false;
    if(!DB.settings.adminEmail){
     DB.settings.adminEmail=String(email).trim().toLowerCase();filled=true}
    if(!DB.settings.adminPassword){
     DB.settings.adminPassword=hashPw(pw);filled=true}
-   adminOk();if(filled)save();
-   /* Supabase Auth-e purono password roye gele (Forget-er
-      somoy update pouchayni) ekhon eki login info diye
-      miliye dao — lifetime eki email+password-i cholbe. */
-   if(!authSess&&authSession&&
-      authSession.email===
-       String(email).trim().toLowerCase())
-    authEnsure(true).then(function(ok){
-     if(ok)authUpdateCredentials(email,pw)})})
-  .catch(function(){vaultKeyRaw=null;authSignOut();fail()});
+   adminOk();
+   /* Password jachai hoyeche — ekhon eki email+password
+      diye Supabase session nije nije toiri/sign-in hobe,
+      tarpor pending data sync hobe. */
+   return authEnsureSession(email,pw).then(function(sess){
+    if(sess){render();if(filled||localDirty)save()}
+    else{authReauthShown=true;openAuthReauthModal();
+     toast(authErrorText())}})})
+  .catch(function(){vaultKeyRaw=null;fail()});
   return}
  if(adminEmailMatches(email)&&verifyPw(pw,DB.settings.adminPassword)){
   if(!DB.settings.adminEmail)
@@ -8579,13 +8668,10 @@ function attemptAdminLogin(email,pw,onFail){
   adminOk();
   /* Purono plain data prothom Admin login-ei encrypted hobe;
      age Supabase Auth login (RLS save-er jonno, na hole fallback) */
-  authSignIn(email,pw).then(function(s){
-   if(!s&&authSession&&
-      authSession.email===
-       String(email).trim().toLowerCase())
-    return authEnsure(true).then(function(ok){
-     if(ok)return authUpdateCredentials(email,pw)});
-   return null}).then(function(){
+  authEnsureSession(email,pw).then(function(sess){
+   if(!sess){authReauthShown=true;
+    setTimeout(openAuthReauthModal,600);
+    toast(authErrorText())}
    return migrateToVault()}).then(function(ok){
    if(ok){render();toast("🔐 ডেটা encrypted vault-এ সুরক্ষিত হয়েছে ✅")}
    else if(!vaultMode)save()})}
@@ -11163,6 +11249,18 @@ function bindForms(){
    toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এই ডিভাইসে নতুন পাসওয়ার্ডেই লগইন থাকবে।")})};
  if(f=$("unifiedLoginForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target);unifiedLogin(d.id,d.pw)};
+ if(f=$("authReauthForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var d=formData(e.target);
+  if(!adminEmailMatches(d.email)||
+     !verifyPw(d.pw,DB.settings.adminPassword)){
+   toast("Admin ইমেইল বা পাসওয়ার্ড মিলছে না।");return}
+  toast("Supabase session তৈরি হচ্ছে…");
+  authEnsureSession(d.email,d.pw).then(function(sess){
+   if(sess){closeModal();render();
+    toast("✅ Supabase session তৈরি হয়েছে — online sync চালু হচ্ছে।");
+    if(localDirty)save();else syncNow()}
+   else toast(authErrorText())})};
  if(f=$("forgotUnifiedForm"))f.onsubmit=function(e){e.preventDefault();
   var fid=String(formData(e.target).id||"").trim();
   if(!fid)return;
@@ -11638,6 +11736,7 @@ document.addEventListener("click",function(e){
  if(act2==="installApp")installApp();
  else if(act2==="navLogout")doLogout();
  else if(act2==="closeModal")closeModal();
+ else if(act2==="authReauth")openAuthReauthModal();
  else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
  else if(act2==="forgotUnified"){authMode="forgotUnified";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
