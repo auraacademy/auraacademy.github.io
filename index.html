@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-HvUOPs0QWUMhPFGltKVxxZQnjH+gzhu0d3YpKl4QD9w=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-NpsNKo7zy0FrqTHF5P1UuWN2HsGLmL005Gxy6Xn7wbU=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-GauFhkdADiQr0kS0GMmPoTLqJcXG4To5ybMyZ2qbqvo=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -1684,7 +1684,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v127.3",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v127.4",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -9353,7 +9353,8 @@ finish()})
 .catch(function(){clearTimeout(timer);finish()})}
 function unifiedLogin(id,pw){
 if(deviceLockToast()){render();return}
-refreshDataBeforeLogin(function(){doUnifiedLogin(id,pw)})}
+serverLockGate(id,function(){
+refreshDataBeforeLogin(function(){doUnifiedLogin(id,pw)})})}
 function doUnifiedLogin(id,pw){
 var raw=String(id||"").trim();
 if(raw.indexOf("@")===-1){
@@ -10077,14 +10078,14 @@ var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applicat
 abedon approve, payment confirm, shikkharthi talika
 (dekha). Settings/backup/delete — kichui na. */
 var SUBADMIN_TABS=["dashboard","applications","payments","students"];
-/* ===== Device login lockout (shudhu ei device-e) =====
-Ek device-e 3 bar bhul password = 2 minute sob Login bondho.
-Lock kholar por abar 3 bar bhul = 30 minute, tarpor proti
-3 bar bhul-e somoi barbe (1, 2, 4, 8, 16 ghonta, sorboccho
-24 ghonta). Sothik login hole counter/level reset hobe.
-Attempts/level/lock-until localStorage+IndexedDB-te thake,
-Supabase-e noy — tai ek device lock hole onno device theke
-login kora jay, kintu ei device-e account bodlaleo lock thakbe. */
+/* ===== Login lockout: device + server (Supabase) =====
+3 bar bhul password = 2 minute Login bondho. Lock kholar
+por abar 3 bar bhul = 30 minute, tarpor proti 3 bar bhul-e
+somoi barbe (1, 2, 4, 8, 16 ghonta, sorboccho 24 ghonta).
+Device counter localStorage+IndexedDB-te thake, ar server
+counter Supabase RPC-te (account hash + network IP) —
+browser data muche felleo server lock theke jay. SQL na
+chalano thakle / offline hole device lock-i kaj kore. */
 var ADMIN_LOCK_KEY="auraAdminLockV1",ADMIN_MAX_FAILS=3,adminLockTimer=null;
 function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})}
 /* Lockout shudhu localStorage-e noy: memory + IndexedDB-teo
@@ -10170,7 +10171,7 @@ st.locked=st.lockUntil>now;
 st.remainingMs=Math.max(0,st.lockUntil-now);
 st.nextDurationMs=deviceLockDurationMs(st.level+1);
 return st}
-function deviceLockFail(){
+function deviceLockFail(lockId){
 var st=deviceLockState();
 if(st.locked)return st;
 st.attempts++;
@@ -10182,11 +10183,64 @@ st.locked=true;st.remainingMs=st.durationMs;
 st.justLocked=true}
 lockWriteRaw(DEVICE_LOCK_KEY,{attempts:st.attempts,
 level:st.level,lockUntil:st.lockUntil});
+serverLockRecordFail(lockId);
 st.nextDurationMs=deviceLockDurationMs(st.level+1);
 return st}
 function deviceLockClear(){
 lockClearRaw(DEVICE_LOCK_KEY);
 lockClearRaw(ADMIN_LOCK_KEY)}
+/* ===== Server login lockout (Supabase RPC) =====
+Login-er age aura_lock_check, bhul hole aura_lock_fail.
+Key = account ID/email-er SHA-256 hash (asol ID server-e
+jay na), server tar shathe network IP miliye counter
+rakhe — tai onno keu onno network theke bhul kore apnar
+account lock korte parbe na, ar browser data muche
+felleo ei network-e lock theke jabe. Clear endpoint nei
+(thakle keu API diye lock muche felte parto); sothik
+login-e device counter reset hoy, server attempts 30
+minute bhul na hole nije nije reset hoy, level 24
+ghonta por reset hoy. SQL chalano na thakle ba server
+na pele (4 second) device lock diyei login cholbe. */
+var serverLockId="";
+function serverLockKey(id){
+return sha256Hex("aura-login-lock-v1:"+
+String(id||"").trim().toLowerCase())}
+function serverLockRpc(name,id){
+if(!id||!isOnline()||typeof supaFetch!=="function")
+return Promise.resolve(null);
+var req=supaFetch(SUPA_URL+"/rest/v1/rpc/"+name,
+{method:"POST",
+headers:supaHeaders({"Content-Type":"application/json"}),
+body:JSON.stringify({p_key:serverLockKey(id)})})
+.then(function(r){return r.ok?r.json():null})
+.catch(function(){return null});
+return Promise.race([req,new Promise(function(res){
+setTimeout(function(){res(null)},4000)})])}
+function serverLockMirror(st){
+if(!st||!st.locked)return false;
+lockWriteRaw(DEVICE_LOCK_KEY,{attempts:0,
+level:Math.max(1,Number(st.level)||1),
+lockUntil:Date.now()+
+Math.max(0,Number(st.remaining_ms)||0)});
+return true}
+function serverLockMessage(st){
+return "🔒 নিরাপত্তার জন্য এই অ্যাকাউন্টে এই নেটওয়ার্ক থেকে Login বন্ধ আছে। আবার চেষ্টা করতে পারবেন "+
+deviceLockRemainingText(
+Math.max(0,Number(st.remaining_ms)||0))+" পরে।"}
+function serverLockGate(id,done){
+serverLockId=String(id||"").trim();
+if(!serverLockId||deviceLockState().locked){done();return}
+serverLockRpc("aura_lock_check",serverLockId)
+.then(function(st){
+if(serverLockMirror(st)){
+render();toast(serverLockMessage(st));return}
+done()})}
+function serverLockRecordFail(id){
+var lid=String(id||serverLockId||"").trim();
+if(!lid)return;
+serverLockRpc("aura_lock_fail",lid).then(function(st){
+if(serverLockMirror(st)){
+render();toast(serverLockMessage(st))}})}
 function deviceLockRemainingText(ms){
 var s=Math.ceil(ms/1000),h=Math.floor(s/3600),
 m=Math.floor(s%3600/60),sec=s%60;
@@ -10223,7 +10277,7 @@ function adminLockClear(){deviceLockClear()}
 device counter use kore — account bodle lock eriye jawa jabe na. */
 function loginLockKey(kind,account){return DEVICE_LOCK_KEY}
 function loginLockState(kind,account){return deviceLockState()}
-function loginLockFail(kind,account){return deviceLockFail()}
+function loginLockFail(kind,account){return deviceLockFail(account||kind)}
 function loginLockClear(kind,account){deviceLockClear()}
 function loginLockToast(kind,label,account){
 return deviceLockToast()}
@@ -11271,12 +11325,14 @@ render();toast("Login আবার চালু হয়েছে — এখন
 el.textContent=deviceLockMessage(st)},1000);
 if(f=$("loginForm"))f.onsubmit=function(e){e.preventDefault();
 var ld=formData(e.target);
+serverLockGate(ld.email,function(){
 refreshDataBeforeLogin(function(){
-attemptAdminLogin(ld.email,ld.pw)})};
+attemptAdminLogin(ld.email,ld.pw)})})};
 if(f=$("adminForgetForm"))f.onsubmit=function(e){e.preventDefault();
 var lock=adminLockState();
 if(lock.locked){render();toast(deviceLockMessage(lock));return}
 var d=formData(e.target);
+serverLockId=String(d.email||"").trim();
 var key=String(d.key||"").trim().toUpperCase();
 var apwErr=pwPolicyError(cleanPw(d.pw1),"নতুন Admin পাসওয়ার্ড",d.email);
 if(apwErr){toast(apwErr);return}
@@ -11831,8 +11887,9 @@ var ms=$("marksStudent");
 if(ms)ms.onchange=function(){openMarksForm($("marksForm").dataset.exam,ms.value);bindForms()};
 if(f=$("teacherLoginForm"))f.onsubmit=function(e){e.preventDefault();
 var d=formData(e.target);
+serverLockGate(d.email,function(){
 refreshDataBeforeLogin(function(){
-attemptTeacherLogin(d.email,d.pw)})};
+attemptTeacherLogin(d.email,d.pw)})})};
 if(f=$("teacherNoticeForm"))f.onsubmit=function(e){e.preventDefault();
 var t=meTeacher();if(!t)return;var d=formData(e.target);
 var title=String(d.title||"").trim();
@@ -11969,8 +12026,9 @@ else authMode="forgot";
 render();window.scrollTo(0,0)};
 if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
 var d=formData(e.target);
+serverLockGate(d.sid,function(){
 refreshDataBeforeLogin(function(){
-attemptStudentLogin(d.sid,d.pw)})};
+attemptStudentLogin(d.sid,d.pw)})})};
 if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();
 /* Email diye password reset ON: ID + email + mobile +
 jonmo tarikh — char-tai mille Recovery Code auto
