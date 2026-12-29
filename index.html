@@ -3007,7 +3007,7 @@ function securityProblemsList(){
  if(plaintextRemoteProblem)
   p.push("অনলাইনে পুরোনো plain ডেটা পাওয়া গেছে — সেভ করলেই encrypted ডেটা আবার উঠে যাবে।");
  if(typeof syncState!=="undefined"&&syncState==="retrying")
-  p.push("অনলাইনে sync ব্যর্থ হচ্ছে — ইন্টারনেট/সার্ভার ঠিক হলে নিজে নিজে আবার চেষ্টা হবে।");
+  p.push("অনলাইনে sync ব্যর্থ হচ্ছে — Wi-Fi/data ফিরলেই ২ সেকেন্ডের মধ্যে নিজে নিজে আবার আপলোড হবে।");
  if(typeof isAdmin!=="undefined"&&isAdmin&&
     typeof rlsMode!=="undefined"&&rlsMode===true&&
     !(typeof authSession!=="undefined"&&authSession&&
@@ -3488,7 +3488,7 @@ baseAdminRev=Math.max(adminRevOf(DB),adminRevOf(vaultPayload));
 var SUPA_URL="https://dlwxlsthpwszlfjghisx.supabase.co";
 var SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4";
 var syncState="loading",supaReady=false,syncTimer=null,localDirty=false;
-var pushChain=Promise.resolve(),lastPushed="",retryDelay=3000,readyWaiters=[],remoteLoading=false;
+var pushChain=Promise.resolve(),lastPushed="",retryDelay=1000,readyWaiters=[],remoteLoading=false,pushInFlight=false,lastPullAt=0,flushTimer=null;
 try{localDirty=localStorage.getItem("auraSyncPending")==="1"}catch(e){}
 var pendingAtStart=localDirty; /* ager session-er offline change baki ache kina */
 function cacheLocal(){
@@ -4226,19 +4226,34 @@ function supaHeaders(extra,useAuth){
  if(extra)Object.keys(extra).forEach(function(k){
   h[k]=extra[k]});
  return h}
+var activeSyncCtls=[];
+function abortStaleSyncRequests(){
+ /* Wi-Fi/data fire ele ager network-e atke thaka request
+    (15s timeout) queue atke rakhe — segulo batil kore
+    notun network-e sathe sathe abar pathao, jate 2
+    second-er moddhe upload shuru hoy. Server-e pouche
+    thakle revision check-e dhora pore, data hare na. */
+ activeSyncCtls.splice(0).forEach(function(c){
+  try{c.abort()}catch(e){}})}
 function supaFetch(url,opts){opts=opts||{};
  if(window.AbortController){var ctl=new AbortController();opts.signal=ctl.signal;
+  activeSyncCtls.push(ctl);
+  var done=function(){var i=activeSyncCtls.indexOf(ctl);
+   if(i>=0)activeSyncCtls.splice(i,1)};
   var timer=setTimeout(function(){ctl.abort()},15000);
-  return fetch(url,opts).then(function(r){clearTimeout(timer);return r},
-   function(e){clearTimeout(timer);throw e})}
+  return fetch(url,opts).then(function(r){clearTimeout(timer);done();return r},
+   function(e){clearTimeout(timer);done();throw e})}
  return fetch(url,opts)}
 function markDirty(){localDirty=true;
  try{localStorage.setItem("auraSyncPending","1")}catch(e){}}
-function clearDirty(){localDirty=false;retryDelay=3000;
+function clearDirty(){localDirty=false;retryDelay=1000;
  try{localStorage.removeItem("auraSyncPending")}catch(e){}}
 function scheduleRetry(){clearTimeout(syncTimer);
+ /* Pending data thakle retry kokhonoi 2 second-er beshi
+    deri na — Wi-Fi/data firlei 2 second-er moddhe upload. */
+ var delay=localDirty?Math.min(retryDelay,2000):retryDelay;
  syncTimer=setTimeout(function(){
-  if(!isOnline())return; /* offline-e opekkha — online event elei sathe sathe sync hobe */
+  if(!isOnline()){scheduleRetry();return} /* online event miss holeo 1s poll-e dhora porbe */
   if(localDirty&&supaReady){pushRemote();return}
   if(!supaReady){loadRemote();return}
   /* pending na thakle notun data namiye ano; form/modal khola thakle
@@ -4246,8 +4261,8 @@ function scheduleRetry(){clearTimeout(syncTimer);
   var ae=document.activeElement,modal=document.getElementById("modal");
   if((ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||
      (modal&&modal.classList.contains("open"))){scheduleRetry();return}
-  loadRemote()},retryDelay);
- retryDelay=Math.min(retryDelay*2,30000)}
+  loadRemote()},delay);
+ retryDelay=Math.min(retryDelay*2,localDirty?2000:30000)}
 function fetchTableRow(table,useAuth){
  return supaFetch(SUPA_URL+"/rest/v1/"+table+
   "?id=eq.main&select=data,updated_at",
@@ -4612,8 +4627,12 @@ function doPush(){
 function pushRemote(){
  /* ekta save cholle porerta line-e thake — kono change hariye jay na.
     Promise-ta resolve hoy asol online save shesh hole (true) ba fail hole (false). */
+ if(pushInFlight)return pushChain; /* cholti upload-i shesh hobe, notun change seq check-e abar uthbe */
+ pushInFlight=true;
  var run=function(){return doPush()};
- pushChain=pushChain.then(run,run);
+ pushChain=pushChain.then(run,run).then(function(v){
+  pushInFlight=false;return v},function(e){
+  pushInFlight=false;throw e});
  return pushChain}
 function updateOwnSliceBlob(){
  var stu=(DB.students||[]).find(function(x){
@@ -5005,7 +5024,7 @@ function loadRemote(){
  if(!isOnline()){markReady();setSync("offline");return}
  remoteLoading=true;
  fetchRemoteRow()
- .then(function(row){remoteLoading=false;retryDelay=3000;
+ .then(function(row){remoteLoading=false;retryDelay=1000;
   var remote=row&&row.data;
   markReady();
   if(!remote||(!remote.settings&&!remote._encV)){
@@ -5063,8 +5082,9 @@ function loadRemote(){
  }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
 /* ===== Offline / Online auto-sync =====
    Offline-e sob change localStorage-e pending flag shoho save hoy.
-   Internet ele (online event), proti 30 second-e, ar app-e fire ele
-   pending change nije nije Supabase-e jay; pending na thakle
+   Internet ele (online event/connection change), proti 1 second-e
+   check kore (pending thakle), ar app-e fire ele pending change
+   2 second-er moddhe nije nije Supabase-e jay; pending na thakle
    onno device-er notun data nije nije neme ashe. */
 function syncNow(){
  if(!isOnline()){setSync("offline");return}
@@ -5074,11 +5094,23 @@ function syncNow(){
  if(!supaReady){loadRemote();return}
  if(localDirty){pushRemote();return}
  loadRemote()}
-window.addEventListener("online",function(){
- /* internet elo — bar ekhoni lukiye pending data sathe sathe pathao */
+function flushOnReconnect(){
+ /* Wi-Fi/data fireche — atke thaka purono request batil,
+    pending data ekhoni pathao; prothom chesta network
+    ready howar age fail hole 1 second-e abar, jate mot
+    2 second-er moddhei upload shuru hoy. */
+ abortStaleSyncRequests();
  offlineConfirmed=false;
- retryDelay=3000;clearTimeout(syncTimer);
- setSync(localDirty?"saving":"online");syncNow()});
+ retryDelay=1000;clearTimeout(syncTimer);
+ setSync(localDirty?"saving":"online");syncNow();
+ clearTimeout(flushTimer);
+ flushTimer=setTimeout(function(){
+  if(localDirty&&isOnline())syncNow()},1000)}
+window.addEventListener("online",flushOnReconnect);
+try{if(navigator.connection&&navigator.connection.addEventListener)
+ navigator.connection.addEventListener("change",function(){
+  if(isOnline()&&(localDirty||syncState==="offline"||
+     syncState==="retrying"))flushOnReconnect()})}catch(e){}
 window.addEventListener("offline",function(){setSync("offline")});
 function refreshOfflineBar(){
  var bar=document.getElementById("offlineBar");
@@ -5094,10 +5126,15 @@ refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
 window.addEventListener("pageshow",refreshOfflineBar);
 document.addEventListener("DOMContentLoaded",refreshOfflineBar);
 setInterval(function(){
+ if(!isOnline()){if(!document.hidden)setSync("offline");return}
+ /* Pending data / sync fail thakle proti 1 second-e check —
+    online event miss holeo Wi-Fi/data firar 2 second-er
+    moddhe upload shuru hobe. */
+ if(localDirty||syncState==="offline"||syncState==="retrying"){
+  syncNow();return}
  if(document.hidden)return;
- if(!isOnline()){setSync("offline");return}
- if(syncState==="offline"){syncNow();return} /* online event miss holeo dhora porbe */
- if(localDirty&&supaReady){pushRemote();return}
+ if(Date.now()-lastPullAt<30000)return; /* notun data nama 30s por por-i */
+ lastPullAt=Date.now();
  /* Form-e lekha cholle ba modal khola thakle pull kore render korbo na,
     jate lekha hariye na jay — porer bare niye nibe. */
  var ae=document.activeElement;
@@ -5105,7 +5142,7 @@ setInterval(function(){
  var modal=document.getElementById("modal");
  if(modal&&modal.classList.contains("open"))return;
  if(supaReady)loadRemote();
-},30000);
+},1000);
 document.addEventListener("visibilitychange",function(){
  refreshOfflineBar();
  if(document.hidden){if(localDirty&&supaReady)pushRemote()}
