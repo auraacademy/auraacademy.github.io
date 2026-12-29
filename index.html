@@ -1574,10 +1574,11 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
 
-/* Password show/hide eye (2026-12-29) */
-.pwwrap{position:relative;display:block;margin-top:4px}
-.pwwrap>input{margin-top:0!important;padding-right:48px!important}
-.pweye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:#52677c;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+/* Password show/hide eye — field-er bhitore dan dike ek jaygay fixed */
+.pwwrap{position:relative!important;display:block!important;width:100%;margin-top:4px}
+.pwwrap>input{margin-top:0!important;padding-right:52px!important;width:100%}
+.pweye{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;width:40px;height:40px;min-height:40px;border:0;border-radius:10px;background:transparent;color:#52677c;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;z-index:5;-webkit-tap-highlight-color:transparent}
+.pweye:active{transform:translateY(-50%) scale(.96)!important}
 .pweye:hover,.pweye:focus-visible{background:rgba(7,38,59,.08);outline:2px solid rgba(7,38,59,.25);outline-offset:-2px}
 .pweye:disabled{opacity:.45;cursor:not-allowed}
 </style>
@@ -12055,24 +12056,53 @@ Promise.race([restoreDeviceSessions(),
 
 <script>
 (function(){
+ function toggle(b){
+  var wrap=b.parentNode,inp=wrap?wrap.querySelector('input'):null;
+  if(!inp||inp.disabled)return;
+  var show=inp.type==='password';
+  inp.type=show?'text':'password';
+  b.textContent=show?'🙈':'👁️';
+  b.setAttribute('aria-pressed',show?'true':'false');
+  var t=show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান';
+  b.setAttribute('aria-label',t);b.title=t;
+  try{inp.focus({preventScroll:true})}catch(e){inp.focus()}
+ }
+ /* Delegation + capture: label-er bhitore button thakleo
+    label click input-e pathiye toggle batil korte parbe na */
+ document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.pweye'):null;
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  toggle(b);
+ },true);
+ document.addEventListener('mousedown',function(e){
+  if(e.target.closest&&e.target.closest('.pweye'))e.preventDefault();
+ },true);
  function enhance(root){
-  (root||document).querySelectorAll('input[type="password"]:not([data-pweye])').forEach(function(inp){
+  if(!root||!root.querySelectorAll)return;
+  var list=[];
+  if(root.nodeType===1&&root.matches&&root.matches('input[type="password"]:not([data-pweye])'))list.push(root);
+  root.querySelectorAll('input[type="password"]:not([data-pweye])').forEach(function(i){list.push(i)});
+  list.forEach(function(inp){
+   if(inp.dataset.pweye||!inp.parentNode)return;
    inp.dataset.pweye='1';
    var wrap=document.createElement('span');wrap.className='pwwrap';
    inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
    var b=document.createElement('button');b.type='button';b.className='pweye';b.textContent='👁️';
    b.setAttribute('aria-label','পাসওয়ার্ড দেখান');b.title='পাসওয়ার্ড দেখান';b.setAttribute('aria-pressed','false');
    if(inp.disabled)b.disabled=true;
-   b.addEventListener('click',function(){
-    var show=inp.type==='password';inp.type=show?'text':'password';
-    b.textContent=show?'🙈':'👁️';b.setAttribute('aria-pressed',show?'true':'false');
-    var t=show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান';b.setAttribute('aria-label',t);b.title=t;inp.focus();
-   });
    wrap.appendChild(b);
+  });
+  /* disabled obostha bodlale eye-o mile jabe */
+  document.querySelectorAll('.pwwrap').forEach(function(w){
+   var i=w.querySelector('input'),b=w.querySelector('.pweye');
+   if(i&&b)b.disabled=!!i.disabled;
   });
  }
  enhance(document);
- new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)enhance(n.parentNode||document)})})}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(function(ms){
+  ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)enhance(n)})});
+ }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
