@@ -586,6 +586,13 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 @media(max-width:640px){.adminmenu{grid-template-columns:repeat(2,1fr);gap:7px}
  .adminmenu button{min-height:50px;padding:7px 9px;font-size:14.5px}
  .adminmenu .amic{width:31px;height:31px;font-size:16.5px;border-radius:9px}}
+.subjacc{border:1.5px solid var(--border);border-radius:16px;margin:0 0 12px;background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden}
+.subjacc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 16px;font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--navy),var(--accent));color:#fff}
+.subjacc>summary::-webkit-details-marker{display:none}
+.subjacc>summary .cnt{margin-left:auto;background:rgba(255,255,255,.22);padding:3px 11px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+.subjacc>summary .chev{transition:transform .25s;font-size:15px}
+.subjacc[open]>summary .chev{transform:rotate(180deg)}
+.subjacc .subjbody{padding:12px 12px 4px}
 .itemrow{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);
  border:1px solid var(--border);border-radius:15px;padding:11px 13px;margin-bottom:8px;
  box-shadow:var(--shadow-sm)}
@@ -9950,27 +9957,32 @@ function collectionRows(key,q){
   if(!rows.length)return '<div class="empty">কিছু পাওয়া যায়নি।</div>';
   /* Class-wise group: prottek shrenir heading-er niche oi
      shrenir bishoy; nobom-doshom group bishoy alada heading-e. */
-  var classCounts={};
+  /* Option-wise accordion: class-e click korlei oi class-er
+     subject dekhabe; search korle sob khola thakbe. */
+  var groups=[],gmap={};
   rows.forEach(function(r){
-   var k=subjClassKey(r);classCounts[k]=(classCounts[k]||0)+1});
-  var lastClassKey=null;
-  return rows.map(function(r){
-   var cc=COLS[r.src],x=r.x,head="",k=subjClassKey(r);
-   if(k!==lastClassKey){lastClassKey=k;
-    head='<h3 style="margin:22px 0 12px">🏫 '+
-     (k==="9-10"?"নবম-দশম শ্রেণি (গ্রুপ বিষয়)":
-      subjectClassLabel(Number(k)))+
-     ' — '+bnNum(classCounts[k])+'টি বিষয়</h3>'}
-   return head+'<div class="itemrow"><div class="grow"><b class="t">'+
-    esc(x.name||"—")+'</b>'+
-    cc.line(x).filter(Boolean).map(function(l){
-     return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
-    '<div class="actions">'+
-    (isAdmin?'<button class="btn ghost small" data-edit="'+r.src+
-     '" data-id="'+x.id+'">সম্পাদনা</button>'+
-     '<button class="btn danger small" data-del="'+r.src+
-     '" data-id="'+x.id+'">মুছুন</button>':"")+
-    '</div></div>'}).join("")}
+   var k=subjClassKey(r);
+   if(!gmap[k]){gmap[k]={k:k,rows:[]};groups.push(gmap[k])}
+   gmap[k].rows.push(r)});
+  return groups.map(function(g){
+   var label=g.k==="9-10"?"নবম-দশম শ্রেণি (গ্রুপ বিষয়)":
+    subjectClassLabel(Number(g.k));
+   return '<details class="subjacc"'+(q?" open":"")+'>'+
+    '<summary><span>🏫 '+esc(label)+'</span>'+
+    '<span class="cnt">'+bnNum(g.rows.length)+'টি বিষয়</span>'+
+    '<span class="chev">▾</span></summary>'+
+    '<div class="subjbody">'+g.rows.map(function(r){
+     var cc=COLS[r.src],x=r.x;
+     return '<div class="itemrow"><div class="grow"><b class="t">'+
+      esc(x.name||"—")+'</b>'+
+      cc.line(x).filter(Boolean).map(function(l){
+       return "<small>"+esc(l)+"</small>"}).join("")+'</div>'+
+      '<div class="actions">'+
+      (isAdmin?'<button class="btn ghost small" data-edit="'+r.src+
+       '" data-id="'+x.id+'">সম্পাদনা</button>'+
+       '<button class="btn danger small" data-del="'+r.src+
+       '" data-id="'+x.id+'">মুছুন</button>':"")+
+      '</div></div>'}).join("")+'</div></details>'}).join("")}
  var list=DB[key].filter(function(x){
   if(!q)return true;
   var hay=Object.assign({},x);delete hay.photo; /* chhobir data diye khujbe na */
