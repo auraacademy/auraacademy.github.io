@@ -1580,7 +1580,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.1",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.2",APP_VERSION_DATE="2026-12-29"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5589,6 +5589,23 @@ function deptOf(person){return person&&hasDepartment(person.classId)?String(pers
 var FEE_LEVELS=[6,7,8,9,10,11,12];
 var FEE_LEVEL_NAMES={6:"ষষ্ঠ",7:"সপ্তম",8:"অষ্টম",9:"নবম",10:"দশম",11:"একাদশ",12:"দ্বাদশ"};
 function feeLevelLabel(lv){return (FEE_LEVEL_NAMES[lv]||lv)+" শ্রেণি"}
+/* Promotion shreni: shreni set korlei porer shreni auto boshe
+   (shostho -> soptom, nobom -> doshom...). Dwadash shrenir pore
+   promotion shreni nei. Admin chaile form theke bodle nite paren;
+   shreni bodlale abar porer shreni auto boshe jabe. */
+var PROMOTION_CLASS_NAMES={1:"প্রথম",2:"দ্বিতীয়",3:"তৃতীয়",4:"চতুর্থ",
+ 5:"পঞ্চম",6:"ষষ্ঠ",7:"সপ্তম",8:"অষ্টম",9:"নবম",10:"দশম",
+ 11:"একাদশ",12:"দ্বাদশ"};
+function nextPromotionLevel(classId){
+ var lv=classLevel(classId);
+ return lv!=null&&lv<12?lv+1:null}
+function promotionLevelOf(stu){
+ var v=stu?Number(stu.promotionClass):0;
+ if(v>=1&&v<=12)return v;
+ return stu?nextPromotionLevel(stu.classId):null}
+function promotionClassLabel(stu){
+ var lv=promotionLevelOf(stu);
+ return lv?PROMOTION_CLASS_NAMES[lv]+" শ্রেণি":""}
 function moneyNum(v){var n=Number(v);return isNaN(n)||n<0?0:n}
 function classFeeForLevel(lv){var s=DB.settings||{},cf=s.classFees||{};
  var v=lv!=null?cf[lv]:null;
@@ -5961,6 +5978,17 @@ function bindDeptToggle(form){
   var row=wrap.parentElement;
   if(row&&row.classList.contains("row"))row.style.gridTemplateColumns=show?"":"1fr"}
  cls.addEventListener("change",sync);sync()}
+/* Shreni bodlalei promotion shreni auto porer shreni hoye jabe */
+function bindPromotionClass(form){
+ if(!form)return;
+ var cls=form.querySelector('select[name="classId"]');
+ var promo=form.querySelector('select[name="promotionClass"]');
+ if(!cls||!promo)return;
+ function sync(){
+  var lv=nextPromotionLevel(cls.value);
+  promo.value=lv?String(lv):""}
+ cls.addEventListener("change",sync);
+ if(!promo.value)sync()}
 /* Shrenir group (Admin > Shreni): nobom theke upore bijgan, bebshay
    shikkha o manobik; admin notun group-er naam jog korle seta bibhag
    talikateo theke jay, tai porer bar option hishebe ashe. Shostho,
@@ -8440,8 +8468,8 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
-   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["promotionClass","প্রমোশন শ্রেণি (শ্রেণি বাছলেই পরের শ্রেণি অটো বসবে)","promotionclass"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
+   line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(promotionClassLabel(x)?" • প্রমোশন শ্রেণি: "+promotionClassLabel(x):"")+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
@@ -8980,6 +9008,17 @@ function fieldHtml(f,val,item){
  if(type==="bookclass")return '<label class="f">'+label+'<select name="'+name+'">'+
   [6,7,8,9].map(function(lv){return '<option value="'+lv+'"'+(Number(val)===lv?" selected":"")+">"+bookClassLabel(lv)+"</option>"}).join("")+"</select></label>";
  if(type==="class")return '<label class="f">'+label+'<select name="'+name+'">'+classOptions(val)+"</select></label>";
+ if(type==="promotionclass"){
+  var pCls=item&&item.classId?item.classId:
+   (DB.classes.length?DB.classes[0].id:"");
+  var pVal=Number(val)>=1&&Number(val)<=12?Number(val):
+   nextPromotionLevel(pCls);
+  return '<label class="f">'+label+'<select name="'+name+'">'+
+   '<option value=""'+(!pVal?" selected":"")+'>— পরের শ্রেণি নেই —</option>'+
+   [1,2,3,4,5,6,7,8,9,10,11,12].map(function(lv){
+    return '<option value="'+lv+'"'+(lv===pVal?" selected":"")+">"+
+     PROMOTION_CLASS_NAMES[lv]+" শ্রেণি</option>"}).join("")+
+   "</select></label>"}
  if(type==="department")return deptFieldHtml(val,item&&item.classId?item.classId:(DB.classes.length?DB.classes[0].id:""));
  if(type==="classgroup")return classGroupFieldHtml(val,item?item.name:"");
  if(type==="classteacher")return '<label class="f">'+label+'<select name="'+name+'">'+
@@ -9385,7 +9424,7 @@ function bindSubjectGroupToggle(form){
  sync()}
 function bindForms(){
  var f;
- bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindClassGroupToggle($("itemForm"));bindSubjectGroupToggle($("itemForm"));
+ bindDeptToggle($("admForm"));bindDeptToggle($("itemForm"));bindPromotionClass($("itemForm"));bindClassGroupToggle($("itemForm"));bindSubjectGroupToggle($("itemForm"));
  bindPhotoFields($("admForm"));bindPhotoFields($("itemForm"));bindBlogFields($("itemForm"));
  bindPaymentFeeForm($("itemForm"));
  bindEducationPickers($("itemForm"));bindEducationPickers($("settingsForm"));
@@ -9734,6 +9773,10 @@ function bindForms(){
   else{d.id=uid(key);DB[key].unshift(d);item=d}
   if(key==="students"){
    item.photo=studentPhoto(item);
+   var pLv2=Number(item.promotionClass);
+   if(pLv2>=1&&pLv2<=12)item.promotionClass=String(pLv2);
+   else{var nl2=nextPromotionLevel(item.classId);
+    item.promotionClass=nl2?String(nl2):""}
    if(!hasDepartment(item.classId))item.department="";
    else if(item.department==null)item.department="";
    if(["percent","amount"].indexOf(item.discountType)===-1)item.discountType="none";
