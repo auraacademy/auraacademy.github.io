@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="same-origin">
+<!-- Full online live (v129.4): offline backup/cache off.
+     WiFi / mobile data chara website ba APK kichui khulbe na;
+     prottekbar server theke live data ashe. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <!-- CSP shokto (v127.2): inline script/style sha256 hash diye lock. Script ba <style> bodlale hash abar hisab kore bosate hobe, na hole JS/CSS cholbe na. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-emjhR1tgfIMpEteyUYGVyEC7QSnpc6uVJfCDwIV2Ikw=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-IdkkOzYruhPKHztbsuTASGhDHTBI7vbs5PO4kR5QZBw=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'sha256-TTs6VZYSVz0VnnNi1cUvfS07BvbhWFNUfmuoSdfZ2U4=' 'sha256-F82IAQPZ+aFh82gdr51quaev17MkysL5Bq/p6BvBzXw=' 'sha256-tAMZCcaE0NvsIjWhkrbS+9TGZRvhfJ87g7LW7diefo4=' 'sha256-u+jLCeWHlAkI92xQVWMEWV4KiJTJjT02Vi9tBiFtWDc=' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' 'sha256-ji+lLUQXTMh+MQ/cQzwmBVoLzRIYntfD+j/YIpkSE6c=' 'sha256-6NpOor0X8SyQwq/GD8CHjK+qRdCYnTIykcFZivHOr6Q=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://dlwxlsthpwszlfjghisx.supabase.co wss://dlwxlsthpwszlfjghisx.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; child-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <!-- Clickjacking: frame-ancestors / X-Frame-Options shudhu HTTP header-e kaj kore,
      meta tag-e noy. GitHub Pages-e header bosano jay na bole ekhane deya hoyni —
      nijer hosting-e gele header-e "Content-Security-Policy: frame-ancestors 'self'"
@@ -30,7 +36,7 @@
      পদ্ধতিতে DNS-এ TXT record বসাতে হয় — ওই দুটো এই পেজ থেকে হয় না। -->
 <!-- PWA + Logo + App: GitHub-e index.html-er pashe ei file gulo upload korte hobe:
      logo.png, manifest.json, sw.js, icon-192.png, icon-512.png,
-     AuraAcademy.apk (WebView), AuraAcademy-Kotlin.apk (Kotlin),
+     AuraAcademy.apk (WebView — live website-i khole, internet chara khulbe na),
      icon-maskable-512.png, apple-touch-icon.png
      (logo.png + sw.js + icon gulo assets/ folder-e ache, sekhan theke
       copy korlei hobe. Icon gulo ei logo thekei banano, tai favicon,
@@ -636,6 +642,7 @@ padding:9px 12px;overflow-wrap:anywhere}
 .kv b{font-size:16px}
 .codebox{font-size:32px;font-weight:800;letter-spacing:7px;text-align:center;background:var(--alt);
 border:1.5px dashed var(--accent);border-radius:14px;padding:13px;margin:12px 0}
+body.livegate .bottomnav,body.livegate .floatinstall,body.livegate nav.main,body.livegate .burger,body.livegate .mobilemenu{display:none!important}
 .empty{text-align:center;color:var(--dim);padding:22px 12px;background:var(--surface);
 border:1.5px dashed var(--border);border-radius:var(--radius)}
 .paygrid{display:grid;gap:10px}
@@ -1690,7 +1697,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 /* Aura Academy */
 var LOGO_SRC=(function(){var e=document.getElementById("logoMark");return (e&&e.getAttribute("src"))||"logo.png"})();
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v129.3",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v129.4",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 /* ID / Tracking ID / prothom password / Recovery Code —
 Math.random diye noy, crypto random diye hobe, jate
 onuman kore keu onner ID/code ber korte na pare. */
@@ -3837,41 +3844,46 @@ groupSubjects:seedGroupSubjects(),
 applications:[],payments:[],notes:[],attendance:[],
 attendanceDays:[]
 }}
-var DB;
-var cachedPayload=null;
-try{cachedPayload=JSON.parse(
-localStorage.getItem(LS_PAYLOAD_KEY))}catch(e){}
-if(cachedPayload&&cachedPayload._encV){
-vaultMode=true;vaultPayload=cachedPayload;
-inboxPubJwk=cachedPayload.inboxPub||null;
-DB=expandPublic(cachedPayload.public)}
-else{
-try{DB=JSON.parse(localStorage.getItem(LS_KEY))||seed()}
-catch(e){DB=seed()}}
-if(vaultPayload)stripPublicSecrets(vaultPayload);
-baseAdminRev=Math.max(adminRevOf(DB),adminRevOf(vaultPayload));
+var DB=seed(); /* shudhu khali kathamo — live data na asha porjonto
+gate screen dekhabe, ei seed data page-e dekhano hobe na */
+/* Full online live (v129.4): offline backup/cache puropuri off.
+Device-e website-er data save thake na, purono backup-o
+pora hoy na — purono cache ekhanei muche fela hoy. WiFi /
+mobile data diye server theke live data elei website/APK
+khulbe; internet na thakle kichui khulbe na. Shudhu login
+session (lifetime login) device-e thake, data noy. */
+try{localStorage.removeItem(LS_KEY);
+localStorage.removeItem(LS_PAYLOAD_KEY);
+localStorage.removeItem("auraSyncPending")}catch(e){}
+baseAdminRev=0;
 /* ===== Supabase online data save =====
 RLS table thakle public data aura_public (public read,
 admin-only write), private vault aura_private (Admin-er
 nijer row), submission aura_inbox (insert-only).
 Purono aura_data row ar pora/lekha hoy na — anon key diye
 keu data bodlate parbe na.
-Internet na thakle cache theke chole, online hole sync hoy. */
+Data shudhu online server-ei thake; device-e offline
+backup nei, tai internet chara website khulbe na. */
 var SUPA_URL="https://dlwxlsthpwszlfjghisx.supabase.co";
 var SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4";
 var syncState="loading",supaReady=false,syncTimer=null,localDirty=false;
 var pushChain=Promise.resolve(),lastPushed="",retryDelay=1000,readyWaiters=[],remoteLoading=false,pushInFlight=false,lastPullAt=0,flushTimer=null;
-try{localDirty=localStorage.getItem("auraSyncPending")==="1"}catch(e){}
-var pendingAtStart=localDirty; /* ager session-er offline change baki ache kina */
+var pendingAtStart=false; /* offline backup nei — ager session-er change device-e thake na */
+var liveDataLoaded=false; /* server theke live data na ele gate screen thakbe */
+var gateShown=false;
+var deviceSessionsRestored=false;
+function restoreDeviceSessionsOnce(){
+if(deviceSessionsRestored)return;
+deviceSessionsRestored=true;
+if(typeof restoreDeviceSessions==="function")
+restoreDeviceSessions()}
 function cacheLocal(){
-try{
-if(vaultMode&&vaultPayload){
-stripPublicSecrets(vaultPayload);
-localStorage.setItem(LS_PAYLOAD_KEY,
-JSON.stringify(vaultPayload));
-localStorage.removeItem(LS_KEY) /* plain private cache muche dao */}
-else localStorage.setItem(LS_KEY,JSON.stringify(DB))}
-catch(e){}
+/* Offline backup off (v129.4): website-er data device-e
+save hoy na. Purono backup thakle muche fela hoy. */
+try{localStorage.removeItem(LS_KEY);
+localStorage.removeItem(LS_PAYLOAD_KEY);
+localStorage.removeItem("auraSyncPending")}catch(e){}
+if(vaultMode&&vaultPayload)stripPublicSecrets(vaultPayload);
 /* Admin login thakle lifetime device session-o hamesha
 bortoman vault key/email-er shathe miliye rakho — password
 bodle key rotate hole notun key-i save hobe, tai reload-e
@@ -3893,7 +3905,7 @@ netWarned=true;
 if(typeof toast==="function")
 setTimeout(function(){
 if(!isOnline()&&localDirty)
-toast("⚠️ পরিবর্তনটি এখনো অনলাইনে পৌঁছায়নি — ইন্টারনেট এলেই নিজে নিজে পাঠিয়ে দেওয়া হবে।")},600)}
+toast("⚠️ ইন্টারনেট নেই — পরিবর্তনটি এখনো অনলাইনে পৌঁছায়নি। WiFi / মোবাইল ডেটা চালু করুন, পেজটি বন্ধ করবেন না।")},600)}
 if(st==="online"||st==="saving")netWarned=false}
 function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
 function markReady(){supaReady=true;
@@ -4776,8 +4788,7 @@ var timer=setTimeout(function(){ctl.abort()},15000);
 return fetch(url,opts).then(function(r){clearTimeout(timer);done();return r},
 function(e){clearTimeout(timer);done();throw e})}
 return fetch(url,opts)}
-function markDirty(){localDirty=true;
-try{localStorage.setItem("auraSyncPending","1")}catch(e){}}
+function markDirty(){localDirty=true} /* shudhu ei session-er memory-te; device-e backup noy */
 function clearDirty(){localDirty=false;retryDelay=1000;
 try{localStorage.removeItem("auraSyncPending")}catch(e){}}
 function scheduleRetry(){clearTimeout(syncTimer);
@@ -5555,27 +5566,47 @@ if(stripped){markDirty();pushRemote()}});
 setSync("online");
 if(typeof render==="function")render();
 if(stripped){markDirty();pushRemote()}}
+function afterLiveLoad(p){
+/* Gate screen thakle live data ashar por page khule dao,
+ar lifetime login (Admin/Student/Teacher/Sub Admin)
+live data ashar porei ekbar fire ano — offline backup
+na thakay age theke restore hoy na. */
+return Promise.resolve(p).then(function(){
+restoreDeviceSessionsOnce();
+if(gateShown&&liveDataLoaded&&isOnline())render()},
+function(){
+restoreDeviceSessionsOnce();
+if(gateShown&&liveDataLoaded&&isOnline())render()})}
 function loadRemote(){
 if(remoteLoading)return;
-if(!isOnline()){markReady();setSync("offline");return}
+if(!isOnline()){markReady();setSync("offline");
+if(!liveDataLoaded&&typeof render==="function")render();return}
 remoteLoading=true;
 fetchRemoteRow()
 .then(function(row){remoteLoading=false;retryDelay=1000;
 var remote=row&&row.data;
 markReady();
 if(!remote||(!remote.settings&&!remote._encV)){
-migrate();save("system");return} /* prothombar — ekhonkar data-i online-e tolo */
-if(remote._encV)return adoptEncryptedPayload(remote);
+liveDataLoaded=true;migrate();save("system");
+restoreDeviceSessionsOnce();
+if(typeof render==="function")render();return} /* prothombar — ekhonkar data-i online-e tolo */
+if(remote._encV){liveDataLoaded=true;
+return afterLiveLoad(adoptEncryptedPayload(remote))}
 if(vaultMode&&vaultKeyRaw){
 /* Encrypted local data plain remote diye muchbe na */
-plaintextRemoteProblem=true;setSync("online");return}
+liveDataLoaded=true;
+plaintextRemoteProblem=true;setSync("online");
+restoreDeviceSessionsOnce();
+if(gateShown&&typeof render==="function")render();return}
 var remoteRev=adminRevOf(remote);
 var knownRev=Math.max(baseAdminRev,adminRevOf(vaultPayload),
 Number(DB._adminRev)||0);
 if(remoteRev<knownRev){
 /* Online purono/plain hoye geche — Admin-er save kora
 notun version-i abar uthbe, purono-ta load hobe na. */
-migrate();save("system");return}
+liveDataLoaded=true;migrate();save("system");
+restoreDeviceSessionsOnce();
+if(gateShown&&typeof render==="function")render();return}
 if(vaultMode&&!vaultKeyRaw){
 vaultMode=false;vaultPayload=null;sliceKeyRaw=null;
 sliceStudentId=null;
@@ -5590,7 +5621,10 @@ data sotti-i onek notun hole (onno device theke pore change) shetai nao. */
 var keepLocal=remoteRev>baseAdminRev?false:
 (unsynced?!(localTs&&remoteTs>localTs+120000)
 :(localTs>remoteTs+120000));
-if(keepLocal){migrate();save("system");return}
+if(keepLocal){liveDataLoaded=true;migrate();save("system");
+restoreDeviceSessionsOnce();
+if(gateShown&&typeof render==="function")render();return}
+var wasLive=liveDataLoaded;
 var displayed=JSON.stringify(DB);
 var droppedUnsynced=unsynced&&displayed!==JSON.stringify(remote);
 DB=remote;
@@ -5608,25 +5642,36 @@ DB.settings.adminEmail&&
 isAdmin=false;clearAdminDeviceSession();authSignOut();
 if(view==="admin")view="login"}
 lastPushed=raw;clearDirty();cacheLocal();
-if(JSON.stringify(DB)!==displayed){
+liveDataLoaded=true;
+if(!wasLive||gateShown||JSON.stringify(DB)!==displayed){
 if(currentStudentId&&!DB.students.some(function(x){return x.id===currentStudentId}))currentStudentId=null;
 if(currentTeacherId&&!DB.teachers.some(function(x){return x.id===currentTeacherId}))currentTeacherId=null;
 render()}
 if(JSON.stringify(DB)!==raw||strippedPlain)save("system");
 else setSync("online");
 if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
-}).catch(function(){remoteLoading=false;markReady();syncFailed()})}
+if(!wasLive)restoreDeviceSessionsOnce(); /* plain data-teo lifetime login live load-er porei */
+}).catch(function(){remoteLoading=false;markReady();syncFailed();
+if(!liveDataLoaded&&typeof render==="function")render()})}
 /* ===== Online auto-sync (full online) =====
 Offline-e sob change localStorage-e pending flag shoho save hoy.
 Internet ele (online event/connection change), proti 1 second-e
 check kore (pending thakle), ar app-e fire ele pending change
 2 second-er moddhe nije nije Supabase-e jay; pending na thakle
 onno device-er notun data nije nije neme ashe. */
+function goOfflineGate(){
+liveDataLoaded=false;setSync("offline");
+if(typeof render==="function")render()}
 function syncNow(){
-if(!isOnline()){setSync("offline");return}
-/* online achi — bar sathe sathe lukao, sync pichone choluk */
+if(!isOnline()){goOfflineGate();return}
 if(syncState==="offline"||syncState==="retrying")
 setSync(localDirty?"saving":"online");
+if(!liveDataLoaded){
+if(typeof render==="function")render(); /* live load screen */
+if(localDirty&&supaReady){
+pushRemote().then(function(){loadRemote()},
+function(){loadRemote()});return}
+loadRemote();return}
 if(!supaReady){loadRemote();return}
 if(localDirty){pushRemote();return}
 loadRemote()}
@@ -5647,14 +5692,16 @@ try{if(navigator.connection&&navigator.connection.addEventListener)
 navigator.connection.addEventListener("change",function(){
 if(isOnline()&&(localDirty||syncState==="offline"||
 syncState==="retrying"))flushOnReconnect()})}catch(e){}
-window.addEventListener("offline",function(){setSync("offline")});
+window.addEventListener("offline",function(){goOfflineGate()});
 function refreshNetState(){
-if(isOnline()&&syncState==="offline")syncNow();
-else if(!isOnline())setSync("offline")}
+if(isOnline()&&(syncState==="offline"||!liveDataLoaded))syncNow();
+else if(!isOnline())goOfflineGate()}
 window.addEventListener("pageshow",refreshNetState);
 document.addEventListener("DOMContentLoaded",refreshNetState);
 setInterval(function(){
-if(!isOnline()){if(!document.hidden)setSync("offline");return}
+if(!isOnline()){if(liveDataLoaded&&!document.hidden)goOfflineGate();
+else if(!document.hidden)setSync("offline");return}
+if(!liveDataLoaded){syncNow();return}
 /* Pending data / sync fail thakle proti 1 second-e check —
 online event miss holeo Wi-Fi/data firar 2 second-er
 moddhe upload shuru hobe. */
@@ -6030,7 +6077,7 @@ if(st)p.studentId=st.id}});
 DB.halfYearly2026RandomV1=1; /* nomuna result ar banano hoy na */
 cleanupSampleData();hashAllPasswords();
 }
-migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
+migrate();cacheLocal(); /* live data loadRemote()-e ashe; totokkhon gate screen, seed data dekhano hobe na */
 var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,lastTrackPhone=null,lastApp=null,appFilter="all";
 /* ===== Hash routing: prottek page-er shareable URL =====
 #notice #blog #result #admission #textbooks #shop #payfee
@@ -11126,7 +11173,7 @@ head+hero+'<div class="pgrid">'+cells+"</div>"+
 '<div class="pinstall">'+logoImg("logoinline")+'<span><b>'+esc(DB.settings.name)+
 ' অ্যাপ ইনস্টল করুন</b><small>হোম স্ক্রিনে যোগ হবে</small></span><span class="pgo">Install</span></div>'+
 "</div></div>";
-if(kind==="kotlin")return '<div class="phone" aria-hidden="true"><div class="phonescr"><div class="notch"></div>'+
+return '<div class="phone" aria-hidden="true"><div class="phonescr"><div class="notch"></div>'+
 '<div class="pbar"><span>৯:৪১</span><span class="purl" style="text-align:right;background:none">📶 🔋</span></div>'+
 head+hero+'<div class="pgrid">'+cells+"</div>"+
 '<div class="pbottom"><div class="on"><span>🏠</span>হোম</div><div><span>📝</span>ভর্তি</div>'+
@@ -11145,7 +11192,7 @@ phoneMock(kind)+"<h3>"+title+'</h3><p class="appdlsize">'+size+'</p><p class="ap
 '</p><ul class="appdlpros">'+pros.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>"+btn+"</article>"}
 return '<div class="wrap"><section class="block">'+
 '<div class="appdlhero">'+logoImg("logoinline")+'<div><h2>📱 '+esc(s.name)+' অ্যাপ ডাউনলোড করো</h2>'+
-"<p>তিনভাবেই একই "+esc(s.name)+" — যেটা আপনার সুবিধা, সেটাই নিন। নিচে প্রতিটার ডেমো, কাজ আর সাইজ দেওয়া আছে।</p></div></div>"+
+"<p>দুইভাবেই একই "+esc(s.name)+" — যেটা আপনার সুবিধা, সেটাই নিন। দুটোই WiFi / মোবাইল ডেটা দিয়ে লাইভ চলে, ইন্টারনেট ছাড়া খুলবে না।</p></div></div>"+
 '<div class="appdlgrid">'+
 card("pwa","সবচেয়ে সহজ","","PWA অ্যাপ","APK লাগবে না • ডাউনলোড ০ MB",
 "ব্রাউজার থেকেই ইনস্টল — কোনো APK ফাইল ছাড়াই হোম স্ক্রিনে অ্যাপের মতো চলবে। Android, iPhone আর কম্পিউটার — সবখানেই হবে।",
@@ -11160,14 +11207,8 @@ card("webview","সবচেয়ে হালকা","green","WebView অ্�
 "সব সেবা ওয়েবসাইটের মতোই হুবহু পাবেন"],
 '<a class="btn" href="'+apkHref("AuraAcademy.apk")+
 '" download="AuraAcademy.apk">⬇️ WebView APK ডাউনলোড</a>')+
-card("kotlin","পুরোনো version","navy","Kotlin অ্যাপ (পুরোনো)","AuraAcademy-Kotlin.apk • প্রায় ১ MB",
-"ডিসেম্বর ২০২৬-এ তৈরি পুরোনো Native অ্যাপ — ওয়েবসাইটের নতুন সুবিধা এতে নাও থাকতে পারে। নতুন করে নিলে উপরের PWA বা WebView অ্যাপ নিন, ওগুলো সবসময় সর্বশেষ version দেখায়।",
-["Native হোম স্ক্রিন, মেনু ও বটম নেভিগেশন",
-"ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন"],
-'<a class="btn navy" href="'+apkHref("AuraAcademy-Kotlin.apk")+
-'" download="AuraAcademy-Kotlin.apk">⬇️ Kotlin APK ডাউনলোড</a>')
-+"</div>"+
-'<div class="appdlnote"><b>কোনটা নেবেন?</b> PWA অ্যাপ সবসময় সর্বশেষ version ('+APP_VERSION+') — ওয়েবসাইট আপডেট হলেই অ্যাপও আপডেট। WebView APK-ও ওয়েবসাইট থেকেই খোলে বলে সর্বশেষটাই দেখাবে। Kotlin APK ডিসেম্বর ২০২৬-এ তৈরি পুরোনো ফাইল — ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন।</div>'+
+"</div>"+
+'<div class="appdlnote"><b>কোনটা নেবেন?</b> PWA অ্যাপ সবসময় সর্বশেষ version ('+APP_VERSION+') — ওয়েবসাইট আপডেট হলেই অ্যাপও আপডেট। WebView APK-ও ওয়েবসাইট থেকেই খোলে বলে সর্বশেষটাই দেখাবে। ওয়েবসাইট আর অ্যাপ — দুটোই শুধু WiFi / মোবাইল ডেটায় লাইভ চলবে, ইন্টারনেট ছাড়া কিছুই খুলবে না।</div>'+
 '<div class="appdlnote"><b>APK ইনস্টল করার নিয়ম:</b> ডাউনলোড শেষে ফাইলটিতে চাপ দিয়ে <b>Install</b> করুন। '+
 'ফোন যদি "Unknown apps" অনুমতি চায়, <b>Allow</b> করে দিন — এটা '+esc(s.name)+
 '-র নিজের ওয়েবসাইটের অ্যাপ। PWA নিলে এসব কিছুই লাগবে না, ব্রাউজার থেকেই ইনস্টল হয়ে যাবে।</div>'+
@@ -11178,6 +11219,34 @@ var KNOWN_VIEWS=["home","admission","notices","blog","result","faq",
 function render(){
 if(KNOWN_VIEWS.indexOf(view)===-1||view==="result")view="home";
 if(view==="admin"&&!isAdmin&&!meSubAdmin())view="login";
+/* Full online live gate: live data na asha porjonto, ba
+internet na thakle, website/APK-r kichui khulbe na. */
+if(typeof liveDataLoaded!=="undefined"&&
+(!liveDataLoaded||!isOnline())){
+gateShown=true;
+document.body.classList.add("livegate");
+var gm=document.getElementById("modal");
+if(gm)gm.classList.remove("open");
+var gmm=document.getElementById("mobileMenu");
+if(gmm)gmm.classList.remove("open");
+try{syncHash(false);renderChrome()}catch(e){}
+var noNet=!isOnline()||syncState==="offline"||
+syncState==="retrying";
+$("app").innerHTML='<div class="wrap"><section class="block">'+
+'<div class="empty" role="alert" style="padding:38px 18px">'+
+(noNet
+?'<h3 style="font-size:24px;margin:0 0 8px">📶 ইন্টারনেট সংযোগ লাগবে</h3>'+
+'<p style="margin:0 0 16px">Aura Academy পুরোপুরি অনলাইনে লাইভ চলে। '+
+'WiFi বা মোবাইল ডেটা চালু করুন — ইন্টারনেট এলেই ওয়েবসাইট নিজে নিজে খুলে যাবে।</p>'+
+'<div class="actions" style="justify-content:center">'+
+'<button class="btn" data-act="retryLive">↻ আবার চেষ্টা করুন</button></div>'
+:'<h3 style="font-size:24px;margin:0 0 8px">🌐 লাইভ ডেটা লোড হচ্ছে…</h3>'+
+'<p style="margin:0">WiFi / মোবাইল ডেটা দিয়ে সরাসরি অনলাইন থেকে আসছে। একটু অপেক্ষা করুন।</p>')+
+'</div></section></div>';
+if(window.updateInstallBtns)updateInstallBtns();
+return}
+gateShown=false;
+document.body.classList.remove("livegate");
 try{
 syncHash(false);
 renderChrome();
@@ -12679,7 +12748,9 @@ a.status="rejected";toast("আবেদন বাতিল করা হয়�
 else{a.status="pending";toast("অপেক্ষমাণ করা হয়েছে")}}
 save();render();return}
 var act2=t.dataset.act;
-if(act2==="reloadPage")window.location.reload();
+if(act2==="retryLive"){retryDelay=1000;clearTimeout(syncTimer);
+if(isOnline()){render();loadRemote()}else render()}
+else if(act2==="reloadPage")window.location.reload();
 else if(act2==="installApp")installApp();
 else if(act2==="navLogout")doLogout();
 else if(act2==="closeModal")closeModal();
@@ -12941,13 +13012,10 @@ new IntersectionObserver(function(es){
 fb.classList.toggle("footnear",es[0].isIntersecting)
 },{rootMargin:"0px 0px -90px 0px"}).observe(ft)})();
 if(!applyHash(true))render();
-/* Ekbar login kore thakle ei device-e lifetime login
-(Admin/Student/Teacher) fire asbe; tarpor online data
-nambe, jate sync-e auto logout na hoy. */
-Promise.race([restoreDeviceSessions(),
-new Promise(function(res){setTimeout(res,4000)})])
-.then(function(){loadRemote()},
-function(){loadRemote()});
+/* Full online live: age server theke live data nambe,
+tarpor lifetime login (Admin/Student/Teacher) fire asbe.
+Internet na thakle gate screen-i thakbe, kichui khulbe na. */
+loadRemote();
 </script>
 
 <script>
