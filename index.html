@@ -9570,7 +9570,7 @@ var COLS={
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(!x.password?"সেট করা নেই (Login হবে না)":studentPwIsDefault(x)?"প্রথম পাসওয়ার্ড (Student ID)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["teacherId","Teacher ID (খালি রাখলে অটো হবে — এই ID-টাই Teacher Login ইমেইল)","text",0,"যেমন TCH-001। শিক্ষক এই ID আর পাসওয়ার্ড দিয়ে লগইন করবেন, আলাদা ইমেইল লাগবে না।"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["teacherId","Teacher ID","text",0,"যেমন TCH-001। শিক্ষক এই ID আর পাসওয়ার্ড দিয়ে লগইন করবেন, আলাদা ইমেইল লাগবে না।"],["password","Teacher Login নতুন পাসওয়ার্ড","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    var ste=subjectTeacherEntries(DB,x),stn=[];
    ste.forEach(function(e){
