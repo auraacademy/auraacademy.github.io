@@ -24,7 +24,7 @@
       copy korlei hobe. Icon gulo ei logo thekei banano, tai favicon,
       apple-touch-icon ar install app icon-eo ei logo-i dekhabe.
       Root manifest.json-er content hobe:
-      {"name":"Aura Academy","short_name":"Aura Academy","description":"Aura Academy — অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও স্কুল তথ্য।","lang":"bn","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07263b","theme_color":"#07263b","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+      {"name":"Aura Academy","short_name":"Aura Academy","description":"Aura Academy — অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও স্কুল তথ্য।","lang":"bn","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07263b","theme_color":"#07263b","icons":[{"src":"assets/icon-192.png?v=20261230exact","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
      ) Muse preview (iframe)-e assets/ folder-er copy gulo use hoy. -->
 <meta name="theme-color" content="#07263b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,8 +33,8 @@
 <meta name="apple-mobile-web-app-title" content="Aura Academy">
 <meta name="application-name" content="Aura Academy">
 <link rel="manifest" id="pwaManifest" href="assets/manifest.json">
-<link rel="icon" id="pwaIcon" type="image/webp" sizes="256x256" href="assets/logo.webp">
-<link rel="apple-touch-icon" id="pwaAppleIcon" href="assets/apple-touch-icon.png">
+<link rel="icon" id="pwaIcon" type="image/webp" sizes="512x512" href="assets/logo.webp?v=20261230exact">
+<link rel="apple-touch-icon" id="pwaAppleIcon" href="assets/apple-touch-icon.png?v=20261230exact">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:site_name" content="Aura Academy">
@@ -58,7 +58,7 @@
    (GitHub) assets/ na thakle index.html-er pasher logo.png, tao na
    thakle ager AA letter mark dekhabe. */
 window.logoFallback=function(img){
- if(!img.dataset.fbk){img.dataset.fbk="1";img.src="assets/logo.png";return}
+ if(!img.dataset.fbk){img.dataset.fbk="1";img.src="assets/logo.png?v=20261230exact";return}
  img.onerror=null;
  var sp=document.createElement("span");
  sp.className=((img.className||"")+" logo").trim();
@@ -71,15 +71,15 @@ window.logoFallback=function(img){
  sp.textContent="AA";img.replaceWith(sp)};
 if(window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0){
  document.getElementById("pwaManifest").href="assets/manifest.json";
- document.getElementById("pwaIcon").href="assets/logo.webp";
- document.getElementById("pwaAppleIcon").href="assets/apple-touch-icon.png";
+ document.getElementById("pwaIcon").href="assets/logo.webp?v=20261230exact";
+ document.getElementById("pwaAppleIcon").href="assets/apple-touch-icon.png?v=20261230exact";
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://dlwxlsthpwszlfjghisx.supabase.co" crossorigin>
 <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/logo.webp?v=20261230exact" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -539,6 +539,32 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 .tabs button{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;
  padding:9px 16px;font-weight:700;min-height:44px}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Student Dashboard menu: profile/result/note/fee/payment/hajira/document/password
+   — soman maper icon tile grid, PC-te ek sari, phone-e 4 column kore 2 sari */
+.tabs.stutabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.tabs.stutabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ min-height:74px;padding:10px 6px;background:var(--surface);color:var(--text);
+ border:1.5px solid var(--border);border-radius:16px;font-weight:700;font-size:15px;line-height:1.3;
+ box-shadow:var(--shadow-sm);cursor:pointer}
+.tabs.stutabs .stic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;
+ background:var(--alt);font-size:19px;line-height:1}
+.tabs.stutabs .stlab{min-width:0;overflow-wrap:anywhere}
+@media(hover:hover){.tabs.stutabs button:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));
+ transform:translateY(-2px)}}
+.tabs.stutabs button.on{background:linear-gradient(130deg,var(--navy),var(--accent2));color:#fff;
+ border-color:transparent;box-shadow:inset 0 -3px 0 var(--gold),0 10px 22px rgba(31,92,57,.30)}
+.tabs.stutabs button.on .stic{background:rgba(255,255,255,.18)}
+/* Fee porishodh tab: alada kore chokhe poruk */
+.tabs.stutabs button.paytab{border-color:color-mix(in srgb,var(--gold) 70%,var(--border));
+ background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 16%,var(--surface)),var(--surface) 65%)}
+.tabs.stutabs button.paytab .stic{background:linear-gradient(135deg,#0d3a56,#1f5c39)}
+.tabs.stutabs button.paytab.on{background:linear-gradient(130deg,#0d3a56,#1f5c39);color:#fff;
+ border-color:transparent}
+@media(min-width:900px){.tabs.stutabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .tabs.stutabs button{min-height:82px;font-size:14.5px}}
+@media(max-width:560px){.tabs.stutabs{gap:7px}
+ .tabs.stutabs button{min-height:68px;padding:8px 3px;font-size:13px;border-radius:14px}
+ .tabs.stutabs .stic{width:32px;height:32px;font-size:17px;border-radius:10px}}
 /* Admin Panel menu: soman maper tile grid — PC 5, tablet 4, phone 2 column */
 .adminmenu{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 16px}
 .adminmenu button{display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 11px;
@@ -1572,7 +1598,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 <div class="topbar" id="topbar" aria-label="যোগাযোগ ও ভর্তির খবর">📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।</div>
 <header class="site"><div class="wrap">
   <div class="headrow">
-    <button class="brand" data-go="home"><img class="logo" id="logoMark" src="assets/logo.webp" alt="Aura Academy" width="47" height="47" fetchpriority="high" decoding="async" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
+    <button class="brand" data-go="home"><img class="logo" id="logoMark" src="assets/logo.webp?v=20261230exact" alt="Aura Academy" width="47" height="47" fetchpriority="high" decoding="async" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
     <nav class="main" id="mainNav"></nav>
     <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false" aria-controls="mobileMenu">☰</button>
   </div>
@@ -1590,7 +1616,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.22",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.23",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1944,7 +1970,8 @@ var SIGN_SETTING_KEYS=["principalSignText","principalSignImage",
  "teacherSignStyle"];
 var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1",
  "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1",
- "sscSuggestionShopV1","sscSuggestionShopV2","sscSuggestionShopV3"];
+ "sscSuggestionShopV1","sscSuggestionShopV2","sscSuggestionShopV3",
+ "studentIdAura3V1"];
 function splitPublic(db){
  var pub={_adminRev:Number(db._adminRev)||0,
   _adminSavedAt:Number(db._adminSavedAt)||0,
@@ -2014,6 +2041,7 @@ function privatePart(db){
   faqQuestions:cloneJson(db.faqQuestions||[]),
   passwordResetRequests:cloneJson(db.passwordResetRequests||[]),
   _inboxPrivJwk:cloneJson(db._inboxPrivJwk||null),
+  studentIdAura3V1:db.studentIdAura3V1?1:0,
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
 function mergePrivate(pub,priv){
  var db=expandPublic(pub);
@@ -2022,6 +2050,8 @@ function mergePrivate(pub,priv){
   "faqQuestions","passwordResetRequests"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
+ db.studentIdAura3V1=priv.studentIdAura3V1?1:
+  (db.studentIdAura3V1?1:0);
  db._recoveryCodes=priv._recoveryCodes||{};
  db._adminRev=Math.max(Number(db._adminRev)||0,
   Number(priv._adminRev)||0);
@@ -2585,18 +2615,35 @@ function decryptVaultToDB(payload){
   var db=mergePrivate(payload.public,JSON.parse(json));
   inboxPubJwk=payload.inboxPub||inboxPubJwk;
   return db})}
-function maybeSecurityMigrate(){
- /* Purono payload-e Teacher vault wrap / public student data
-    thakle Admin login-er porei key rotate kore notun format-e
-    save hobe — Teacher tokhon theke shudhu nijer slice paben. */
- if(!vaultMode||!vaultKeyRaw||!vaultPayload)return;
- if(!(vaultPayload._legacyTeacherWrap||
-      vaultPayload._legacyPublic||
-      (vaultPayload.teacherWraps&&vaultPayload.teacherWraps.length)))
-  return;
- rotateKeysNext=true;
- save("system").then(function(ok){
-  if(ok)toast("🔐 নিরাপত্তা আপডেট হয়েছে — Teacher এখন শুধু নিজের assign করা অংশই দেখতে পাবেন ✅")})}
+function maybeSecurityMigrate(persistPlain){
+ /* Admin login / lifetime session restore-e ekbar purono
+    student-der ID AURA+3 random niyome bodle save hobe
+    (migrateOldStudentIds). Purono payload-e Teacher vault
+    wrap / public student data thakle ek-i save-e key rotate
+    kore notun format hobe — Teacher tokhon theke shudhu
+    nijer slice paben. */
+ var idChanged=migrateOldStudentIds();
+ var legacy=vaultMode&&vaultKeyRaw&&vaultPayload&&
+  (vaultPayload._legacyTeacherWrap||
+   vaultPayload._legacyPublic||
+   (vaultPayload.teacherWraps&&vaultPayload.teacherWraps.length));
+ if(idChanged===null&&!legacy)return;
+ if(idChanged>0&&typeof render==="function")render();
+ function idToast(){
+  if(idChanged>0)toast("✅ পুরোনো শিক্ষার্থীদের Student ID নতুন নিয়মে (AURA+৩ সংখ্যা) বদলে গেছে — মোট "+bnNum(idChanged)+" জন। যাদের পাসওয়ার্ড বদলানো হয়নি, তাদের পাসওয়ার্ডও নতুন Student ID।")}
+ if(vaultMode&&vaultKeyRaw){
+  if(legacy)rotateKeysNext=true;
+  save("system").then(function(ok){
+   if(!ok)return;
+   if(idChanged>0)idToast();
+   else if(legacy)toast("🔐 নিরাপত্তা আপডেট হয়েছে — Teacher এখন শুধু নিজের assign করা অংশই দেখতে পাবেন ✅")})}
+ else if(persistPlain){
+  /* Lifetime session restore (vault na): ekhoni save, jate
+     notun ID shob jaygay pouche jay. Password diye login-e
+     persistPlain thake na — tokhon migrateToVault()/save()
+     diyei notun ID save hobe. */
+  save("system").then(function(ok){if(ok)idToast()})}
+ else cacheLocal()}
 function unlockWithVaultKey(payload){
  return decryptVaultToDB(payload).then(function(db){
   DB=db;migrate();seedWrapCache(payload,DB);
@@ -3092,7 +3139,7 @@ function addMissingShopProducts(list){
    DB.products.push(sp)})}
 function seed(){return {
  _adminRev:0,_adminSavedAt:0,
- subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,
+ subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,studentIdAura3V1:1,
  settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"01978588571",nagad:"01978588571",rocket:"01978588571",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
@@ -3514,7 +3561,10 @@ function restoreAdminSession(){
    isAdmin=true;loginTab="admin";
    adminSessionEmail=String(rec.email).trim().toLowerCase();
    if(view==="login"||view==="admin")view="admin";
-   adminSessionPwStored=!!rec.pwCt;render();authAutoRecover(true);return Promise.resolve(true)}
+   adminSessionPwStored=!!rec.pwCt;render();authAutoRecover(true);
+   if(typeof maybeSecurityMigrate==="function")
+    maybeSecurityMigrate(true);
+   return Promise.resolve(true)}
   return Promise.resolve(false)}
  if(!rec.iv||!rec.ct||!vaultPayload||!vaultPayload.vault)
   return Promise.resolve(false);
@@ -4200,11 +4250,83 @@ document.addEventListener("visibilitychange",function(){
  else syncNow()});
 window.addEventListener("pagehide",function(){
  if(localDirty&&supaReady)pushRemote()});
+/* Student ID auto hole AURA-er por 3 onker random number
+   (jemon AURA482). Karo ID-r shathe mille abar random
+   ney — duplicate hobe na. 3 onker shob combination
+   (100-999) shesh hole 4 onko, tarpor 5, 6... evabe
+   student barar shathe shathe number-o barbe. */
+function randomStudentId(exceptId){
+ var taken={};
+ (DB.students||[]).forEach(function(x){
+  if(x.id!==exceptId)taken[String(x.studentId||"").toUpperCase()]=1});
+ for(var len=3;len<=12;len++){
+  var min=Math.pow(10,len-1),max=Math.pow(10,len)-1,span=max-min+1,used=0;
+  Object.keys(taken).forEach(function(k){
+   var m=/^AURA(\d+)$/.exec(k);
+   if(m&&m[1].length===len&&Number(m[1])>=min)used++});
+  if(used>=span)continue; /* ei onker combination shesh, porer onko */
+  for(var i=0;i<500;i++){
+   var num;
+   try{var buf=new Uint32Array(1);
+    crypto.getRandomValues(buf);num=buf[0]}
+   catch(e){num=Math.floor(Math.random()*4294967296)}
+   var cand="AURA"+String(min+(num%span));
+   if(!taken[cand])return cand}
+  /* random-e na mille khali number-ta khuje ney (duplicate na) */
+  for(var n=min;n<=max;n++)if(!taken["AURA"+n])return "AURA"+n}
+ var n=100;
+ while(taken["AURA"+n])n++;
+ return "AURA"+n}
 function uniqueStudentId(base,exceptId){
- base=String(base||"AURA").toUpperCase().replace(/[^A-Z0-9]/g,"")||"AURA";
+ /* Admin nije ID likhle shetai thakbe (duplicate hole
+    sheshe -2, -3 jog hobe); khali rakhle random ID. */
+ base=String(base||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(!base)return randomStudentId(exceptId);
  var cand=base,n=2;
  while(DB.students.some(function(x){return x.id!==exceptId&&String(x.studentId||"").toUpperCase()===cand})){cand=base+"-"+n;n++}
  return cand}
+/* Purono student-der ID-o ek-i niyome bodle jabe: Admin
+   login-e (ba lifetime session restore-e) ekbar migration.
+   Jader ID age thekei AURA+3 onko (duplicate na) tader-ta
+   thakbe; baki shobar (purono format, AURA+4/5 onko, khali,
+   duplicate) notun AURA+3 onker random ID hobe — 3 onker
+   combination shesh hole randomStudentId() nijei 4, 5...
+   onke jabe, duplicate hobe na. Password age bodlano na
+   thakle (khali ba purono ID-i password) password khali
+   thakbe, mane auto password notun Student ID-i hobe;
+   student nijer password bodle thakle shetai thakbe.
+   Admin pore reset korleo password notun Student ID hobe
+   (reset-e password khali hoy). Ekbar hoye gele flag boshe,
+   tai pore Admin nije ID likhle sheta ar bodlabe na.
+   Return: agei hoye thakle null, na hole koyjon bodleche. */
+function migrateOldStudentIds(){
+ if(!DB||DB.studentIdAura3V1)return null;
+ var seen={},need=[];
+ (DB.students||[]).forEach(function(st){
+  var sid=String(st.studentId||"").trim().toUpperCase();
+  if(/^AURA\d{3}$/.test(sid)&&!seen[sid]){
+   seen[sid]=1;st.studentId=sid}
+  else need.push(st)});
+ need.forEach(function(st){
+  var origId=String(st.studentId||"").trim();
+  var oldId=origId.toUpperCase();
+  var wasDefault=!st.password||
+   verifyPw(origId,st.password)||
+   (oldId!==origId&&verifyPw(oldId,st.password));
+  var newId=randomStudentId(st.id);
+  st.studentId=newId;
+  if(wasDefault)st.password="";
+  if(DB._recoveryCodes&&oldId&&
+     DB._recoveryCodes[oldId]&&!DB._recoveryCodes[newId]){
+   DB._recoveryCodes[newId]=DB._recoveryCodes[oldId];
+   delete DB._recoveryCodes[oldId]}
+  (DB.passwordResetRequests||[]).forEach(function(r){
+   if(r.studentId===st.id||
+      (!r.studentId&&oldId&&
+       String(r.studentLoginId||"").toUpperCase()===oldId))
+    r.studentLoginId=newId})});
+ DB.studentIdAura3V1=1;
+ return need.length}
 function migrate(){
  /* Admin ekbar change kore save korle (_adminRev>0) shetai
     shesh version: porer Admin change na asha porjonto
@@ -4518,7 +4640,7 @@ function migrate(){
  DB.students.forEach(function(st){
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
-  if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
+  if(!st.studentId)st.studentId=randomStudentId(st.id);
   if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane auto password: Student ID-i password */
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
@@ -4614,7 +4736,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function $(id){return document.getElementById(id)}
 /* Shob jaygay eki logo: asol site-e logo.png, preview-te logo.png,
    tao na thakle AA letter mark (logoFallback head-e ache). */
-function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="assets/logo.webp" alt="Aura Academy"'+
+function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="assets/logo.webp?v=20261230exact" alt="Aura Academy"'+
  (style?' style="'+style+'"':"")+' onerror="logoFallback(this)">'}
 function installBtn(cls,style){return '<a href="#app" class="'+(cls||"btn gold")+
  '" data-install-btn'+(style?' style="'+style+'"':"")+'>📱 অ্যাপ ডাউনলোড করো</a>'}
@@ -5363,7 +5485,7 @@ function openApplyPayment(payId){
   '<p style="color:var(--dim);margin:0 0 14px">মাস, পরিমাণ ও মাধ্যম বেছে Apply করুন। '+
   'আপনার রিকোয়েস্ট <b>Pending</b> থাকবে — Admin Confirm করলেই এখানে <b>Paid</b> দেখাবে, '+
   'আর তখন রিসিট ডাউনলোড করতে পারবেন। বিকাশ/নগদ/রকেট নম্বর দেখতে '+
-  '<button type="button" class="btn ghost small" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></p>'+
+  '<button type="button" class="btn ghost small" data-stutab="payfee">💳 ফি পরিশোধ — নম্বর দেখুন</button></p>'+
   '<form id="payApplyForm" data-id="'+(ex?ex.id:"")+'">'+
   '<label class="f">ধরন<select name="type">'+payTypeOptions(ex?ex.type:"মাসিক বেতন")+"</select></label>"+
   '<div class="row c2"><label class="f">মাস (Month) *<input type="month" name="month" required value="'+esc(month)+'"></label>'+
@@ -5423,7 +5545,7 @@ function downloadReceipt(p){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp","assets/logo.png"]);
+ loadLogo(["assets/logo.webp?v=20261230exact","assets/logo.png?v=20261230exact"]);
  var signSrc=signData("principal").image;
  if(signSrc){var simg=new Image();
   simg.onload=function(){signImg=simg;signDone=true;maybeBuild()};
@@ -6650,7 +6772,7 @@ function resultHtml(r){
   return '<div class="fld'+(cls?" "+cls:"")+'"><span>'+label+
    "<i>:</i></span><b>"+value+"</b></div>"}
  return '<div class="resultcard"><div class="ts-frame"><div class="ts-paper">'+
- '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp" alt="" aria-hidden="true" onerror="this.remove()">'+
+ '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp?v=20261230exact" alt="" aria-hidden="true" onerror="this.remove()">'+
  '<div class="ts-body"><div class="ts-head">'+
  (studentPhoto(stu)
   ?'<div class="ts-photowrap"><img decoding="async" loading="lazy" class="ts-photo" src="'+esc(stu.photo)+
@@ -6732,7 +6854,7 @@ function downloadResultCard(r){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp","assets/logo.png"]);
+ loadLogo(["assets/logo.webp?v=20261230exact","assets/logo.png?v=20261230exact"]);
  /* Principal / teacher shakkhorer upload kora chhobi thakle load kori */
  ["principal","teacher"].forEach(function(key){
   var src=(key==="teacher"?teacherSignData(stu.classId):signData(key)).image;
@@ -7244,6 +7366,12 @@ function vPayFee(){var s=DB.settings;
 function me0(id){return DB.students.find(function(x){return x.id===id})||null}
 function me(){if(vaultMode&&!vaultKeyRaw&&!sliceKeyRaw)return null;
  return DB.students.find(function(x){return x.id===currentStudentId})||null}
+/* Shagotom-e shudhu login kora student-er nijer naam-i dekhabe —
+   principal/Admin-er naam (Abu Hasan) kokhono bosbe na.
+   Student-er naam khali thakle "শিক্ষার্থী" dekhabe. */
+function studentWelcomeName(stu){
+ var n=String((stu&&stu.name)||"").trim();
+ return n||"শিক্ষার্থী"}
 function studentByLogin(id){id=String(id||"").trim().toUpperCase();
  return DB.students.find(function(x){return String(x.studentId||"").toUpperCase()===id})||null}
 function studentLabel(id){var st=DB.students.find(function(x){return x.id===id});
@@ -7292,6 +7420,7 @@ function vLogin(){
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
+  '<p class="sub" style="margin:12px 0 0;text-align:center">শিক্ষার্থীদের প্রথম পাসওয়ার্ড Student ID-ই — লগইনের পর বদলে নিন।</p>'+
   '</div>'+loginBenefitsHtml()+
   '</div></section></div>'}
 function adminLoginFail(){
@@ -7436,7 +7565,7 @@ function attemptStudentLogin(sid,pw,delayed){
  function stuOk(stu){loginLockClear("student",sid);
   currentStudentId=stu.id;loginTab="student";view="student";studentTab="profile";authMode="login";
   try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
-  render();window.scrollTo(0,0);toast("স্বাগতম, "+stu.name+"! 🎓")}
+  render();window.scrollTo(0,0);toast("স্বাগতম, "+studentWelcomeName(stu)+"! 🎓")}
  if(vaultMode&&!vaultKeyRaw){
   var upper=String(sid||"").trim().toUpperCase();
   var blob=sliceBlobFor(vaultPayload,upper);
@@ -7530,10 +7659,50 @@ function vStudentLogin(){
   '</div></section></div>'}
 
 function stuTabsHtml(){
- var tabs=[["profile","প্রোফাইল"],["results","রেজাল্ট"],["notes","নোট ও নোটিশ"],
-  ["payments","পেমেন্ট"],["attendance","হাজিরা"],["documents","ডকুমেন্ট"],["password","পাসওয়ার্ড"]];
- return '<div class="tabs">'+tabs.map(function(t){
-  return '<button data-stutab="'+t[0]+'" class="'+(studentTab===t[0]?"on":"")+'">'+t[1]+"</button>"}).join("")+"</div>"}
+ var tabs=[["profile","👤","প্রোফাইল"],["results","📊","রেজাল্ট"],
+  ["notes","📢","নোট ও নোটিশ"],["payfee","💳","ফি পরিশোধ"],
+  ["payments","🧾","পেমেন্ট"],["attendance","✅","হাজিরা"],
+  ["documents","📁","ডকুমেন্ট"],["password","🔐","পাসওয়ার্ড"]];
+ return '<div class="tabs stutabs" role="tablist" aria-label="Student Dashboard মেনু">'+tabs.map(function(t){
+  return '<button type="button" role="tab" aria-selected="'+(studentTab===t[0])+
+   '" data-stutab="'+t[0]+'" class="'+(t[0]==="payfee"?"paytab ":"")+
+   (studentTab===t[0]?"on":"")+'"><span class="stic" aria-hidden="true">'+t[1]+
+   '</span><span class="stlab">'+t[2]+"</span></button>"}).join("")+"</div>"}
+/* Dashboard-er bhetorei Fee Porishodh: nijer poriman, number, Apply */
+function stuPayFeeHtml(stu){
+ var ps=paymentsFor(stu);
+ var due=ps.filter(function(p){return p.status==="unpaid"})
+  .reduce(function(a,p){return a+paymentPayable(p)},0);
+ var pendAmt=ps.filter(function(p){return p.status==="pending"})
+  .reduce(function(a,p){return a+paymentPayable(p)},0);
+ var paid=ps.filter(function(p){return p.status==="paid"})
+  .reduce(function(a,p){return a+(Number(p.amount)||0)},0);
+ var feeInfo=feeInfoForStudent(stu);
+ var feeDetail=[];
+ if(feeInfo.classDiscount>0)feeDetail.push("শ্রেণির ছাড় −৳"+bnNum(feeInfo.classDiscount)+
+  " ("+discountLabel(feeInfo.classDiscountType,feeInfo.classDiscountValue)+")");
+ if(feeInfo.studentDiscount>0)feeDetail.push("আপনার ছাড় −৳"+bnNum(feeInfo.studentDiscount)+
+  " ("+discountLabel(feeInfo.studentDiscountType,feeInfo.studentDiscountValue)+")");
+ return '<div class="paybanner"><h2>💳 ফি পরিশোধ</h2>'+
+  '<p>বিকাশ / নগদ / রকেট — যেকোনো একটি নম্বরে ফি পাঠান। '+
+  'আপনার মাসিক পরিশোধযোগ্য <b>৳'+bnNum(feeInfo.payable)+'</b>'+
+  (due>0?' • বাকি আছে <b>৳'+bnNum(due)+'</b>':"")+'।</p></div>'+
+  '<div class="stats" style="margin:0 0 16px">'+
+  '<div class="stat"><b>৳'+bnNum(feeInfo.payable)+'</b><span>মাসিক পরিশোধযোগ্য</span></div>'+
+  '<div class="stat"><b>৳'+bnNum(due)+'</b><span>বাকি (Due)</span></div>'+
+  '<div class="stat"><b>৳'+bnNum(pendAmt)+'</b><span>Pending রিকোয়েস্ট</span></div>'+
+  '<div class="stat"><b>৳'+bnNum(paid)+'</b><span>পরিশোধিত (Paid)</span></div></div>'+
+  '<div class="paybreak">'+esc(feeBreakdownText(feeInfo))+
+  (feeDetail.length?'<br><small>'+esc(feeDetail.join(" • "))+"</small>":"")+"</div>"+
+  '<h3 style="margin:18px 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
+  '<div class="card" style="margin-top:16px"><h3>কীভাবে ফি পাঠাবেন?</h3><ol class="paysteps">'+
+  '<li>উপরের যেকোনো একটি নম্বর কপি করুন।</li>'+
+  '<li>বিকাশ / নগদ / রকেট অ্যাপ থেকে ওই নম্বরে ফি পাঠান (Send Money)।</li>'+
+  '<li>পাঠানোর পর নিচের <b>Apply</b> বাটনে ক্লিক করে মাস, পরিমাণ, মাধ্যম ও Transaction ID দিয়ে রিকোয়েস্ট পাঠান।</li>'+
+  '<li>রিকোয়েস্টটি <b>Pending</b> থাকবে — Admin Confirm করলেই <b>পেমেন্ট</b> ট্যাবে <b>Paid</b> দেখাবে এবং রিসিট PDF ডাউনলোড করতে পারবেন।</li></ol>'+
+  '<div class="actions" style="margin-top:14px">'+
+  '<button class="btn paybtn" data-payapply="">✅ Apply — পেমেন্ট রিকোয়েস্ট পাঠান</button>'+
+  '<button class="btn ghost" data-stutab="payments">🧾 পেমেন্ট হিসাব দেখুন</button></div></div>'}
 
 function vStudent(){
  var stu=me();
@@ -7556,6 +7725,8 @@ function vStudent(){
    '<h3 style="margin-top:26px">📢 নোটিশ বোর্ড</h3>'+
    '<p class="sub">সকল শ্রেণির নোটিশ ও শুধু আপনার শ্রেণির ('+esc(className(stu.classId))+') নোটিশ এখানে দেখাবে।</p>'+
    noticeCards(nt);
+ }else if(studentTab==="payfee"){
+  inner=stuPayFeeHtml(stu);
  }else if(studentTab==="payments"){
    var ps=paymentsFor(stu);
    var due=ps.filter(function(p){return p.status==="unpaid"})
@@ -7583,7 +7754,7 @@ function vStudent(){
     'রিকোয়েস্ট <b>Pending</b> থাকবে — Admin Confirm করলেই <b>Paid</b> দেখাবে, '+
     'আর রিসিট ডাউনলোড করতে পারবেন।</p>'+
     '<div class="actions"><button class="btn" data-payapply="">✅ Apply — পেমেন্ট রিকোয়েস্ট পাঠান</button>'+
-    '<button class="btn ghost" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></div></div>'+
+    '<button class="btn ghost" data-stutab="payfee">💳 ফি পরিশোধ — নম্বর দেখুন</button></div></div>'+
     (ps.length?ps.slice().sort(function(a,b){
        var ord={pending:0,unpaid:1,rejected:2,paid:3};
        return (ord[a.status]==null?1:ord[a.status])-(ord[b.status]==null?1:ord[b.status])||
@@ -7669,8 +7840,7 @@ function vStudent(){
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("dashlogo logoinline")+
-  '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(stu.name)+'</h2>'+
-  '<button class="btn paybtn small" data-go="payfee">💳 ফি পরিশোধ</button>'+
+  '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(studentWelcomeName(stu))+'</h2>'+
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
@@ -8091,7 +8261,7 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে AURA48291-এর মতো random অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
@@ -9176,6 +9346,7 @@ function bindForms(){
    isAdmin=true;adminTab="dashboard";view="admin";
    adminPwMemory=String(d.pw1||"");adminSessionPwStored=false;
    persistAdminDeviceSession(); /* notun password-ei lifetime login thakbe */
+   migrateOldStudentIds(); /* purono student ID-o AURA+3 niyome, niche save-ei persist hobe */
    render();
    toast("নতুন Admin পাসওয়ার্ড সেট হয়েছে ✅ এখন শুধু এই পাসওয়ার্ড দিয়েই লগইন হবে।");
    authUpdateCredentials(d.email,d.pw1);
@@ -9437,7 +9608,7 @@ function bindForms(){
    var dvv=moneyNum(item.discountValue);
    if(item.discountType==="percent")dvv=Math.min(100,dvv);
    item.discountValue=String(dvv);
-   item.studentId=uniqueStudentId(item.studentId||("AURA"+(item.roll||"")),item.id);
+   item.studentId=uniqueStudentId(item.studentId,item.id);
     if(!item.password&&prev&&prev.password)item.password=prev.password;
     else if(item.password)
      item.password=String(item.password)===String(item.studentId)
@@ -9900,7 +10071,7 @@ function bindForms(){
     DB._adminRev=Math.max(Number(DB._adminRev)||0,baseAdminRev);
     if(keepPriv)DB._inboxPrivJwk=keepPriv;
     if(keepCodes)DB._recoveryCodes=keepCodes;
-    migrate();wrapCache={};sliceCache={};
+    migrate();migrateOldStudentIds();wrapCache={};sliceCache={};
     if(vaultMode&&vaultKeyRaw)save();
     else if(isAdmin)migrateToVault().then(function(ok){
      if(!ok)save()});
@@ -9933,7 +10104,7 @@ document.addEventListener("click",function(e){
   if(navigator.clipboard)navigator.clipboard.writeText(n).then(function(){toast("নম্বর কপি হয়েছে: "+n)},function(){toast(n)});
   else toast(n);return}
  if(t.dataset.blog){blogOpen=t.dataset.blog;syncHash(true);render();window.scrollTo(0,0);return}
- if(t.dataset.stutab){studentTab=t.dataset.stutab;render();window.scrollTo(0,0);return}
+ if(t.dataset.stutab){studentTab=t.dataset.stutab;closeModal();render();window.scrollTo(0,0);return}
  if(t.dataset.teachtab){if(!meTeacher())return;teacherTab=t.dataset.teachtab;render();window.scrollTo(0,0);return}
  if(t.dataset.tassign!=null){var ttA=meTeacher();if(!ttA)return;
   if(t.dataset.tassign==="all")teacherAssignFilter=null;
@@ -10080,7 +10251,7 @@ document.addEventListener("click",function(e){
    if(!existStu){
     var maxRoll=DB.students.filter(function(s){return s.classId===a.classId})
       .reduce(function(m,s){return Math.max(m,Number(s.roll)||0)},0);
-    var newRoll=String(maxRoll+1),newSid=uniqueStudentId("AURA"+newRoll);
+    var newRoll=String(maxRoll+1),newSid=randomStudentId();
     DB.students.push({id:uid("st"),studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""});
     toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+" • Student ID ও পাসওয়ার্ড: "+newSid)}
    else{if(!studentPhoto(existStu)&&studentPhoto(a))existStu.photo=a.photo;
