@@ -33,7 +33,7 @@
 <meta name="apple-mobile-web-app-title" content="Aura Academy">
 <meta name="application-name" content="Aura Academy">
 <link rel="manifest" id="pwaManifest" href="assets/manifest.json">
-<link rel="icon" id="pwaIcon" type="image/webp" sizes="256x256" href="logo.svg">
+<link rel="icon" id="pwaIcon" type="image/webp" sizes="256x256" href="assets/logo.webp">
 <link rel="apple-touch-icon" id="pwaAppleIcon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="bn_BD">
@@ -71,15 +71,15 @@ window.logoFallback=function(img){
  sp.textContent="AA";img.replaceWith(sp)};
 if(window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0){
  document.getElementById("pwaManifest").href="assets/manifest.json";
- document.getElementById("pwaIcon").href="logo.svg";
+ document.getElementById("pwaIcon").href="assets/logo.webp";
  document.getElementById("pwaAppleIcon").href="assets/apple-touch-icon.png";
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://dlwxlsthpwszlfjghisx.supabase.co" crossorigin>
-<link rel="preload" as="image" href="hero.svg" fetchpriority="high">
-<link rel="preload" as="image" href="logo.svg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -1572,7 +1572,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 <div class="topbar" id="topbar" aria-label="যোগাযোগ ও ভর্তির খবর">📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।</div>
 <header class="site"><div class="wrap">
   <div class="headrow">
-    <button class="brand" data-go="home"><img class="logo" id="logoMark" src="logo.svg" alt="Aura Academy" width="47" height="47" fetchpriority="high" decoding="async" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
+    <button class="brand" data-go="home"><img class="logo" id="logoMark" src="assets/logo.webp" alt="Aura Academy" width="47" height="47" fetchpriority="high" decoding="async" onerror="logoFallback(this)"><span><b id="brandName">Aura Academy</b><small id="brandTag"></small></span></button>
     <nav class="main" id="mainNav"></nav>
     <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false" aria-controls="mobileMenu">☰</button>
   </div>
@@ -1590,7 +1590,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.21",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.22",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1664,8 +1664,17 @@ function hashAllPasswords(){
  (DB.students||[]).forEach(function(st){
   st.password=ensureHashedPw(st.password);
   if(st.recoveryCode)st.recoveryCode=ensureHashedPw(st.recoveryCode)})}
+/* Student password system: password khali thakle Student ID-i
+   auto password. Student login kore nijer password bodlate
+   paren; bhule gele reset request pathaben, Admin reset
+   korle password abar Student ID hoye jabe (khali). */
 function studentPwIsDefault(stu){
  return !stu.password||verifyPw(stu.studentId,stu.password)}
+function studentPwMatches(stu,pw){
+ if(stu.password&&!studentPwIsDefault(stu))
+  return verifyPw(pw,stu.password);
+ return String(pw||"").trim().toUpperCase()===
+  String(stu.studentId||"").toUpperCase()}
 /* ===== Admin login (malik-er set kora) =====
    Shudhu malik-er set kora Admin email + password diyei login
    hobe — onno kono email/password cholbe na. Email/password
@@ -1918,8 +1927,7 @@ function seedWrapCache(payload,db){
   (db.students||[]).forEach(function(st){
    var sl=sliceBlobFor(payload,st.studentId);
    if(!sl||!sl.wrapStu)return;
-   var eff=studentPwIsDefault(st)?{hashStr:""}:
-    effectiveHash(st,"",sl.wrapStu);
+   var eff=effectiveHash(st,st.studentId,sl.wrapStu);
    /* slice key jana nei ekhane; wrap cache sliceKey diye hoy,
       tai buildPayload-e sliceKey paoar por cache boshe.
       Hash kokhonoi payload-e lekha hoy na, shudhu memory-te. */
@@ -1987,7 +1995,7 @@ function expandPublic(pub){
   "results","students","teachers"].forEach(function(k){
   if(!Array.isArray(db[k]))db[k]=[]});
  db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
- db.faqQuestions=[];
+ db.faqQuestions=[];db.passwordResetRequests=[];
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -2004,13 +2012,14 @@ function privatePart(db){
   exams:cloneJson(db.exams||[]),
   results:cloneJson(db.results||[]),
   faqQuestions:cloneJson(db.faqQuestions||[]),
+  passwordResetRequests:cloneJson(db.passwordResetRequests||[]),
   _inboxPrivJwk:cloneJson(db._inboxPrivJwk||null),
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
 function mergePrivate(pub,priv){
  var db=expandPublic(pub);
  ["settings","students","teachers","applications","payments",
   "notes","attendance","notices","exams","results",
-  "faqQuestions"].forEach(
+  "faqQuestions","passwordResetRequests"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
  db._recoveryCodes=priv._recoveryCodes||{};
@@ -2092,14 +2101,14 @@ function buildStudentSlice(db,stu,existing){
  if(existing&&existing.contentHash===contentHash&&
     !forceNewSliceKeys&&sliceCache[upper]&&
     sliceCache[upper].contentHash===contentHash&&
-    (!studentPwIsDefault(stu)||!existing.wrapStu))
+    existing.wrapStu)
   return Promise.resolve(existing);
- /* Default password (Student ID) diye slice khola jabe na:
-    Admin/student asol password set na korle wrapStu thakbe
-    na, tai Student ID jana keu private slice porte parbe na.
-    Recovery Code diye notun password set kora jabe. */
- var eff=studentPwIsDefault(stu)?null:
-  effectiveHash(stu,"",existing&&existing.wrapStu);
+ /* Password khali thakle Student ID-i auto password: slice
+    wrap oi ID password diyei hobe, tai notun/reset kora
+    student Student ID diye login korte parben. Student
+    nijer password bodlale wrap notun password-e hobe. */
+ var eff=effectiveHash(stu,stu.studentId,
+  existing&&existing.wrapStu);
  function withSliceKey(sliceKey){
   if(eff){
    var ck=wrapCacheKey(eff.hashStr,sliceKey);
@@ -2110,7 +2119,7 @@ function buildStudentSlice(db,stu,existing){
    existing&&existing.recWrap);
   return Promise.all([
    encStr(sliceKey,contentJson),
-   eff?wrapKeyForHash(eff,sliceKey):Promise.resolve(null),
+   wrapKeyForHash(eff,sliceKey),
    wrapKeyForHash(recEff,sliceKey),
    encStr(vaultKeyRaw,b64enc(sliceKey)),
    Promise.resolve(null) /* recovery code ID+email diye khola jabe na */
@@ -2519,6 +2528,32 @@ function applyInboxData(kind,data){
     date:/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||""))?data.date:todayStr(),
     status:"pending"});
   return true}
+ if(kind==="passwordResetRequest"&&data&&data.studentLoginId){
+  /* Login chara asha request: Admin jachai kore reset
+     korben, tai ekhane password bodlano hoy na — shudhu
+     pending request joma thake. Ek student-er ekta-i
+     pending request thakbe (abar pathale update hobe). */
+  var loginId=String(data.studentLoginId).trim().toUpperCase()
+   .slice(0,40);
+  if(!loginId)return false;
+  var rstStu=DB.students.find(function(x){
+   return String(x.studentId||"").toUpperCase()===loginId});
+  DB.passwordResetRequests=DB.passwordResetRequests||[];
+  var existReq=DB.passwordResetRequests.find(function(x){
+   return x.status==="pending"&&
+    String(x.studentLoginId||"").toUpperCase()===loginId});
+  var reqData={id:existReq?existReq.id:(data.id||uid("pwreq")),
+   studentId:rstStu?rstStu.id:"",
+   studentLoginId:loginId,
+   studentName:rstStu?rstStu.name:"",
+   classId:rstStu?rstStu.classId:"",
+   phone:String(data.phone||"").trim().slice(0,20),
+   date:/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||""))
+    ?data.date:todayStr(),
+   status:"pending"};
+  if(existReq)Object.assign(existReq,reqData);
+  else DB.passwordResetRequests.unshift(reqData);
+  return true}
  if(kind==="recoveryCode"&&data&&data.studentId){
   var st3=DB.students.find(function(x){return x.id===data.studentId});
   if(st3&&/^\d{6}$/.test(String(data.code||""))){
@@ -2573,7 +2608,13 @@ function unlockWithVaultKey(payload){
   baseAdminRev=Math.max(baseAdminRev,adminRevOf(payload),
    adminRevOf(DB));
   return mergeInboxItems(payload.inbox).then(function(merged){
-   if(merged){DB._ts=Date.now();save("system")}
+   /* Purono payload-e default-password student-er slice-e
+      wrapStu chhilo na (ID diye login hoto na) — ekbar
+      rebuild korlei Student ID password-e login cholbe. */
+   var needSliceFix=(DB.students||[]).some(function(st){
+    var sl=sliceBlobFor(payload,st.studentId);
+    return !sl||!sl.wrapStu});
+   if(merged||needSliceFix){DB._ts=Date.now();save("system")}
    return merged})})}
 function selfTestPayload(payload){
  return decStr(vaultKeyRaw,payload.vault).then(function(json){
@@ -2671,9 +2712,9 @@ function securityProblemsList(){
   var defaultPw=(DB.students||[]).filter(function(st){
    return studentPwIsDefault(st)}).length;
   if(defaultPw)
-   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড সেট করা নেই — "+
-    "Admin Panel থেকে পাসওয়ার্ড সেট করে শিক্ষার্থীকে জানান, "+
-    "না হলে তারা Student Login করতে পারবে না।")}
+   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড এখনো Student ID-ই আছে (অটো পাসওয়ার্ড) — "+
+    "তাদের লগইন করে পাসওয়ার্ড বদলে নিতে বলুন, "+
+    "কারণ Student ID জানলেই অন্য কেউ লগইন করতে পারবে।")}
  if(typeof isAdmin!=="undefined"&&isAdmin&&DB){
   var plainPw=false;
   if(DB.settings&&DB.settings.adminPassword&&
@@ -3066,12 +3107,13 @@ function seed(){return {
  faqs:[
   {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Tracking ID পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
   {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
-  {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে চাপ দিয়ে Student Login ট্যাব থেকে আপনার Student ID দিন। পাসওয়ার্ড Admin Panel থেকে সেট করে দেওয়া হবে — Student ID দিয়ে লগইন হবে না। লগইনের পর পাসওয়ার্ড বদলে নিতে পারবেন, আর নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
+  {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে আপনার Student ID দিন। প্রথম পাসওয়ার্ডও আপনার Student ID-ই (অটো পাসওয়ার্ড) — লগইনের পর পাসওয়ার্ড ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন। পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠান; Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে। লগইন করে নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
   {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"🔐 Login করে Student Dashboard-এর রেজাল্ট অংশে নিজের প্রকাশিত পরীক্ষার ফলাফল ও রেজাল্ট কার্ড দেখতে পাবেন। অন্য কারো রেজাল্ট দেখা যাবে না।"}],
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
   applications:[],payments:[],notes:[],attendance:[],faqQuestions:[],
+  passwordResetRequests:[],
   attendanceDays:[]
  }}
 var DB;
@@ -3908,13 +3950,12 @@ function updateOwnSliceBlob(){
  var content=sliceContent(DB,stu);
  content.recoveryCode=sliceRecoveryCode||content.recoveryCode;
  var contentJson=JSON.stringify(content);
- var eff=studentPwIsDefault(stu)?null:
-  effectiveHash(stu,"",existing.wrapStu);
+ var eff=effectiveHash(stu,stu.studentId,existing.wrapStu);
  var recEff=effectiveHash({password:""},
   content.recoveryCode,existing.recWrap);
  return Promise.all([
   encStr(sliceKeyRaw,contentJson),
-  eff?wrapKeyForHash(eff,sliceKeyRaw):Promise.resolve(null),
+  wrapKeyForHash(eff,sliceKeyRaw),
   content.recoveryCode?wrapKeyForHash(recEff,sliceKeyRaw)
    :Promise.resolve(existing.recWrap||null),
   Promise.resolve(null)
@@ -4363,7 +4404,7 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","faqQuestions","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","faqQuestions","passwordResetRequests","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
@@ -4478,7 +4519,7 @@ function migrate(){
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=uniqueStudentId("AURA"+(st.roll||""),st.id);
-  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane password set nei — Student ID diye login hobe na */
+  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane auto password: Student ID-i password */
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
   if(st.discountValue==null)st.discountValue="0";
@@ -4573,7 +4614,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function $(id){return document.getElementById(id)}
 /* Shob jaygay eki logo: asol site-e logo.png, preview-te logo.png,
    tao na thakle AA letter mark (logoFallback head-e ache). */
-function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="logo.svg" alt="Aura Academy"'+
+function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="assets/logo.webp" alt="Aura Academy"'+
  (style?' style="'+style+'"':"")+' onerror="logoFallback(this)">'}
 function installBtn(cls,style){return '<a href="#app" class="'+(cls||"btn gold")+
  '" data-install-btn'+(style?' style="'+style+'"':"")+'>📱 অ্যাপ ডাউনলোড করো</a>'}
@@ -5382,7 +5423,7 @@ function downloadReceipt(p){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["logo.svg","assets/logo.png"]);
+ loadLogo(["assets/logo.webp","assets/logo.png"]);
  var signSrc=signData("principal").image;
  if(signSrc){var simg=new Image();
   simg.onload=function(){signImg=simg;signDone=true;maybeBuild()};
@@ -5770,7 +5811,7 @@ function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(f
  :'<div class="empty">কোনো নোটিশ নেই।</div>'}
 function vHome(){var s=DB.settings;
  var feats=String(s.features||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
- return '<div class="hero"><img src="hero.svg" alt="" fetchpriority="high" decoding="async" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=&#39;hero.svg&#39;}else{this.remove()}"><div class="wrap"><div class="inner">'+
+ return '<div class="hero"><img src="assets/hero.webp" alt="" fetchpriority="high" decoding="async" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=&#39;hero.webp&#39;}else{this.remove()}"><div class="wrap"><div class="inner">'+
  '<h1>'+esc(s.name)+'</h1><p>📚 '+esc(s.about)+'</p>'+
  '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn" data-go="login">🔐 Login</button></div>'+
  '</div></div></div><div class="wrap">'+
@@ -5814,7 +5855,7 @@ function vAdmission(){var s=DB.settings;
  '<label class="f">আগের স্কুল<input name="prevSchool" placeholder="আগের স্কুলের নাম"></label></div>'+
  '<div class="row c2"><label class="f">অভিভাবকের নাম *<input name="guardian" required></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label></div>'+
- '<label class="f">শিক্ষার্থীর ইমেইল (পাসওয়ার্ড ভুলে গেলে কাজে লাগবে)<input type="email" name="email" placeholder="ইমেইল দিন"></label>'+
+ '<label class="f">শিক্ষার্থীর ইমেইল (যোগাযোগের জন্য)<input type="email" name="email" placeholder="ইমেইল দিন"></label>'+
  '<label class="f">ঠিকানা<textarea name="address" placeholder="বাসা/গ্রাম, উপজেলা, জেলা"></textarea></label>'+
  '<div class="row c2"><label class="f">পেমেন্ট মাধ্যম<select name="payMethod"><option value="">পরে দিব</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>নগদে অফিসে</option></select></label>'+
  '<label class="f">Transaction ID<input name="trx" placeholder="যেমন: 9HX7K2LMNP"></label></div>'+
@@ -6609,7 +6650,7 @@ function resultHtml(r){
   return '<div class="fld'+(cls?" "+cls:"")+'"><span>'+label+
    "<i>:</i></span><b>"+value+"</b></div>"}
  return '<div class="resultcard"><div class="ts-frame"><div class="ts-paper">'+
- '<img decoding="async" loading="lazy" class="ts-watermark" src="logo.svg" alt="" aria-hidden="true" onerror="this.remove()">'+
+ '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp" alt="" aria-hidden="true" onerror="this.remove()">'+
  '<div class="ts-body"><div class="ts-head">'+
  (studentPhoto(stu)
   ?'<div class="ts-photowrap"><img decoding="async" loading="lazy" class="ts-photo" src="'+esc(stu.photo)+
@@ -6691,7 +6732,7 @@ function downloadResultCard(r){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["logo.svg","assets/logo.png"]);
+ loadLogo(["assets/logo.webp","assets/logo.png"]);
  /* Principal / teacher shakkhorer upload kora chhobi thakle load kori */
  ["principal","teacher"].forEach(function(key){
   var src=(key==="teacher"?teacherSignData(stu.classId):signData(key)).image;
@@ -7242,7 +7283,7 @@ function vLogin(){
  if(me())return vStudent();
  if(adminForget)return vAdminLogin();
  if(authMode==="forgotUnified")return vForgotUnified();
- if(authMode==="forgot"||authMode==="reset")return vStudentLogin();
+ if(authMode==="forgot"||authMode==="resetSent")return vStudentLogin();
  return '<div class="wrap"><section class="block"><div class="loginwrap">'+
   '<div class="card loginformcard">'+loginHead()+
   '<h2 class="sec">🔐 Login</h2>'+
@@ -7401,7 +7442,14 @@ function attemptStudentLogin(sid,pw,delayed){
   var blob=sliceBlobFor(vaultPayload,upper);
   if(!blob||!blob.wrapStu){studentLoginFail(sid);return}
   toast("লগইন হচ্ছে…");
-  unwrapKeyForPassword(pw,blob.wrapStu)
+  /* Auto password Student ID: chhoto/boro hater ID
+     password hishebe likhleo login hobe. */
+  var pwTry=String(pw||"");
+  var unwrapTry=unwrapKeyForPassword(pwTry,blob.wrapStu);
+  if(pwTry.trim().toUpperCase()===upper&&pwTry!==upper)
+   unwrapTry=unwrapTry.catch(function(){
+    return unwrapKeyForPassword(upper,blob.wrapStu)});
+  unwrapTry
   .then(function(raw){
    sliceKeyRaw=raw;
    return decStr(raw,blob)})
@@ -7417,7 +7465,7 @@ function attemptStudentLogin(sid,pw,delayed){
   .catch(function(){sliceKeyRaw=null;sliceStudentId=null;studentLoginFail(sid)});
   return}
  var stu=studentByLogin(sid);
- if(stu&&stu.password&&verifyPw(pw,stu.password))stuOk(stu);
+ if(stu&&studentPwMatches(stu,pw))stuOk(stu);
  else studentLoginFail(sid)}
 /* ID/email dekhe account chena: "@" thakle email (Teacher/Admin,
    plain data-te Student email-o), na thakle Student ID. */
@@ -7459,22 +7507,15 @@ function vStudentLogin(){
  var left="";
  if(authMode==="forgot"){
   left='<h2 class="sec">পাসওয়ার্ড ভুলে গেছেন?</h2>'+
-  '<p class="sub">আপনার Student ID ও স্কুলে দেওয়া ইমেইলটি দিন। ৬ সংখ্যার একটি Recovery Code তৈরি হবে।</p>'+
+  '<p class="sub">পাসওয়ার্ড বদলে না থাকলে আপনার <b>Student ID-ই পাসওয়ার্ড</b> — সেটি দিয়েই লগইন করুন। বদলানো পাসওয়ার্ড ভুলে গেলে নিচে রিসেট রিকোয়েস্ট পাঠান; Admin যাচাই করে রিসেট করলে পাসওয়ার্ড আবার <b>Student ID</b> হয়ে যাবে।</p>'+
   '<form id="stuForgotForm"><label class="f">Student ID *<input name="sid" required value="'+esc(forgotPrefill.indexOf("@")===-1?forgotPrefill:"")+'" placeholder="আপনার Student ID" autocomplete="username"></label>'+
-  '<label class="f">ইমেইল *<input type="email" name="email" required placeholder="ইমেইল দিন"></label>'+
-  '<button class="btn" type="submit" style="width:100%">Recovery Code তৈরি করুন</button></form>'+
+  '<label class="f">মোবাইল নম্বর *<input name="phone" required inputmode="tel" placeholder="স্কুলে দেওয়া মোবাইল নম্বর"></label>'+
+  '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড রিসেট রিকোয়েস্ট পাঠান</button></form>'+
   '<button class="btn ghost" data-act="stuBackLogin" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>';
- }else if(authMode==="reset"){
-  left='<h2 class="sec">নতুন পাসওয়ার্ড দিন</h2>'+
-  '<p class="sub">Recovery Code-টি বসিয়ে নতুন পাসওয়ার্ড ঠিক করুন। কোডটি ১৫ মিনিট পর্যন্ত কাজ করবে।</p>'+
-  (lastRecoveryCode?'<div class="noticebar" style="margin:0 0 6px">আপনার Recovery Code নিচে দেওয়া হলো। কোডটি কারো সঙ্গে শেয়ার করবেন না। সমস্যা হলে স্কুল অফিসে যোগাযোগ করুন।</div>'+
-   '<div class="codebox">'+esc(lastRecoveryCode)+'</div>':"")+
-  '<form id="stuResetForm"><label class="f">Student ID *<input name="sid" required value="'+esc(recoveryLoginId)+'" placeholder="আপনার Student ID"></label>'+
-  '<label class="f">Recovery Code *<input name="code" required inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড"></label>'+
-  '<label class="f">নতুন পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৪ অক্ষর"></label>'+
-  '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required></label>'+
-  '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form>'+
-  '<button class="btn ghost" data-act="stuBackLogin" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>';
+ }else if(authMode==="resetSent"){
+  left='<h2 class="sec">রিকোয়েস্ট পাঠানো হয়েছে ✅</h2>'+
+  '<p class="sub">Admin যাচাই করে পাসওয়ার্ড রিসেট করলে আপনার পাসওয়ার্ড আবার <b>Student ID</b> হয়ে যাবে। তখন Student ID দিয়েই লগইন করে পাসওয়ার্ড ট্যাব থেকে নতুন পাসওয়ার্ড বদলে নিন। দেরি হলে স্কুল অফিসে যোগাযোগ করুন: <b>'+esc(DB.settings.phone||"")+'</b></p>'+
+  '<button class="btn" data-act="stuBackLogin" style="width:100%">← লগইনে ফিরুন</button>';
  }else{
   left='<h2 class="sec">🎓 Student Login</h2>'+
   '<p class="sub">আপনার Student ID ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>'+
@@ -7592,12 +7633,13 @@ function vStudent(){
      '<button class="btn small" data-doc="'+d[0]+'">⬇️ ডাউনলোড (PDF)</button></div></div>'}).join("")+"</div>";
  }else if(studentTab==="password"){
   inner='<div class="grid c2"><div class="card"><h3>পাসওয়ার্ড বদলান</h3>'+
+   (studentPwIsDefault(stu)?'<p style="margin-bottom:12px">আপনার বর্তমান পাসওয়ার্ড <b>Student ID ('+esc(stu.studentId)+')</b> — নিরাপত্তার জন্য নতুন পাসওয়ার্ড বদলে নিন।</p>':"")+
    '<form id="stuPwForm"><label class="f">বর্তমান পাসওয়ার্ড *<input type="password" name="cur" required></label>'+
    '<label class="f">নতুন পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৪ অক্ষর"></label>'+
    '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form></div>'+
    '<div class="card"><h3>ইমেইল ঠিক করুন</h3>'+
-   '<p style="margin-bottom:12px">পাসওয়ার্ড ভুলে গেলে এই ইমেইল দিয়েই Recovery Code নিতে হবে।</p>'+
+   '<p style="margin-bottom:12px">পাসওয়ার্ড ভুলে গেলে লগইন পেজের ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠাবেন — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হবে।</p>'+
    '<form id="stuEmailForm"><label class="f">ইমেইল<input type="email" name="email" value="'+esc(stu.email||"")+'" placeholder="ইমেইল দিন"></label>'+
    '<button class="btn navy" type="submit" style="width:100%">ইমেইল সেভ করুন</button></form></div></div>';
  }else{
@@ -7632,7 +7674,7 @@ function vStudent(){
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
-  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড দিয়ে বদলে নিন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
+  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
   stuTabsHtml()+inner+"</section></div>"}
 
 /* ===== Hajira (Attendance) =====
@@ -8049,13 +8091,13 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (পাসওয়ার্ড রিকভারির জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; পাসওয়ার্ড সেট না থাকলে Student Login হবে না)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
-    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"সেট করা নেই (Login হবে না)":"•••••• (সেট করা আছে)")+(x.recoveryCode&&x.recoveryExpiry>Date.now()?" • Recovery Code সক্রিয় আছে":"")]}},
+    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID (অটো — এখনো বদলানো হয়নি)":"•••••• (নিজের বদলানো পাসওয়ার্ড)")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
@@ -8269,6 +8311,7 @@ function adminShell(inner){
  '<nav class="adminmenu" aria-label="Admin Panel menu">'+ADMIN_TABS.map(function(t){
    var badgeN=t[0]==="applications"?DB.applications.filter(function(a){return a.status==="pending"}).length
      :t[0]==="payments"?DB.payments.filter(function(p){return p.status==="pending"}).length
+     :t[0]==="students"?(DB.passwordResetRequests||[]).filter(function(x){return x.status==="pending"}).length
      :t[0]==="faqs"?(DB.faqQuestions||[]).filter(function(x){return x.status==="pending"}).length:0;
    var on=adminTab===t[0];
    return '<button data-tab="'+t[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+'>'+
@@ -8289,7 +8332,7 @@ function vDashboard(){
    return pendP.length?'<section class="block"><div class="paypendhead"><h3>⏳ পেমেন্ট রিকোয়েস্ট (Pending) — '+pendP.length+'টি</h3>'+
     '<button class="btn ghost small" data-tab="payments">সব পেমেন্ট দেখুন</button></div>'+
     pendP.slice().reverse().map(paymentAdminRow).join("")+"</section>":""})()+
- '<section class="block"><h3>সাম্প্রতিক আবেদন</h3>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
+ pwResetRequestsHtml()+'<section class="block"><h3>সাম্প্রতিক আবেদন</h3>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
 function appRow(a){
  return '<div class="itemrow">'+(studentPhoto(a)?'<img decoding="async" loading="lazy" class="rowphoto" src="'+esc(a.photo)+'" alt="শিক্ষার্থীর ছবি">':"")+
  '<div class="grow"><b class="t">'+esc(a.name)+' '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+'</b>'+
@@ -8347,6 +8390,38 @@ function vFaqsAdmin(){
   bnNum(pend.length)+'টি উত্তর বাকি)</h3>'+
   '<p class="sub">উত্তর দিলে প্রশ্ন-উত্তর FAQ পেজে আসবে। বাদ দিলে প্রশ্নটি মুছে যাবে।</p>'+
   pendHtml+'</section>'+vCollection("faqs")}
+function pwResetRequestsHtml(){
+ var pend=(DB.passwordResetRequests||[]).filter(function(x){
+  return x.status==="pending"});
+ if(!pend.length)return "";
+ return '<section class="block"><div class="paypendhead"><h3>🔐 পাসওয়ার্ড রিসেট রিকোয়েস্ট — '+bnNum(pend.length)+'টি</h3></div>'+
+  '<p class="sub">রিসেট করলে শিক্ষার্থীর পাসওয়ার্ড আবার তার Student ID হয়ে যাবে — তখন Student ID দিয়েই লগইন করে সে নতুন পাসওয়ার্ড বদলে নিতে পারবে। মোবাইল নম্বর মিলিয়ে যাচাই করে রিসেট করুন।</p>'+
+  pend.map(function(x){
+   var stu=DB.students.find(function(z){
+    return z.id===x.studentId||
+     String(z.studentId||"").toUpperCase()===
+      String(x.studentLoginId||"").toUpperCase()});
+   var givenPhone=String(x.phone||"").replace(/\D/g,"");
+   var phoneOk=!!stu&&givenPhone.length>=11&&
+    String(stu.phone||"").replace(/\D/g,"").slice(-11)===
+     givenPhone.slice(-11);
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    esc(stu?stu.name:(x.studentName||"অজানা শিক্ষার্থী"))+
+    ' <span class="tag warn">রিসেট বাকি</span></b>'+
+    '<small>Student ID: '+esc(x.studentLoginId||"—")+
+    (stu?" • "+esc(className(stu.classId))+" • রোল "+esc(stu.roll)
+     :" • এই ID-তে শিক্ষার্থী পাওয়া যায়নি")+
+    (x.date?" • "+esc(fmtDate(x.date)):"")+'</small>'+
+    '<small>রিকোয়েস্টে দেওয়া মোবাইল: '+esc(x.phone||"—")+
+    (stu?" • স্কুলের রেকর্ডে: "+esc(stu.phone||"—")+
+     (phoneOk?' <span class="tag ok">নম্বর মিলেছে</span>'
+      :' <span class="tag bad">নম্বর মেলেনি — যাচাই করুন</span>'):"")+
+    '</small></div><div class="actions">'+
+    (stu?'<button class="btn small" data-pwreq="reset" data-id="'+x.id+'">রিসেট করুন — পাসওয়ার্ড Student ID হবে</button>':"")+
+    '<button class="btn ghost small" data-pwreq="del" data-id="'+x.id+'">বাদ দিন</button>'+
+    '</div></div>'}).join("")+'</section>'}
+function vStudentsAdmin(){
+ return pwResetRequestsHtml()+vCollection("students")}
 function vCollection(key){
  var c=COLS[key];
  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
@@ -8565,6 +8640,7 @@ function vAdmin(){
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
  else if(adminTab==="faqs")inner=vFaqsAdmin();
+ else if(adminTab==="students")inner=vStudentsAdmin();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -9446,7 +9522,7 @@ function bindForms(){
    renameExamSubjectsForAdminSubject(prev,item,"groupSubjects");
    subjectRevived=unhideExamSubjectsForAdminSubject(item,"groupSubjects")}
   save();closeModal();render();
-  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?"সেট করা নেই — Login-এর জন্য পাসওয়ার্ড সেট করুন":"••••••"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
+  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?item.studentId+" (অটো — Student ID-ই পাসওয়ার্ড)":"•••••• (বদলানো পাসওয়ার্ড)"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
  if(f=$("examForm")){
   var ec=$("examClass"),eg=$("examGroup");
   if(ec)ec.onchange=function(){syncExamDraft();
@@ -9677,80 +9753,18 @@ function bindForms(){
  if(f=$("stuLoginForm"))f.onsubmit=function(e){e.preventDefault();
   var d=formData(e.target);attemptStudentLogin(d.sid,d.pw)};
  if(f=$("stuForgotForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
-  if(vaultMode&&!vaultKeyRaw){
-   var upper2=String(d.sid||"").trim().toUpperCase();
-   var blob2=sliceBlobFor(vaultPayload,upper2);
-   if(!blob2||!blob2.recCodeEnc){
-    toast("নিরাপত্তার জন্য ইমেইল দিয়ে পাসওয়ার্ড রিসেট বন্ধ আছে — Admin-কে নতুন পাসওয়ার্ড সেট করে দিতে বলুন।");return}
-   decStr(emailKeyRaw(upper2,d.email),blob2.recCodeEnc)
-   .then(function(code){
-    if(!/^\d{6}$/.test(code))throw new Error("bad-code");
-    recoveryLoginId=upper2;lastRecoveryCode=code;
-    authMode="reset";render();window.scrollTo(0,0);
-    toast("Recovery Code তৈরি হয়েছে।")})
-   .catch(function(){
-    toast("Student ID ও ইমেইল মিলছে না। স্কুলে দেওয়া ইমেইলটি দিন।")});
-   return}
-  var stu=studentByLogin(d.sid);
-  if(!stu){toast("এই Student ID-তে কোনো শিক্ষার্থী পাওয়া যায়নি।");return}
-  if(!stu.email){toast("আপনার ইমেইল স্কুলে দেওয়া নেই। Admin-কে ইমেইল যোগ করতে বলুন, অথবা Admin পাসওয়ার্ড রিসেট করে দিতে পারবেন।");return}
-  if(String(stu.email).trim().toLowerCase()!==String(d.email).trim().toLowerCase()){
-   toast("Student ID ও ইমেইল মিলছে না। স্কুলে দেওয়া ইমেইলটি দিন।");return}
-  var recCode=String(Math.floor(100000+Math.random()*900000));
-   stu.recoveryCode=hashPw(recCode);
-   stu.recoveryExpiry=Date.now()+15*60*1000;save();
-   recoveryLoginId=stu.studentId;lastRecoveryCode=recCode;authMode="reset";render();window.scrollTo(0,0);
-  toast("Recovery Code তৈরি হয়েছে।")};
- if(f=$("stuResetForm"))f.onsubmit=function(e){e.preventDefault();
-  if(loginLockToast("recovery","Recovery Code"))return;
-  var d=formData(e.target);
-  if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
-  if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
-  if(vaultMode&&!vaultKeyRaw){
-   var upper3=String(d.sid||"").trim().toUpperCase();
-   var blob3=sliceBlobFor(vaultPayload,upper3);
-   if(!blob3||!blob3.recWrap){
-    toast("Recovery Code ভুল। আবার চেষ্টা করুন।");return}
-   unwrapKeyForPassword(String(d.code).trim(),blob3.recWrap)
-   .then(function(raw){
-    sliceKeyRaw=raw;
-    return decStr(raw,blob3)})
-   .then(function(json){
-    var slice=JSON.parse(json);
-    DB=applySlice(vaultPayload.public,slice);migrate();
-    var stu3=me0(slice.student.id);
-    sliceStudentId=slice.student.id;
-    var newCode=String(Math.floor(100000+Math.random()*900000));
-    sliceRecoveryCode=newCode;
-    stu3.password=hashPw(d.pw1);
-    stu3.recoveryCode="";stu3.recoveryExpiry=0;
-    queueInbox("studentPassword",
-     {studentId:stu3.id,passwordHash:stu3.password});
-    queueInbox("recoveryCode",
-     {studentId:stu3.id,code:newCode});
-    return save()})
-   .then(function(){
-    lockVaultToPublic();
-    authMode="login";lastRecoveryCode="";render();
-    window.scrollTo(0,0);
-    loginLockClear("recovery");
-    toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")})
-   .catch(function(){
-    sliceKeyRaw=null;sliceStudentId=null;
-    var lk=loginLockFail("recovery");
-    if(lk.locked){loginLockToast("recovery","Recovery Code");return}
-    toast("Recovery Code ভুল। আবার চেষ্টা করুন।")});
-   return}
-  var stu=studentByLogin(d.sid);
-  if(!stu||!stu.recoveryCode||!verifyPw(String(d.code).trim(),stu.recoveryCode)){
-   var lk2=loginLockFail("recovery");
-   if(lk2.locked){loginLockToast("recovery","Recovery Code");return}
-   toast("Recovery Code ভুল। আবার চেষ্টা করুন।");return}
-  if(!stu.recoveryExpiry||Date.now()>stu.recoveryExpiry){
-   toast("কোডের মেয়াদ শেষ। আবার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে নতুন কোড নিন।");return}
-  stu.password=hashPw(d.pw1);stu.recoveryCode="";stu.recoveryExpiry=0;save();
-  authMode="login";lastRecoveryCode="";render();window.scrollTo(0,0);
-  toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")};
+  var sid=String(d.sid||"").trim().toUpperCase();
+  var phone=String(d.phone||"").trim();
+  if(!sid){toast("Student ID দিন।");return}
+  if(phone.replace(/\D/g,"").length<11){
+   toast("ঠিক মোবাইল নম্বর দিন — Admin এই নম্বর মিলিয়ে যাচাই করবেন।");return}
+  var req={id:uid("pwreq"),studentLoginId:sid,phone:phone,
+   date:todayStr(),status:"pending"};
+  if(vaultMode&&!vaultKeyRaw)
+   queueInbox("passwordResetRequest",cloneJson(req));
+  else applyInboxData("passwordResetRequest",req);
+  save();authMode="resetSent";render();window.scrollTo(0,0);
+  toast("✅ পাসওয়ার্ড রিসেট রিকোয়েস্ট পাঠানো হয়েছে — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হবে।")};
  if(f=$("faqAskForm"))f.onsubmit=function(e){e.preventDefault();
   var stu=me();if(!stu){toast("আগে Student Login করুন।");return}
   var q=String(formData(e.target).q||"").trim().slice(0,500);
@@ -9851,7 +9865,9 @@ function bindForms(){
    save();closeModal();render();
    toast("✅ "+stu.name+"-এর পেমেন্ট Paid হয়েছে — শিক্ষার্থী এখন রিসিট ডাউনলোড করতে পারবে।")}}
  if(f=$("stuPwForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);var stu=me();if(!stu)return;
-  if(!(stu.password&&verifyPw(d.cur,stu.password))){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
+  if(!studentPwMatches(stu,d.cur)){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
+  if(String(d.pw1).trim().toUpperCase()===String(stu.studentId||"").toUpperCase()){
+   toast("নতুন পাসওয়ার্ড Student ID-র মতোই হলো — আলাদা পাসওয়ার্ড দিন।");return}
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
   stu.password=hashPw(d.pw1);
@@ -9897,7 +9913,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -9967,7 +9983,25 @@ document.addEventListener("click",function(e){
   if(rrc)downloadResultCard(rrc);return}
  if(t.dataset.resetpw){if(!isAdmin)return;var rst=DB.students.find(function(x){return x.id===t.dataset.resetpw});if(!rst)return;
   rst.password="";rst.recoveryCode="";rst.recoveryExpiry=0;save();render();
-  toast(rst.name+"-এর পাসওয়ার্ড রিসেট হয়েছে। এখন সম্পাদনা করে নতুন পাসওয়ার্ড সেট করুন — না হলে Student Login হবে না।");return}
+  toast("✅ "+rst.name+"-এর পাসওয়ার্ড রিসেট হয়েছে — এখন Student ID ("+rst.studentId+") দিয়েই লগইন হবে।");return}
+ if(t.dataset.pwreq){if(!isAdmin)return;
+  var preq=(DB.passwordResetRequests||[]).find(function(x){
+   return x.id===t.dataset.id});if(!preq)return;
+  if(t.dataset.pwreq==="reset"){
+   var pstu=DB.students.find(function(x){
+    return x.id===preq.studentId||
+     String(x.studentId||"").toUpperCase()===
+      String(preq.studentLoginId||"").toUpperCase()});
+   if(!pstu){toast("এই Student ID-তে শিক্ষার্থী পাওয়া যায়নি।");return}
+   pstu.password="";pstu.recoveryCode="";pstu.recoveryExpiry=0;
+   DB.passwordResetRequests=DB.passwordResetRequests.filter(function(x){
+    return String(x.studentLoginId||"").toUpperCase()!==
+     String(pstu.studentId||"").toUpperCase()});
+   save();render();
+   toast("✅ "+pstu.name+"-এর পাসওয়ার্ড রিসেট হয়েছে — এখন Student ID ("+pstu.studentId+") দিয়েই লগইন হবে।");return}
+  DB.passwordResetRequests=DB.passwordResetRequests.filter(function(x){
+   return x.id!==preq.id});
+  save();render();toast("রিসেট রিকোয়েস্ট বাদ দেওয়া হয়েছে");return}
  if(t.dataset.payapply!=null){openApplyPayment(t.dataset.payapply||null);bindForms();return}
  if(t.dataset.receipt){
   var rp=DB.payments.find(function(x){return x.id===t.dataset.receipt});
