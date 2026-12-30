@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.2",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.3",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -4358,7 +4358,7 @@ function migrate(){
  cleanupSampleData();hashAllPasswords();
 }
 migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
-var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,appFilter="all";
+var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,lastTrackPhone="",appFilter="all";
 /* ===== Hash routing: prottek page-er shareable URL =====
    #notice #blog #result #admission #textbooks #shop #payfee
    #faq #contact #login — link share korle oi page-i khulbe,
@@ -5577,7 +5577,7 @@ function renderChrome(){
   return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
-  installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills(NAV)+"</div>";
+  installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
   ["login","📊","ড্যাশবোর্ড"]];
  $("bottomNav").innerHTML=bn.map(function(n){
@@ -5660,7 +5660,7 @@ function vHome(){var s=DB.settings;
  '</div>'}
 function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
 function vAdmission(){var s=DB.settings;
- var trackHtml=lastTrack?'<div class="noticebar" style="margin:0 0 16px">✅ আবেদন জমা হয়েছে! আপনার Tracking ID: <b>'+esc(lastTrack)+'</b> — এটি লিখে রাখুন। নিচে ID দিয়ে অবস্থা জানতে পারবেন।</div>':"";
+ var trackHtml=lastTrack?'<div class="noticebar" style="margin:0 0 16px">✅ আবেদন জমা হয়েছে! আপনার Tracking ID: <b>'+esc(lastTrack)+'</b>'+(lastTrackPhone?' ও মোবাইল নম্বর: <b>'+esc(lastTrackPhone)+'</b>':"")+' — এই Tracking ID ও মোবাইল নম্বর দিয়ে নিচে আবেদনের অবস্থা দেখুন। আবেদনের PDF অটো ডাউনলোড হয়ে গেছে।</div>':"";
  return '<div class="wrap"><section class="block"><h2 class="sec">অনলাইন ভর্তি আবেদন</h2><p><button type="button" class="btn" data-admission-pdf="1">⬇️ ভর্তি ফর্ম ডাউনলোড করুন (PDF)</button></p>'+
  '<p class="sub">ফর্মটি পূরণ করুন। ফি বিকাশ/নগদ/রকেটে পাঠিয়ে Transaction ID দিন (পরে দিলেও চলবে)।</p>'+trackHtml+
  '<div class="grid c2"><div class="card"><form id="admForm">'+
@@ -5679,6 +5679,7 @@ function vAdmission(){var s=DB.settings;
  '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button></form></div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
+ '<label class="f">মোবাইল নম্বর<input name="tphone" inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div>'+
  '<div class="card"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি উপরের ফর্মে দিন (পরে দিলেও চলবে)।</p>'+
  '<button class="btn paybtn" data-go="payfee" style="width:100%">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div></section></div>'}
@@ -8866,9 +8867,9 @@ function bindForms(){
    queueInbox("application",cloneJson(app),tid);
    pendingTracking[sha256Hex(tid)]={status:"pending",paid:false,
     classId:app.classId,date:app.date}}
-  save();lastTrack=tid;render();toast("আবেদন জমা হয়েছে! Tracking ID: "+tid)};
- if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var tid=formData(e.target).tid.trim().toUpperCase();
-  var a=DB.applications.find(function(x){return x.trackingId===tid});
+  save();lastTrack=tid;lastTrackPhone=app.phone||"";render();toast("আবেদন জমা হয়েছে! Tracking ID: "+tid+" — PDF ডাউনলোড হচ্ছে");setTimeout(function(){if(window.downloadSubmittedAdmission)window.downloadSubmittedAdmission(app)},300)};
+ if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var td=formData(e.target),tid=td.tid.trim().toUpperCase(),tph=String(td.tphone||"").replace(/\D/g,"");
+  var a=DB.applications.find(function(x){return x.trackingId===tid&&(!tph||String(x.phone||"").replace(/\D/g,"").slice(-11)===tph.slice(-11))});
   var tr=!a&&vaultPayload&&vaultPayload.tracking?
    vaultPayload.tracking[sha256Hex(tid)]:null;
   $("trackOut").innerHTML=a?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">'+esc(a.name)+'</b>'+
@@ -10029,7 +10030,7 @@ function netCheck(){
 }
 window.addEventListener("online",netCheck);window.addEventListener("offline",netCheck);netCheck();
 /* clear old caches */
-try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v202")caches.delete(k)})})}catch(e){}
+try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v203")caches.delete(k)})})}catch(e){}
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
@@ -10040,17 +10041,15 @@ document.addEventListener("submit",function(e){
  f.dataset.submitting="1";
  setTimeout(function(){delete f.dataset.submitting},2500);
 },true);
-/* Home click update check (HEAD, 60s throttle) */
+/* Home click: notun version thaklei update/reload, na thakle reload na */
 var lastCheck=0;
 document.addEventListener("click",function(e){
  var t=e.target.closest&&e.target.closest('[data-go="home"]');
  if(!t)return;
- var now=Date.now();if(now-lastCheck<60000)return;lastCheck=now;
- fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){
-   var lm=r.headers.get("last-modified");
-   var prev=sessionStorage.getItem("auraLm");
-   if(prev&&lm&&prev!==lm){sessionStorage.setItem("auraLm",lm);location.reload()}
-   else if(lm)sessionStorage.setItem("auraLm",lm);
+ var now=Date.now();if(now-lastCheck<15000)return;lastCheck=now;
+ fetch("index.html?check="+now,{cache:"no-store"}).then(function(r){return r.text()}).then(function(txt){
+   var m=txt.match(/APP_VERSION="([^"]+)"/);
+   if(m&&typeof APP_VERSION!=="undefined"&&m[1]!==APP_VERSION)location.reload();
  }).catch(function(){});
 },true);
 /* generic canvas A4 PDF */
@@ -10123,6 +10122,25 @@ window.downloadBlankAdmissionForm=function(){
  "ঠিকানা: "+(vals.address||"________________________"),
  "","আমি Aura Academy-এর নিয়ম মেনে চলব।"];
  canvasPdf("ভর্তি ফর্ম",lines,"admission-form.pdf");
+};
+window.downloadSubmittedAdmission=function(app){
+ if(!app)return;
+ var cn="";try{cn=className(app.classId)}catch(e){cn=app.classId||""}
+ var lines=["Tracking ID: "+(app.trackingId||""),
+ "শিক্ষার্থীর নাম: "+(app.name||""),
+ "শ্রেণি: "+cn+(app.department?" • বিভাগ: "+app.department:""),
+ "জন্ম তারিখ: "+(app.dob||""),
+ "আগের স্কুল: "+(app.prevSchool||""),
+ "অভিভাবকের নাম: "+(app.guardian||""),
+ "মোবাইল নম্বর: "+(app.phone||""),
+ "ইমেইল: "+(app.email||""),
+ "ঠিকানা: "+(app.address||""),
+ "পেমেন্ট মাধ্যম: "+(app.payMethod||"পরে দিব"),
+ "Transaction ID: "+(app.trx||""),
+ "আবেদনের তারিখ: "+(app.date||""),
+ "","Tracking ID ও মোবাইল নম্বর দিয়ে ওয়েবসাইটে",
+ "আবেদনের অবস্থা দেখতে পারবেন।"];
+ canvasPdf("ভর্তি আবেদন",lines,"admission-"+(app.trackingId||"form")+".pdf");
 };
 document.addEventListener("click",function(e){
  var t=e.target.closest&&e.target.closest("[data-admission-pdf]");
