@@ -1556,7 +1556,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 <div class="offlinebar" id="offlineBar" role="status" style="display:none!important"></div>
 <main id="app"></main>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
-<noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#result">রেজাল্ট</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#shop">শপ</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
+<noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
 <nav class="bottomnav" id="bottomNav" aria-label="মোবাইল মেনু"></nav>
 <a class="floatinstall" href="#app" data-install-btn aria-label="অ্যাপ ডাউনলোড করো" title="অ্যাপ ডাউনলোড করো"><span aria-hidden="true">📱</span><span class="fitext">অ্যাপ</span></a>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.1",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.2",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5545,61 +5545,14 @@ function marqueeHtml(s){
   .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
  /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
  return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
-/* Google Index / Verification (Admin Settings theke):
-   - googleSiteVerification: Search Console HTML tag-er content code
-     -> head-e google-site-verification meta tag boshe.
-   - googleAnalyticsId (G-...): gtag.js load + config.
-   - googleTagManagerId (GTM-...): GTM script + noscript iframe.
-   ID gulo regex diye jachai kore tobei script boshe, jate bhul/kharap
-   value diye onno script dhukte na pare. Ek ID ekbar-i load hoy. */
-var googleTagsApplied={},googleTagsReady=false,lastPageView="";
-window.addEventListener("load",function(){
- setTimeout(function(){googleTagsReady=true;
-  if(typeof DB!=="undefined"&&DB)purgeGoogleTags()},1200)});
-function analyticsPageView(){
- var ga=String((DB.settings||{}).googleAnalyticsId||"")
-  .trim().toUpperCase();
- if(!/^G-[A-Z0-9]+$/.test(ga)||!window.gtag)return;
- var path=window.location.pathname+(window.location.hash||"#home");
- if(path===lastPageView)return;
- lastPageView=path;
- window.gtag("event","page_view",
-  {page_path:path,page_title:document.title})}
+/* Google tag puropuri bad (Abu Hasan-er order).
+   Purono save kora ID thakleo muche jabe; head-er Search Console
+   verification meta tag thakbe. */
 function purgeGoogleTags(){
- if(!googleTagsReady&&document.readyState!=="complete")return;
- var s=DB.settings||{};
- var code=String(s.googleSiteVerification||"").trim();
- var meta=document.querySelector('meta[name="google-site-verification"]');
- if(/^[A-Za-z0-9_-]{10,}$/.test(code)){
-  if(!meta){meta=document.createElement("meta");
-   meta.setAttribute("name","google-site-verification");
-   document.head.appendChild(meta)}
-  if(meta.getAttribute("content")!==code)meta.setAttribute("content",code);
-  meta.dataset.fromSettings="1";
- }else if(meta&&meta.dataset.fromSettings)meta.remove();
- var ga=String(s.googleAnalyticsId||"").trim().toUpperCase();
- if(/^G-[A-Z0-9]+$/.test(ga)&&googleTagsApplied.ga!==ga){
-  googleTagsApplied.ga=ga;
-  window.dataLayer=window.dataLayer||[];
-  if(!window.gtag)window.gtag=function(){window.dataLayer.push(arguments)};
-  var gs=document.createElement("script");gs.async=true;
-  gs.src="about:blank#"+encodeURIComponent(ga);
-  document.head.appendChild(gs);
-  window.gtag("js",new Date());window.gtag("config",ga)}
- var gtm=String(s.googleTagManagerId||"").trim().toUpperCase();
- if(/^GTM-[A-Z0-9]+$/.test(gtm)&&googleTagsApplied.gtm!==gtm){
-  googleTagsApplied.gtm=gtm;
-  window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});
-  var ts=document.createElement("script");ts.async=true;
-  ts.src="about:blank#"+encodeURIComponent(gtm);
-  document.head.appendChild(ts);
-  var ns=document.createElement("noscript");
-  var fr=document.createElement("iframe");
-  fr.src="about:blank#"+encodeURIComponent(gtm);
-  fr.height="0";fr.width="0";fr.style.display="none";fr.style.visibility="hidden";
-  ns.appendChild(fr);
-  if(document.body)document.body.insertBefore(ns,document.body.firstChild)}}
+ try{if(typeof DB!=="undefined"&&DB&&DB.settings){
+  delete DB.settings.googleAnalyticsId;
+  delete DB.settings.googleTagManagerId;
+  delete DB.settings.googleSiteVerification}}catch(e){}}
 function renderChrome(){
  var s=DB.settings;
  purgeGoogleTags();
@@ -5626,9 +5579,10 @@ function renderChrome(){
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills(NAV)+"</div>";
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
-  ["result","🏆","রেজাল্ট"],["login","🔐","Login"]];
+  ["login","📊","ড্যাশবোর্ড"]];
  $("bottomNav").innerHTML=bn.map(function(n){
-  return '<button data-go="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
+  var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
+  return '<button data-go="'+n[0]+'" class="'+(bnOn?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
  $("foot").className="wrap foot footnolinks";
  $("foot").innerHTML=
   '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
@@ -5685,13 +5639,17 @@ function vHome(){var s=DB.settings;
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
   '</ul></div></div></section>'+
  homeShopHtml()+
- /* Self Test: সর্বশেষ নোটিশের ঠিক উপরে */
- '<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
+ /* Self Test: link thaklei dekhabe, khali thakle kothao na */
+ (selfTestUrl()?'<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
   '<div class="selfhome-body"><div class="selfhome-head"><span class="selfhome-tag">🎯 পরীক্ষার প্রস্তুতি</span>'+
   '<h2>📝 Self Test</h2></div><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
-  selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>'+
- '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().slice(0,4))+'</section>'+
+  selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>':"")+
+ '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().filter(function(n){return !/রেজাল্ট দেখ/.test(String(n.title||""))}).slice(0,4))+'</section>'+
+ '<section class="block"><div class="card" style="max-width:640px;margin:0 auto"><h3>📝 ভর্তি আবেদন ট্র্যাকিং</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদনের অবস্থা জানুন।</p>'+
+ '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
+ '<label class="f">মোবাইল নম্বর (ঐচ্ছিক)<input name="tmobile" inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
+ '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div></section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
    (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
      var ph=String(t.phone||"").replace(/\D/g,"");
@@ -7135,7 +7093,7 @@ function vLogin(){
   '<div class="card loginformcard">'+loginHead()+
   '<h2 class="sec">🔐 Login</h2>'+
   '<p class="sub">Student ID / Teacher ID / ইমেইল ও পাসওয়ার্ড দিন।</p>'+
-  '<form id="unifiedLoginForm"><label class="f">Student ID / ইমেইল *<input name="id" required placeholder="Student ID / Teacher ID / ইমেইল দিন" autocomplete="username"></label>'+
+  '<form id="unifiedLoginForm"><label class="f">Student ID / Teacher ID / ইমেইল *<input name="id" required placeholder="Student ID / Teacher ID / ইমেইল দিন" autocomplete="username"></label>'+
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
@@ -8685,7 +8643,7 @@ function phoneMock(kind){
   '<div class="pbar"><span>৯:৪১</span><span class="purl" style="text-align:right;background:none">📶 🔋</span></div>'+
   head+hero+'<div class="pgrid">'+cells+"</div>"+
   '<div class="pbottom"><div class="on"><span>🏠</span>হোম</div><div><span>📝</span>ভর্তি</div>'+
-  '<div><span>📢</span>নোটিশ</div><div><span>🏆</span>রেজাল্ট</div><div><span>🔐</span>Login</div></div>'+
+  '<div><span>📢</span>নোটিশ</div><div><span>📊</span>ড্যাশবোর্ড</div></div>'+
   "</div></div>";
  return '<div class="phone" aria-hidden="true"><div class="phonescr"><div class="notch"></div>'+
   '<div class="psplash">'+logoImg("logoinline")+'<b>'+esc(DB.settings.name)+"</b><small>"+
@@ -8712,7 +8670,7 @@ function vApp(){var s=DB.settings;
    "শুধু Android ফোনের জন্য আসল Native অ্যাপ — নিজের হোম স্ক্রিন, মেনু আর নিচের নেভিগেশন বারসহ। যারা ফোনে আলাদা অ্যাপ রাখতে চান, তাদের জন্য।",
    ["সবচেয়ে দ্রুত আর স্মুথ চলবে",
     "Native হোম স্ক্রিন, মেনু ও বটম নেভিগেশন",
-    "ভর্তি, নোটিশ, রেজাল্ট — সব এক ট্যাপে"],
+    "ভর্তি, নোটিশ, ড্যাশবোর্ড — সব এক ট্যাপে"],
    '<a class="btn navy" href="'+apkHref("AuraAcademy-Kotlin.apk")+
    '" download="AuraAcademy-Kotlin.apk">⬇️ Kotlin APK ডাউনলোড</a>')+
   card("webview","সবচেয়ে হালকা","green","WebView অ্যাপ","AuraAcademy.apk • মাত্র ৪৩৭ KB",
@@ -9041,24 +8999,7 @@ function bindForms(){
   if(d.selfTestLink){var selfUrl=safeBookUrl(d.selfTestLink);
    if(!selfUrl){toast("Self Test লিংকটি ঠিক নয় — https:// দিয়ে শুরু হওয়া সঠিক লিংক দিন, অথবা খালি রাখুন।");return}
    d.selfTestLink=selfUrl}
-  /* Google Index / Verification: puro meta tag bosale content code-tai
-     neoa hoy; GA/GTM ID boro hater kore format jachai hoy. */
-  if(d.googleSiteVerification){
-   var gsv=String(d.googleSiteVerification);
-   var gm=gsv.match(/content\s*=\s*["']([^"']+)["']/i);
-   if(gm)gsv=gm[1];
-   gsv=gsv.trim().replace(/^["']|["']$/g,"");
-   if(!/^[A-Za-z0-9_-]{10,}$/.test(gsv)){
-    toast("Google Site Verification কোডটি ঠিক নয় — Search Console-এর HTML tag-এর content কোডটি বসান, অথবা খালি রাখুন।");return}
-   d.googleSiteVerification=gsv}
-  if(d.googleAnalyticsId){
-   d.googleAnalyticsId=String(d.googleAnalyticsId).trim().toUpperCase();
-   if(!/^G-[A-Z0-9]+$/.test(d.googleAnalyticsId)){
-    toast("Google Analytics ID ঠিক নয় — G- দিয়ে শুরু হওয়া ID বসান (যেমন G-XXXXXXXXXX), অথবা খালি রাখুন।");return}}
-  if(d.googleTagManagerId){
-   d.googleTagManagerId=String(d.googleTagManagerId).trim().toUpperCase();
-   if(!/^GTM-[A-Z0-9]+$/.test(d.googleTagManagerId)){
-    toast("Google Tag Manager ID ঠিক নয় — GTM- দিয়ে শুরু হওয়া ID বসান (যেমন GTM-XXXXXXX), অথবা খালি রাখুন।");return}}
+  delete d.googleAnalyticsId;delete d.googleTagManagerId;delete d.googleSiteVerification;
   if(d.marquee){if(DB.settings.phone&&d.phone&&DB.settings.phone!==d.phone)
     d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
    if(DB.settings.email&&d.email&&DB.settings.email!==d.email)
@@ -9067,7 +9008,6 @@ function bindForms(){
      d.adminPassword!==DB.settings.adminPassword)
    rotateKeysNext=true; /* password bodlale vault key-o notun hobe */
   Object.keys(d).forEach(function(k){DB.settings[k]=d[k]});
-  DB.settings.analyticsSetV1=1;
   if(adminCredChanged)DB.settings.adminCredSetV1=1;
   /* Shreni onujayi beton/chhar ekhon "💳 মাসিক বেতন ও ছাড়"
      tab theke save hoy — settings save-e sheta bodlay na. */
@@ -10089,7 +10029,7 @@ function netCheck(){
 }
 window.addEventListener("online",netCheck);window.addEventListener("offline",netCheck);netCheck();
 /* clear old caches */
-try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v201")caches.delete(k)})})}catch(e){}
+try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v202")caches.delete(k)})})}catch(e){}
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
@@ -10198,7 +10138,7 @@ window.downloadDoc=function(type,stu){
  "Student ID: "+(stu.studentId||stu.id||""),
  "শ্রেণি: "+cls,
  "রোল: "+(stu.roll||""),
- "বিভাগ: "+(stu.department||stu.group||""),
+ ((stu.department||stu.group)&&!(typeof hasDepartment==="function"&&!hasDepartment(stu.classId))?"বিভাগ: "+(stu.department||stu.group):""),
  "মোবাইল: "+(stu.mobile||stu.phone||""),
  "ঠিকানা: "+(stu.address||"")];
  if(type==="joining")lines.push("","Aura Academy-তে ভর্তি নিশ্চিত করা হলো।");
