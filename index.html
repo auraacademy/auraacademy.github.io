@@ -1607,6 +1607,8 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  nav.main .navpill{padding:8px 9px;font-size:14.5px}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
+/* v124.30: mobile-e home-er 2 button (vorti + Login/Dashboard) jora hishebe center, size ager moto */
+@media(max-width:899px){.hero .cta{grid-template-columns:repeat(2,minmax(0,1fr));max-width:calc((100% - 18px)*2/3 + 9px);margin:0 auto}}
 </style>
 <style>
 /* Picture (SVG) icon — emoji-r bodle, jayga onujayi size */
@@ -1675,7 +1677,7 @@ input[readonly]{background:var(--alt);font-weight:800;letter-spacing:.4px;cursor
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.29",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.30",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
