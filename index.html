@@ -1787,7 +1787,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.34",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.35",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -9493,11 +9493,11 @@ function idCardHtml(person,forceTeacher){
  return front+back}
 
 /* ===== Chharpotro (School Leaving Certificate) =====
-   Reference design: cream kagoj, sonali ornate kona, boro
+   Reference design: shada kagoj, shobuj ornate kona, boro
    serif "School Leaving Certificate" title, certified
    lekha-te shikkharthir naam + S/O ovivaboker naam, jonmo
    tarikh, passed class, bright future / legal purpose line,
-   majhkhane sonali Approved sil, niche bame Issuance Date,
+   majhkhane shobuj Approved sil, niche bame Issuance Date,
    dane Signature. Upre Aura Academy logo + naam thake,
    shikkharthir asol tothyo nije thekei boshe, Signature
    Admin Settings-er principal signature theke auto ashe.
@@ -9549,7 +9549,7 @@ function leaveCertData(stu){
   studentId:String(stu.studentId||stu.id||""),
   roll:String(stu.roll==null?"":stu.roll).trim(),
   issueDate:leaveTodayText()}}
-/* Sonali ornate kona (preview SVG + PDF canvas duita-tei
+/* Shobuj ornate kona (preview SVG + PDF canvas duita-tei
    ek-i path; canvas-e Path2D diye aka hoy) */
 var LEAVE_CORNER_VINES=[
  "M16 204C10 128 22 74 58 44C94 14 148 8 204 16",
@@ -9568,11 +9568,11 @@ function leaveCornerSvg(pos,flip){
  return '<svg viewBox="0 0 210 210" aria-hidden="true" '+
   'style="position:absolute;'+pos+';width:23%;height:auto;'+
   'pointer-events:none;transform:'+flip+'">'+
-  '<g fill="none" stroke="#c99700" stroke-width="5" '+
+  '<g fill="none" stroke="#15803d" stroke-width="5" '+
   'stroke-linecap="round">'+
   LEAVE_CORNER_VINES.map(function(d){
    return '<path d="'+d+'"/>'}).join("")+"</g>"+
-  '<g fill="#d4a017">'+
+  '<g fill="#16a34a">'+
   LEAVE_CORNER_LEAVES.map(function(d){
    return '<path d="'+d+'"/>'}).join("")+
   '<circle cx="52" cy="118" r="5"/>'+
@@ -9592,28 +9592,28 @@ function leaveSealSvg(){
    rr=j%2?rad*0.45:rad;
    p.push((cx+rr*Math.cos(ang)).toFixed(1)+","+
     (cy+rr*Math.sin(ang)).toFixed(1))}
-  return '<polygon points="'+p.join(" ")+'" fill="#fff7dd"/>'}
+  return '<polygon points="'+p.join(" ")+'" fill="#ffffff"/>'}
  return '<svg viewBox="0 0 220 252" role="img" '+
   'aria-label="Approved seal" style="display:block;width:100%;'+
-  'height:auto;filter:drop-shadow(0 4px 6px rgba(122,91,0,.35))">'+
-  '<defs><radialGradient id="leaveSealGold" cx="38%" cy="32%">'+
-  '<stop offset="0%" stop-color="#f9e08a"/>'+
-  '<stop offset="55%" stop-color="#e9c44c"/>'+
-  '<stop offset="100%" stop-color="#c99700"/>'+
+  'height:auto;filter:drop-shadow(0 4px 6px rgba(20,83,45,.35))">'+
+  '<defs><radialGradient id="leaveSealGreen" cx="38%" cy="32%">'+
+  '<stop offset="0%" stop-color="#4ade80"/>'+
+  '<stop offset="55%" stop-color="#16a34a"/>'+
+  '<stop offset="100%" stop-color="#14532d"/>'+
   "</radialGradient></defs>"+
   '<polygon points="66,168 98,182 84,244 66,224 44,240" '+
-  'fill="#d4a017" stroke="#a87b00" stroke-width="2"/>'+
+  'fill="#16a34a" stroke="#14532d" stroke-width="2"/>'+
   '<polygon points="154,168 122,182 136,244 154,224 176,240" '+
-  'fill="#e9c44c" stroke="#a87b00" stroke-width="2"/>'+
+  'fill="#15803d" stroke="#14532d" stroke-width="2"/>'+
   '<polygon points="'+pts.join(" ")+'" '+
-  'fill="url(#leaveSealGold)" stroke="#a87b00" stroke-width="2"/>'+
+  'fill="url(#leaveSealGreen)" stroke="#14532d" stroke-width="2"/>'+
   '<circle cx="110" cy="110" r="82" fill="none" '+
-  'stroke="rgba(122,91,0,.55)" stroke-width="2"/>'+
+  'stroke="rgba(255,255,255,.7)" stroke-width="2"/>'+
   '<path d="M84 66l8-18 12 14 6-20 6 20 12-14 8 18z" '+
-  'fill="#fff7dd"/>'+
+  'fill="#ffffff"/>'+
   '<text x="110" y="122" text-anchor="middle" '+
   'font-family="Georgia,serif" font-size="31" font-weight="700" '+
-  'fill="#14532d">Approved</text>'+
+  'fill="#ffffff">Approved</text>'+
   star(70,148,7)+star(90,156,7)+star(110,159,7)+
   star(130,156,7)+star(150,148,7)+"</svg>"}
 function leaveCertHtml(stu){
@@ -9622,8 +9622,8 @@ function leaveCertHtml(stu){
  var serif="'Playfair Display',Georgia,'Times New Roman',"+
   "'Noto Sans Bengali',serif";
  function nameSpan(v){
-  return '<span style="color:#b91c1c;font-style:italic;'+
-   'font-weight:700;border-bottom:2px dotted #8a6d1f;'+
+  return '<span style="color:#15803d;font-style:italic;'+
+   'font-weight:700;border-bottom:2px dotted #16a34a;'+
    'padding:0 .6em;display:inline-block;min-width:22%;'+
    'overflow-wrap:anywhere">'+
    (v?esc(v):"&nbsp;")+"</span>"}
@@ -9642,16 +9642,16 @@ function leaveCertHtml(stu){
    ";font-weight:"+st.weight+";font-style:"+
    (st.italic?"italic":"normal")+";font-size:"+
    Math.round(34*st.scale)+"px;font-size:"+
-   (4.4*st.scale).toFixed(2)+"cqw;line-height:1.3;color:#14365e;"+
+   (4.4*st.scale).toFixed(2)+"cqw;line-height:1.3;color:#14532d;"+
    "display:inline-block;transform:rotate("+st.rotate+
    "deg);overflow-wrap:anywhere;padding:0 6px\">"+
    esc(sd.text)+"</span>"}
  else signTop="&nbsp;";
  return '<div style="container-type:inline-size;max-width:920px;'+
   'margin:0 auto"><div style="position:relative;overflow:hidden;'+
-  'background:linear-gradient(135deg,#fff8e1,#fdf0c8 55%,#fbeec3);'+
-  'color:#1a1a1a;border:1px solid #e3c878;border-radius:6px;'+
-  'box-shadow:0 8px 24px rgba(122,91,0,.18);'+
+  'background:linear-gradient(135deg,#ffffff,#f0fdf4 55%,#dcfce7);'+
+  'color:#173d26;border:1px solid #86efac;border-radius:6px;'+
+  'box-shadow:0 8px 24px rgba(20,83,45,.18);'+
   'padding:30px 40px 34px;padding:4.2cqw 6cqw 4.6cqw;'+
   "font-family:"+serif+'">'+
   leaveCornerSvg("top:6px;left:6px","none")+
@@ -9663,23 +9663,23 @@ function leaveCertHtml(stu){
   'justify-content:center;gap:14px;gap:2cqw;flex-wrap:wrap">'+
   logoImg("logoinline","width:64px;height:64px;width:8.5cqw;"+
    "height:8.5cqw;border-radius:50%;object-fit:cover;"+
-   "border:2px solid #c99700;background:#fff")+
+   "border:2px solid #15803d;background:#fff")+
   '<div style="text-align:left;min-width:0">'+
   '<div style="font-size:28px;font-size:3.6cqw;font-weight:800;'+
-  'color:#102a3d;line-height:1.2;overflow-wrap:anywhere">'+
+  'color:#14532d;line-height:1.2;overflow-wrap:anywhere">'+
   esc(s.name||"Aura Academy")+"</div>"+
-  '<div style="font-size:15px;font-size:2cqw;color:#5b4a1f;'+
+  '<div style="font-size:15px;font-size:2cqw;color:#166534;'+
   'overflow-wrap:anywhere">'+
   esc([s.address,s.phone,s.email].filter(Boolean).join("  •  "))+
   "</div></div></div>"+
   '<div style="font-size:42px;font-size:5.8cqw;font-weight:800;'+
-  'line-height:1.2;margin:14px 0 4px;margin:2cqw 0 .6cqw;'+
+  'line-height:1.2;color:#14532d;margin:14px 0 4px;margin:2cqw 0 .6cqw;'+
   'overflow-wrap:anywhere">School Leaving Certificate</div>'+
   '<div aria-hidden="true" style="width:46%;height:2px;'+
-  'background:#c99700;margin:8px auto 14px;'+
+  'background:#15803d;margin:8px auto 14px;'+
   'margin:1.2cqw auto 2.2cqw;position:relative">'+
   '<span style="position:absolute;left:50%;top:50%;'+
-  'width:9px;height:9px;background:#c99700;'+
+  'width:9px;height:9px;background:#15803d;'+
   'transform:translate(-50%,-50%) rotate(45deg)"></span></div>'+
   '<p style="font-size:20px;font-size:2.65cqw;line-height:1.7;'+
   'margin:0 0 10px;margin:0 0 1.6cqw">'+
@@ -9696,7 +9696,7 @@ function leaveCertHtml(stu){
   "being issued at the request of the above-named student for "+
   "whatever legal purpose it may serve.</p>"+
   (info?'<div style="font-size:15px;font-size:2cqw;'+
-   'color:#5b4a1f;margin-top:12px;margin-top:1.8cqw;'+
+   'color:#166534;margin-top:12px;margin-top:1.8cqw;'+
    'overflow-wrap:anywhere">'+esc(info)+"</div>":"")+
   '<div style="display:grid;grid-template-columns:1fr auto 1fr;'+
   'align-items:end;gap:12px;gap:2cqw;margin-top:16px;'+
@@ -9704,7 +9704,7 @@ function leaveCertHtml(stu){
   '<div style="text-align:center;min-width:0">'+
   '<div style="font-size:20px;font-size:2.6cqw;font-weight:700;'+
   'padding-bottom:6px">'+esc(d.issueDate)+"</div>"+
-  '<div style="border-top:2px solid #555;padding-top:6px;'+
+  '<div style="border-top:2px solid #166534;padding-top:6px;'+
   'font-size:19px;font-size:2.5cqw">Issuance Date</div></div>'+
   '<div style="width:150px;width:19cqw;max-width:34vw">'+
   leaveSealSvg()+"</div>"+
@@ -9712,13 +9712,13 @@ function leaveCertHtml(stu){
   '<div style="min-height:52px;min-height:7.5cqw;display:flex;'+
   'align-items:flex-end;justify-content:center;padding-bottom:4px">'+
   signTop+"</div>"+
-  '<div style="border-top:2px solid #555;padding-top:6px;'+
+  '<div style="border-top:2px solid #166534;padding-top:6px;'+
   'font-size:19px;font-size:2.5cqw">Signature</div>'+
   (sd.image&&sd.text?'<div style="font-size:15px;'+
    'font-size:2cqw;font-weight:700;overflow-wrap:anywhere">'+
    esc(sd.text)+"</div>":"")+
   (sd.designation?'<div style="font-size:14px;'+
-   'font-size:1.9cqw;color:#5b4a1f;overflow-wrap:anywhere">'+
+   'font-size:1.9cqw;color:#166534;overflow-wrap:anywhere">'+
    esc(sd.designation)+"</div>":"")+
   "</div></div></div></div></div>"}
 
@@ -12750,19 +12750,19 @@ function canvasPdf(title,lines,filename,opts){
    line.pieces.forEach(function(p){
     x.font=p.font;
     if(p.name){
-     x.fillStyle="#b91c1c";x.textAlign="center";
+     x.fillStyle="#15803d";x.textAlign="center";
      x.fillText(p.t,cx+p.w/2,py);x.textAlign="left";
-     x.save();x.strokeStyle="#8a6d1f";x.lineWidth=2.5;
+     x.save();x.strokeStyle="#16a34a";x.lineWidth=2.5;
      x.setLineDash([2,7]);x.beginPath();
      x.moveTo(cx,py+size+12);x.lineTo(cx+p.w,py+size+12);
      x.stroke();x.restore()}
-    else{x.fillStyle=ink;x.fillText(p.t,cx,py)}
+    else{x.fillStyle="#173d26";x.fillText(p.t,cx,py)}
     cx+=p.w+gap})}
   function drawLeaveCorner(ox,oy,sx,sy,size){
    x.save();x.translate(ox,oy);
    x.scale(sx*size/210,sy*size/210);
-   x.strokeStyle="#c99700";x.lineWidth=5;x.lineCap="round";
-   x.fillStyle="#d4a017";
+   x.strokeStyle="#15803d";x.lineWidth=5;x.lineCap="round";
+   x.fillStyle="#16a34a";
    try{
     LEAVE_CORNER_VINES.forEach(function(dpath){
      x.stroke(new Path2D(dpath))});
@@ -12782,35 +12782,35 @@ function canvasPdf(title,lines,filename,opts){
    x.closePath();x.fill()}
   function drawApprovedSeal(ccx,ccy,r){
    x.save();
-   x.shadowColor="rgba(122,91,0,.35)";
+   x.shadowColor="rgba(20,83,45,.35)";
    x.shadowBlur=18;x.shadowOffsetY=8;
    function ribbon(pts,fill){
-    x.fillStyle=fill;x.strokeStyle="#a87b00";x.lineWidth=3;
+    x.fillStyle=fill;x.strokeStyle="#14532d";x.lineWidth=3;
     x.beginPath();
     pts.forEach(function(pt,i){
      if(i===0)x.moveTo(ccx+pt[0]*r,ccy+pt[1]*r);
      else x.lineTo(ccx+pt[0]*r,ccy+pt[1]*r)});
     x.closePath();x.fill();x.stroke()}
    ribbon([[-0.62,0.48],[-0.18,0.66],[-0.34,1.62],
-    [-0.62,1.34],[-0.94,1.56]],"#d4a017");
+    [-0.62,1.34],[-0.94,1.56]],"#16a34a");
    ribbon([[0.62,0.48],[0.18,0.66],[0.34,1.62],
-    [0.62,1.34],[0.94,1.56]],"#e9c44c");
+    [0.62,1.34],[0.94,1.56]],"#15803d");
    var g=x.createRadialGradient(ccx-r*0.35,ccy-r*0.4,r*0.1,
     ccx,ccy,r);
-   g.addColorStop(0,"#f9e08a");
-   g.addColorStop(0.55,"#e9c44c");
-   g.addColorStop(1,"#c99700");
+   g.addColorStop(0,"#4ade80");
+   g.addColorStop(0.55,"#16a34a");
+   g.addColorStop(1,"#14532d");
    x.beginPath();
    for(var i=0;i<72;i++){
     var ang=Math.PI*i/36-Math.PI/2,rr=i%2?r*0.94:r;
     var px=ccx+rr*Math.cos(ang),py=ccy+rr*Math.sin(ang);
     if(i===0)x.moveTo(px,py);else x.lineTo(px,py)}
    x.closePath();x.fillStyle=g;x.fill();
-   x.strokeStyle="#a87b00";x.lineWidth=3;x.stroke();
+   x.strokeStyle="#14532d";x.lineWidth=3;x.stroke();
    x.shadowBlur=0;x.shadowOffsetY=0;
-   x.strokeStyle="rgba(122,91,0,.55)";x.lineWidth=2.5;
+   x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=2.5;
    x.beginPath();x.arc(ccx,ccy,r*0.82,0,Math.PI*2);x.stroke();
-   x.fillStyle="#fff7dd";x.beginPath();
+   x.fillStyle="#ffffff";x.beginPath();
    [[-0.34,-0.40],[-0.24,-0.62],[-0.08,-0.46],[0,-0.68],
     [0.08,-0.46],[0.24,-0.62],[0.34,-0.40]].forEach(
     function(pt,i){
@@ -12818,11 +12818,11 @@ function canvasPdf(title,lines,filename,opts){
      else x.lineTo(ccx+pt[0]*r,ccy+pt[1]*r)});
    x.closePath();x.fill();
    x.fillRect(ccx-r*0.34,ccy-r*0.38,r*0.68,r*0.07);
-   sText("Approved",ccx,ccy-r*0.18,r*1.55,r*0.40,700,"#14532d");
+   sText("Approved",ccx,ccy-r*0.18,r*1.55,r*0.40,700,"#ffffff");
    [-0.52,-0.26,0,0.26,0.52].forEach(function(off,i){
     drawStar(ccx+off*r,
      ccy+r*(0.40+(i===2?0.05:i%2?0.025:0)),
-     r*0.09,"#fff7dd")});
+     r*0.09,"#ffffff")});
    x.restore()}
   function drawCertSignature(slot,sx,lineY,signW){
    var sd=slot&&slot.data,signImg=slot&&slot.img;
@@ -12848,26 +12848,26 @@ function canvasPdf(title,lines,filename,opts){
     var desc2=m.actualBoundingBoxDescent||size*0.25;
     x.save();x.translate(sx+signW/2,lineY-10-desc2);
     x.rotate(sd.style.rotate*Math.PI/180);
-    x.fillStyle="#14365e";x.font=cur(size);
+    x.fillStyle="#14532d";x.font=cur(size);
     x.textAlign="center";x.textBaseline="alphabetic";
     x.fillText(sd.text,0,0);x.restore();
     x.textBaseline="top";x.textAlign="left"}
-   x.strokeStyle="#555555";x.lineWidth=2.5;x.beginPath();
+   x.strokeStyle="#166534";x.lineWidth=2.5;x.beginPath();
    x.moveTo(sx,lineY);x.lineTo(sx+signW,lineY);x.stroke();
-   sText("Signature",sx+signW/2,lineY+16,signW,38,500,ink);
+   sText("Signature",sx+signW/2,lineY+16,signW,38,500,"#173d26");
    var below=lineY+66;
    if(signImg&&sd&&sd.text){
-    ctext(sd.text,sx,below,signW,26,700,ink);below+=36}
+    ctext(sd.text,sx,below,signW,26,700,"#173d26");below+=36}
    if(sd&&sd.designation)
-    ctext(sd.designation,sx,below,signW,25,600,dim)}
+    ctext(sd.designation,sx,below,signW,25,600,"#166534")}
   function drawLeaveCert(){
    var d=opts.leaveCert||{};
    var grad=x.createLinearGradient(0,0,W,H);
-   grad.addColorStop(0,"#fff8e1");
-   grad.addColorStop(0.55,"#fdf0c8");
-   grad.addColorStop(1,"#fbeec3");
+   grad.addColorStop(0,"#ffffff");
+   grad.addColorStop(0.55,"#f0fdf4");
+   grad.addColorStop(1,"#dcfce7");
    x.fillStyle=grad;x.fillRect(0,0,W,H);
-   x.strokeStyle="rgba(201,151,0,.55)";x.lineWidth=2;
+   x.strokeStyle="rgba(22,163,74,.55)";x.lineWidth=2;
    x.strokeRect(34,34,W-68,H-68);
    drawLeaveCorner(16,16,1,1,300);
    drawLeaveCorner(W-16,16,-1,1,300);
@@ -12894,14 +12894,14 @@ function canvasPdf(title,lines,filename,opts){
      gy+56-logo.naturalHeight*lsc/2,
      logo.naturalWidth*lsc,logo.naturalHeight*lsc);
     x.restore()}
-   else ctext("AA",gx,gy+28,112,44,800,navy);
-   x.strokeStyle="#c99700";x.lineWidth=3;x.beginPath();
+   else ctext("AA",gx,gy+28,112,44,800,"#14532d");
+   x.strokeStyle="#15803d";x.lineWidth=3;x.beginPath();
    x.arc(gx+56,gy+56,54,0,Math.PI*2);x.stroke();
-   ltext(academy,gx+136,gy+2,textW,48,800,navy);
-   if(contact)ltext(contact,gx+136,gy+62,textW,27,600,"#5b4a1f");
+   ltext(academy,gx+136,gy+2,textW,48,800,"#14532d");
+   if(contact)ltext(contact,gx+136,gy+62,textW,27,600,"#166534");
    sText("School Leaving Certificate",W/2,182,W-420,88,800,
-    "#111111");
-   x.fillStyle="#c99700";
+    "#14532d");
+   x.fillStyle="#15803d";
    x.fillRect(W/2-330,302,660,3);
    x.save();x.translate(W/2,303.5);x.rotate(Math.PI/4);
    x.fillRect(-8,-8,16,16);x.restore();
@@ -12931,19 +12931,19 @@ function canvasPdf(title,lines,filename,opts){
     drawRichLine(line,y,lay.size);y+=lay.size*1.55});
    y+=22;
    lay.l2.forEach(function(ln){
-    sText(ln,W/2,y,bodyW,lay.size,500,ink);
+    sText(ln,W/2,y,bodyW,lay.size,500,"#173d26");
     y+=lay.size*1.55});
    var info=[d.studentId?"Student ID: "+d.studentId:"",
     d.roll?"Roll: "+d.roll:"",
     d.classLabel||"",
     d.dept?"বিভাগ: "+d.dept:""].filter(Boolean).join("  •  ");
-   if(info)ctext(info,bodyX,y+6,bodyW,27,600,"#5b4a1f");
+   if(info)ctext(info,bodyX,y+6,bodyW,27,600,"#166534");
    drawApprovedSeal(W/2,918,122);
    var dateX=215,dateW=360,lineY=1058;
-   sText(d.issueDate||"",dateX+dateW/2,lineY-58,dateW,40,700,ink);
-   x.strokeStyle="#555555";x.lineWidth=2.5;x.beginPath();
+   sText(d.issueDate||"",dateX+dateW/2,lineY-58,dateW,40,700,"#173d26");
+   x.strokeStyle="#166534";x.lineWidth=2.5;x.beginPath();
    x.moveTo(dateX,lineY);x.lineTo(dateX+dateW,lineY);x.stroke();
-   sText("Issuance Date",dateX+dateW/2,lineY+16,dateW,38,500,ink);
+   sText("Issuance Date",dateX+dateW/2,lineY+16,dateW,38,500,"#173d26");
    drawCertSignature(signSlots[0],W-215-360,lineY,360)}
   if(opts.docType==="leave"){
    drawLeaveCert();finishPdf();return}
