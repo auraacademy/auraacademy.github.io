@@ -63,7 +63,12 @@ window.logoFallback=function(img){
     Shob fail holei kebol AA letter mark. */
  var chain=["logo.png?v=20261230exact","assets/logo.png?v=20261230exact",
   "icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"];
- var i=parseInt(img.dataset.fbk||"0",10)||0;
+ /* Admin-er deya custom logo (upload/link) load na hole age
+    default logo, tarpor chain — custom vul holeo logo thakbe. */
+ var cur=img.getAttribute("src")||"";
+ if(!img.dataset.fbk&&cur&&cur!=="assets/logo.webp?v=20261230exact"){
+  img.dataset.fbk="d";img.src="assets/logo.webp?v=20261230exact";return}
+ var i=img.dataset.fbk==="d"?0:(parseInt(img.dataset.fbk||"0",10)||0);
  if(i<chain.length){img.dataset.fbk=String(i+1);img.src=chain[i];return}
  img.onerror=null;
  if((img.className||"").indexOf("ts-watermark")>-1){img.remove();return}
@@ -1632,7 +1637,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.24",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.25",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3148,7 +3153,7 @@ function addMissingShopProducts(list){
 function seed(){return {
  _adminRev:0,_adminSavedAt:0,
  subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,studentIdAura3V1:1,
- settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"01978588571",nagad:"01978588571",rocket:"01978588571",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
+ settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",logo:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"01978588571",nagad:"01978588571",rocket:"01978588571",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
@@ -4746,10 +4751,96 @@ if(vaultMode)currentTeacherId=null;
 if(currentTeacherId&&!DB.teachers.some(function(x){return x.id===currentTeacherId}))currentTeacherId=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
-/* Shob jaygay eki logo: asol site-e logo.png, preview-te logo.png,
-   tao na thakle AA letter mark (logoFallback head-e ache). */
-function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="assets/logo.webp?v=20261230exact" alt="Aura Academy"'+
+/* Shob jaygay eki logo: Admin Settings theke logo upload/link
+   dile settings.logo-te save hoy (public sync-e shobar kache
+   jay) ar header/footer/login/dashboard/result/PDF — shob
+   jaygay oi logo-i dekhay. Logo na dile ba load na hole
+   default logo, tao na thakle AA letter mark. */
+var DEFAULT_LOGO="assets/logo.webp?v=20261230exact";
+function validLogo(v){
+ v=String(v==null?"":v).trim();
+ if(!v)return "";
+ if(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)
+    &&v.length<=700000)return v;
+ if(/^https?:\/\/[^\s"'<>]+$/i.test(v))return v;
+ return ""}
+function customLogo(){
+ try{return validLogo(DB&&DB.settings&&DB.settings.logo)}
+ catch(e){return ""}}
+function logoSrc(){return customLogo()||DEFAULT_LOGO}
+function logoImg(cls,style){return '<img decoding="async" loading="lazy" class="'+(cls||"logoinline")+'" src="'+esc(logoSrc())+'" alt="Aura Academy"'+
  (style?' style="'+style+'"':"")+' onerror="logoFallback(this)">'}
+/* Upload kora logo chhoto kore (max 512px, PNG — transparent
+   thakle transparent-i thakbe) data URL banano hoy, jate
+   DB/sync bhari na hoy. */
+function processLogoImage(file,done){
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0){
+  toast("লোগোর ছবি (JPG/PNG) বেছে নিন।");return}
+ if(file.size>15*1024*1024){
+  toast("ছবিটি অনেক বড় — 15MB-এর ছোট ছবি দিন।");return}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  try{
+   var iw=img.naturalWidth,ih=img.naturalHeight;
+   if(!iw||!ih)throw new Error("no size");
+   function make(max){
+    var sc=Math.min(1,max/Math.max(iw,ih));
+    var c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(iw*sc));
+    c.height=Math.max(1,Math.round(ih*sc));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL("image/png")}
+   var out=make(512),sizes=[384,256,192,128];
+   for(var i=0;i<sizes.length&&out.length>420000;i++)
+    out=make(sizes[i]);
+   done(out);
+  }catch(err){
+   toast("ছবিটি পড়া যায়নি — JPG/PNG ছবি দিয়ে আবার চেষ্টা করুন।")}};
+ img.onerror=function(){URL.revokeObjectURL(url);
+  toast("ছবিটি পড়া যায়নি — JPG/PNG ছবি দিয়ে আবার চেষ্টা করুন।")};
+ img.src=url}
+function bindLogoSettings(form){
+ if(!form)return;
+ var hidden=form.querySelector('input[name="logo"]'),
+  fileInp=$("logoFile"),linkInp=$("logoLink"),
+  prev=$("logoPrev"),rmBtn=$("logoRemove");
+ if(!hidden||!prev)return;
+ function update(){
+  var cur=validLogo(hidden.value);
+  prev.innerHTML='<img decoding="async" src="'+esc(cur||DEFAULT_LOGO)+
+   '" alt="লোগো" style="width:84px;height:84px;border-radius:20px;object-fit:cover;border:1.5px solid var(--border);background:var(--navydeep)" onerror="logoFallback(this)">'+
+   '<div><b>'+(cur?"নতুন লোগো বসেছে":"এখনকার লোগো")+'</b>'+
+   '<div style="color:var(--dim);font-size:13.5px">'+
+   (cur?"নিচের ‘সেভ করুন’ বাটনে ক্লিক করলেই ওয়েবসাইটের সব জায়গায় এই লোগো দেখাবে।"
+       :"লোগো বদলাতে ছবি আপলোড করুন অথবা ছবির লিংক দিন।")+
+   "</div></div>";
+  if(rmBtn)rmBtn.style.display=cur?"":"none"}
+ if(fileInp)fileInp.addEventListener("change",function(){
+  var file=fileInp.files&&fileInp.files[0];if(!file)return;
+  processLogoImage(file,function(dataUrl){
+   hidden.value=dataUrl;
+   if(linkInp)linkInp.value="";
+   update();
+   toast("লোগোর ছবি বসেছে ✅ নিচের ‘সেভ করুন’ বাটনে ক্লিক করলেই সব জায়গায় বদলে যাবে।")});
+  fileInp.value=""});
+ if(linkInp){
+  var onLink=function(){
+   var v=linkInp.value.trim();
+   hidden.value=v?validLogo(v):"";
+   update()};
+  linkInp.addEventListener("input",onLink);
+  linkInp.addEventListener("change",function(){
+   var v=linkInp.value.trim();
+   if(v&&!validLogo(v))
+    toast("লোগোর লিংকটি ঠিক নয় — https:// দিয়ে শুরু হওয়া ছবির লিংক দিন।")})}
+ if(rmBtn)rmBtn.addEventListener("click",function(){
+  hidden.value="";
+  if(linkInp)linkInp.value="";
+  update();
+  toast("আগের (default) লোগো ফিরিয়ে আনা হয়েছে — ‘সেভ করুন’ বাটনে ক্লিক করলেই কার্যকর হবে।")});
+ update()}
 function installBtn(cls,style){return '<a href="#app" class="'+(cls||"btn gold")+
  '" data-install-btn'+(style?' style="'+style+'"':"")+'>📱 অ্যাপ ডাউনলোড করো</a>'}
 /* APK file: asol site-e (GitHub) index.html-er pashe, preview-te assets/-e */
@@ -5554,10 +5645,13 @@ function downloadReceipt(p){
  function loadLogo(urls){
   if(!urls.length){logoDone=true;maybeBuild();return}
   var img=new Image();
+  /* Bahirer link-er logo CORS na dile canvas noshto hobe,
+     tai anonymous load — na hole default logo-te fallback. */
+  if(/^https?:\/\//i.test(urls[0]))img.crossOrigin="anonymous";
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]);
+ loadLogo((customLogo()?[customLogo()]:[]).concat(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]));
  var signSrc=signData("principal").image;
  if(signSrc){var simg=new Image();
   simg.onload=function(){signImg=simg;signDone=true;maybeBuild()};
@@ -5871,7 +5965,48 @@ function renderChrome(){
  var mq=marqueeHtml(s);
  if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
  $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
- var lm=$("logoMark");if(lm&&lm.tagName==="IMG")lm.alt=s.name||"Aura Academy";
+ /* Admin-er custom logo header + browser tab icon-eo boshe;
+    logo muche dile default logo fire ashe. */
+ var lm=$("logoMark"),wantLogo=logoSrc();
+ if(lm&&lm.tagName!=="IMG"&&customLogo()){
+  var ni=document.createElement("img");
+  ni.className="logo";ni.id="logoMark";ni.width=47;ni.height=47;
+  ni.alt=s.name||"Aura Academy";ni.onerror=function(){logoFallback(ni)};
+  ni.src=wantLogo;lm.replaceWith(ni);lm=ni}
+ if(lm&&lm.tagName==="IMG"){
+  lm.alt=s.name||"Aura Academy";
+  /* Shudhu logo bodlalei src bodlabe — default logo fallback
+     chain-e (GitHub root logo.png) giye thakle render-e abar
+     assets/ path-e firiye ana hobe na. */
+  if(lm.dataset.logoWant===undefined){
+   lm.dataset.logoWant=wantLogo;
+   if(customLogo()){delete lm.dataset.fbk;lm.src=wantLogo}}
+  else if(lm.dataset.logoWant!==wantLogo){
+   lm.dataset.logoWant=wantLogo;
+   delete lm.dataset.fbk;lm.src=wantLogo}}
+ var fav=$("pwaIcon");
+ if(fav){
+  if(customLogo()){
+   if(fav.dataset.customLogo!=="1"){
+    fav.dataset.prevHref=fav.getAttribute("href")||DEFAULT_LOGO;
+    fav.dataset.customLogo="1"}
+   if(fav.getAttribute("href")!==wantLogo){
+    fav.removeAttribute("type");fav.href=wantLogo}}
+  else if(fav.dataset.customLogo==="1"){
+   delete fav.dataset.customLogo;
+   fav.href=fav.dataset.prevHref||DEFAULT_LOGO}}
+ var appleIc=$("pwaAppleIcon");
+ if(appleIc){
+  if(customLogo()){
+   if(appleIc.dataset.customLogo!=="1"){
+    appleIc.dataset.prevHref=appleIc.getAttribute("href")||"";
+    appleIc.dataset.customLogo="1"}
+   if(appleIc.getAttribute("href")!==wantLogo)
+    appleIc.href=wantLogo}
+  else if(appleIc.dataset.customLogo==="1"){
+   delete appleIc.dataset.customLogo;
+   if(appleIc.dataset.prevHref)
+    appleIc.href=appleIc.dataset.prevHref}}
  document.title=pageTitle();
  var md=document.querySelector('meta[name="description"]');
  if(md)md.setAttribute("content",view==="home"?taglineFull(s)+" "+(s.about||""):pageTitle()+"। "+(s.about||""));
@@ -6784,7 +6919,7 @@ function resultHtml(r){
   return '<div class="fld'+(cls?" "+cls:"")+'"><span>'+label+
    "<i>:</i></span><b>"+value+"</b></div>"}
  return '<div class="resultcard"><div class="ts-frame"><div class="ts-paper">'+
- '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp?v=20261230exact" alt="" aria-hidden="true" onerror="logoFallback(this)">'+
+ '<img decoding="async" loading="lazy" class="ts-watermark" src="'+esc(logoSrc())+'" alt="" aria-hidden="true" onerror="logoFallback(this)">'+
  '<div class="ts-body"><div class="ts-head">'+
  (studentPhoto(stu)
   ?'<div class="ts-photowrap"><img decoding="async" loading="lazy" class="ts-photo" src="'+esc(stu.photo)+
@@ -6863,10 +6998,13 @@ function downloadResultCard(r){
  function loadLogo(urls){
   if(!urls.length){logoDone=true;maybeBuild();return}
   var img=new Image();
+  /* Bahirer link-er logo CORS na dile canvas noshto hobe,
+     tai anonymous load — na hole default logo-te fallback. */
+  if(/^https?:\/\//i.test(urls[0]))img.crossOrigin="anonymous";
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]);
+ loadLogo((customLogo()?[customLogo()]:[]).concat(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]));
  /* Principal / teacher shakkhorer upload kora chhobi thakle load kori */
  ["principal","teacher"].forEach(function(key){
   var src=(key==="teacher"?teacherSignData(stu.classId):signData(key)).image;
@@ -8693,6 +8831,13 @@ function vSettings(){var s=DB.settings;
  return '<div class="grid c2"><div class="card"><h3>স্কুলের তথ্য</h3>'+
  '<form id="settingsForm">'+
  f("name","স্কুলের নাম *",s.name)+f("tagline","ট্যাগলাইন (নামের পরে দেখাবে)",s.tagline)+
+ '<h3 style="margin-top:8px">লোগো</h3>'+
+ '<div id="logoPrev" style="display:flex;gap:14px;align-items:center;margin-bottom:12px"></div>'+
+ '<label class="f">লোগোর ছবি আপলোড করুন<input id="logoFile" type="file" accept="image/*"></label>'+
+ '<label class="f">অথবা লোগোর ছবির লিংক (Image URL)<input id="logoLink" type="url" inputmode="url" autocomplete="off" placeholder="https://..." value="'+esc(validLogo(s.logo)&&validLogo(s.logo).indexOf("data:")!==0?validLogo(s.logo):"")+'"></label>'+
+ '<input name="logo" type="hidden" value="'+esc(validLogo(s.logo))+'">'+
+ '<div class="actions" style="margin-bottom:12px"><button class="btn danger small" type="button" id="logoRemove">আগের (default) লোগো ফিরিয়ে আনুন</button></div>'+
+ '<p class="feehint">আপলোড করা ছবি অটো ছোট (compress) হয়ে সেভ হবে। সেভ করলেই হেডার, ফুটার, Login, ড্যাশবোর্ড, রেজাল্ট কার্ডসহ ওয়েবসাইটের সব জায়গায় নতুন লোগো দেখাবে।</p>'+
  '<label class="f">পরিচিতি (ক্লাস ৬-১২ সম্পর্কে)<textarea name="about">'+esc(s.about)+"</textarea></label>"+
  '<label class="f">সেবার তালিকা (প্রতি লাইনে একটি)<textarea name="features">'+esc(s.features)+"</textarea></label>"+
  f("slogan","স্লোগান (নামের পরে দেখাবে)",s.slogan)+f("ctaLine","SSC/HSC আহ্বানের লাইন",s.ctaLine)+
@@ -9283,7 +9428,7 @@ function bindForms(){
  bindPhotoFields($("admForm"));bindPhotoFields($("itemForm"));bindBlogFields($("itemForm"));
  bindPaymentFeeForm($("itemForm"));
  bindEducationPickers($("itemForm"));bindEducationPickers($("settingsForm"));
- bindSignSettings($("settingsForm"));
+ bindSignSettings($("settingsForm"));bindLogoSettings($("settingsForm"));
  var ss=$("shopSearch");
  if(ss)ss.oninput=function(){shopQuery=ss.value;var el=$("shopList");if(el)el.innerHTML=shopListHtml()};
  var oq=$("orderQty");
@@ -9449,6 +9594,9 @@ function bindForms(){
   if(d.selfTestLink){var selfUrl=safeBookUrl(d.selfTestLink);
    if(!selfUrl){toast("Self Test লিংকটি ঠিক নয় — https:// দিয়ে শুরু হওয়া সঠিক লিংক দিন, অথবা খালি রাখুন।");return}
    d.selfTestLink=selfUrl}
+  if(d.logo&&!validLogo(d.logo)){
+   toast("লোগোটি ঠিক নয় — ছবি আপলোড করুন অথবা https:// দিয়ে শুরু হওয়া ছবির লিংক দিন।");return}
+  d.logo=validLogo(d.logo);
   delete d.googleAnalyticsId;delete d.googleTagManagerId;delete d.googleSiteVerification;
   if(d.marquee){if(DB.settings.phone&&d.phone&&DB.settings.phone!==d.phone)
     d.marquee=d.marquee.split(DB.settings.phone).join(d.phone);
@@ -10477,7 +10625,7 @@ window.addEventListener("offline",netCheck);netCheck();
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
- f.querySelectorAll('input[type="password"]').forEach(function(i){i.value=cleanPw(i.value)});
+ f.querySelectorAll('input[type="password"],input[data-pw-field]').forEach(function(i){i.value=cleanPw(i.value)});
  var id=f.querySelector('input[name="id"],input[name="email"]');
  if(id)id.value=String(id.value||"").trim();
  if(f.dataset.submitting==="1"){e.preventDefault();e.stopPropagation();return}
@@ -10750,6 +10898,87 @@ run();
 if(window.MutationObserver&&document.body){
  new MutationObserver(function(){if(!busy)schedule()})
   .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+})();
+</script>
+
+<style>
+/* Password show/hide: prottek password field-er dan pashe
+   chokh icon + dekhan/lukan button */
+.pw-wrap{position:relative;display:block;margin-top:4px}
+.pw-wrap>input{margin-top:0;padding-right:112px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+ min-height:36px;height:36px;display:inline-flex;align-items:center;gap:5px;
+ padding:0 12px;border:1px solid var(--border);border-radius:999px;
+ background:var(--alt);color:var(--dim);font-size:13.5px;font-weight:800;
+ line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pw-toggle svg{width:18px;height:18px;flex:none}
+.pw-toggle:hover{color:var(--accent2);border-color:var(--accent)}
+.pw-toggle:active{transform:translateY(-50%) scale(.97)}
+.pw-toggle:disabled{opacity:.45;cursor:not-allowed}
+.pw-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+</style>
+<script>
+/* Shob password field-e show/hide toggle: login, student/teacher
+   password bodlano, Admin settings, forget password, Admin-er
+   student/teacher form — form pore render holeo auto boshe. */
+(function(){
+"use strict";
+var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5c1.7 0 3.2.5 4.5 1.3M21.5 12S18 18.5 12 18.5c-1.7 0-3.2-.5-4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
+function enhance(input){
+ if(!input||input.dataset.pwToggle==="1"||!input.parentNode)return;
+ input.dataset.pwToggle="1";
+ input.dataset.pwField="1"; /* show obosthay type=text holeo submit-e cleanPw cholbe */
+ var wrap=document.createElement("span");
+ wrap.className="pw-wrap";
+ input.parentNode.insertBefore(wrap,input);
+ wrap.appendChild(input);
+ var btn=document.createElement("button");
+ btn.type="button";
+ btn.className="pw-toggle";
+ btn.setAttribute("aria-pressed","false");
+ btn.setAttribute("aria-label","পাসওয়ার্ড দেখান");
+ btn.title="পাসওয়ার্ড দেখান";
+ btn.innerHTML=EYE+"<span>দেখান</span>";
+ wrap.appendChild(btn);
+ function syncDisabled(){btn.disabled=!!input.disabled}
+ syncDisabled();
+ if(window.MutationObserver){
+  new MutationObserver(syncDisabled)
+   .observe(input,{attributes:true,attributeFilter:["disabled"]});
+ }
+ /* button-e chap dile input-er focus/cursor jeno na sore */
+ btn.addEventListener("mousedown",function(e){e.preventDefault()});
+ btn.addEventListener("click",function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  var show=input.type==="password";
+  var start=null,end=null;
+  try{start=input.selectionStart;end=input.selectionEnd}catch(err){}
+  input.type=show?"text":"password";
+  btn.setAttribute("aria-pressed",show?"true":"false");
+  btn.setAttribute("aria-label",show?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখান");
+  btn.title=show?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখান";
+  btn.innerHTML=(show?EYE_OFF:EYE)+"<span>"+(show?"লুকান":"দেখান")+"</span>";
+  try{input.focus({preventScroll:true})}catch(err){input.focus()}
+  try{if(start!=null)input.setSelectionRange(start,end)}catch(err){}
+ });
+}
+function scanNode(node){
+ if(!node||node.nodeType!==1)return;
+ if(node.matches&&node.matches('input[type="password"]'))enhance(node);
+ if(node.querySelectorAll){
+  node.querySelectorAll('input[type="password"]').forEach(enhance);
+ }
+}
+scanNode(document.body);
+if(window.MutationObserver&&document.body){
+ new MutationObserver(function(muts){
+  muts.forEach(function(m){
+   m.addedNodes.forEach(scanNode);
+  });
+ }).observe(document.body,{childList:true,subtree:true});
 }
 })();
 </script>
