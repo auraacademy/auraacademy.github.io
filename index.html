@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.15",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.16",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5773,7 +5773,7 @@ function vHome(){var s=DB.settings;
 function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
 function vAdmission(){var s=DB.settings;
  var trackHtml=lastTrack?'<div class="noticebar" style="margin:0 0 16px">✅ আবেদন জমা হয়েছে! আপনার Tracking ID: <b>'+esc(lastTrack)+'</b>'+(lastTrackPhone?' ও মোবাইল নম্বর: <b>'+esc(lastTrackPhone)+'</b>':"")+' — এই Tracking ID ও মোবাইল নম্বর দিয়ে নিচে আবেদনের অবস্থা দেখুন। আবেদনের PDF অটো ডাউনলোড হয়ে গেছে।</div>':"";
- return '<div class="wrap"><section class="block"><h2 class="sec">অনলাইন ভর্তি আবেদন</h2><p><button type="button" class="btn" data-admission-pdf="1">⬇️ ভর্তি ফর্ম ডাউনলোড করুন (PDF)</button></p>'+
+ return '<div class="wrap"><section class="block"><h2 class="sec">অনলাইন ভর্তি আবেদন</h2>'+
  '<p class="sub">ফর্মটি পূরণ করুন। ফি বিকাশ/নগদ/রকেটে পাঠিয়ে Transaction ID দিন (পরে দিলেও চলবে)।</p>'+trackHtml+
  '<div class="grid c2"><div class="card"><form id="admForm">'+
  '<label class="f">শিক্ষার্থীর নাম *<input name="name" required placeholder="পুরো নাম"></label>'+
@@ -5788,7 +5788,8 @@ function vAdmission(){var s=DB.settings;
  '<label class="f">ঠিকানা<textarea name="address" placeholder="বাসা/গ্রাম, উপজেলা, জেলা"></textarea></label>'+
  '<div class="row c2"><label class="f">পেমেন্ট মাধ্যম<select name="payMethod"><option value="">পরে দিব</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>নগদে অফিসে</option></select></label>'+
  '<label class="f">Transaction ID<input name="trx" placeholder="যেমন: 9HX7K2LMNP"></label></div>'+
- '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button></form></div>'+
+ '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button>'+
+ '<button type="button" class="btn" data-admission-pdf="1" style="width:100%;margin-top:10px">⬇️ ভর্তি ফর্ম ডাউনলোড করুন (PDF)</button></form></div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID ও মোবাইল নম্বর দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="tphone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
