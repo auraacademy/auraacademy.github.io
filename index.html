@@ -1734,6 +1734,35 @@ svg.picon{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.24em;
 .bcheck .picon{width:17px;height:17px}
 /* load speed: niche section screen-e ashar age render na */
 section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 640px}
+
+/* ===== Home: amader shikkhok running (marquee) + shob shikkhok page ===== */
+.teachhead{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.teachhead:hover{color:var(--accent2)}
+.teachhead:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px;border-radius:8px}
+.teachall{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--accent2);border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:99px;padding:4px 6px 4px 12px;background:var(--surface)}
+.teachall svg{width:16px;height:16px;flex:none;transition:transform .18s ease}
+.teachhead:hover .teachall svg{transform:translateX(2px)}
+.teachrun{overflow:hidden;padding:4px 0 10px;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 3.5%,#000 96.5%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 3.5%,#000 96.5%,transparent)}
+/* Running JS diye chole (startTeacherRun): phone-e CSS animation
+   off / reduced-motion thakleo card line choltei thakbe */
+section.block.teachsec{content-visibility:visible}
+.teachrun-track{display:flex;width:max-content;min-width:max-content;max-width:none;will-change:transform;transform:translate3d(0,0,0)}
+.teachrun-group{display:flex;gap:12px;padding-right:12px;flex:none}
+/* Card-er width fixed noy: jar naam joto boro, card toto boro.
+   width:max-content-e naam+shikkhagoto joggota ek line-e boshe,
+   tai boro naam chap khay na, chhoto naam-e faka jaygao thake na */
+.teachrun-card{flex:0 0 auto;width:max-content;max-width:min(92vw,460px);
+ min-height:94px;flex-wrap:nowrap}
+.teachrun-card .teachinfo{flex:none;min-width:0}
+.teachrun-card h3,.teachrun-card .teachedu{white-space:nowrap;overflow-wrap:normal}
+.teachinfo{min-width:0}
+.teachedu{display:flex;gap:6px;align-items:flex-start}
+.teachedu svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--accent)}
+.teachback{margin-bottom:14px}
+.teachback svg{width:17px;height:17px;flex:none}
+@media(max-width:560px){.teachrun-card{min-height:90px}}
 </style>
 </head>
 <body>
@@ -1758,7 +1787,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.33",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.34",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5321,17 +5350,17 @@ var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null
 var PAGE_HASH={home:"",admission:"admission",notices:"notice",blog:"blog",
  result:"result",faq:"faq",textbooks:"textbooks",shop:"shop",
  payfee:"payfee",contact:"contact",login:"login",app:"app",student:"student",
- teacher:"teacher",admin:"admin"};
+ teacher:"teacher",teachers:"teachers",admin:"admin"};
 var HASH_PAGE={"":"home",home:"home",admission:"admission",notice:"notices",
  notices:"notices",blog:"blog",result:"result",faq:"faq",
  textbooks:"textbooks",books:"textbooks",shop:"shop",payfee:"payfee",
  fee:"payfee",fees:"payfee",contact:"contact",login:"login",app:"app",download:"app",apps:"app",
- student:"student",teacher:"teacher",admin:"admin"};
+ student:"student",teacher:"teacher",teachers:"teachers",admin:"admin"};
 var PAGE_TITLES={admission:"অনলাইন ভর্তি আবেদন",notices:"নোটিশ বোর্ড",
  blog:"ব্লগ",result:"রেজাল্ট",faq:"সাধারণ জিজ্ঞাসা",
  textbooks:"NCTB পাঠ্যপুস্তক",shop:"শপ",payfee:"ফি পরিশোধ",
  contact:"যোগাযোগ",login:"Login",app:"অ্যাপ ডাউনলোড",student:"Student Dashboard",
- teacher:"Teacher Dashboard",admin:"Admin Panel"};
+ teacher:"Teacher Dashboard",teachers:"আমাদের শিক্ষক",admin:"Admin Panel"};
 function currentHash(){
  if(view==="blog"&&blogOpen)return "#blog/"+encodeURIComponent(blogOpen);
  var h=PAGE_HASH[view];return h?"#"+h:""}
@@ -6852,6 +6881,62 @@ function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(f
   :isAllClassNotice(n)?'':' <span class="tag ok">শুধু '+esc(className(n.classId))+'-এর জন্য</span>')+
  '<h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p></article>'}).join("")+"</div>"
  :'<div class="empty">কোনো নোটিশ নেই।</div>'}
+/* Shikkhok card: Admin-er DB.teachers thekei (photo+name+shikkhagoto
+   joggota; full page-e bishoy-o). Hardcode kora naam nei. */
+var TEACH_CAP_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 8l11 5 9-4.09V15h2V8L12 3z"/><path d="M5 10.54V16c0 1.66 3.13 3 7 3s7-1.34 7-3v-5.46l-7 3.18-7-3.18z"/></svg>';
+function teacherPubCard(t,cls,full){
+ return '<div class="card teacher '+cls+'">'+(studentPhoto(t)
+  ?'<img decoding="async" loading="lazy" class="avatar avatar-photo" src="'+esc(t.photo)+'" alt="শিক্ষকের ছবি">'
+  :'<div class="avatar" aria-hidden="true">'+esc(String(t.name||"?").trim().charAt(0))+'</div>')+
+  '<div class="teachinfo"><h3>'+esc(t.name)+'</h3>'+
+  (t.education?'<p class="teachedu">'+TEACH_CAP_SVG+'<span>'+esc(t.education)+'</span></p>':"")+
+  (full&&t.subject?'<p>বিষয়: '+esc(t.subject)+'</p>':"")+
+  '</div></div>'}
+function homeTeachersHtml(){
+ var list=DB.teachers||[];
+ if(!list.length)return '<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>';
+ var cards=list.map(function(t){return teacherPubCard(t,"teachrun-card",false)}).join("");
+ /* kom shikkhok holeo line jate faka na pore: group repeat,
+    tarpor ek-i group abar (aria-hidden) — -50%-e loop mile jay */
+ var reps=Math.max(1,Math.ceil(6/list.length)),group="";
+ for(var i=0;i<reps;i++)group+=cards;
+ return '<div class="teachrun" aria-label="শিক্ষকদের চলমান তালিকা">'+
+  '<div class="teachrun-track">'+
+  '<div class="teachrun-group">'+group+'</div>'+
+  '<div class="teachrun-group" aria-hidden="true">'+group+'</div>'+
+  '</div></div>'}
+/* Shikkhok line running: requestAnimationFrame diye proti frame-e
+   track sorano hoy — CSS animation-er upor nirbhor noy, tai
+   phone/PC/tab shob jaygay cholbe. Ek group par holei loop ghure
+   ashe (ditiyo group hubuhu eki), tai theme na, laf-o dey na. */
+var teachRunX=0,teachRunRaf=0,teachRunLast=0;
+function teachRunTick(ts){
+ var track=document.querySelector(".teachrun-track");
+ if(!track){teachRunRaf=0;teachRunLast=0;return}
+ var dt=teachRunLast?Math.min(100,ts-teachRunLast):16;
+ teachRunLast=ts;
+ var group=track.firstElementChild;
+ var w=group?group.offsetWidth:0;
+ if(w>0){
+  teachRunX-=65*dt/1000; /* proti second-e 65px — chokhe porar moto goti */
+  while(teachRunX<=-w)teachRunX+=w;
+  track.style.transform="translate3d("+teachRunX+"px,0,0)"}
+ teachRunRaf=requestAnimationFrame(teachRunTick)}
+function startTeacherRun(){
+ if(!teachRunRaf&&document.querySelector(".teachrun-track")){
+  teachRunLast=0;
+  teachRunRaf=requestAnimationFrame(teachRunTick)}}
+function vTeachers(){
+ var list=DB.teachers||[];
+ return '<div class="wrap"><section class="block">'+
+  '<button class="btn ghost small teachback" data-go="home">'+
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'+
+  'হোমে ফিরুন</button>'+
+  '<h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
+  (list.length?'<div class="grid c3">'+list.map(function(t){
+    return teacherPubCard(t,"",true)}).join("")+'</div>'
+   :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+
+  '</section></div>'}
 function vHome(){var s=DB.settings;
  var feats=String(s.features||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
  return '<div class="hero"><img src="assets/hero.webp" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" decoding="async" onerror="var f=+this.dataset.fbk||0;this.dataset.fbk=f+1;if(f===0)this.src=&#39;hero.webp&#39;;else if(f===1)this.src=&#39;hero.svg&#39;;else this.remove()"><div class="wrap"><div class="inner">'+
@@ -6876,13 +6961,9 @@ function vHome(){var s=DB.settings;
  '<form id="trackForm"><label class="f">Application ID<input name="tid" required placeholder="Aura-Academy-1"></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="tmobile" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div></section>'+
- '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
-   (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
-     var ph=String(t.phone||"").replace(/\D/g,"");
-     return '<div class="card teacher">'+(studentPhoto(t)
-      ?'<img decoding="async" loading="lazy" class="avatar avatar-photo" src="'+esc(t.photo)+'" alt="শিক্ষকের ছবি">'
-      :'<div class="avatar">'+esc(String(t.name||"?").trim().charAt(0))+'</div>')+'<div><h3>'+esc(t.name)+'</h3>'+(t.education?'<p>🎓 '+esc(t.education)+'</p>':"")+'</div></div>'}).join("")+'</div>'
-    :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+'</section>'+
+ '<section class="block teachsec"><h2 class="sec"><button type="button" class="teachhead" data-go="teachers" aria-label="আমাদের শিক্ষক — সব শিক্ষক দেখুন">আমাদের শিক্ষক'+
+   '<span class="teachall">সব শিক্ষক দেখুন<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></h2>'+
+   '<p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+homeTeachersHtml()+'</section>'+
  '</div>'}
 function classOptions(sel){return DB.classes.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?" selected":"")+">"+esc(className(c.id))+"</option>"}).join("")}
 function vAdmission(){var s=DB.settings;
@@ -10665,9 +10746,10 @@ function render(){
  renderChrome();
  var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
   view==="blog"?vBlog():view==="result"?vResult():view==="faq"?vFaq():
-  view==="contact"?vContact():view==="app"?vApp():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="login"?vLogin():view==="student"?vStudent():view==="teacher"?vTeacher():vAdmin();
+  view==="contact"?vContact():view==="app"?vApp():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="login"?vLogin():view==="student"?vStudent():view==="teacher"?vTeacher():view==="teachers"?vTeachers():vAdmin();
  $("app").innerHTML=html;
  bindForms();
+ startTeacherRun();
  if(window.updateInstallBtns)updateInstallBtns();
 }
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
