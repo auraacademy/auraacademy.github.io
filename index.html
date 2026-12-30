@@ -1787,7 +1787,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.37",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.38",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -10117,8 +10117,8 @@ function leaveCertHtml(stu){
   "</div></div></div></div></div>"}
 
 /* Principal's Office gol sil (Admission/Joining Letter):
-   alada ek line-e majhkhane (center) boshe, signature-er
-   pashe/overlap kore na — preview o PDF duita-tei ek-i. */
+   Teacher (bame) o Principal (dane) sign-er line-er thik
+   majhkhane boshe — preview o PDF duita-tei ek-i. */
 function principalSealHtml(academy){
  var arc=String(academy||"Aura Academy").toUpperCase();
  var fs=arc.length<=14?13.5:arc.length<=20?11.5:9.5;
@@ -10164,13 +10164,22 @@ function docFragment(type,stu){
   '<div style="color:#5b6b7c;font-size:14px">'+esc(enSlogan(s.tagline))+"<br>"+
   esc(enAddress(s.address))+" • "+esc(enDigits(s.phone))+
   " • "+esc(s.email)+"</div></div>";
- var sign='<div style="display:flex;justify-content:center;margin-top:26px">'+
-  principalSealHtml(academy)+"</div>"+
-  '<div style="display:flex;justify-content:space-between;gap:20px;margin-top:14px;flex-wrap:wrap">'+
+ /* Sil Teacher o Principal sign-er ek-i line-e, dujoner
+    majhkhane: bame Teacher, majhe sil, dane Principal.
+    align flex-start-e sil-er kendro sign line-er borabor. */
+ var sign='<div style="display:flex;justify-content:space-between;'+
+  'align-items:flex-start;gap:10px;margin-top:26px">'+
+  '<div style="flex:1 1 0;min-width:0;display:flex;'+
+  'justify-content:flex-start">'+
   signatureBlockHtml(enTeacherSignData(stu.classId),
-   "Class Teacher's Signature","#14365e",200)+
+   "Class Teacher's Signature","#14365e",200)+"</div>"+
+  '<div style="flex:0 0 auto;display:flex;justify-content:center">'+
+  principalSealHtml(academy)+"</div>"+
+  '<div style="flex:1 1 0;min-width:0;display:flex;'+
+  'justify-content:flex-end">'+
   signatureBlockHtml(enSignData("principal"),
-   "Principal's Signature and Seal","#14365e",200)+"</div>";
+   "Principal's Signature and Seal","#14365e",200)+
+  "</div></div>";
  var rows=[["Name",enName(stu.name)],
   ["Student ID",enDigits(stu.studentId)],
   ["Roll",enDigits(stu.roll)],["Class",enClass(stu)]]
@@ -13618,12 +13627,10 @@ function canvasPdf(title,lines,filename,opts){
   var notesH=notes.length?notes.reduce(function(a,n){
    return a+wrap(n,cw-64,27,600).length*38+30},14):0;
   var tableH=prepared.reduce(function(a,r){return a+r.h},0);
-  /* Joining Letter: Principal's Office sil alada ek line-e
-     majhkhane (center), signature row-er upore — table-er
-     jayga theke oi line-er jayga reserve thake, jate table,
-     signature, Principal naam/date karo shathe overlap na hoy. */
-  var sealRowH=(opts.docType==="joining"&&opts.seal)?160:0;
-  var avail=signY-36-sealRowH-y-notesH;
+  /* Joining Letter: Principal's Office sil Teacher o
+     Principal sign-er line-er majhkhane boshe (niche), tai
+     table-er upore alada sil line-er jayga reserve lage na. */
+  var avail=signY-36-y-notesH;
   var scale=(tableH>avail&&tableH>0)?Math.max(0.72,avail/tableH):1;
   prepared.forEach(function(r,i){
    var rh=Math.round(r.h*scale);
@@ -13665,7 +13672,9 @@ function canvasPdf(title,lines,filename,opts){
   if(opts.seal&&signSlots[1]&&signSlots[1].data&&
      (signSlots[1].img||signSlots[1].data.text)){
    if(opts.docType==="joining")
-    drawSeal(W/2,signY-80,66);
+    /* Teacher (bame) o Principal (dane) sign line-er
+       (signY+92) thik majhkhane sil-er kendro */
+    drawSeal(W/2,signY+92,66);
    else
     drawSeal(cx+cw-signW+34,signY+42,80)}
   ctext(opts.enDoc
