@@ -24,7 +24,7 @@
       copy korlei hobe. Icon gulo ei logo thekei banano, tai favicon,
       apple-touch-icon ar install app icon-eo ei logo-i dekhabe.
       Root manifest.json-er content hobe:
-      {"name":"Aura Academy","short_name":"Aura Academy","description":"Aura Academy — অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও স্কুল তথ্য।","lang":"bn","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07263b","theme_color":"#07263b","icons":[{"src":"assets/icon-192.png?v=20261230exact","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+      {"name":"Aura Academy","short_name":"Aura Academy","description":"Aura Academy — অনলাইন ভর্তি, নোটিশ, রেজাল্ট ও স্কুল তথ্য।","lang":"bn","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#07263b","theme_color":"#07263b","icons":[{"src":"icon-192.png?v=20261230exact","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
      ) Muse preview (iframe)-e assets/ folder-er copy gulo use hoy. -->
 <meta name="theme-color" content="#07263b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,8 +58,15 @@
    (GitHub) assets/ na thakle index.html-er pasher logo.png, tao na
    thakle ager AA letter mark dekhabe. */
 window.logoFallback=function(img){
- if(!img.dataset.fbk){img.dataset.fbk="1";img.src="assets/logo.png?v=20261230exact";return}
+ /* Fallback chain: Space-e assets/, GitHub live root-e logo.png /
+    icon-192.png (root-e assets/ folder nai bole age logo asto na).
+    Shob fail holei kebol AA letter mark. */
+ var chain=["logo.png?v=20261230exact","assets/logo.png?v=20261230exact",
+  "icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"];
+ var i=parseInt(img.dataset.fbk||"0",10)||0;
+ if(i<chain.length){img.dataset.fbk=String(i+1);img.src=chain[i];return}
  img.onerror=null;
+ if((img.className||"").indexOf("ts-watermark")>-1){img.remove();return}
  var sp=document.createElement("span");
  sp.className=((img.className||"")+" logo").trim();
  if(img.id)sp.id=img.id;
@@ -69,17 +76,26 @@ window.logoFallback=function(img){
  var w=parseInt(img.style.width,10)||img.clientWidth||47;
  sp.style.fontSize=Math.max(13,Math.round(w*0.34))+"px";
  sp.textContent="AA";img.replaceWith(sp)};
-if(window.self===window.top&&window.location.pathname.indexOf("/spaces/")!==0){
- document.getElementById("pwaManifest").href="assets/manifest.json";
- document.getElementById("pwaIcon").href="assets/logo.webp?v=20261230exact";
- document.getElementById("pwaAppleIcon").href="assets/apple-touch-icon.png?v=20261230exact";
-}
+/* assets/logo.webp na thakle (GitHub live root) manifest/icon/
+   apple-touch-icon/preload root file-e bodle jabe — Space-e
+   assets/ thakle kichui bodlabe na. */
+(function(){var probe=new Image();
+ probe.onerror=function(){
+  var m=document.getElementById("pwaManifest");if(m)m.href="manifest.json";
+  var ic=document.getElementById("pwaIcon");
+  if(ic){ic.type="image/png";ic.href="logo.png?v=20261230exact"}
+  var ap=document.getElementById("pwaAppleIcon");
+  if(ap)ap.href="apple-touch-icon.png?v=20261230exact";
+  var hp=document.getElementById("heroPreload");if(hp)hp.href="hero.webp";
+  var lp=document.getElementById("logoPreload");
+  if(lp)lp.href="logo.png?v=20261230exact"};
+ probe.src="assets/logo.webp?v=20261230exact"})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://dlwxlsthpwszlfjghisx.supabase.co" crossorigin>
-<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/logo.webp?v=20261230exact" fetchpriority="high">
+<link rel="preload" as="image" id="heroPreload" href="assets/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" id="logoPreload" href="assets/logo.webp?v=20261230exact" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -1616,7 +1632,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.23",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.24",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -2703,13 +2719,8 @@ function securityProblemsList(){
  var p=[];
  if(!subtleOk())
   p.push("এই ব্রাউজারে encryption চালু করা যাচ্ছে না — secure (https) connection দরকার।");
- if(typeof isAdmin!=="undefined"&&isAdmin&&!vaultMode&&
-    !migratingVault&&DB.settings&&DB.settings.adminPassword)
-  p.push("ডেটা এখনো encrypted vault-এ যায়নি — sync ব্যর্থ হলে ইন্টারনেট ঠিক করে আবার Admin Login করুন।");
- if(plaintextRemoteProblem)
-  p.push("অনলাইনে পুরোনো plain ডেটা পাওয়া গেছে — সেভ করলেই encrypted ডেটা আবার উঠে যাবে।");
- if(typeof syncState!=="undefined"&&syncState==="retrying")
-  p.push("অনলাইনে sync ব্যর্থ হচ্ছে — ইন্টারনেট/সার্ভার ঠিক হলে নিজে নিজে আবার চেষ্টা হবে।");
+ /* Sync/vault warning Admin-e dekhano hoy na — sync pichone
+    nirobe auto-retry kore, auth session-o nije nije ney. */
  /* Supabase Auth session na thakle message dekhano hobe na —
     authAutoRecover() pichone nije nije session niye nibe. */
  if(typeof isAdmin!=="undefined"&&isAdmin&&
@@ -2718,9 +2729,6 @@ function securityProblemsList(){
  if(inboxErrorCount>0)
   p.push("কিছু জমা দেওয়া তথ্য (inbox) পড়া যায়নি — Admin ব্যাকআপ নিয়ে যাচাই করুন।");
  var s=(DB&&DB.settings)||{};
- if(typeof isAdmin!=="undefined"&&isAdmin&&vaultPayload&&
-    (vaultPayload._legacyTeacherWrap||vaultPayload._legacyPublic))
-  p.push("নিরাপত্তা আপডেট বাকি আছে — Admin হিসেবে একবার সেভ করলেই Teacher-দের পুরোনো vault access বন্ধ হয়ে আলাদা scoped slice চালু হবে এবং public data থেকে শিক্ষার্থীর তথ্য মুছে যাবে।");
  if(typeof isAdmin!=="undefined"&&isAdmin){
   var payNames={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"};
   var emptyPay=["bkash","nagad","rocket"].filter(function(k){
@@ -3225,7 +3233,11 @@ function probeOffline(){
  var bar=document.getElementById("offlineBar");
  if(bar)bar.classList.toggle("show",offlineConfirmed);
  if(offlineConfirmed)syncState="offline"}
-function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
+function syncFailed(){setSync(isOnline()?"retrying":"offline");
+ /* Warning na dekhiye pichone auto auth session + auto-retry */
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof authAutoRecover==="function")authAutoRecover();
+ scheduleRetry()}
 function markReady(){supaReady=true;
  readyWaiters.splice(0).forEach(function(r){r()})}
 /* ===== Supabase Auth + RLS transport =====
@@ -3628,7 +3640,7 @@ function clearDirty(){localDirty=false;retryDelay=3000;
  try{localStorage.removeItem("auraSyncPending")}catch(e){}}
 function scheduleRetry(){clearTimeout(syncTimer);
  syncTimer=setTimeout(function(){
-  if(!isOnline())return; /* offline-e opekkha — online event elei sathe sathe sync hobe */
+  if(!isOnline()){scheduleRetry();return} /* offline-eo nirobe abar chesta cholbe */
   if(localDirty&&supaReady){pushRemote();return}
   if(!supaReady){loadRemote();return}
   /* pending na thakle notun data namiye ano; form/modal khola thakle
@@ -5545,7 +5557,7 @@ function downloadReceipt(p){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp?v=20261230exact","assets/logo.png?v=20261230exact"]);
+ loadLogo(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]);
  var signSrc=signData("principal").image;
  if(signSrc){var simg=new Image();
   simg.onload=function(){signImg=simg;signDone=true;maybeBuild()};
@@ -6772,7 +6784,7 @@ function resultHtml(r){
   return '<div class="fld'+(cls?" "+cls:"")+'"><span>'+label+
    "<i>:</i></span><b>"+value+"</b></div>"}
  return '<div class="resultcard"><div class="ts-frame"><div class="ts-paper">'+
- '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp?v=20261230exact" alt="" aria-hidden="true" onerror="this.remove()">'+
+ '<img decoding="async" loading="lazy" class="ts-watermark" src="assets/logo.webp?v=20261230exact" alt="" aria-hidden="true" onerror="logoFallback(this)">'+
  '<div class="ts-body"><div class="ts-head">'+
  (studentPhoto(stu)
   ?'<div class="ts-photowrap"><img decoding="async" loading="lazy" class="ts-photo" src="'+esc(stu.photo)+
@@ -6854,7 +6866,7 @@ function downloadResultCard(r){
   img.onload=function(){logo=img;logoDone=true;maybeBuild()};
   img.onerror=function(){loadLogo(urls.slice(1))};
   img.src=urls[0]}
- loadLogo(["assets/logo.webp?v=20261230exact","assets/logo.png?v=20261230exact"]);
+ loadLogo(["assets/logo.webp?v=20261230exact","logo.png?v=20261230exact","assets/logo.png?v=20261230exact","icon-192.png?v=20261230exact","assets/icon-192.png?v=20261230exact"]);
  /* Principal / teacher shakkhorer upload kora chhobi thakle load kori */
  ["principal","teacher"].forEach(function(key){
   var src=(key==="teacher"?teacherSignData(stu.classId):signData(key)).image;
@@ -7565,7 +7577,7 @@ function attemptStudentLogin(sid,pw,delayed){
  function stuOk(stu){loginLockClear("student",sid);
   currentStudentId=stu.id;loginTab="student";view="student";studentTab="profile";authMode="login";
   try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
-  render();window.scrollTo(0,0);toast("স্বাগতম, "+studentWelcomeName(stu)+"! 🎓")}
+  render();window.scrollTo(0,0);toast(studentWelcomeName(stu)+" 🎓")}
  if(vaultMode&&!vaultKeyRaw){
   var upper=String(sid||"").trim().toUpperCase();
   var blob=sliceBlobFor(vaultPayload,upper);
@@ -7840,7 +7852,7 @@ function vStudent(){
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
   logoImg("dashlogo logoinline")+
-  '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(studentWelcomeName(stu))+'</h2>'+
+  '<h2 class="sec" style="flex:1">'+esc(studentWelcomeName(stu))+'</h2>'+
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+

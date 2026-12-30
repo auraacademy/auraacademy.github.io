@@ -1,18 +1,29 @@
 /* Aura Academy service worker — halka precache.
-   Shudhu shell: index + logo.svg + hero.svg.
+   Shudhu shell: index + logo.webp + hero.webp.
    Bodo icon (512/maskable/apple) ar APK precache-e nai.
    Index network-first: notun version thakle sathe sathe pabe,
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v223";
+var CACHE = "aura-shell-v224";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
-var BASE = new URL("./", self.location.href).href;
-var SHELL = [BASE + "index.html", BASE + "logo.svg", BASE + "hero.svg"];
+/* GitHub live-e sw.js root-e, logo.png/hero.webp-o root-e;
+   Space-e shob assets/-e. Dui jaygatei jeta ache setai cache hobe,
+   ekta 404 hole install atke jabe na. */
+var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
+var BASE = new URL(IN_ASSETS ? "../" : "./", self.location.href).href;
+var SHELL = [BASE + "index.html",
+  BASE + "logo.png", BASE + "assets/logo.webp",
+  BASE + "hero.webp", BASE + "assets/hero.webp",
+  BASE + "icon-192.png", BASE + "assets/icon-192.png"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(SHELL.map(function (u) {
+      return c.add(u).catch(function () {});
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
