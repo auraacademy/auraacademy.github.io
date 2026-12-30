@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.5",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.6",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5646,9 +5646,9 @@ function vHome(){var s=DB.settings;
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
   selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>':"")+
  '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().filter(function(n){return !/রেজাল্ট দেখ/.test(String(n.title||""))}).slice(0,4))+'</section>'+
- '<section class="block"><div class="card" style="max-width:640px;margin:0 auto"><h3>📝 ভর্তি আবেদন ট্র্যাকিং</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদনের অবস্থা জানুন।</p>'+
+ '<section class="block"><div class="card" style="max-width:640px;margin:0 auto"><h3>📝 ভর্তি আবেদন ট্র্যাকিং</h3><p style="margin-bottom:12px">Tracking ID ও মোবাইল নম্বর দিয়ে আবেদনের অবস্থা জানুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
- '<label class="f">মোবাইল নম্বর (ঐচ্ছিক)<input name="tmobile" inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
+ '<label class="f">মোবাইল নম্বর *<input name="tmobile" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div></section>'+
  '<section class="block"><h2 class="sec">আমাদের শিক্ষক</h2><p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+
    (DB.teachers.length?'<div class="grid c3">'+DB.teachers.map(function(t){
@@ -5677,9 +5677,9 @@ function vAdmission(){var s=DB.settings;
  '<div class="row c2"><label class="f">পেমেন্ট মাধ্যম<select name="payMethod"><option value="">পরে দিব</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>নগদে অফিসে</option></select></label>'+
  '<label class="f">Transaction ID<input name="trx" placeholder="যেমন: 9HX7K2LMNP"></label></div>'+
  '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button></form></div>'+
- '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID দিয়ে আবেদন খুঁজুন।</p>'+
+ '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Tracking ID ও মোবাইল নম্বর দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Tracking ID<input name="tid" required placeholder="AURA-XXXXXX"></label>'+
- '<label class="f">মোবাইল নম্বর<input name="tphone" inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
+ '<label class="f">মোবাইল নম্বর *<input name="tphone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
  '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div>'+
  '<div class="card"><h3>💳 ফি পরিশোধ</h3><p style="margin-bottom:12px">বিকাশ / নগদ / রকেট নম্বর দেখতে ফি পরিশোধ অপশনে যান। ফি পাঠিয়ে Transaction ID-টি উপরের ফর্মে দিন (পরে দিলেও চলবে)।</p>'+
  '<button class="btn paybtn" data-go="payfee" style="width:100%">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div></section></div>'}
@@ -8868,8 +8868,8 @@ function bindForms(){
    pendingTracking[sha256Hex(tid)]={status:"pending",paid:false,
     classId:app.classId,date:app.date}}
   save();lastTrack=tid;lastTrackPhone=app.phone||"";render();toast("আবেদন জমা হয়েছে! Tracking ID: "+tid+" — PDF ডাউনলোড হচ্ছে");setTimeout(function(){if(window.downloadSubmittedAdmission)window.downloadSubmittedAdmission(app)},300)};
- if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var td=formData(e.target),tid=td.tid.trim().toUpperCase(),tph=String(td.tphone||"").replace(/\D/g,"");
-  var a=DB.applications.find(function(x){return x.trackingId===tid&&(!tph||String(x.phone||"").replace(/\D/g,"").slice(-11)===tph.slice(-11))});
+ if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var td=formData(e.target),tid=td.tid.trim().toUpperCase(),tph=String(td.tphone||td.tmobile||"").replace(/\D/g,"");if(!tid||tph.length<11){$("trackOut").innerHTML='<p style="color:var(--danger);font-weight:600">Tracking ID ও মোবাইল নম্বর দুটোই দিন।</p>';return}
+  var a=DB.applications.find(function(x){return x.trackingId===tid&&String(x.phone||"").replace(/\D/g,"").slice(-11)===tph.slice(-11)});
   var tr=!a&&vaultPayload&&vaultPayload.tracking?
    vaultPayload.tracking[sha256Hex(tid)]:null;
   $("trackOut").innerHTML=a?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">'+esc(a.name)+'</b>'+
@@ -10030,7 +10030,7 @@ function netCheck(){
 }
 window.addEventListener("online",netCheck);window.addEventListener("offline",netCheck);netCheck();
 /* clear old caches */
-try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v205")caches.delete(k)})})}catch(e){}
+try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v206")caches.delete(k)})})}catch(e){}
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
