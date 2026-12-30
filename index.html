@@ -328,7 +328,7 @@ nav.main .navpill.loginbtn.on{
  .menugrid .navpill.loginbtn{font-size:15.5px}}
 .offlinebar{display:none;background:#fdecea;border-bottom:1px solid #f0b3ae;color:#7a1a14;
  text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
-.offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
+.offlineblock{display:none;position:fixed;inset:0;z-index:999;background:var(--bg,#fff);align-items:center;justify-content:center;text-align:center;padding:24px}.offlineblock.show{display:flex}.offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
 .offlinebar.show:hover,.offlinebar.show:focus-within{animation:none;opacity:1}
 @keyframes offline-blink{0%,58%,100%{opacity:1}74%,86%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.offlinebar.show{animation:none;opacity:1}}
@@ -1365,7 +1365,7 @@ table.subjtable th.codecell{text-align:center}
 .bottomnav{display:none}
 @media(max-width:1023px){
  body{padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;
+ .bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;
   background:color-mix(in srgb,var(--surface) 94%,transparent);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-top:1px solid var(--border);box-shadow:0 -6px 24px rgba(7,38,59,.12);
@@ -1554,7 +1554,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
   <div class="mobilemenu" id="mobileMenu"></div>
 </div></header>
 <div class="offlinebar" id="offlineBar" role="status">📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলছে। ডাটা এই ফোনে জমা থাকবে; WiFi / মোবাইল ডাটা চালু করুন, ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>
-<main id="app"></main>
+<div class="offlineblock" id="offlineBlock" role="alert"><div><h2>📶 ইন্টারনেট সংযোগ লাগবে</h2><p>ব্রাউজারে অফলাইনে চলবে না। WiFi / মোবাইল ডাটা চালু করুন।</p></div></div><main id="app"></main>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
 <nav class="bottomnav" id="bottomNav" aria-label="মোবাইল মেনু"></nav>
@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.13",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.14",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3094,6 +3094,10 @@ function cacheLocal(){
    Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
    Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
    pichone retry cholbe, data pending flag-e thekei jabe. */
+function isApkApp(){return /;\s*wv\)/i.test(navigator.userAgent||"")||/AuraAcademyApp/i.test(navigator.userAgent||"")}
+function applyOfflineRule(){var off=navigator.onLine===false,apk=isApkApp();
+ var blk=document.getElementById("offlineBlock");if(blk)blk.classList.toggle("show",off&&!apk);
+ var bar=document.getElementById("offlineBar");if(bar)bar.classList.toggle("show",off&&apk);return off}
 function isOnline(){return navigator.onLine!==false}
 var offlineConfirmed=false,offlineProbeAt=0;
 function setSync(st){
@@ -4003,7 +4007,7 @@ function refreshOfflineBar(){
   if(syncState==="offline")syncState=localDirty?"saving":"online";
   return}
  offlineConfirmed=true;
- if(bar)bar.classList.add("show");
+ applyOfflineRule();
  syncState="offline"}
 refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
 window.addEventListener("pageshow",refreshOfflineBar);
@@ -5507,7 +5511,7 @@ function bindClassGroupToggle(form){
  if(sel)sel.addEventListener("change",sync);
  sync()}
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
-var NAV=[["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["login","Login"]];
+var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]];
 var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",selftest:"📝",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",login:"🔐"};
 /* Self Test: admin Settings theke link set koren; link thakle click-e
    sorasori oi link (notun tab), na thakle link nei bole message */
@@ -5582,8 +5586,8 @@ function renderChrome(){
   return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
-  installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
- var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["shop","🛍️","শপ"],["notices","📢","নোটিশ"],
+  installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
+ var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
   ["login","📊","ড্যাশবোর্ড"]];
  $("bottomNav").innerHTML=bn.map(function(n){
   var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
@@ -8702,7 +8706,7 @@ function vApp(){var s=DB.settings;
   '<div class="appdlgrid">'+
   card("pwa","সবচেয়ে সহজ","","PWA অ্যাপ","APK লাগবে না • ডাউনলোড ০ MB",
    "ব্রাউজার থেকেই ইনস্টল — কোনো APK ফাইল ছাড়াই হোম স্ক্রিনে অ্যাপের মতো চলবে। Android, iPhone আর কম্পিউটার — সবখানেই হবে।",
-   ["ইন্টারনেট ছাড়াও অফলাইনে চলবে",
+   ["APK অ্যাপে ইন্টারনেট ছাড়াও অফলাইনে চলবে",
     "ওয়েবসাইট বদলালে অ্যাপও সাথে সাথে বদলে যাবে",
     "ফোনে জায়গা প্রায় লাগেই না"],
    '<button class="btn gold" data-act="installApp">📲 এখনই ইনস্টল করো</button>')+
@@ -8721,7 +8725,7 @@ function vApp(){var s=DB.settings;
    '<a class="btn" href="'+apkHref("AuraAcademy.apk")+
    '" download="AuraAcademy.apk">⬇️ WebView APK ডাউনলোড</a>')+
   "</div>"+
-  '<div class="appdlnote"><b>অফলাইন:</b> একবার অনলাইনে খুলে ইনস্টল করলে অ্যাপ ইন্টারনেট ছাড়াও চলবে। ইন্টারনেট না থাকলে শুধু সতর্কবার্তা দেখাবে, ডাটা ফোনে জমা থাকবে, আর ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>'+
+  '<div class="appdlnote"><b>অফলাইন:</b> শুধু APK অ্যাপে ইন্টারনেট ছাড়া পেজ/বাটন চলবে, ডাটা ফোনে জমা থাকবে, ইন্টারনেট এলেই সাথে সাথে আপলোড হবে। ব্রাউজারে অফলাইনে চলবে না।</div>'+
   '<div class="appdlnote"><b>কোনটা নেবেন?</b> PWA অ্যাপ সবসময় সর্বশেষ version ('+APP_VERSION+') — ওয়েবসাইট আপডেট হলেই অ্যাপও আপডেট। WebView APK-ও ওয়েবসাইট থেকেই খোলে বলে সর্বশেষটাই দেখাবে। Kotlin APK ডিসেম্বর ২০২৬-এ তৈরি পুরোনো ফাইল — ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন।</div>'+
   '<div class="appdlnote"><b>APK ইনস্টল করার নিয়ম:</b> ডাউনলোড শেষে ফাইলটিতে চাপ দিয়ে <b>Install</b> করুন। '+
   'ফোন যদি "Unknown apps" অনুমতি চায়, <b>Allow</b> করে দিন — এটা '+esc(s.name)+
@@ -10102,11 +10106,10 @@ new MutationObserver(hideSelfTest).observe(document.documentElement,{childList:t
 hideSelfTest();
 /* app offline: warning only, app cholbe, data joma thakbe */
 function netCheck(){
- var bar=document.getElementById("offlineBar");
  var off=navigator.onLine===false;
- if(bar)bar.classList.toggle("show",off);
+ if(typeof applyOfflineRule==="function")applyOfflineRule();
  if(off&&typeof toast==="function")
-  toast("📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।");
+  toast(typeof isApkApp==="function"&&isApkApp()?"📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।":"📶 ইন্টারনেট সংযোগ লাগবে — ব্রাউজারে অফলাইনে চলবে না।");
 }
 window.addEventListener("online",netCheck);
 window.addEventListener("offline",netCheck);netCheck();
