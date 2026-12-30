@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.8",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.9",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5502,7 +5502,7 @@ function bindClassGroupToggle(form){
  if(sel)sel.addEventListener("change",sync);
  sync()}
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
-var NAV=[["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]];
+var NAV=[["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["result","রেজাল্ট"],["login","Login"]];
 var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",selftest:"📝",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",login:"🔐"};
 /* Self Test: admin Settings theke link set koren; link thakle click-e
    sorasori oi link (notun tab), na thakle link nei bole message */
@@ -6475,12 +6475,12 @@ function resultHtml(r){
   :'<div><div class="ts-badge '+t.badge[1]+'">'+t.badge[0]+"</div></div>")+
  '<div class="ts-center">'+logoImg("ts-logo")+
  '<div class="ts-name">'+esc(s.name)+"</div>"+
- '<div class="ts-address">'+esc(s.address||s.tagline||"")+"</div>"+
+  '<div class="ts-address">'+esc(s.address||s.tagline||"")+"</div>"+
+ '<div class="ts-address"><b>'+esc(exam.name)+'</b></div>'+
  '<span class="ts-label">Academic Transcript</span></div>'+
- '<table class="ts-grades"><tr><th colspan="3">Grades Reference</th></tr>'+
- "<tr><th>Grade</th><th>Point</th><th>Marks Range</th></tr>"+
- GRADE_REF.map(function(g){return "<tr><td>"+g[0]+"</td><td>"+g[1]+
-  "</td><td>"+g[2]+"</td></tr>"}).join("")+"</table></div>"+
+  '<table class="ts-grades"><tr><th>Range</th><th>Grade</th><th>Point</th></tr>'+
+ GRADE_REF.map(function(g){return "<tr><td>"+g[2]+"</td><td>"+g[0]+
+  "</td><td>"+g[1]+"</td></tr>"}).join("")+"</table></div>"+
  '<div class="ts-info">'+
  fld("Name",'<span class="ts-stuname">'+esc(stu.name)+"</span>")+
  fld("Student ID",'<span class="ts-id">'+
@@ -6497,16 +6497,17 @@ function resultHtml(r){
  '<th rowspan="2"><span class="ts-long">Full Marks</span><span class="ts-short">Full</span></th><th colspan="4">'+esc(exam.name)+"</th>"+
  '<th rowspan="2"><span class="ts-long">Highest</span><span class="ts-short">High</span></th><th rowspan="2">GP</th>'+
  '<th rowspan="2">LG</th></tr>'+
- "<tr><th>Sub</th><th>Obj</th><th>Prc</th><th>Total</th></tr>"+
+ "<tr><th>CQ/SA</th><th>MCQ</th><th>Prc</th><th>Total</th></tr>"+
  rows+
  '<tr class="ts-total"><td colspan="2">Total/GPA</td><td>'+
  calc.fullTotal+"</td><td></td><td></td><td></td><td>"+calc.total+
  "</td><td></td><td>"+calc.gpa.toFixed(2)+"</td><td>"+
  (calc.letter==="—"?"":calc.letter)+"</td></tr></table>"+
  '<div class="ts-bottom"><table class="ts-pos">'+
- [["Section Position",t.sectionPos],
-  ["Class Position",t.classPos],
-  ["Classes Held",t.held],["Present",t.present],["Absent",t.absent],
+ [["Attendance — Total Days",t.held],["Present",t.present],["Absent",t.absent],
+  ["Criteria — Total Marks",calc.total],["GPA",calc.gpa.toFixed(2)],
+  ["Grade",calc.letter],["Merit Position in Class",t.classPos],
+  ["Merit Position in Section",t.sectionPos],
   ["Result Published",t.published]].map(function(k){
    return "<tr><td>"+k[0]+"</td><td>"+esc(k[1])+"</td></tr>"}).join("")+
  "</table><div>"+
@@ -6550,7 +6551,7 @@ function downloadResultCard(r){
  loadLogo(["logo.png","logo.png"]);
  /* Principal / teacher shakkhorer upload kora chhobi thakle load kori */
  ["principal","teacher"].forEach(function(key){
-  var src=signData(key).image;
+  var src=(key==="teacher"?teacherSignData(stu.classId):signData(key)).image;
   if(!src)return;
   signPending++;
   var simg=new Image();
@@ -6679,7 +6680,7 @@ function downloadResultCard(r){
   ctx.strokeRect(fx,fy,fw,fh);
   ctx.strokeRect(fx+26,fy+26,fw-52,fh-52);
   /* --- Header: bame shikkharthir chhobi (na thakle PASS/FAIL
-         badge), majhe logo/naam/thikana, dane Grades Reference --- */
+         badge), majhe logo/naam/thikana, dane Range | Grade | Point --- */
   var y=top,badgeCx=cx+96,badgeCy=y+94,badgeR=64;
   if(photoImg&&photoImg.naturalWidth){
    var phW=108,phH=135,phX=badgeCx-phW/2,phY=y;
@@ -6737,7 +6738,7 @@ function downloadResultCard(r){
   var gx=cx+cw-254,gw=254,gCols=[66,66,122];
   var gy=y;
   cell(gx,gy,gw,32,"rgba(255,255,255,.75)");
-  ctext("Grades Reference",gx,gy+5,gw,21,700);
+  ctext("Range | Grade | Point",gx,gy+5,gw,21,700);
   gy+=32;
   ["Grade","Point","Marks Range"].forEach(function(h,i){
    var hx=gx+(i===0?0:i===1?gCols[0]:gCols[0]+gCols[1]);
@@ -6822,7 +6823,7 @@ function downloadResultCard(r){
   headCell(colX[7],tableY,colW[7],marksHeadH,"Highest");
   headCell(colX[8],tableY,colW[8],marksHeadH,"GP");
   headCell(colX[9],tableY,colW[9],marksHeadH,"LG");
-  ["Sub","Obj","Prc","Total"].forEach(function(h,i){
+  ["CQ/SA","MCQ","Prc","Total"].forEach(function(h,i){
    headCell(colX[3+i],tableY+headRowH,colW[3+i],headRowH,h)});
   bodyRows.forEach(function(k,rI){
    var ry=tableY+marksHeadH+rI*rowH,row=k.row;
@@ -6867,8 +6868,8 @@ function downloadResultCard(r){
    ctext(calc.letter,colX[9],totTextY,colW[9],bodySize,800);
   y=totY+rowH+gap3;
   /* --- Niche: position/hajira box, comments, shakkhor box --- */
-  var posW=332,posRows=[["Section Position",t.sectionPos],
-   ["Class Position",t.classPos],["Classes Held",t.held],
+  var posW=332,posRows=[["Merit Position in Section",t.sectionPos],
+   ["Merit Position in Class",t.classPos],["Attendance — Total Days",t.held],
    ["Present",t.present],["Absent",t.absent],
    ["Result Published",t.published]];
   var posRowH=bottomH/6;
@@ -7410,7 +7411,7 @@ function vStudent(){
    .slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
   inner='<h3>আমার হাজিরা</h3>'+
    '<div class="stats" style="margin:0 0 16px">'+
-   '<div class="stat"><b>'+attS.held+'</b><span>Classes Held (মোট ক্লাসের দিন)</span></div>'+
+   '<div class="stat"><b>'+attS.held+'</b><span>Attendance — Total Days (মোট ক্লাসের দিন)</span></div>'+
    '<div class="stat"><b>'+attS.present+'</b><span>Present (উপস্থিত)</span></div>'+
    '<div class="stat"><b>'+attS.absent+'</b><span>Absent (অনুপস্থিত)</span></div>'+
    '<div class="stat"><b>'+pct+'%</b><span>উপস্থিতির হার</span></div></div>'+
@@ -7480,8 +7481,8 @@ function vStudent(){
    Admin-er kache joma den — data DB.attendance-e save hoye Admin
    Panel-e joma thake, Admin dekhte/bodlate paren. Admin calendar-e
    on-day/off-day (chhuti, saptahik bondho) set koren: off day
-   Classes Held/Present/Absent-e count hobe na, on day Classes
-   Held-e count hobe. Result card-er Classes Held / Present /
+   Attendance — Total Days/Present/Absent-e count hobe na, on day Classes
+   Held-e count hobe. Result card-er Attendance — Total Days / Present /
    Absent ei data thekei ashe. */
 var ATT_STATUSES=["উপস্থিত","অনুপস্থিত","দেরি","ছুটি"];
 var WEEKDAY_BN=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
@@ -7521,7 +7522,7 @@ function attRecordFor(studentId,dateStr){
   if(a.studentId===studentId&&a.date===dateStr)found=a});
  return found}
 /* Ekjon shikkharthir hajira hisab: off day bad diye.
-   Classes Held = hajira neya on-day + Admin-er mark kora on-day
+   Attendance — Total Days = hajira neya on-day + Admin-er mark kora on-day
    (bhortir tarikh theke aj porjonto; bhabishyoter on-day noy).
    Teacher notun hajira dilei result card-eo update hoye jay. */
 function attendanceSummary(stu){
@@ -7729,7 +7730,7 @@ function vTeacher(){
     teacherAttClassId=attClassIds[0];
    if(!attDateOk(teacherAttDate))teacherAttDate=todayStr();
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Classes Held / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
+    '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Attendance — Total Days / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
     attendanceFormHtml({formId:"teacherAttForm",classId:teacherAttClassId,
      date:teacherAttDate,classes:attClassIds,labels:attLabels,
      submitLabel:"✅ Admin-এর কাছে হাজিরা জমা দিন"})+
@@ -8341,7 +8342,7 @@ function vAttendanceAdmin(){
   '<div class="row c2">'+
   '<label class="f">ধরন<select name="type">'+
   '<option value="off">Off day — ছুটি (count হবে না)</option>'+
-  '<option value="on">On day — ক্লাস হবে (Classes Held-এ count হবে)</option></select></label>'+
+  '<option value="on">On day — ক্লাস হবে (Attendance — Total Days-এ count হবে)</option></select></label>'+
   '<label class="f">কোন শ্রেণির জন্য<select name="classId">'+
   '<option value="">সব শ্রেণি</option>'+
   DB.classes.map(function(c){
@@ -9458,8 +9459,8 @@ function bindForms(){
    entry.type=type;entry.note=note}
   save();render();
   toast(type==="off"
-   ?"🏖️ Off day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Classes Held / Present / Absent-এ count হবে না।"
-   :"✅ On day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Classes Held-এ count হবে।")};
+   ?"🏖️ Off day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Attendance — Total Days / Present / Absent-এ count হবে না।"
+   :"✅ On day যোগ হয়েছে ("+bnNum(totalDays)+" দিন) — এই দিনগুলো Attendance — Total Days-এ count হবে।")};
  if(f=$("teacherPwForm"))f.onsubmit=function(e){e.preventDefault();
   var t=meTeacher();if(!t)return;var d=formData(e.target);
   if(!verifyPw(d.cur,t.password)){toast("বর্তমান পাসওয়ার্ড ভুল।");return}
