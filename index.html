@@ -323,6 +323,10 @@ nav.main .navpill.loginbtn.on{
 .menugrid .navpill.loginbtn .nic{width:auto;height:auto;
  background:none;border:0;font-size:19px}
 .menugrid .navpill.loginbtn.on{outline:2px solid var(--navy);outline-offset:2px}
+nav.main .navpill.logoutbtn{color:var(--danger);border-color:rgba(179,38,30,.35)}
+nav.main .navpill.logoutbtn .nic{display:inline}
+.menugrid .navpill.loginbtn.haslogout{grid-column:auto}
+.menugrid .navpill.logoutbtn{justify-content:center;color:var(--danger)}
 @media(max-width:360px){.menugrid{gap:8px}.menugrid .navpill{font-size:15px;padding:9px 10px;gap:8px}
  .menugrid .navpill .nic{width:34px;height:34px;font-size:17px}
  .menugrid .navpill.loginbtn{font-size:15.5px}}
@@ -1565,7 +1569,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.16",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.17",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5681,9 +5685,13 @@ function renderChrome(){
    return su?'<a href="'+esc(su)+'" target="_blank" rel="noopener" class="navpill selfbtn">'+sinner+"</a>"
     :'<button data-selftest="1" class="navpill selfbtn">'+sinner+"</button>"}
   var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="login"?" loginbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
-  var lbl=n[1];try{if(n[0]==="login"&&(isAdmin||me()||meTeacher()))lbl="ড্যাশবোর্ড"}catch(e){}
-  return '<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
-  '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+lbl+"</span></button>"}).join("")}
+  var lbl=n[1],logged=false;try{logged=!!(isAdmin||me()||meTeacher());if(n[0]==="login"&&logged)lbl="ড্যাশবোর্ড"}catch(e){}
+  if(n[0]==="login"&&logged)cls+=" haslogout";
+  var pill='<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
+  '<span class="nic" aria-hidden="true">'+NAV_ICONS[n[0]]+'</span><span>'+lbl+"</span></button>";
+  if(n[0]==="login"&&logged)pill+='<button data-act="navLogout" class="navpill logoutbtn">'+
+   '<span class="nic" aria-hidden="true">🚪</span><span>লগআউট</span></button>';
+  return pill}).join("")}
  /* top header theke selftest/faq/textbooks/payfee/contact bad; mobile menu, footer, home card-e thakbe */
  $("mainNav").innerHTML=navPills(NAV.filter(function(n){
   return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
@@ -10027,6 +10035,10 @@ document.addEventListener("click",function(e){
  else if(act2==="forgotUnified"){authMode="forgotUnified";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
+ else if(act2==="navLogout"){
+  if(isAdmin){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+  else if(meTeacher()){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;lockVaultToPublic();teacherAttClassId=null;teacherAttDate=null;try{localStorage.removeItem("auraTeacherSession")}catch(err){}loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
+  else if(me()){currentStudentId=null;authMode="login";lockVaultToPublic();try{localStorage.removeItem("auraStudentSession")}catch(err){}loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}}
  else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
