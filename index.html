@@ -1787,7 +1787,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.35",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.36",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5668,7 +5668,7 @@ function educationPickerHtml(name,label,value){
    'placeholder="অন্য সার্টিফিকেটের নাম লিখুন (যেমন: B.Sc in CSE)" '+
    'aria-label="অন্য সার্টিফিকেটের নাম">'+
    '<button class="btn ghost small" type="button" data-edu-add>+ যোগ করুন</button></div>'+
-  '<small class="edu-hint">এক বা একাধিক সার্টিফিকেট সিলেক্ট করুন। <span data-edu-summary>'+
+  '<small class="edu-hint"><span data-edu-summary>'+
    (selected.length?"সিলেক্ট করা: "+esc(selected.join(", ")):"কিছু সিলেক্ট করা হয়নি।")+
   "</span></small></div>"}
 function bindEducationPickers(form){
@@ -5844,7 +5844,7 @@ function teacherSignData(classId){
 function signatureBlockHtml(d,fallback,ink,width){
  ink=ink||"#14365e";width=width||200;
  var top;
- if(d.image&&/^data:image\/(jpeg|png|webp);base64,/.test(d.image))top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px 3px"><img decoding="async" loading="lazy" src="'+esc(d.image)+'" alt="স্বাক্ষর" style="display:block;margin:0 auto;max-width:'+(width-8)+'px;width:auto;height:auto;max-height:66px;object-fit:contain"></div>';
+ if(d.image&&/^data:image\/(jpeg|png|webp);base64,/.test(d.image))top='<div style="min-height:66px;display:flex;align-items:flex-end;justify-content:center;padding:6px 2px 3px"><img decoding="async" loading="lazy" src="'+esc(d.image)+'" alt="Signature" style="display:block;margin:0 auto;max-width:'+(width-8)+'px;width:auto;height:auto;max-height:66px;object-fit:contain"></div>';
  else if(d.text){var st=signStyleOf(d.style);
   var base=d.text.length<=13?38:d.text.length<=18?32:d.text.length<=24?27:22;
   /* lomba naam hole box-er width onujayi font auto-chhoto;
@@ -6014,7 +6014,7 @@ function photoFieldHtml(name,label,val,hint){
   '<input type="hidden" name="'+name+'" value="'+esc(studentPhoto({photo:val}))+'">'+
   '<div class="photoprev" data-photo-prev="'+name+'"></div>'+
   '<div class="actions"><button class="btn danger small" type="button" data-photo-remove="'+name+'">ছবি মুছুন</button></div>'+
-  '<small class="photo-hint">'+(hint||"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি ড্যাশবোর্ডের উপরে, রেজাল্ট কার্ড, ID কার্ড ও প্রোফাইলে দেখাবে।")+'</small></div>'}
+  '</div>'}
 function bindPhotoFields(form){
  if(!form)return;
  form.querySelectorAll("[data-photo-file]").forEach(function(fileInp){
@@ -6112,14 +6112,14 @@ function blogImageFieldHtml(name,label,val){
   esc(isUrl?cur:"")+'"></label>'+
   '<div class="blogprev" data-blog-image-prev></div>'+
   '<div class="actions"><button class="btn danger small" type="button" data-blog-image-remove>ছবি মুছুন</button></div>'+
-  '<small class="photo-hint">ছবি দিলে ব্লগের কার্ড ও লেখার উপরে দেখাবে। আপলোড করা ছবি অটো ছোট (compress) হয়ে সেভ হবে।</small></div>'}
+  '</div>'}
 function youtubeFieldHtml(name,label,val){
  return '<label class="f">'+label+
   '<input name="'+name+'" type="url" data-youtube-input '+
   'placeholder="https://www.youtube.com/watch?v=... বা https://youtu.be/..." value="'+
   esc(val||"")+'">'+
   '<span class="blogprev" data-youtube-prev style="display:block"></span>'+
-  '<small class="photo-hint">YouTube লিংক দিলে ভিডিওর থাম্বনেইল অটো দেখাবে — ব্লগেও থাম্বনেইলসহ আসবে, ক্লিক করলে ভিডিও খুলবে।</small></label>'}
+  '</label>'}
 function bindBlogFields(form){
  if(!form)return;
  var hidden=form.querySelector('input[type="hidden"][name="image"]'),
@@ -9079,7 +9079,6 @@ function subjectOptionsForClass(classId){
 function teacherAssignHtml(item){
  var mine=teacherAssignments(item);
  return '<div class="assignbox"><h4>👩‍🏫 Teacher Login — ক্লাস ও বিষয় assign করুন</h4>'+
-  '<p class="feehint" style="margin:0 0 6px">উপরে ইমেইল ও পাসওয়ার্ড দিন, তারপর কোন ক্লাসের কোন বিষয় এই শিক্ষক দেখতে ও নম্বর দিতে পারবেন তা টিক দিন। assign করা বিষয় ছাড়া অন্য কোনো বিষয়/রেজাল্ট তিনি দেখতে বা বদলাতে পারবেন না। assign করা শ্রেণির দৈনিক হাজিরা (Present/Absent)-ও এই শিক্ষক দিয়ে Admin-এর কাছে জমা দিতে পারবেন। একাধিক ক্লাস/বিষয় দেওয়া যাবে। শ্রেণি শিক্ষক হিসেবে assign করতে Admin → শ্রেণি → সম্পাদনা থেকে এই শিক্ষককে বেছে দিন — তাহলেও ওই শ্রেণির হাজিরা দিতে পারবেন, আর রেজাল্ট কার্ডে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। শ্রেণি শিক্ষক হলে ওই ক্লাসের সব বিষয়ের রেজাল্টের নম্বরও দিতে পারবেন; বিষয় assign থাকলে ওই বিষয়ের নম্বর দিতে পারবেন। Access পাওয়া ক্লাস/শিক্ষার্থীদের শ্রেণি অনুযায়ী বা শিক্ষার্থী অনুযায়ী নোটিশ ও নোটও পাঠাতে পারবেন।</p>'+
   DB.classes.map(function(c){
    var opts=subjectOptionsForClass(c.id);
    mine.filter(function(a){return a.classId===c.id}).forEach(function(a){
@@ -9329,6 +9328,357 @@ function idCardDates(){
     student + teacher duijoner jonnoi auto. */
  var y=new Date().getFullYear();
  return{join:"01-01-"+y,expire:"01-01-"+(y+1)}}
+/* ===== English document helpers (ID card, Leave Certificate,
+   Admission/Joining Letter) =====
+   Ei 3 document-e kono Bangla lekha thakbe na: stored data-te
+   naam/thikana Bangla-te thakleo English transliteration-e
+   dekhabe. Onno page/feature-e egulo use hoy na. */
+var EN_WORDS={"মোঃ":"Md","মো":"Md","মুহাম্মদ":"Muhammad",
+ "মোহাম্মদ":"Mohammad","মোহাম্মাদ":"Mohammad","আহমেদ":"Ahmed",
+ "আহমদ":"Ahmad","হাসান":"Hasan","হোসেন":"Hossain",
+ "হোসাইন":"Hossain","হুসাইন":"Hussain","হুসেন":"Husen",
+ "ইসলাম":"Islam","রহমান":"Rahman","রহিম":"Rahim","করিম":"Karim",
+ "আব্দুল":"Abdul","আবদুল":"Abdul","আব্দুর":"Abdur","আবদুর":"Abdur",
+ "আব্দুস":"Abdus","আব্দুল্লাহ":"Abdullah","আবদুল্লাহ":"Abdullah",
+ "আলী":"Ali","আলি":"Ali","খান":"Khan","চৌধুরী":"Chowdhury",
+ "মিয়া":"Mia","মিঞা":"Mia","বেগম":"Begum","আক্তার":"Akter",
+ "আখতার":"Akhtar","খাতুন":"Khatun","সুলতানা":"Sultana",
+ "ফাতেমা":"Fatema","ফাতিমা":"Fatima","আয়েশা":"Ayesha",
+ "আয়শা":"Aysha","মারিয়া":"Maria","জান্নাত":"Jannat",
+ "নুসরাত":"Nusrat","তাসনিম":"Tasnim","সাকিব":"Sakib",
+ "শাকিব":"Shakib","রাকিব":"Rakib","তানভীর":"Tanvir",
+ "আরিফ":"Arif","শরীফ":"Sharif","শরিফ":"Sharif",
+ "নাজমুল":"Nazmul","মাহমুদ":"Mahmud","মামুন":"Mamun",
+ "সুমন":"Suman","রুবেল":"Rubel","সোহেল":"Sohel","রাসেল":"Rasel",
+ "ইমরান":"Imran","ফাহিম":"Fahim","নাঈম":"Naim","সাইফুল":"Saiful",
+ "রফিক":"Rafiq","শফিক":"Shafiq","জাহিদ":"Zahid","ওমর":"Omar",
+ "উমর":"Umar","ইউসুফ":"Yusuf","ইব্রাহিম":"Ibrahim",
+ "ইসমাইল":"Ismail","আবু":"Abu","আবুল":"Abul","নূর":"Nur",
+ "নুর":"Nur","উদ্দিন":"Uddin","উল্লাহ":"Ullah","আল্লাহ":"Allah",
+ "শেখ":"Sheikh","সৈয়দ":"Syed","মোল্লা":"Molla","সরকার":"Sarkar",
+ "বিশ্বাস":"Biswas","দাস":"Das","রায়":"Roy","পাল":"Pal",
+ "ঘোষ":"Ghosh","বড়ুয়া":"Barua","চাকমা":"Chakma","ত্রিপুরা":"Tripura",
+ "মারমা":"Marma","সিংহ":"Singha","দেব":"Deb","নাথ":"Nath",
+ "শর্মা":"Sharma","ভট্টাচার্য":"Bhattacharya","মুখার্জি":"Mukherjee",
+ "ব্যানার্জি":"Banerjee","চ্যাটার্জি":"Chatterjee","গাঙ্গুলী":"Ganguly",
+ "হালদার":"Haldar","মণ্ডল":"Mondal","মন্ডল":"Mondal","কুণ্ডু":"Kundu",
+ "সাহা":"Saha","পোদ্দার":"Poddar","তালুকদার":"Talukdar",
+ "মজুমদার":"Majumdar","ভূঁইয়া":"Bhuiyan","ভূইয়া":"Bhuiyan",
+ "পাটোয়ারী":"Patwary","হাওলাদার":"Howlader","শিকদার":"Sikder",
+ "ফকির":"Fakir","দেওয়ান":"Dewan","মীর":"Mir","গাজী":"Gazi",
+ "কাজী":"Kazi","মুন্সী":"Munshi","আকন্দ":"Akand",
+ "খন্দকার":"Khandaker","তরফদার":"Tarafdar","লস্কর":"Laskar",
+ "সরদার":"Sardar","মল্লিক":"Mallik","রানা":"Rana","রাজু":"Raju",
+ "সজীব":"Sajib","রাজীব":"Rajib","সঞ্জয়":"Sanjay","অজয়":"Ajay",
+ "বিজয়":"Bijoy","রনি":"Rony","পলাশ":"Palash","আকাশ":"Akash",
+ "সাগর":"Sagor","প্রিয়া":"Priya","রিয়া":"Riya","মিম":"Mim",
+ "লিমা":"Lima","রিমা":"Rima","নীলা":"Nila","কেয়া":"Keya",
+ "শ্রেয়া":"Shreya","অনন্যা":"Anannya","দীপা":"Dipa","রূপা":"Rupa",
+ "পূজা":"Puja","মৌসুমী":"Mousumi","শারমিন":"Sharmin",
+ "ফারজানা":"Farzana","রোজিনা":"Rozina","সাবিনা":"Sabina",
+ "রেহানা":"Rehana","শাহানা":"Shahana","নাসরিন":"Nasrin",
+ "ইয়াসমিন":"Yasmin","জেসমিন":"Jesmin","পারভীন":"Parvin",
+ "শিরিন":"Shirin","নাজনীন":"Naznin","তাহমিনা":"Tahmina",
+ "রুমানা":"Rumana","সুমাইয়া":"Sumaiya","খাদিজা":"Khadija",
+ "হাফসা":"Hafsa","মরিয়ম":"Mariam","আসমা":"Asma","সালমা":"Salma",
+ "হালিমা":"Halima","রোকেয়া":"Rokeya","জোবায়দা":"Zobaida",
+ "লায়লা":"Layla","শায়লা":"Shayla","মহসিন":"Mohsin",
+ "মাহবুব":"Mahbub","মাহফুজ":"Mahfuz","মাহদী":"Mahdi",
+ "মেহেদী":"Mehedi","মেহেদি":"Mehedi","শাকিল":"Shakil",
+ "সাকিল":"Sakil","হাসিব":"Hasib","নাসির":"Nasir","কবির":"Kabir",
+ "জসিম":"Jasim","কাসেম":"Kasem","হাশেম":"Hashem","আকবর":"Akbar",
+ "আজহার":"Azhar","আনোয়ার":"Anwar","মনোয়ার":"Monowar",
+ "দেলোয়ার":"Delowar","সারোয়ার":"Sarowar","খোরশেদ":"Khorshed",
+ "মোর্শেদ":"Morshed","জামাল":"Jamal","কামাল":"Kamal",
+ "নুরুল":"Nurul","নূরুল":"Nurul","নজরুল":"Nazrul",
+ "ফজলুল":"Fazlul","বদরুল":"Badrul","শামসুল":"Shamsul",
+ "আমিনুল":"Aminul","রফিকুল":"Rafiqul","শফিকুল":"Shafiqul",
+ "জাহিদুল":"Zahidul","ওবায়দুল":"Obaidul","হাবিব":"Habib",
+ "হাবিবুর":"Habibur","আজিজ":"Aziz","আজিজুল":"Azizul",
+ "মজিদ":"Majid","ওয়াহিদ":"Wahid","শহীদ":"Shahid",
+ "শহিদ":"Shahid","নাহিদ":"Nahid","ফরিদ":"Farid","মুরাদ":"Murad",
+ "ফুয়াদ":"Fuad","রিয়াদ":"Riyad","সিয়াম":"Siyam","আরমান":"Arman",
+ "সালমান":"Salman","উসমান":"Usman","ওসমান":"Osman",
+ "রেজাউল":"Rezaul","রেজা":"Reza","মির্জা":"Mirza","হামজা":"Hamza",
+ "হানিফ":"Hanif","আরিফুল":"Ariful","নাঈমুল":"Naimul",
+ "সাইদুল":"Saidul","মাইনুল":"Mainul","জয়নুল":"Joynul",
+ "ফয়সাল":"Faisal","তৌহিদ":"Tauhid","তাওহিদ":"Tawhid",
+ "সাঈদ":"Said","সাইদ":"Said","ওয়ালিদ":"Walid","খালিদ":"Khalid",
+ "রশিদ":"Rashid","রাশেদ":"Rashed","খালেদ":"Khaled",
+ "মাজেদ":"Majed","সাজেদ":"Sajed","হামিদ":"Hamid","জামিল":"Jamil",
+ "নাজিব":"Najib","ফারহানা":"Farhana","শাহনাজ":"Shahnaz",
+ "মেহজাবিন":"Mehjabin","তানজিনা":"Tanzina","তানজিলা":"Tanzila",
+ "মারজিয়া":"Marzia","ফারিয়া":"Faria","সানজিদা":"Sanjida",
+ "আফরিন":"Afrin","তাসনিয়া":"Tasnia","রাইসা":"Raisa",
+ "মাইশা":"Maisha","হুমায়রা":"Humayra","রুকাইয়া":"Rukaiya",
+ "লাবণ্য":"Labannya","স্নেহা":"Sneha","মেঘলা":"Meghla",
+ "বৃষ্টি":"Brishti","ঝর্ণা":"Jharna","শাপলা":"Shapla",
+ "বকুল":"Bakul","শিউলি":"Shiuli","জুঁই":"Jui","গোলাপ":"Golap",
+ "তারা":"Tara","দীপিকা":"Dipika","কণিকা":"Kanika",
+ "মণিকা":"Monika","সোনিয়া":"Sonia","তানিয়া":"Tania",
+ "রানিয়া":"Rania","সানিয়া":"Sania","লামিয়া":"Lamia",
+ "সামিয়া":"Samia","নাদিয়া":"Nadia","সাদিয়া":"Sadia",
+ "হাদিয়া":"Hadia","রাদিয়া":"Radia","নুরুল্লাহ":"Nurullah",
+ "সাইফুল্লাহ":"Saifullah","হাবিবুল্লাহ":"Habibullah",
+ "আতাউল্লাহ":"Ataullah","আমানুল্লাহ":"Amanullah",
+ "রহমতুল্লাহ":"Rahmatullah","হেদায়েত":"Hedayet",
+ "হেদায়াত":"Hedayat","বেলায়েত":"Belayet","এনায়েত":"Enayet",
+ "লিয়াকত":"Liakat","সৈকত":"Saikat","বিপ্লব":"Biplob",
+ "স্বপন":"Swapan","রতন":"Ratan","মিলন":"Milon","জীবন":"Jibon",
+ "নয়ন":"Nayan","চয়ন":"Chayan","অয়ন":"Ayan","রুমন":"Rumon",
+ "লিটন":"Liton","মিঠুন":"Mithun","টুটুল":"Tutul","বাবু":"Babu",
+ "বাবুল":"Babul","মকবুল":"Mokbul","মাকসুদ":"Maksud",
+ "মাসুদ":"Masud","মাহমুদুল":"Mahmudul","মাহবুবুল":"Mahbubul",
+ "মাহফুজুর":"Mahfuzur","আজিজুর":"Azizur","মজিবুর":"Majibur",
+ "মুজিবুর":"Mujibur","মুজিব":"Mujib","আতিকুর":"Atikur",
+ "আশিকুর":"Ashikur","মনিরুল":"Monirul","মনির":"Monir",
+ "মুনির":"Munir","কবিরুল":"Kabirul","জহিরুল":"Zahirul",
+ "জহির":"Zahir","বশির":"Bashir","টয়োবা":"Toyoba",
+ "তৈয়বা":"Toyoba","তয়োবা":"Toyoba","হাবিবা":"Habiba",
+ "নাসমিন":"Nasmin","সাঞ্জি":"Sanji","তৈয়ব":"Toyob",
+ "তয়োব":"Toyob","সালেহ":"Saleh","সালেহা":"Saleha",
+ "বুড়িশ্চর":"Burishchar","বুড়িশ্চর":"Burishchar",
+ "হাটহাজারী":"Hathazari","চট্টগ্রাম":"Chattogram",
+ "চট্রগ্রাম":"Chattogram","বাংলাদেশ":"Bangladesh","ঢাকা":"Dhaka",
+ "গ্রাম":"Gram","উপজেলা":"Upazila","জেলা":"District",
+ "ইউনিয়ন":"Union","ওয়ার্ড":"Ward","রোড":"Road","সড়ক":"Road",
+ "বাড়ি":"House","হোল্ডিং":"Holding","পোস্ট":"Post","থানা":"Thana",
+ "কৃষ্ণ":"Krishna","চন্দ্র":"Chandra","সময়":"Somoy",
+ "হৃদয়":"Hridoy","দুর্জয়":"Durjoy","শ্রেণি":"Class",
+ "শ্রেণী":"Class","বিভাগ":"Department",
+ "রোল":"Roll","নাম":"Name","ঠিকানা":"Address"};
+function enDigits(v){
+ return String(v==null?"":v).replace(/[০-৯]/g,function(d){
+  return "০১২৩৪৫৬৭৮৯".indexOf(d)})}
+function enTranslitWord(w){
+ if(EN_WORDS[w])return EN_WORDS[w];
+ var vowel={"অ":"a","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u",
+  "ঋ":"ri","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou"};
+ var cons={"ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch",
+  "ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d",
+  "ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n",
+  "প":"p","ফ":"f","ব":"b","ভ":"bh","ম":"m","য":"j","র":"r",
+  "ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h","ড়":"r","ঢ়":"rh",
+  "য়":"y","ৎ":"t"};
+ var sign={"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ri",
+  "ে":"e","ৈ":"oi","ো":"o","ৌ":"ou"};
+ var ch=w.split(""),out="",i,c,nx,after,base,override=null;
+ for(i=0;i<ch.length;i++){
+  c=ch[i];nx=ch[i+1];
+  if(vowel[c]!=null){out+=vowel[c];continue}
+  if(cons[c]!=null){
+   base=override||cons[c];override=null;
+   if(nx==="\u09bc"){
+    base=c==="ড"?"r":c==="ঢ"?"rh":c==="য"?"y":base;
+    var nn=ch[i+2];
+    if(nn&&sign[nn]!=null){out+=base+sign[nn];i+=2;continue}
+    if(i+1===ch.length-1){out+=base;i++;continue}
+    out+=base+"a";i++;continue}
+   if(nx&&sign[nx]!=null){out+=base+sign[nx];i++;continue}
+   if(nx==="্"){
+    after=ch[i+2];
+    if(c==="জ"&&after==="ঞ"){
+     out+="gy";i+=2;
+     if(ch[i+1]&&sign[ch[i+1]]!=null){out+=sign[ch[i+1]];i++}
+     else if(i<ch.length-1)out+="a";
+     continue}
+    out+=base;i++;
+    if(after==="য")override="y";
+    else if(after==="ব"&&c!=="ব")override="w";
+    continue}
+   if(nx==="ং"||nx==="ঃ"||nx==="ঁ"){out+=base+"a";continue}
+   if(i===ch.length-1){out+=base;continue}
+   out+=base+"a";continue}
+  if(sign[c]!=null){out+=sign[c];continue}
+  if(c==="ং"){out+="ng";continue}
+  if(c==="ঃ"){out+="h";continue}
+ }
+ if(!out)return "";
+ return out.charAt(0).toUpperCase()+out.slice(1)}
+function enText(v){
+ var s=enDigits(v)
+  .replace(/\u09dc/g,"ড\u09bc").replace(/\u09dd/g,"ঢ\u09bc")
+  .replace(/\u09df/g,"য\u09bc").replace(/[\u200c\u200d]/g,"");
+ s=s.replace(/[\u0980-\u09ff]+/g,function(w){
+  return enTranslitWord(w)});
+ return s.replace(/[\u0980-\u09ff]/g,"")
+  .replace(/\s+/g," ").trim()}
+function enName(v){return enText(v)}
+function enDate(v){
+ var s=enDigits(v).trim();
+ var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return m[3]+"/"+m[2]+"/"+m[1];
+ return enText(s)}
+function enAddress(v){
+ var t=String(v==null?"":v).trim();
+ if(!t)return "Burishchar, Hathazari, Chattogram, Bangladesh";
+ var out=enText(typeof leaveAddressText==="function"
+  ?leaveAddressText(t):t);
+ if(/Chattogram/.test(out)&&!/Bangladesh/.test(out))
+  out=out.replace(/[\s,]+$/,"")+", Bangladesh";
+ return out}
+function enSlogan(v){
+ var s=String(v==null?"":v);
+ if(/যেখানে|স্বপ্ন/.test(s))
+  return "Aura Academy — Where Dreams Come True!";
+ return enText(s)}
+function enSection(v){
+ var s=String(v==null?"":v).trim();
+ var map={"ক":"A","খ":"B","গ":"C","ঘ":"D","ঙ":"E"};
+ return map[s]||enText(s)}
+function enClass(person){
+ var classId=person&&typeof person==="object"
+  ?person.classId:person;
+ var lv=null,sec="";
+ try{lv=classLevel(classId)}catch(e){}
+ try{var c=(DB.classes||[]).find(function(x){
+   return x.id===classId});
+  if(c)sec=c.section||""}catch(e){}
+ if(lv)return "Class "+lv+(sec?" ("+enSection(sec)+")":"");
+ var nm="";
+ try{nm=className(classId)}catch(e){nm=String(classId||"")}
+ if(!nm||nm==="—")return "";
+ return enText(nm)}
+function enDept(v){
+ var s=String(v==null?"":v).trim();
+ if(!s)return "";
+ if(/বিজ্ঞান|Science/i.test(s))return "Science";
+ if(/মানবিক|Humanities|Arts/i.test(s))return "Humanities";
+ if(/ব্যবসায়|Business|Commerce/i.test(s))
+  return "Business Studies";
+ if(/সাধারণ|General/i.test(s))return "General";
+ if(/কারিগরি|Technical/i.test(s))return "Technical";
+ return enText(s.replace(/\([^)]*\)/g,""))||enText(s)}
+var EN_DESIGNATIONS={"অধ্যক্ষ":"Principal",
+ "উপাধ্যক্ষ":"Vice Principal","প্রধান শিক্ষক":"Head Teacher",
+ "প্রধান শিক্ষিকা":"Head Teacher",
+ "সহকারী প্রধান শিক্ষক":"Assistant Head Teacher",
+ "সুপারিনটেনডেন্ট":"Superintendent",
+ "সহকারী সুপার":"Assistant Superintendent",
+ "শ্রেণি শিক্ষক":"Class Teacher","সিনিয়র শিক্ষক":"Senior Teacher",
+ "সহকারী শিক্ষক":"Assistant Teacher",
+ "খণ্ডকালীন শিক্ষক":"Part-time Teacher","প্রভাষক":"Lecturer",
+ "সিনিয়র প্রভাষক":"Senior Lecturer",
+ "সহকারী অধ্যাপক":"Assistant Professor",
+ "সহযোগী অধ্যাপক":"Associate Professor","অধ্যাপক":"Professor",
+ "বিভাগীয় প্রধান":"Head of Department",
+ "কো-অর্ডিনেটর":"Coordinator",
+ "পরীক্ষা নিয়ন্ত্রক":"Controller of Examinations",
+ "পরিচালক":"Director","ব্যবস্থাপনা পরিচালক":"Managing Director",
+ "চেয়ারম্যান":"Chairman","সভাপতি":"President",
+ "সাধারণ সম্পাদক":"General Secretary","কোষাধ্যক্ষ":"Treasurer",
+ "হিসাবরক্ষক":"Accountant","হিসাব সহকারী":"Accounts Assistant",
+ "প্রশাসনিক কর্মকর্তা":"Administrative Officer",
+ "অফিস সহকারী":"Office Assistant",
+ "কম্পিউটার অপারেটর":"Computer Operator",
+ "গ্রন্থাগারিক":"Librarian","ল্যাব সহকারী":"Lab Assistant",
+ "অফিস সহায়ক":"Office Support Staff","দপ্তরি":"Office Attendant",
+ "পরিচ্ছন্নতাকর্মী":"Cleaner","নিরাপত্তা প্রহরী":"Security Guard",
+ "শিক্ষক":"Teacher","শিক্ষিকা":"Teacher","কর্তৃপক্ষ":"Authority"};
+function enDesignation(v){
+ var s=String(v==null?"":v).trim();
+ return EN_DESIGNATIONS[s]||enText(s)}
+var EN_SUBJECTS={"বাংলা":"Bangla","ইংরেজি":"English",
+ "গণিত":"Mathematics","সাধারণ গণিত":"General Mathematics",
+ "উচ্চতর গণিত":"Higher Mathematics","বিজ্ঞান":"Science",
+ "পদার্থবিজ্ঞান":"Physics","পদার্থ":"Physics","রসায়ন":"Chemistry",
+ "জীববিজ্ঞান":"Biology",
+ "তথ্য ও যোগাযোগ প্রযুক্তি":"Information and Communication Technology",
+ "আইসিটি":"ICT","বাংলাদেশ ও বিশ্বপরিচয়":"Bangladesh and Global Studies",
+ "বিশ্বপরিচয়":"Global Studies",
+ "ধর্ম ও নৈতিক শিক্ষা":"Religion and Moral Education",
+ "ইসলাম ধর্ম":"Islam Religion",
+ "ইসলাম ও নৈতিক শিক্ষা":"Islam and Moral Education",
+ "হিন্দু ধর্ম":"Hindu Religion","বৌদ্ধ ধর্ম":"Buddhist Religion",
+ "খ্রিষ্ট ধর্ম":"Christian Religion","কৃষি শিক্ষা":"Agriculture Studies",
+ "গার্হস্থ্য বিজ্ঞান":"Home Science",
+ "শারীরিক শিক্ষা":"Physical Education",
+ "চারু ও কারুকলা":"Arts and Crafts","হিসাববিজ্ঞান":"Accounting",
+ "ফিন্যান্স":"Finance","ফিন্যান্স ও ব্যাংকিং":"Finance and Banking",
+ "ব্যবসায় উদ্যোগ":"Business Entrepreneurship",
+ "মার্কেটিং":"Marketing","ব্যবস্থাপনা":"Management",
+ "অর্থনীতি":"Economics","ভূগোল":"Geography","ইতিহাস":"History",
+ "বাংলাদেশের ইতিহাস":"History of Bangladesh","পৌরনীতি":"Civics",
+ "পৌরনীতি ও সুশাসন":"Civics and Good Governance",
+ "সমাজবিজ্ঞান":"Sociology","সমাজকর্ম":"Social Work",
+ "মনোবিজ্ঞান":"Psychology","যুক্তিবিদ্যা":"Logic",
+ "দর্শন":"Philosophy","আরবি":"Arabic","উর্দু":"Urdu",
+ "ফারসি":"Persian","সংস্কৃত":"Sanskrit","পরিসংখ্যান":"Statistics",
+ "কম্পিউটার":"Computer","কম্পিউটার বিজ্ঞান":"Computer Science",
+ "ইলেকট্রনিক্স":"Electronics","কৃষি":"Agriculture",
+ "গার্হস্থ্য অর্থনীতি":"Home Economics",
+ "খাদ্য ও পুষ্টি":"Food and Nutrition",
+ "শিশু বিকাশ":"Child Development",
+ "বস্ত্র ও পরিচ্ছদ":"Textiles and Clothing",
+ "গৃহ ব্যবস্থাপনা":"Home Management",
+ "উৎপাদন ব্যবস্থাপনা":"Production Management",
+ "উদ্যোক্তা উন্নয়ন":"Entrepreneurship Development",
+ "ব্যাংকিং":"Banking","বীমা":"Insurance",
+ "সাচিবিক বিদ্যা":"Secretarial Science",
+ "অফিস ব্যবস্থাপনা":"Office Management"};
+function enSubject(v){
+ var s=String(v==null?"":v).trim();
+ return EN_SUBJECTS[s]||enText(s)}
+function enSignData(key){
+ var d=signData(key);
+ return{image:d.image,text:enName(d.text),
+  designation:enDesignation(d.designation),style:d.style}}
+function enTeacherSignData(classId){
+ var d=teacherSignData(classId);
+ return{image:d.image,text:enName(d.text),
+  designation:enDesignation(d.designation),style:d.style}}
+/* ID card back page-er QR: https://auraacademy.github.io/
+   scan korlei website open hobe. Matrix age thekei toiri
+   (byte mode, ECC M), charpashe sada quiet zone shoho
+   preview + PDF duita-tei ek-i QR boshe. */
+var ID_QR_URL="https://auraacademy.github.io/";
+var ID_QR_ROWS=[
+"11111110110110011100001111111",
+"10000010011011101000101000001",
+"10111010010111010010001011101",
+"10111010011100001101101011101",
+"10111010001010011111101011101",
+"10000010001100010010101000001",
+"11111110101010101010101111111",
+"00000000010000111011100000000",
+"01110011110010001100000000001",
+"11011000110111001001000110110",
+"10101011001001111000010110000",
+"01111001001101000001110011000",
+"00011010110101011000101100001",
+"01000000101000001011001110011",
+"10011011001000000110110001100",
+"10110001101000010010110010101",
+"11101110111110001111100101100",
+"10000001101011100111101110111",
+"11110111011000010001011011001",
+"10101001001101000010110110000",
+"10011110010100110101111110111",
+"00000000110010100110100011000",
+"11111110110100000011101011100",
+"10000010011100111001100010001",
+"10111010011001101001111111000",
+"10111010110010100111010101110",
+"10111010111001011101011111110",
+"10000010110101010000011111101",
+"11111110011001000111010010100"];
+function idQrSvg(size){
+ var n=ID_QR_ROWS.length,path="";
+ ID_QR_ROWS.forEach(function(row,r){
+  for(var c=0;c<n;c++)
+   if(row.charAt(c)==="1")
+    path+="M"+(c+4)+" "+(r+4)+"h1v1h-1z"});
+ return '<a href="'+ID_QR_URL+'" target="_blank" '+
+  'rel="noopener" aria-label="Scan to visit website" '+
+  'style="display:block;line-height:0">'+
+  '<svg viewBox="0 0 '+(n+8)+" "+(n+8)+'" width="'+size+
+  '" height="'+size+'" role="img" '+
+  'aria-label="QR code: '+ID_QR_URL+'" '+
+  'style="display:block;background:#fff" '+
+  'shape-rendering="crispEdges">'+
+  '<rect x="0" y="0" width="'+(n+8)+'" height="'+(n+8)+
+  '" fill="#ffffff"/><path d="'+path+
+  '" fill="#0b2e1a"/></svg></a>'}
 function idCardInfo(person,forceTeacher){
  var p=person||{};
  /* Admin/Teacher Panel theke ashle forceTeacher, nahole
@@ -9349,10 +9699,13 @@ function idCardInfo(person,forceTeacher){
     .slice(-6).toUpperCase()||"000000"))
   :String(p.studentId||p.id||"");
  var dept=isT?"":deptOf(p); /* 6-8 department kokhonoi na */
- var role=isT?[String(p.designation||"").trim()||"শিক্ষক",
-    String(p.subject||"").trim()].filter(Boolean).join(" • ")
-  :className(p.classId)+(dept?" • "+dept:"")+
-   (p.roll?" • রোল "+p.roll:"");
+ /* ID card-er shob lekha English: class/department/roll,
+    teacher designation/subject-o English-e. */
+ var role=isT?[enDesignation(
+    String(p.designation||"").trim()||"শিক্ষক"),
+    enSubject(p.subject)].filter(Boolean).join(" • ")
+  :enClass(p)+(dept?" • "+enDept(dept):"")+
+   (p.roll?" • Roll "+enDigits(p.roll):"");
  var dates=idCardDates();
  var phone=String(p.phone||p.mobile||"").trim();
  var email=String(p.email||"").trim();
@@ -9360,25 +9713,25 @@ function idCardInfo(person,forceTeacher){
     duita-tei ei rows thekei ashe); teacher card-e nai,
     teacher card ager motoi thakbe. */
  var guardian=isT?"":String(p.guardian||"").trim();
- var rows=[["ID NO",id||"—"]];
- if(!isT)rows.push(["অভিভাবকের নাম",guardian||"—"]);
+ var rows=[["ID NO",enDigits(id)||"—"]];
+ if(!isT)rows.push(["Guardian Name",enName(guardian)||"—"]);
  /* Student card-er samner (first) page-e Date-er jaigai
     Class; teacher card-e Date ager motoi thakbe. Peechoner
     JOIN DATE / EXPIRE DATE duita card-ei ager motoi. */
- rows.push(["Phone",phone||"—"],
-  isT?["Date",dates.join]:["Class",className(p.classId)]);
+ rows.push(["Phone",enDigits(phone)||"—"],
+  isT?["Date",dates.join]:["Class",enClass(p)]);
  if(email)rows.push(["Email",email]);
- return{teacher:isT,id:id,name:String(p.name||"").trim(),
+ return{teacher:isT,id:id,name:enName(p.name),
   role:role,rows:rows,join:dates.join,expire:dates.expire,
   title:isT?"TEACHER ID CARD":"STUDENT ID CARD",
   terms:isT?[
-   "কার্ডটি কর্মস্থলে সবসময় সঙ্গে রাখুন এবং প্রয়োজনে দেখান।",
-   "কার্ড হারিয়ে গেলে সঙ্গে সঙ্গে স্কুল অফিসে জানান; অন্যের কার্ড ব্যবহার করা যাবে না।",
-   "কার্ডটি হস্তান্তরযোগ্য নয়; মেয়াদ শেষ হলে অফিস থেকে নবায়ন করুন।"]
+   "Please carry this card at your workplace at all times and show it when required.",
+   "If this card is lost, inform the school office immediately; do not use another person's card.",
+   "This card is non-transferable; please renew it from the office after it expires."]
   :[
-   "কার্ডটি সবসময় সঙ্গে রাখুন এবং প্রতিষ্ঠানে প্রবেশের সময় দেখান।",
-   "কার্ড হারিয়ে গেলে সঙ্গে সঙ্গে স্কুল অফিসে জানান; অন্যের কার্ড ব্যবহার করা যাবে না।",
-   "কার্ডটি হস্তান্তরযোগ্য নয়; মেয়াদ শেষ হলে অফিস থেকে নবায়ন করুন।"]}}
+   "Please carry this card at all times and show it when entering the institution.",
+   "If this card is lost, inform the school office immediately; do not use another person's card.",
+   "This card is non-transferable; please renew it from the office after it expires."]}}
 function idBarcodeSvg(code,width){
  var b=idBarcode(code);
  return '<svg viewBox="0 0 '+b.total+' 56" width="'+(width||240)+
@@ -9413,13 +9766,14 @@ function idCardHtml(person,forceTeacher){
    "object-fit:cover;display:block;margin:0 auto 8px;"+
    "border:3px solid rgba(255,255,255,.85);background:#fff")+
   '<div style="font-size:21px;font-weight:800;line-height:1.25">'+
-   esc(s.name)+"</div>"+
+   esc(enName(s.name)||"Aura Academy")+"</div>"+
   '<div style="font-size:12.5px;opacity:.88;overflow-wrap:anywhere">'+
-   esc(s.address)+" • "+esc(s.phone)+"</div></div>"+
+   esc(enAddress(s.address))+" • "+esc(enDigits(s.phone))+
+   "</div></div>"+
   '<div style="text-align:center;padding:0 20px">'+
   (studentPhoto(person)
    ?'<img decoding="async" loading="lazy" src="'+esc(person.photo)+
-    '" alt="ছবি" style="width:124px;height:124px;border-radius:50%;'+
+    '" alt="Photo" style="width:124px;height:124px;border-radius:50%;'+
     'object-fit:cover;display:block;margin:-58px auto 10px;'+
     'border:5px solid '+pal.photo+';background:'+pal.soft+';position:relative">'
    :'<div style="width:124px;height:124px;border-radius:50%;'+
@@ -9446,12 +9800,14 @@ function idCardHtml(person,forceTeacher){
     'overflow-wrap:anywhere">'+esc(r[1])+"</td></tr>"}).join("")+
   "</table>"+
   '<div style="font-size:12px;color:#5f7265;margin:12px 0 4px">'+
-  "কার্ডটি পেলে স্কুল অফিসে ফেরত দিন।</div></div>"+
+  "If found, please return this card to the school office."+
+  "</div></div>"+
   '<div style="position:relative">'+wave+
   '<div style="position:absolute;left:0;right:0;bottom:9px;'+
   'text-align:center;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+
   'overflow-wrap:anywhere;padding:0 14px">'+
-  esc(s.phone)+(s.email?" • "+esc(s.email):"")+"</div></div></div>";
+  esc(enDigits(s.phone))+(s.email?" • "+esc(s.email):"")+
+  "</div></div></div>";
  var back='<div style="'+cardCss+';margin-top:18px">'+
   '<div style="height:14px;background:linear-gradient(90deg,'+pal.g1+','+pal.g3+');'+
   'clip-path:polygon(0 0,100% 0,100% 45%,0 100%)"></div>'+
@@ -9460,7 +9816,7 @@ function idCardHtml(person,forceTeacher){
    "object-fit:cover;display:block;margin:0 auto 6px;"+
    "border:2.5px solid "+pal.photo+";background:#fff")+
   '<div style="font-size:17px;font-weight:800;color:'+pal.deep+'">'+
-   esc(s.name)+"</div>"+
+   esc(enName(s.name)||"Aura Academy")+"</div>"+
   '<div style="font-size:16px;font-weight:800;color:'+pal.accent+';'+
   'letter-spacing:.5px;margin:14px 0 2px">TERMS AND CONDITIONS</div>'+
   '<div style="width:64px;height:3px;background:'+pal.photo+';'+
@@ -9480,16 +9836,29 @@ function idCardHtml(person,forceTeacher){
      '<div style="font-size:16px;font-weight:800;color:'+pal.deep+'">'+
      esc(d[1])+"</div></div>"}).join("")+"</div>"+
   '<div style="display:flex;justify-content:flex-end;margin-top:8px">'+
-  signatureHtml("principal","প্রধান শিক্ষকের স্বাক্ষর",pal.deep,185)+
+  signatureBlockHtml(enSignData("principal"),
+   "Principal's Signature",pal.deep,185)+
   "</div>"+
-  '<div style="margin:10px 0 2px">'+idBarcodeSvg(info.id,250)+
+  /* Back page: barcode-er pashe website QR (scan korlei
+     https://auraacademy.github.io/ open hobe), sada
+     quiet zone shoho. */
+  '<div style="display:flex;gap:12px;align-items:flex-start;'+
+  'margin:10px 0 2px">'+
+  '<div style="flex:1 1 auto;min-width:0;text-align:center">'+
+  idBarcodeSvg(info.id,196)+
   '<div style="font-size:13px;font-weight:700;letter-spacing:2px;'+
-  'margin-top:3px">'+esc(info.id)+"</div></div></div>"+
+  'margin-top:3px">'+esc(info.id)+"</div></div>"+
+  '<div style="flex:0 0 auto;width:104px;text-align:center">'+
+  idQrSvg(104)+
+  '<div style="font-size:10.5px;font-weight:700;color:'+
+  pal.deep+';margin-top:3px;line-height:1.3">'+
+  "Scan to visit website</div></div></div></div>"+
   '<div style="position:relative;margin-top:10px">'+wave+
   '<div style="position:absolute;left:0;right:0;bottom:9px;'+
   'text-align:center;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+
-  'padding:0 14px;overflow-wrap:anywhere">'+esc(s.name)+
-  " • "+esc(s.phone)+"</div></div></div>";
+  'padding:0 14px;overflow-wrap:anywhere">'+
+  esc(enName(s.name)||"Aura Academy")+
+  " • "+esc(enDigits(s.phone))+"</div></div></div>";
  return front+back}
 
 /* ===== Chharpotro (School Leaving Certificate) =====
@@ -9531,6 +9900,24 @@ function leaveDateText(v){
 function leaveTodayText(){
  var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
  return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
+/* Chharpotro-te thikana English-e: shudhu ei porichito
+   Bangla thikana-tai bodlay, Admin onno thikana likhle
+   sheta jemon ache temon-i thake. */
+function leaveAddressText(v){
+ var t=String(v||"").trim()
+  .replace(/বু(?:\u09dc|\u09a1\u09bc)িশ্চর/g,"Burishchar")
+  .replace(/হাট[\u09cd\u200c\u200d\s-]*হাজা(?:র|\u09dc|\u09a1\u09bc)[\u09c0\u09bf]/g,
+   "Hathazari")
+  .replace(/চট্টগ্রাম|চট্রগ্রাম/g,"Chattogram")
+  .replace(/বাংলাদেশ/g,"Bangladesh");
+ /* Thikana-r kono ongsho Bangla theke gele (onno spelling-e
+    save thakle) puro porichito thikana-tai English-e boshe,
+    jate chharpotro-te kokhono Bangla thikana na thake. */
+ if(/হাজা|শ্চর|চট্টগ্রাম|বাংলাদেশ/.test(t))
+  return "Burishchar, Hathazari, Chattogram, Bangladesh";
+ if(/Chattogram/.test(t)&&!/Bangladesh/.test(t))
+  t=t.replace(/[\s,]+$/,"")+", Bangladesh";
+ return t}
 function leaveCertData(stu){
  stu=stu||{};
  var lv=null,cls="",dept="";
@@ -9540,14 +9927,17 @@ function leaveCertData(stu){
   ?String(stu.department||stu.group||"").trim():""}catch(e){}
  var words=["","one","two","three","four","five","six","seven",
   "eight","nine","ten","eleven","twelve"];
- return{name:String(stu.name||"").trim(),
-  guardian:String(stu.guardian||"").trim(),
-  dob:leaveDateText(stu.dob),
+ /* Certificate overall English: naam/guardian Bangla-te
+    save thakleo English transliteration, class/department
+    English form-e — ekta-o Bangla character thakbe na. */
+ return{name:enName(stu.name),
+  guardian:enName(stu.guardian),
+  dob:enDate(stu.dob),
   classWord:(lv&&words[lv])?words[lv]:"",
-  classLabel:cls==="—"?"":cls,
-  dept:dept,
-  studentId:String(stu.studentId||stu.id||""),
-  roll:String(stu.roll==null?"":stu.roll).trim(),
+  classLabel:enClass(stu),
+  dept:enDept(dept),
+  studentId:enDigits(stu.studentId||stu.id||""),
+  roll:enDigits(stu.roll==null?"":stu.roll).trim(),
   issueDate:leaveTodayText()}}
 /* Shobuj ornate kona (preview SVG + PDF canvas duita-tei
    ek-i path; canvas-e Path2D diye aka hoy) */
@@ -9618,23 +10008,23 @@ function leaveSealSvg(){
   star(130,156,7)+star(150,148,7)+"</svg>"}
 function leaveCertHtml(stu){
  ensureLeaveFont();
- var s=DB.settings||{},d=leaveCertData(stu),sd=signData("principal");
+ var s=DB.settings||{},d=leaveCertData(stu),sd=enSignData("principal");
  var serif="'Playfair Display',Georgia,'Times New Roman',"+
   "'Noto Sans Bengali',serif";
  function nameSpan(v){
   return '<span style="color:#15803d;font-style:italic;'+
    'font-weight:700;border-bottom:2px dotted #16a34a;'+
-   'padding:0 .6em;display:inline-block;min-width:22%;'+
+   'padding:0 .3em;'+
    'overflow-wrap:anywhere">'+
    (v?esc(v):"&nbsp;")+"</span>"}
  var info=["Student ID: "+d.studentId,
   d.roll?"Roll: "+d.roll:"",
   d.classLabel,
-  d.dept?"বিভাগ: "+d.dept:""].filter(function(x){
+  d.dept?"Department: "+d.dept:""].filter(function(x){
    return x&&x!=="Student ID: "}).join("  •  ");
  var signTop;
  if(sd.image)signTop='<img decoding="async" src="'+esc(sd.image)+
-  '" alt="স্বাক্ষর" style="display:block;max-width:88%;'+
+  '" alt="Signature" style="display:block;max-width:88%;'+
   'max-height:64px;max-height:7.5cqw;width:auto;height:auto;'+
   'object-fit:contain;margin:0 auto">';
  else if(sd.text){var st=signStyleOf(sd.style);ensureSignFont(st);
@@ -9662,15 +10052,16 @@ function leaveCertHtml(stu){
   '<div style="display:flex;align-items:center;'+
   'justify-content:center;gap:14px;gap:2cqw;flex-wrap:wrap">'+
   logoImg("logoinline","width:64px;height:64px;width:8.5cqw;"+
-   "height:8.5cqw;border-radius:50%;object-fit:cover;"+
+   "height:8.5cqw;border-radius:0;object-fit:cover;"+
    "border:2px solid #15803d;background:#fff")+
   '<div style="text-align:left;min-width:0">'+
   '<div style="font-size:28px;font-size:3.6cqw;font-weight:800;'+
   'color:#14532d;line-height:1.2;overflow-wrap:anywhere">'+
-  esc(s.name||"Aura Academy")+"</div>"+
+  esc(enName(s.name)||"Aura Academy")+"</div>"+
   '<div style="font-size:15px;font-size:2cqw;color:#166534;'+
   'overflow-wrap:anywhere">'+
-  esc([s.address,s.phone,s.email].filter(Boolean).join("  •  "))+
+  esc([enAddress(s.address),enDigits(s.phone),s.email]
+   .filter(Boolean).join("  •  "))+
   "</div></div></div>"+
   '<div style="font-size:42px;font-size:5.8cqw;font-weight:800;'+
   'line-height:1.2;color:#14532d;margin:14px 0 4px;margin:2cqw 0 .6cqw;'+
@@ -9681,22 +10072,25 @@ function leaveCertHtml(stu){
   '<span style="position:absolute;left:50%;top:50%;'+
   'width:9px;height:9px;background:#15803d;'+
   'transform:translate(-50%,-50%) rotate(45deg)"></span></div>'+
-  '<p style="font-size:20px;font-size:2.65cqw;line-height:1.7;'+
-  'margin:0 0 10px;margin:0 0 1.6cqw">'+
+  /* Certified lekha justified: du-pash soman, sundor gocano */
+  '<p lang="en" style="font-size:20px;font-size:2.65cqw;'+
+  'line-height:1.85;text-align:justify;'+
+  'text-justify:inter-word;margin:0;padding:0 .5cqw">'+
   "It is certified that "+nameSpan(d.name)+" S/O "+
   nameSpan(d.guardian)+
-  " is a bonafide student of this school.</p>"+
-  '<p style="font-size:20px;font-size:2.65cqw;line-height:1.7;'+
-  'margin:0">'+
+  " is a bonafide student of this school. "+
   "His/Her date of birth per school record is "+
-  "<b>"+esc(d.dob||"........................")+"</b>. "+
+  '<b style="color:#14532d">'+
+  esc(d.dob||"........................")+"</b>. "+
   "He/She has passed class "+
-  "<b>"+esc(d.classWord||d.classLabel||"................")+"</b>. "+
+  '<b style="color:#14532d">'+
+  esc(d.classWord||d.classLabel||"................")+"</b>. "+
   "We wish him/her a very bright future. This certificate is "+
   "being issued at the request of the above-named student for "+
   "whatever legal purpose it may serve.</p>"+
   (info?'<div style="font-size:15px;font-size:2cqw;'+
-   'color:#166534;margin-top:12px;margin-top:1.8cqw;'+
+   'color:#166534;text-align:center;font-weight:600;'+
+   'letter-spacing:.3px;margin-top:12px;margin-top:1.8cqw;'+
    'overflow-wrap:anywhere">'+esc(info)+"</div>":"")+
   '<div style="display:grid;grid-template-columns:1fr auto 1fr;'+
   'align-items:end;gap:12px;gap:2cqw;margin-top:16px;'+
@@ -9724,34 +10118,51 @@ function leaveCertHtml(stu){
 
 /* ===== Downloadable documents ===== */
 function docFragment(type,stu){
- var s=DB.settings,today=todayStr();
- var head='<div style="text-align:center;border-bottom:3px double #0d3a56;padding-bottom:12px;margin-bottom:16px">'+
-   logoImg("logoinline","width:80px;height:80px;border-radius:20px;object-fit:cover;display:block;margin:0 auto")+
-  '<div style="font-size:24px;font-weight:700;color:#0d3a56;margin-top:6px">'+esc(s.name)+'</div>'+
-  '<div style="color:#5b6b7c;font-size:14px">'+esc(s.tagline)+"<br>"+esc(s.address)+" • 📞 "+esc(s.phone)+" • ✉️ "+esc(s.email)+"</div></div>";
- var sign='<div style="display:flex;justify-content:space-between;gap:20px;margin-top:36px;flex-wrap:wrap">'+
-  signatureBlockHtml(teacherSignData(stu.classId),"শ্রেণি শিক্ষকের স্বাক্ষর","#14365e",200)+
-  signatureHtml("principal","প্রধান শিক্ষকের স্বাক্ষর ও সিল","#14365e",200)+"</div>";
- var rows=[["নাম",stu.name],["Student ID",stu.studentId],["রোল নম্বর",stu.roll],
-  ["শ্রেণি",className(stu.classId)]]
-  .concat(hasDepartment(stu.classId)?[["বিভাগ",deptOf(stu)||"নির্ধারিত নয়"]]:[])
-  .concat([["অভিভাবক",stu.guardian||"—"],["মোবাইল",stu.phone||"—"]]);
  if(type==="idcard")return idCardHtml(stu);
  if(type==="leave")return leaveCertHtml(stu);
- var title=type==="joining"?"ভর্তি / যোগদান পত্র":"ছাড়পত্র (Leave Certificate)";
- var body=type==="joining"
-  ?'<p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <b>'+esc(stu.name)+'</b> (Student ID: <b>'+esc(stu.studentId)+
-   '</b>, রোল: <b>'+esc(stu.roll)+'</b>) অত্র প্রতিষ্ঠানের <b>'+esc(className(stu.classId))+
-   '</b>'+(deptOf(stu)?' (<b>'+esc(deptOf(stu))+'</b> বিভাগ)':"")+'-তে যথাযথভাবে ভর্তি হয়েছেন'+(stu.admissionDate?', ভর্তির তারিখ: <b>'+esc(stu.admissionDate)+'</b>':"")+'।</p>'+
-   '<p>তিনি এখন থেকে অত্র প্রতিষ্ঠানের একজন নিয়মিত শিক্ষার্থী। স্কুলের সকল নিয়ম-কানুন মেনে চলার জন্য তাকে নির্দেশ দেওয়া হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।</p>'
-  :'<p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, <b>'+esc(stu.name)+'</b> (Student ID: <b>'+esc(stu.studentId)+
-   '</b>, রোল: <b>'+esc(stu.roll)+'</b>) অত্র প্রতিষ্ঠানের <b>'+esc(className(stu.classId))+
-   '</b>'+(deptOf(stu)?' (<b>'+esc(deptOf(stu))+'</b> বিভাগ)':"")+'-র একজন নিয়মিত শিক্ষার্থী ছিলেন'+(stu.admissionDate?', ভর্তির তারিখ: <b>'+esc(stu.admissionDate)+'</b>':"")+'।</p>'+
-   '<p>অধ্যয়নকালে তার আচরণ ও চরিত্র ভালো ছিল। প্রতিষ্ঠানের সকল পাওনা পরিশোধ সাপেক্ষে তাকে এই ছাড়পত্র প্রদান করা হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।</p>';
+ /* Admission/Joining Letter overall English: stored data
+    Bangla-te thakleo naam/class English form-e dekhabe,
+    ekta-o Bangla character thakbe na. Style ager motoi. */
+ var s=DB.settings,today=todayStr();
+ var academy=enName(s.name)||"Aura Academy";
+ var dept=enDept(deptOf(stu));
+ var head='<div style="text-align:center;border-bottom:3px double #0d3a56;padding-bottom:12px;margin-bottom:16px">'+
+   logoImg("logoinline","width:80px;height:80px;border-radius:20px;object-fit:cover;display:block;margin:0 auto")+
+  '<div style="font-size:24px;font-weight:700;color:#0d3a56;margin-top:6px">'+esc(academy)+'</div>'+
+  '<div style="color:#5b6b7c;font-size:14px">'+esc(enSlogan(s.tagline))+"<br>"+
+  esc(enAddress(s.address))+" • "+esc(enDigits(s.phone))+
+  " • "+esc(s.email)+"</div></div>";
+ var sign='<div style="display:flex;justify-content:space-between;gap:20px;margin-top:36px;flex-wrap:wrap">'+
+  signatureBlockHtml(enTeacherSignData(stu.classId),
+   "Class Teacher's Signature","#14365e",200)+
+  signatureBlockHtml(enSignData("principal"),
+   "Principal's Signature and Seal","#14365e",200)+"</div>";
+ var rows=[["Name",enName(stu.name)],
+  ["Student ID",enDigits(stu.studentId)],
+  ["Roll",enDigits(stu.roll)],["Class",enClass(stu)]]
+  .concat(hasDepartment(stu.classId)
+   ?[["Department",dept||"Not assigned"]]:[])
+  .concat([["Guardian Name",enName(stu.guardian)||"—"],
+   ["Mobile",enDigits(stu.phone)||"—"]]);
+ var title="Admission / Joining Letter";
+ var body='<p>This is to certify that <b>'+esc(enName(stu.name))+
+   '</b> (Student ID: <b>'+esc(enDigits(stu.studentId))+
+   '</b>, Roll: <b>'+esc(enDigits(stu.roll))+
+   '</b>) has been duly admitted to <b>'+esc(enClass(stu))+
+   '</b>'+(dept?' (<b>'+esc(dept)+'</b> department)':"")+
+   ' of this institution'+(stu.admissionDate
+    ?', admission date: <b>'+esc(enDate(stu.admissionDate))+
+     '</b>':"")+'.</p>'+
+   '<p>He/She is now a regular student of this institution. '+
+   'He/She is instructed to follow all the rules and '+
+   'regulations of the school. We wish him/her a bright '+
+   'future.</p>';
  return '<div style="max-width:700px;margin:0 auto;background:#fff;color:#1c2b3a;border:1px solid #d9e2ec;border-radius:14px;padding:30px 28px;font-family:\'Noto Sans Bengali\',sans-serif;line-height:1.75">'+
   head+
   '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#5b6b7c">'+
-  "<span>সূত্র: "+esc(s.name)+"/"+esc(stu.studentId)+"/"+today.slice(0,4)+"</span><span>তারিখ: "+today+"</span></div>"+
+  "<span>Ref: "+esc(academy)+"/"+esc(enDigits(stu.studentId))+
+  "/"+today.slice(0,4)+"</span><span>Date: "+
+  enDate(today)+"</span></div>"+
   '<h2 style="text-align:center;color:#0d3a56;text-decoration:underline;margin:18px 0">'+title+"</h2>"+
   body+
   '<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:15px">'+
@@ -10252,7 +10663,6 @@ function vSettings(){var s=DB.settings;
  '<label class="f">অথবা লোগোর ছবির লিংক (Image URL)<input id="logoLink" type="url" inputmode="url" autocomplete="off" placeholder="https://..." value="'+esc(validLogo(s.logo)&&validLogo(s.logo).indexOf("data:")!==0?validLogo(s.logo):"")+'"></label>'+
  '<input name="logo" type="hidden" value="'+esc(validLogo(s.logo))+'">'+
  '<div class="actions" style="margin-bottom:12px"><button class="btn danger small" type="button" id="logoRemove">আগের (default) লোগো ফিরিয়ে আনুন</button></div>'+
- '<p class="feehint">আপলোড করা ছবি অটো ছোট (compress) হয়ে সেভ হবে। সেভ করলেই হেডার, ফুটার, Login, ড্যাশবোর্ড, রেজাল্ট কার্ডসহ ওয়েবসাইটের সব জায়গায় নতুন লোগো দেখাবে।</p>'+
  '<label class="f">পরিচিতি (ক্লাস ৬-১২ সম্পর্কে)<textarea name="about">'+esc(s.about)+"</textarea></label>"+
  '<label class="f">সেবার তালিকা (প্রতি লাইনে একটি)<textarea name="features">'+esc(s.features)+"</textarea></label>"+
  f("slogan","স্লোগান (নামের পরে দেখাবে)",s.slogan)+f("ctaLine","SSC/HSC আহ্বানের লাইন",s.ctaLine)+
@@ -10262,7 +10672,6 @@ function vSettings(){var s=DB.settings;
  '<label class="f">হেডারের চলমান লেখা (Running / Marquee)<textarea name="marquee">'+esc(s.marquee||"")+"</textarea></label>"+
  f("admissionFee","ভর্তি ফি (৳)",s.admissionFee,"number")+
  '<h3 style="margin-top:8px">পেমেন্ট নম্বর</h3>'+
-  '<p class="feehint">আসল বিকাশ/নগদ/রকেট নম্বর বসান। কোনো নম্বর খালি থাকলে ফি পরিশোধ পেজে সেটি দেখানো হবে না।</p>'+
   f("bkash","বিকাশ নম্বর",String(s.bkash||"").replace(/\D/g,"")==="01700000000"?"":s.bkash,"tel")+
   f("nagad","নগদ নম্বর",String(s.nagad||"").replace(/\D/g,"")==="01700000000"?"":s.nagad,"tel")+
   f("rocket","রকেট নম্বর",String(s.rocket||"").replace(/\D/g,"")==="01700000000"?"":s.rocket,"tel")+
@@ -10277,7 +10686,6 @@ function vSettings(){var s=DB.settings;
  signSettingsHtml("principal","প্রধান শিক্ষক (Principal)","যেমন: অধ্যক্ষ",s)+
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
  '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
- '<p class="feehint">একবার লগইন করলে এই ডিভাইসে লগইন থাকবে — লগআউট না করলে আবার পাসওয়ার্ড লাগবে না। ইমেইল/পাসওয়ার্ড নিজে নিজে বদলাবে না; শুধু Forget password বা এখান থেকে বদলালেই বদলাবে।</p>'+
  f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
   '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
   '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
@@ -10300,7 +10708,6 @@ function vSettings(){var s=DB.settings;
 function vFees(){
  function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
  return '<div class="card"><h3>💳 শ্রেণি অনুযায়ী মাসিক বেতন ও ছাড়</h3>'+
- '<p class="feehint">প্রতি শ্রেণির (৬ষ্ঠ–দ্বাদশ) মাসিক বেতন (৳) ও শ্রেণির ছাড় ঠিক করুন। শিক্ষার্থীর নিজের ছাড় শিক্ষার্থীর তথ্য থেকে দেওয়া যায়। বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে: শ্রেণির বেতন − শ্রেণির ছাড় − শিক্ষার্থীর ছাড়। কোনো শ্রেণির বেতন খালি রাখলে সেটিংসের সাধারণ মাসিক বেতন বসবে।</p>'+
  '<form id="feesForm">'+
  '<div class="feegrid">'+FEE_LEVELS.map(function(lv){
    var cd=classDiscountForLevel(lv);
@@ -10412,7 +10819,7 @@ function fieldHtml(f,val,item){
    '<div class="edu-chips">'+SUBJECT_CLASS_LEVELS.map(function(lv){
     return '<label class="edu-chip"><input type="checkbox" name="classLevels" value="'+lv+'"'+
      (lv===Number(item.classLevel||6)?" checked":"")+'><span>'+subjectClassLabel(lv)+" (Class "+bnNum(lv)+")</span></label>"}).join("")+
-   '</div><span class="edu-hint">একই বিষয় একসাথে যত শ্রেণিতে চান টিক দিন — প্রতি শ্রেণিতে আলাদা করে যোগ হবে। যে শ্রেণিতে বিষয়টি আগেই আছে, সেখানে আবার যোগ হবে না।</span></div>';
+   '</div></div>';
   return '<label class="f">'+label+'<select name="'+name+'">'+
   (!val?'<option value="" selected>সব শ্রেণি (সাধারণ)</option>':"")+
   SUBJECT_CLASS_LEVELS.map(function(lv){
@@ -10445,14 +10852,11 @@ function fieldHtml(f,val,item){
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
  if(type==="audience"){var audType=item&&item.studentId?"student":
    (val&&val!=="all"?"class":"all");
-  var audHint=f[4]==="note"
-   ?"শ্রেণি অনুযায়ী দিলে শুধু ওই শ্রেণির শিক্ষার্থীরা, শিক্ষার্থী অনুযায়ী দিলে শুধু ওই একজন শিক্ষার্থীই Login ড্যাশবোর্ডে নোটটি দেখবে।"
-   :"সকল শ্রেণির নোটিশ পাবলিক নোটিশ বোর্ড ও হোম পেজে দেখাবে। শ্রেণি অনুযায়ী দিলে শুধু ওই শ্রেণির শিক্ষার্থীরা, শিক্ষার্থী অনুযায়ী দিলে শুধু ওই একজন শিক্ষার্থীই Login ড্যাশবোর্ডে দেখবে — পাবলিকে দেখাবে না।";
   return '<label class="f">'+label+'<select name="audienceType">'+
    '<option value="all"'+(audType==="all"?" selected":"")+">"+(f[4]==="note"?"সব শিক্ষার্থী":"সকল শ্রেণি — পাবলিক নোটিশ বোর্ডে")+"</option>"+
    '<option value="class"'+(audType==="class"?" selected":"")+'>শ্রেণি অনুযায়ী — শুধু ওই শ্রেণির শিক্ষার্থীরা</option>'+
    '<option value="student"'+(audType==="student"?" selected":"")+'>শিক্ষার্থী অনুযায়ী — শুধু একজন শিক্ষার্থী</option>'+
-   '</select><span class="feehint" style="display:block;margin:6px 0 0;font-weight:400">'+audHint+"</span></label>"+
+   '</select></label>'+
    '<label class="f" data-aud-class'+(audType==="class"?"":" hidden")+'>কোন শ্রেণির জন্য<select name="classId"'+(audType==="class"?"":" disabled")+">"+
    classOptions(val&&val!=="all"?val:(DB.classes.length?DB.classes[0].id:""))+"</select></label>"+
    '<label class="f" data-aud-student'+(audType==="student"?"":" hidden")+'>কোন শিক্ষার্থীর জন্য<select name="studentId"'+(audType==="student"?"":" disabled")+">"+
@@ -10485,9 +10889,9 @@ function openItemForm(key,id){
   c.fields.map(function(f){return fieldHtml(f,item[f[0]],item)}).join("")+
   (key==="teachers"?teacherAssignHtml(item):
    key==="payments"?'<div class="paybreak" id="payFeeHint" hidden></div>':
-   key==="students"?'<p class="feehint">ছাড় শুধু মাসিক বেতনে প্রযোজ্য। শ্রেণির বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করা যায়; বাকি (unpaid) মাসিক বেতন অটো হিসাব হবে।</p>':
-   key==="classes"?'<p class="feehint">শ্রেণি শিক্ষক বেছে দিলে ওই শিক্ষক Teacher Login থেকে এই শ্রেণির হাজিরা (Present/Absent) দিতে পারবেন, এই ক্লাসের শিক্ষার্থীদের রেজাল্টের সব বিষয়ের নম্বর যোগ/বদল করতে পারবেন, শ্রেণি/শিক্ষার্থী অনুযায়ী নোটিশ ও নোট পাঠাতে পারবেন, আর রেজাল্ট কার্ড ও চিঠিতে শ্রেণি শিক্ষকের স্বাক্ষরে তার নাম দেখাবে। এই শ্রেণির মাসিক বেতন ও শ্রেণির ছাড় Admin → 💳 মাসিক বেতন ও ছাড় থেকে ঠিক করুন।</p>':
-   key==="subjects"?'<p class="feehint">বিষয়ের নাম ও কোড অবশ্যই দিন। নতুন বিষয় একসাথে একাধিক শ্রেণিতে যোগ করা যাবে — শ্রেণিতে টিক দিন, নবম শ্রেণি থেকে গ্রুপও বেছে নিন (ষষ্ঠ-অষ্টমে গ্রুপ নেই)। একই শ্রেণি+গ্রুপে একই বিষয় দুইবার যোগ হবে না। সেভ করলেই ঐ শ্রেণি/গ্রুপের নতুন পরীক্ষায় বিষয়টি অটো আসবে, আর আগে মুছে ফেলা বিষয় আবার যোগ করলে রেজাল্টেও আগের নম্বরসহ ফিরে আসবে। বিষয় মুছলে রেজাল্ট থেকেও বাদ যাবে (নম্বর মুছবে না)।</p>':"")+
+   key==="students"?"":
+   key==="classes"?"":
+   key==="subjects"?"":"")+
   '<div class="actions"><button class="btn" type="submit" style="flex:1">সেভ করুন</button>'+
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
 function openExamForm(id){
@@ -10547,14 +10951,6 @@ function renderExamForm(){
    groupOpts+"</select></label>":"")+"</div>"+
   '<label class="f">Result Published তারিখ (রেজাল্ট কার্ডে দেখাবে)'+
   '<input type="date" name="publishedDate" value="'+esc(d.publishedDate||"")+'"></label>'+
-  '<p class="examhint" style="margin-top:-6px">খালি রাখলে যেদিন রেজাল্ট প্রকাশ করবেন, সেদিনের তারিখ নিজে নিজে বসে যাবে।</p>'+
-  '<p class="examhint">'+(lv===6||lv===7||lv===8
-   ?"এই শ্রেণির বিষয়গুলো অটো এসেছে — দরকার না হলে মুছে দিন, নতুন বিষয়ও যোগ করা যাবে।"
-   :lv!=null&&lv>=11
-    ?"বাধ্যতামূলক বিষয় (সব গ্রুপ) ও এই গ্রুপের বিষয় অটো এসেছে। ঐচ্ছিক (৪র্থ) বিষয় নিচ থেকে যোগ করুন — ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না।"
-   :showGroup
-    ?"বাধ্যতামূলক বিষয় (সব গ্রুপ) ও এই গ্রুপের বিষয় অটো এসেছে। ঐচ্ছিক (৪র্থ) বিষয় নিচ থেকে যোগ করুন — ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল FAIL হবে না, গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ GPA-তে বোনাস যোগ হবে। ধর্ম শিক্ষা একটাই আছে (ইসলাম/হিন্দু/খ্রীষ্ট/বৌদ্ধ — দরকার হলে নাম বদলে নিন)।"
-    :"বিষয় যোগ/মুছতে পারবেন।")+"</p>"+
   (showGroup?optionalPickHtml(d):"")+
   "<h4 style=\"margin:0 0 10px\">বিষয়সমূহ ("+bnNum(d.subjects.length)+"টি)</h4>"+
   '<div class="subeditor">'+d.subjects.map(function(s,i){
@@ -12359,6 +12755,12 @@ function canvasPdf(title,lines,filename,opts){
    try{slot.data=(key==="teacher"&&
      typeof teacherSignData==="function")
      ?teacherSignData(sg.classId):signData(key)}catch(e){}}
+  /* English document-e signature naam/designation-o English */
+  if(opts.enDoc&&slot.data&&typeof enName==="function"){
+   slot.data={image:slot.data.image,
+    text:enName(slot.data.text),
+    designation:enDesignation(slot.data.designation),
+    style:slot.data.style}}
   return slot});
  var pending=2+signSlots.length;
  function maybeBuild(){if(pending<=0&&fontDone&&!built){built=true;build()}}
@@ -12508,8 +12910,12 @@ function canvasPdf(title,lines,filename,opts){
     x.save();x.rotate(a);x.translate(0,-(r*0.79));
     x.fillText(txt[i],0,0);x.restore()}
    x.font=F(800,Math.max(14,r*0.26));
-   x.fillText("অধ্যক্ষের",0,-r*0.16);
-   x.fillText("কার্যালয়",0,r*0.2);
+   if(opts.enDoc){
+    x.fillText("Principal's",0,-r*0.16);
+    x.fillText("Office",0,r*0.2)}
+   else{
+    x.fillText("অধ্যক্ষের",0,-r*0.16);
+    x.fillText("কার্যালয়",0,r*0.2)}
    x.restore();x.textBaseline="top";x.textAlign="left"}
   /* Student + Teacher ID card PDF-eo shudhu Green + White
      colour, naam duita card-ei black bold. */
@@ -12522,7 +12928,7 @@ function canvasPdf(title,lines,filename,opts){
    x.fillStyle="rgba(13,92,46,.07)";
    x.beginPath();x.arc(120,150,260,0,Math.PI*2);x.fill();
    x.beginPath();x.arc(W-90,H-130,300,0,Math.PI*2);x.fill();
-   ctext(title+" — "+side+" • প্রিন্ট করে কেটে লেমিনেশন করুন",
+   ctext(title+" — "+side+" • Print, cut and laminate",
     0,120,W,30,700,dim);
    var cw2=680,ch2=1170,cx2=(W-cw2)/2,cy2=280;
    x.save();x.setLineDash([10,9]);
@@ -12577,9 +12983,10 @@ function canvasPdf(title,lines,filename,opts){
    x.lineTo(cx2+cw2,cy2+150);x.lineTo(cx2+cw2*0.8,cy2);
    x.closePath();x.fill();
    idLogoCircle(cx2+cw2/2,cy2+86,58);
-   ctext(st.name||"Aura Academy",cx2+40,cy2+158,cw2-80,42,800,
+   ctext(enName(st.name)||"Aura Academy",cx2+40,cy2+158,cw2-80,42,800,
     "#ffffff");
-   ctext([st.address,st.phone].filter(Boolean).join("  •  "),
+   ctext([enAddress(st.address),enDigits(st.phone)]
+    .filter(Boolean).join("  •  "),
     cx2+40,cy2+210,cw2-80,23,600,"rgba(255,255,255,.88)");
    /* circular photo frame, header-er niche overlap */
    var pcx=cx2+cw2/2,pcy=cy2+372,pr=118;
@@ -12611,10 +13018,10 @@ function canvasPdf(title,lines,filename,opts){
    x.fillStyle=idPal.photo;
    rr(pcx-42,ny+140,84,5,2.5);x.fill();
    var ry=ny+172;
-   /* Student card-e "অভিভাবকের নাম" label lomba, tai label
+   /* Student card-e "Guardian Name" label lomba, tai label
       jayga barano; teacher card-e ager map-i thakbe. */
    var hasGuardian=(opts.cardRows||[]).some(function(r){
-    return r[0]==="অভিভাবকের নাম"});
+    return r[0]==="Guardian Name"});
    var labW=hasGuardian?212:148,
     colonX=cx2+(hasGuardian?288:224),
     valX=cx2+(hasGuardian?316:252);
@@ -12623,10 +13030,10 @@ function canvasPdf(title,lines,filename,opts){
     ltext(":",colonX,ry,20,27,700,"#5f7265");
     ltext(r[1]||"—",valX,ry,cx2+cw2-72-valX,28,600,ink);
     ry+=54});
-   ctext("কার্ডটি পেলে স্কুল অফিসে ফেরত দিন।",
+   ctext("If found, please return this card to the school office.",
     cx2+40,cy2+ch2-196,cw2-80,23,600,dim);
    idWave(cx2,cy2,cw2,ch2,
-    [st.phone,st.email].filter(Boolean).join("  •  "))}
+    [enDigits(st.phone),st.email].filter(Boolean).join("  •  "))}
   function drawIdBack(cx2,cy2,cw2,ch2){
    var g=x.createLinearGradient(cx2,0,cx2+cw2,0);
    g.addColorStop(0,idPal.g1);g.addColorStop(1,idPal.g3);
@@ -12634,24 +13041,24 @@ function canvasPdf(title,lines,filename,opts){
    x.moveTo(cx2,cy2);x.lineTo(cx2+cw2,cy2);
    x.lineTo(cx2+cw2,cy2+30);x.lineTo(cx2,cy2+62);
    x.closePath();x.fill();
-   idLogoCircle(cx2+cw2/2,cy2+128,50);
+   idLogoCircle(cx2+cw2/2,cy2+104,44);
    x.strokeStyle=idPal.photo;x.lineWidth=3.5;x.beginPath();
-   x.arc(cx2+cw2/2,cy2+128,50,0,Math.PI*2);x.stroke();
-   ctext(st.name||"Aura Academy",cx2+40,cy2+192,cw2-80,34,800,
+   x.arc(cx2+cw2/2,cy2+104,44,0,Math.PI*2);x.stroke();
+   ctext(enName(st.name)||"Aura Academy",cx2+40,cy2+158,cw2-80,34,800,
     idPal.deep);
-   ctext("TERMS AND CONDITIONS",cx2+40,cy2+252,cw2-80,35,800,
+   ctext("TERMS AND CONDITIONS",cx2+40,cy2+208,cw2-80,35,800,
     idPal.accent);
    x.fillStyle=idPal.photo;
-   rr(cx2+cw2/2-52,cy2+302,104,5,2.5);x.fill();
-   var ty=cy2+332;
+   rr(cx2+cw2/2-52,cy2+252,104,5,2.5);x.fill();
+   var ty=cy2+274;
    (opts.cardTerms||[]).forEach(function(t){
-    var lines=wrap(t,cw2-168,26,400);
+    var lines=wrap(t,cw2-168,24,400);
     x.fillStyle=idPal.accent;x.beginPath();
-    x.arc(cx2+76,ty+15,6,0,Math.PI*2);x.fill();
+    x.arc(cx2+76,ty+14,6,0,Math.PI*2);x.fill();
     lines.forEach(function(ln,li){
-     ltext(ln,cx2+98,ty+li*38,cw2-168,26,400,"#24382b")});
-    ty+=lines.length*38+20});
-   var dy=Math.max(ty+8,cy2+590),bw=(cw2-144-20)/2;
+     ltext(ln,cx2+98,ty+li*33,cw2-168,24,400,"#24382b")});
+    ty+=lines.length*33+14});
+   var dy=Math.max(ty+6,cy2+580),bw=(cw2-144-20)/2;
    [["JOIN DATE",opts.cardJoin],["EXPIRE DATE",opts.cardExpire]]
    .forEach(function(d,i){
     var bx=cx2+72+i*(bw+20);
@@ -12660,26 +13067,40 @@ function canvasPdf(title,lines,filename,opts){
     rr(bx,dy,bw,108,16);x.stroke();
     ctext(d[0],bx,dy+16,bw,21,800,"#5f7265");
     ctext(d[1]||"—",bx,dy+46,bw,32,800,idPal.deep)});
-   var sigW=310,sigX=cx2+cw2-72-sigW,sigY=dy+132;
+   var sigW=310,sigX=cx2+cw2-72-sigW,sigY=dy+124;
    drawSignSlot(signSlots[1]||{label:"",data:null,img:null},
     sigX,sigY,sigW);
    if(signSlots[1]&&signSlots[1].data&&
       (signSlots[1].img||signSlots[1].data.text))
     drawSeal(cx2+150,sigY+52,62);
-   /* Code39 barcode, Student/Teacher ID diye */
+   /* Code39 barcode (Student/Teacher ID) + pashe website QR:
+      scan korlei https://auraacademy.github.io/ open hobe,
+      sada quiet zone shoho. */
    var bc=(typeof idBarcode==="function")
     ?idBarcode(opts.cardId||""):{bars:[],total:1};
-   var bcW=470,bcX=cx2+cw2/2-bcW/2,bcY=cy2+ch2-246;
+   var bcW=330,bcX=cx2+56,bcY=cy2+ch2-246;
    x.fillStyle="#ffffff";
-   x.fillRect(bcX-24,bcY-10,bcW+48,140);
+   x.fillRect(bcX-18,bcY-10,bcW+36,140);
    x.fillStyle="#0b2e1a";
    var unit=bcW/bc.total;
    bc.bars.forEach(function(b){
     x.fillRect(bcX+b[0]*unit,bcY,
      Math.max(1.4,b[1]*unit),78)});
-   ctext(opts.cardId||"",cx2+40,bcY+86,cw2-80,26,700,ink);
+   ctext(opts.cardId||"",bcX-18,bcY+86,bcW+36,26,700,ink);
+   if(typeof ID_QR_ROWS!=="undefined"){
+    var qrN=ID_QR_ROWS.length,qrS=148,
+     qrX=cx2+cw2-52-qrS,qrY=bcY-28,qrU=qrS/(qrN+8);
+    x.fillStyle="#ffffff";
+    x.fillRect(qrX,qrY,qrS,qrS);
+    x.fillStyle="#0b2e1a";
+    ID_QR_ROWS.forEach(function(row,r){
+     for(var qc=0;qc<qrN;qc++)
+      if(row.charAt(qc)==="1")
+       x.fillRect(qrX+(qc+4)*qrU,qrY+(r+4)*qrU,
+        qrU+0.6,qrU+0.6)})}
    idWave(cx2,cy2,cw2,ch2,
-    (st.name||"Aura Academy")+"  •  "+(st.phone||""))}
+    (enName(st.name)||"Aura Academy")+"  •  "+
+    enDigits(st.phone||""))}
   /* ===== Chharpotro PDF: reference certificate design =====
      Cream kagoj, sonali ornate kona, boro serif title,
      certified lekha (naam + S/O ovivabok lal italic, dotted
@@ -12721,10 +13142,11 @@ function canvasPdf(title,lines,filename,opts){
   function richLines(tokens,maxW,size){
    var gap=size*0.30,pieces=[];
    tokens.forEach(function(tk){
-    var font=sFont(tk.name?700:500,tk.name?size+2:size,!!tk.name);
+    var font=sFont(tk.name||tk.bold?700:500,
+     tk.name?size+2:size,!!tk.name);
     measure.font=font;
     if(tk.name){
-     var w=Math.max(measure.measureText(tk.t).width+90,300);
+     var w=Math.max(measure.measureText(tk.t).width+70,240);
      if(w<=maxW){
       pieces.push({t:tk.t,w:w,font:font,name:true});return}
      tk.t.split(/\s+/).filter(Boolean).forEach(function(wd){
@@ -12735,7 +13157,7 @@ function canvasPdf(title,lines,filename,opts){
      return}
     tk.t.split(/\s+/).filter(Boolean).forEach(function(wd){
      measure.font=font;
-     pieces.push({t:wd,
+     pieces.push({t:wd,bold:!!tk.bold,
       w:measure.measureText(wd).width,font:font})})});
    var lines=[],cur=[],curW=0;
    pieces.forEach(function(p){
@@ -12745,8 +13167,11 @@ function canvasPdf(title,lines,filename,opts){
     else{cur.push(p);curW+=add}});
    if(cur.length)lines.push({pieces:cur,w:curW});
    return lines}
-  function drawRichLine(line,py,size){
-   var gap=size*0.30,cx=W/2-line.w/2;
+  function drawRichLine(line,py,size,left,width,justify){
+   var gap=size*0.30,cx=left;
+   var extra=width-line.w,gaps=line.pieces.length-1;
+   var add=justify&&gaps>0&&extra>0
+    ?Math.min(extra/gaps,size*1.0):0;
    line.pieces.forEach(function(p){
     x.font=p.font;
     if(p.name){
@@ -12756,8 +13181,9 @@ function canvasPdf(title,lines,filename,opts){
      x.setLineDash([2,7]);x.beginPath();
      x.moveTo(cx,py+size+12);x.lineTo(cx+p.w,py+size+12);
      x.stroke();x.restore()}
-    else{x.fillStyle="#173d26";x.fillText(p.t,cx,py)}
-    cx+=p.w+gap})}
+    else{x.fillStyle=p.bold?"#14532d":"#173d26";
+     x.fillText(p.t,cx,py)}
+    cx+=p.w+gap+add})}
   function drawLeaveCorner(ox,oy,sx,sy,size){
    x.save();x.translate(ox,oy);
    x.scale(sx*size/210,sy*size/210);
@@ -12874,8 +13300,8 @@ function canvasPdf(title,lines,filename,opts){
    drawLeaveCorner(16,H-16,1,-1,300);
    drawLeaveCorner(W-16,H-16,-1,-1,300);
    /* header: logo + Aura Academy naam/thikana */
-   var academy=st.name||"Aura Academy";
-   var contact=[st.address,st.phone,st.email]
+   var academy=enName(st.name)||"Aura Academy";
+   var contact=[enAddress(st.address),enDigits(st.phone),st.email]
     .filter(Boolean).join("  •  ");
    measure.font=F(800,48);
    var nameW=measure.measureText(academy).width;
@@ -12883,11 +13309,12 @@ function canvasPdf(title,lines,filename,opts){
    var contactW=contact?measure.measureText(contact).width:0;
    var textW=Math.min(Math.max(nameW,contactW),980);
    var gx=W/2-(112+24+textW)/2,gy=54;
-   x.fillStyle="#ffffff";x.beginPath();
-   x.arc(gx+56,gy+56,56,0,Math.PI*2);x.fill();
+   /* Logo square (gol na): shada square, bhitore chhobi,
+      charpashe shobuj border — preview-r motoi */
+   x.fillStyle="#ffffff";x.fillRect(gx,gy,112,112);
    if(logo&&logo.naturalWidth){
     x.save();x.beginPath();
-    x.arc(gx+56,gy+56,52,0,Math.PI*2);x.clip();
+    x.rect(gx+4,gy+4,104,104);x.clip();
     var lsc=Math.max(104/logo.naturalWidth,
      104/logo.naturalHeight);
     x.drawImage(logo,gx+56-logo.naturalWidth*lsc/2,
@@ -12895,8 +13322,8 @@ function canvasPdf(title,lines,filename,opts){
      logo.naturalWidth*lsc,logo.naturalHeight*lsc);
     x.restore()}
    else ctext("AA",gx,gy+28,112,44,800,"#14532d");
-   x.strokeStyle="#15803d";x.lineWidth=3;x.beginPath();
-   x.arc(gx+56,gy+56,54,0,Math.PI*2);x.stroke();
+   x.strokeStyle="#15803d";x.lineWidth=3;
+   x.strokeRect(gx+1.5,gy+1.5,109,109);
    ltext(academy,gx+136,gy+2,textW,48,800,"#14532d");
    if(contact)ltext(contact,gx+136,gy+62,textW,27,600,"#166534");
    sText("School Leaving Certificate",W/2,182,W-420,88,800,
@@ -12906,37 +13333,38 @@ function canvasPdf(title,lines,filename,opts){
    x.save();x.translate(W/2,303.5);x.rotate(Math.PI/4);
    x.fillRect(-8,-8,16,16);x.restore();
    var bodyX=200,bodyW=W-400;
-   var para2="His/Her date of birth per school record is "+
-    (d.dob||"........................")+
-    ". He/She has passed class "+
-    (d.classWord||d.classLabel||"................")+
-    ". We wish him/her a very bright future. "+
-    "This certificate is being issued at the request of the "+
-    "above-named student for whatever legal purpose it may serve.";
+   /* Certified lekha justified: shesh line chara prottek
+      line-er du-pash soman kore shabdo choriye boshe */
    function layout(size){
-    var l1=richLines([
+    var lines=richLines([
      {t:"It is certified that"},
      {t:d.name||"",name:true},
      {t:"S/O"},
      {t:d.guardian||"",name:true},
-     {t:"is a bonafide student of this school."}],bodyW,size);
-    var l2=wrapSerif(para2,bodyW,size);
-    return{size:size,l1:l1,l2:l2,
-     h:(l1.length+l2.length)*size*1.55+22}}
+     {t:"is a bonafide student of this school. "+
+      "His/Her date of birth per school record is"},
+     {t:(d.dob||"........................")+".",bold:true},
+     {t:"He/She has passed class"},
+     {t:(d.classWord||d.classLabel||"................")+".",
+      bold:true},
+     {t:"We wish him/her a very bright future. "+
+      "This certificate is being issued at the request of the "+
+      "above-named student for whatever legal purpose it may "+
+      "serve."}],bodyW,size);
+    return{size:size,lines:lines,
+     h:lines.length*size*1.65}}
    var lay=layout(41);
    if(lay.h>408)lay=layout(36);
    if(lay.h>408)lay=layout(32);
    var y=338;
-   lay.l1.forEach(function(line){
-    drawRichLine(line,y,lay.size);y+=lay.size*1.55});
-   y+=22;
-   lay.l2.forEach(function(ln){
-    sText(ln,W/2,y,bodyW,lay.size,500,"#173d26");
-    y+=lay.size*1.55});
+   lay.lines.forEach(function(line,i){
+    drawRichLine(line,y,lay.size,bodyX,bodyW,
+     i<lay.lines.length-1);
+    y+=lay.size*1.65});
    var info=[d.studentId?"Student ID: "+d.studentId:"",
     d.roll?"Roll: "+d.roll:"",
     d.classLabel||"",
-    d.dept?"বিভাগ: "+d.dept:""].filter(Boolean).join("  •  ");
+    d.dept?"Department: "+d.dept:""].filter(Boolean).join("  •  ");
    if(info)ctext(info,bodyX,y+6,bodyW,27,600,"#166534");
    drawApprovedSeal(W/2,918,122);
    var dateX=215,dateW=360,lineY=1058;
@@ -12948,13 +13376,13 @@ function canvasPdf(title,lines,filename,opts){
   if(opts.docType==="leave"){
    drawLeaveCert();finishPdf();return}
   if(opts.docType==="idcard"){
-   idCardPage("সামনের দিক (Front)",drawIdFront);
+   idCardPage("Front",drawIdFront);
    var c2=document.createElement("canvas");
    c2.width=W;c2.height=H;
    var xFront=x;
    x=c2.getContext("2d");
    x.textBaseline="top";x.textAlign="left";
-   idCardPage("পেছনের দিক (Back)",drawIdBack);
+   idCardPage("Back",drawIdBack);
    x=xFront;
    finishPdf([c,c2]);return}
   function finishPdf(pages){
@@ -13085,10 +13513,14 @@ function canvasPdf(title,lines,filename,opts){
    x.fillStyle="#fff";x.font=F(800,44);x.textAlign="center";
    x.fillText("AA",cx+59,y+36);x.textAlign="left"}
   var headW=cw-142-photoW-24;
-  ltext(st.name||"Aura Academy",cx+142,y+4,headW,54,800,navy);
-  ltext(st.slogan||st.tagline||"",cx+142,y+72,headW,28,700,green);
-  ltext([st.address,st.phone,st.email].filter(Boolean).join("  •  "),
-   cx+142,y+112,headW,24,400,dim);
+  /* English document-e header-o English, baki PDF ager moto */
+  ltext(opts.enDoc?(enName(st.name)||"Aura Academy")
+   :(st.name||"Aura Academy"),cx+142,y+4,headW,54,800,navy);
+  ltext(opts.enDoc?enSlogan(st.slogan||st.tagline||"")
+   :(st.slogan||st.tagline||""),cx+142,y+72,headW,28,700,green);
+  ltext((opts.enDoc?[enAddress(st.address),enDigits(st.phone),
+     st.email]:[st.address,st.phone,st.email])
+   .filter(Boolean).join("  •  "),cx+142,y+112,headW,24,400,dim);
   var phx=cx+cw-photoW;
   x.fillStyle="rgba(220,233,244,.35)";rr(phx,y,photoW,photoH,14);x.fill();
   if(photo&&photo.naturalWidth){
@@ -13096,7 +13528,7 @@ function canvasPdf(title,lines,filename,opts){
    var sc=Math.max(photoW/photo.naturalWidth,photoH/photo.naturalHeight);
    var iw=photo.naturalWidth*sc,ih=photo.naturalHeight*sc;
    x.drawImage(photo,phx+(photoW-iw)/2,y+(photoH-ih)/2,iw,ih);x.restore()}
-  else ctext("ছবি",phx,y+62,photoW,28,700,dim);
+  else ctext(opts.enDoc?"Photo":"ছবি",phx,y+62,photoW,28,700,dim);
   x.strokeStyle=gold;x.lineWidth=2.5;rr(phx,y,photoW,photoH,14);x.stroke();
   y+=182;
   x.fillStyle=gold;x.fillRect(cx,y,cw,4);y+=28;
@@ -13122,10 +13554,13 @@ function canvasPdf(title,lines,filename,opts){
   /* Chithi (chharpotro / jogdan potro): sutro + tarikh,
      tarpor anusthanik prottoyoner lekha */
   if(opts.ref){
-   ltext("সূত্র: "+opts.ref,cx,y,cw*0.55,25,600,dim);
+   ltext((opts.enDoc?"Ref: ":"সূত্র: ")+opts.ref,
+    cx,y,cw*0.55,25,600,dim);
    x.fillStyle=dim;x.font=F(600,25);x.textAlign="right";
-   x.fillText("তারিখ: "+new Date().toLocaleDateString("bn-BD",
-    {day:"numeric",month:"long",year:"numeric"}),cx+cw,y);
+   x.fillText(opts.enDoc
+    ?"Date: "+enDate(new Date().toISOString().slice(0,10))
+    :"তারিখ: "+new Date().toLocaleDateString("bn-BD",
+     {day:"numeric",month:"long",year:"numeric"}),cx+cw,y);
    x.textAlign="left";y+=48}
   if(opts.body&&opts.body.length){
    opts.body.forEach(function(p){
@@ -13180,8 +13615,10 @@ function canvasPdf(title,lines,filename,opts){
    y+=nh});
   /* tarikh + shakkhor (chithite tarikh uporei ache) */
   var signW=340;
-  if(!opts.body)ltext("তারিখ: "+new Date().toLocaleDateString("bn-BD",
-   {day:"numeric",month:"long",year:"numeric"}),
+  if(!opts.body)ltext(opts.enDoc
+   ?"Date: "+enDate(new Date().toISOString().slice(0,10))
+   :"তারিখ: "+new Date().toLocaleDateString("bn-BD",
+    {day:"numeric",month:"long",year:"numeric"}),
    cx,signY-52,420,26,600,dim);
   [cx,cx+cw-signW].forEach(function(sx,i){
    drawSignSlot(signSlots[i]||{label:"",data:null,img:null},
@@ -13189,7 +13626,9 @@ function canvasPdf(title,lines,filename,opts){
   if(opts.seal&&signSlots[1]&&signSlots[1].data&&
      (signSlots[1].img||signSlots[1].data.text))
    drawSeal(cx+cw-signW+34,signY+42,80);
-  ctext("ধন্যবাদ — "+(st.slogan||st.name||"Aura Academy"),
+  ctext(opts.enDoc
+   ?"Thank you — "+enSlogan(st.slogan||st.name||"Aura Academy")
+   :"ধন্যবাদ — "+(st.slogan||st.name||"Aura Academy"),
    cx,fy+fh-58,cw,24,600,dim);
   finishPdf();
   }catch(err){if(typeof toast==="function")
@@ -13262,60 +13701,59 @@ document.addEventListener("click",function(e){
    popup chara direct PDF download. */
 window.downloadDoc=function(type,stu,forceTeacher){
  if(!stu){if(typeof toast==="function")toast("আগে Login করুন।");return}
- var titles={idcard:"ID কার্ড",joining:"ভর্তি / যোগদান পত্র",
-  leave:"ছাড়পত্র (Leave Certificate)"};
+ /* ID card, Leave Certificate, Admission/Joining Letter —
+    3 document-i overall English (preview + PDF), stored
+    data Bangla-te thakleo English form-e dekhabe. */
+ var titles={idcard:"ID Card",
+  joining:"Admission / Joining Letter",
+  leave:"Leave Certificate"};
  var names={idcard:"id-card",joining:"joining-letter",
   leave:"leave-certificate"};
- var cls="";try{cls=typeof className==="function"
-  ?className(stu.classId):(stu.classId||"")}catch(e){}
+ var cls=enClass(stu);
  var dept=((stu.department||stu.group)&&
   !(typeof hasDepartment==="function"&&
     !hasDepartment(stu.classId)))
-  ?(stu.department||stu.group):"";
- var sid=stu.studentId||stu.id||"";
+  ?enDept(stu.department||stu.group):"";
+ var sid=enDigits(stu.studentId||stu.id||"");
  var adm=stu.admissionDate
-  ?", ভর্তির তারিখ: "+stu.admissionDate:"";
- var who=(stu.name||"")+" (Student ID: "+sid+
-  ", রোল: "+(stu.roll||"—")+") অত্র প্রতিষ্ঠানের "+cls+
-  (dept?" ("+dept+" বিভাগ)":"");
+  ?", admission date: "+enDate(stu.admissionDate):"";
+ var who=enName(stu.name)+" (Student ID: "+sid+
+  ", Roll: "+(enDigits(stu.roll)||"—")+")";
  var body=type==="joining"
-  ?["এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, "+who+
-     "-তে যথাযথভাবে ভর্তি হয়েছেন"+adm+"।",
-    "তিনি এখন থেকে অত্র প্রতিষ্ঠানের একজন নিয়মিত শিক্ষার্থী। "+
-     "স্কুলের সকল নিয়ম-কানুন মেনে চলার জন্য তাকে নির্দেশ "+
-     "দেওয়া হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।"]
-  :type==="leave"
-  ?["এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, "+who+
-     "-র একজন নিয়মিত শিক্ষার্থী ছিলেন"+adm+"।",
-    "অধ্যয়নকালে তার আচরণ ও চরিত্র ভালো ছিল। প্রতিষ্ঠানের "+
-     "সকল পাওনা পরিশোধ সাপেক্ষে তাকে এই ছাড়পত্র প্রদান করা "+
-     "হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ কামনা করি।"]
+  ?["This is to certify that "+who+
+     " has been duly admitted to "+cls+
+     (dept?" ("+dept+" department)":"")+
+     " of this institution"+adm+".",
+    "He/She is now a regular student of this institution. "+
+     "He/She is instructed to follow all the rules and "+
+     "regulations of the school. We wish him/her a bright "+
+     "future."]
   :null;
- var lines=["নাম: "+(stu.name||""),
+ var lines=["Name: "+enName(stu.name),
   "Student ID: "+sid,
-  "রোল নম্বর: "+(stu.roll||""),
-  "শ্রেণি: "+cls];
- if(dept)lines.push("বিভাগ: "+dept);
- lines.push("অভিভাবক: "+(stu.guardian||""),
-  "মোবাইল: "+(stu.mobile||stu.phone||""),
-  "জন্ম তারিখ: "+(stu.dob||""),
-  "ভর্তির তারিখ: "+(stu.admissionDate||""),
-  "ঠিকানা: "+(stu.address||""));
- var academy=(typeof DB!=="undefined"&&DB.settings&&
+  "Roll: "+enDigits(stu.roll),
+  "Class: "+cls];
+ if(dept)lines.push("Department: "+dept);
+ lines.push("Guardian Name: "+enName(stu.guardian),
+  "Mobile: "+enDigits(stu.mobile||stu.phone||""),
+  "Date of Birth: "+enDate(stu.dob),
+  "Admission Date: "+enDate(stu.admissionDate),
+  "Address: "+(stu.address?enAddress(stu.address):""));
+ var academy=enName(typeof DB!=="undefined"&&DB.settings&&
   DB.settings.name)||"Aura Academy";
  var info=(type==="idcard"&&typeof idCardInfo==="function")
   ?idCardInfo(stu,!!forceTeacher):null;
- canvasPdf(info?(info.teacher?"শিক্ষক ID কার্ড":"ID কার্ড")
-   :(titles[type]||"ডকুমেন্ট"),lines,
+ canvasPdf(info?(info.teacher?"Teacher ID Card":"Student ID Card")
+   :(titles[type]||"Document"),lines,
   (info&&info.teacher?"teacher-id-card"
    :(names[type]||"document"))+"-"+
    (info?info.id:sid)+".pdf",
-  {photo:stu.photo||"",adminSign:true,docType:type,
+  {photo:stu.photo||"",adminSign:true,docType:type,enDoc:true,
    seal:type!=="idcard",
-   ref:type==="idcard"?"":academy+"/"+sid+"/"+
+   ref:type==="idcard"||type==="leave"?"":academy+"/"+sid+"/"+
     new Date().getFullYear(),
    body:body,
-   cardName:info?info.name:(stu.name||""),
+   cardName:info?info.name:enName(stu.name),
    cardClass:info?info.role:cls+(dept?" • "+dept:""),
    cardTitle:info?info.title:"STUDENT ID CARD",
    cardId:info?info.id:sid,
@@ -13329,13 +13767,15 @@ window.downloadDoc=function(type,stu,forceTeacher){
     typeof leaveCertData==="function"
     ?leaveCertData(stu):null,
    signs:type==="idcard"
-    ?[(info&&info.teacher?"শিক্ষকের স্বাক্ষর":"শিক্ষার্থীর স্বাক্ষর"),
-      {label:"কর্তৃপক্ষের স্বাক্ষর ও সিল",key:"principal"}]
+    ?[(info&&info.teacher?"Teacher's Signature"
+       :"Student's Signature"),
+      {label:"Principal's Signature and Seal",key:"principal"}]
     :type==="leave"
     ?[{label:"Signature",key:"principal"}]
-    :[{label:"শ্রেণি শিক্ষকের স্বাক্ষর",key:"teacher",
+    :[{label:"Class Teacher's Signature",key:"teacher",
        classId:stu.classId},
-      {label:"কর্তৃপক্ষের স্বাক্ষর ও সিল",key:"principal"}]});
+      {label:"Principal's Signature and Seal",
+       key:"principal"}]});
 };
 })();
 </script>
