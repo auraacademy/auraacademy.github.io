@@ -1569,7 +1569,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.17",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.18",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5698,8 +5698,9 @@ function renderChrome(){
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
+ var bnLogged=false;try{bnLogged=!!(isAdmin||me()||meTeacher())}catch(e){}
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
-  ["login","📊","ড্যাশবোর্ড"]];
+  ["login",bnLogged?"📊":"🔐",bnLogged?"ড্যাশবোর্ড":"Login"]];
  $("bottomNav").innerHTML=bn.map(function(n){
   var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
   return '<button data-go="'+n[0]+'" class="'+(bnOn?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
