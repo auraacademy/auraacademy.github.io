@@ -165,7 +165,15 @@ span.logoinline{display:inline-grid;place-items:center;color:#fff;
  background:linear-gradient(140deg,var(--navy) 10%,var(--accent) 90%)}
 .menulogo{width:42px;height:42px}
 .dashlogo{width:54px;height:54px;border-radius:16px}
-.adminlogo{width:46px;height:46px}
+.adminlogo{width:54px;height:54px;border-radius:16px}
+/* Student/Teacher dashboard header: profile icon/logo-r bodle
+   nijer chobi (gola), chobi na thakle namer prothom okkhor.
+   Admin header-e website logo-i thake. */
+.dashphoto{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;
+ background:var(--alt);border:2px solid color-mix(in srgb,var(--gold) 70%,#fff);
+ box-shadow:var(--shadow-sm)}
+span.dashphoto{display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;
+ background:linear-gradient(140deg,var(--navy),var(--accent))}
 .contactlogo{width:68px;height:68px;border-radius:18px;margin-bottom:12px}
 .loginhead{text-align:center;margin-bottom:10px}
 .loginlogo{width:80px;height:80px;border-radius:22px;margin:0 auto 6px;display:block}
@@ -568,7 +576,10 @@ details.faq p{color:var(--dim);margin:0 0 11px}
  border:1.5px solid var(--border);border-radius:16px;font-weight:700;font-size:15px;line-height:1.3;
  box-shadow:var(--shadow-sm);cursor:pointer}
 .tabs.stutabs .stic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;
- background:var(--alt);font-size:19px;line-height:1}
+ background:var(--alt);font-size:19px;line-height:1;overflow:hidden}
+/* Profile tab: icon-er bodle shikkharthir nijer chobi */
+.tabs.stutabs .stic img.tabphoto{width:100%;height:100%;object-fit:cover;display:block}
+.tabs.stutabs .tabinitial{font-weight:800;font-size:17px}
 .tabs.stutabs .stlab{min-width:0;overflow-wrap:anywhere}
 @media(hover:hover){.tabs.stutabs button:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));
  transform:translateY(-2px)}}
@@ -1637,7 +1648,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.25",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.26",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5191,6 +5202,20 @@ function processSignImage(file,done){
 function studentPhoto(person){
  var u=person?String(person.photo||""):"";
  return /^data:image\/(jpeg|png|webp);base64,/.test(u)?u:""}
+/* Dashboard header-e profile icon soriye student/teacher-er nijer
+   chobi; chobi na thakle namer prothom okkhor dekhabe (generic
+   profile icon noy). Admin header-e website logo-i thakbe. */
+function personPhotoHtml(person,alt){
+ var ph=studentPhoto(person);
+ if(ph)return '<img decoding="async" class="dashphoto" src="'+esc(ph)+
+  '" alt="'+alt+'">';
+ return '<span class="dashphoto" aria-hidden="true">'+
+  esc(String((person&&person.name)||"?").trim().charAt(0)||"?")+"</span>"}
+function profileTabIconHtml(stu){
+ var ph=studentPhoto(stu);
+ if(ph)return '<img decoding="async" class="tabphoto" src="'+esc(ph)+'" alt="">';
+ return '<span class="tabinitial" aria-hidden="true">'+
+  esc(String((stu&&stu.name)||"?").trim().charAt(0)||"?")+"</span>"}
 function processStudentPhoto(file,done,who){
  if(!file)return;
  if(file.type&&file.type.indexOf("image/")!==0){
@@ -5230,7 +5255,7 @@ function photoFieldHtml(name,label,val,hint){
   '<input type="hidden" name="'+name+'" value="'+esc(studentPhoto({photo:val}))+'">'+
   '<div class="photoprev" data-photo-prev="'+name+'"></div>'+
   '<div class="actions"><button class="btn danger small" type="button" data-photo-remove="'+name+'">ছবি মুছুন</button></div>'+
-  '<small class="photo-hint">'+(hint||"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি রেজাল্ট কার্ড, ID কার্ড ও প্রোফাইলে দেখাবে।")+'</small></div>'}
+  '<small class="photo-hint">'+(hint||"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি ড্যাশবোর্ডের উপরে, রেজাল্ট কার্ড, ID কার্ড ও প্রোফাইলে দেখাবে।")+'</small></div>'}
 function bindPhotoFields(form){
  if(!form)return;
  form.querySelectorAll("[data-photo-file]").forEach(function(fileInp){
@@ -7808,8 +7833,8 @@ function vStudentLogin(){
   loginBenefitsHtml()+
   '</div></section></div>'}
 
-function stuTabsHtml(){
- var tabs=[["profile","👤","প্রোফাইল"],["results","📊","রেজাল্ট"],
+function stuTabsHtml(stu){
+ var tabs=[["profile",profileTabIconHtml(stu),"প্রোফাইল"],["results","📊","রেজাল্ট"],
   ["notes","📢","নোট ও নোটিশ"],["payfee","💳","ফি পরিশোধ"],
   ["payments","🧾","পেমেন্ট"],["attendance","✅","হাজিরা"],
   ["documents","📁","ডকুমেন্ট"],["password","🔐","পাসওয়ার্ড"]];
@@ -7989,13 +8014,13 @@ function vStudent(){
  }
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
-  logoImg("dashlogo logoinline")+
+  personPhotoHtml(stu,"শিক্ষার্থীর ছবি")+
   '<h2 class="sec" style="flex:1">'+esc(studentWelcomeName(stu))+'</h2>'+
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
   (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
-  stuTabsHtml()+inner+"</section></div>"}
+  stuTabsHtml(stu)+inner+"</section></div>"}
 
 /* ===== Hajira (Attendance) =====
    Class teacher (assign kora class) protidin Present/Absent diye
@@ -8325,7 +8350,7 @@ function vTeacher(){
  }
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
-  logoImg("dashlogo logoinline")+
+  personPhotoHtml(t,"শিক্ষকের ছবি")+
   '<h2 class="sec" style="flex:1">স্বাগতম, '+esc(t.name)+'</h2>'+
   '<button class="btn ghost small" data-act="teacherLogout">লগআউট</button></div>'+
   '<p class="sub">👩‍🏫 Teacher Panel'+(t.subject?" • "+esc(t.subject):"")+(t.email?" • ✉️ "+esc(t.email):"")+'</p>'+
@@ -8418,7 +8443,7 @@ var COLS={
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID (অটো — এখনো বদলানো হয়নি)":"•••••• (নিজের বদলানো পাসওয়ার্ড)")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে ও Teacher Panel-এর উপরে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
    x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"—"):"🔐 Teacher Login দেওয়া হয়নি — সম্পাদনা করে ইমেইল ও পাসওয়ার্ড দিন",
