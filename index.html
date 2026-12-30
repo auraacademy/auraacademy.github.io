@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.9",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.10",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1962,6 +1962,7 @@ function expandPublic(pub){
   "results","students","teachers"].forEach(function(k){
   if(!Array.isArray(db[k]))db[k]=[]});
  db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
+ db.faqQuestions=[];
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -1977,12 +1978,14 @@ function privatePart(db){
   notices:cloneJson(db.notices||[]),
   exams:cloneJson(db.exams||[]),
   results:cloneJson(db.results||[]),
+  faqQuestions:cloneJson(db.faqQuestions||[]),
   _inboxPrivJwk:cloneJson(db._inboxPrivJwk||null),
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
 function mergePrivate(pub,priv){
  var db=expandPublic(pub);
  ["settings","students","teachers","applications","payments",
-  "notes","attendance","notices","exams","results"].forEach(
+  "notes","attendance","notices","exams","results",
+  "faqQuestions"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
  db._recoveryCodes=priv._recoveryCodes||{};
@@ -2343,7 +2346,8 @@ function hmacHex(keyRaw,msg){
    function(b){return ("0"+b.toString(16)).slice(-2)}).join("")})}
 var SIGNED_INBOX={teacherMarks:1,teacherNotice:1,
  teacherNoticeDelete:1,teacherAttendance:1,teacherPassword:1,
- studentPassword:1,studentEmail:1,recoveryCode:1,payment:1};
+ studentPassword:1,studentEmail:1,recoveryCode:1,payment:1,
+ faqQuestion:1};
 function signInboxData(kind,data){
  var keyRaw=null;
  if(kind.indexOf("teacher")===0)keyRaw=teacherKeyRaw;
@@ -2478,6 +2482,18 @@ function applyInboxData(kind,data){
   if(pt&&isHashedPw(data.passwordHash)){
    pt["pass"+"word"]=data["password"+"Hash"];return true}
   return false}
+ if(kind==="faqQuestion"&&data&&data.id&&data.studentId){
+  var fst=DB.students.find(function(x){return x.id===data.studentId});
+  var fq=String(data.q||"").trim().slice(0,500);
+  if(!fst||fq.length<3)return false;
+  DB.faqQuestions=DB.faqQuestions||[];
+  if(!DB.faqQuestions.some(function(x){return x.id===data.id}))
+   DB.faqQuestions.unshift({id:data.id,studentId:fst.id,
+    studentName:fst.name,studentLoginId:fst.studentId||"",
+    classId:fst.classId||"",q:fq,
+    date:/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||""))?data.date:todayStr(),
+    status:"pending"});
+  return true}
  if(kind==="recoveryCode"&&data&&data.studentId){
   var st3=DB.students.find(function(x){return x.id===data.studentId});
   if(st3&&/^\d{6}$/.test(String(data.code||""))){
@@ -3030,7 +3046,7 @@ function seed(){return {
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
-  applications:[],payments:[],notes:[],attendance:[],
+  applications:[],payments:[],notes:[],attendance:[],faqQuestions:[],
   attendanceDays:[]
  }}
 var DB;
@@ -4226,7 +4242,7 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","faqQuestions","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
@@ -7010,9 +7026,21 @@ function vResult(){
      :'<button class="btn" data-go="login">🔐 Login করে রেজাল্ট দেখুন</button>')+
  '</div><p class="sub" style="margin:12px 0 0">Login-এর পর <b>রেজাল্ট</b> অংশে নিজের নম্বর, GPA, মেধাক্রম ও রেজাল্ট কার্ড PDF পাবেন। পাসওয়ার্ড না থাকলে স্কুল অফিসে যোগাযোগ করুন: '+esc(DB.settings.phone)+'</p></div>'+
  '</section></div>'}
-function vFaq(){return '<div class="wrap"><section class="block"><h2 class="sec">সাধারণ জিজ্ঞাসা</h2><p class="sub">সচরাচর জিজ্ঞাসিত প্রশ্নের উত্তর।</p>'+
- (DB.faqs.length?DB.faqs.map(function(f){return '<details class="faq"><summary>'+esc(f.q)+'</summary><p>'+esc(f.a)+"</p></details>"}).join("")
- :'<div class="empty">কোনো প্রশ্ন নেই।</div>')+"</section></div>"}
+function vFaq(){
+ var pub=(DB.faqs||[]).filter(function(f){
+  return String(f.q||"").trim()&&String(f.a||"").trim()});
+ var stu=(typeof me==="function")?me():null;
+ var ask=stu
+  ?'<div class="card" style="max-width:640px;margin-top:18px"><h3>❓ প্রশ্ন করুন</h3>'+
+   '<p class="sub">'+esc(stu.name)+' ('+esc(stu.studentId||"")+') — প্রশ্ন পাঠালে Admin উত্তর দিলে এই FAQ পেজে আসবে।</p>'+
+   '<form id="faqAskForm"><label class="f">আপনার প্রশ্ন *<textarea name="q" required maxlength="500" placeholder="প্রশ্নটি লিখুন"></textarea></label>'+
+   '<button class="btn" type="submit" style="width:100%">প্রশ্ন পাঠান</button></form></div>'
+  :'<div class="card" style="max-width:640px;margin-top:18px"><h3>❓ প্রশ্ন করতে চান?</h3>'+
+   '<p class="sub">Student Login করে প্রশ্ন পাঠাতে পারবেন। Admin উত্তর দিলে উত্তরটি এই FAQ পেজে আসবে।</p>'+
+   '<button class="btn" data-go="login">🔐 Login করে প্রশ্ন করুন</button></div>';
+ return '<div class="wrap"><section class="block"><h2 class="sec">সাধারণ জিজ্ঞাসা</h2><p class="sub">সচরাচর জিজ্ঞাসিত প্রশ্নের উত্তর।</p>'+
+ (pub.length?pub.map(function(f){return '<details class="faq"><summary>'+esc(f.q)+'</summary><p>'+esc(f.a)+"</p></details>"}).join("")
+ :'<div class="empty">কোনো প্রশ্ন নেই।</div>')+ask+"</section></div>"}
 function vContact(){var s=DB.settings;
  return '<div class="wrap"><section class="block"><h2 class="sec">যোগাযোগ</h2><p class="sub">যেকোনো প্রয়োজনে যোগাযোগ করুন।</p>'+
  '<div class="grid c2"><div class="card">'+logoImg("contactlogo logoinline")+'<h3>'+esc(s.name)+'</h3><p>📍 '+esc(s.address)+'<br>📞 <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a><br>✉️ <a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a></p>'+
@@ -8109,7 +8137,8 @@ function adminShell(inner){
  '<h2 class="sec" style="flex:1">Admin Panel</h2></div>'+
  '<nav class="adminmenu" aria-label="Admin Panel menu">'+ADMIN_TABS.map(function(t){
    var badgeN=t[0]==="applications"?DB.applications.filter(function(a){return a.status==="pending"}).length
-     :t[0]==="payments"?DB.payments.filter(function(p){return p.status==="pending"}).length:0;
+     :t[0]==="payments"?DB.payments.filter(function(p){return p.status==="pending"}).length
+     :t[0]==="faqs"?(DB.faqQuestions||[]).filter(function(x){return x.status==="pending"}).length:0;
    var on=adminTab===t[0];
    return '<button data-tab="'+t[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+'>'+
     '<span class="amic" aria-hidden="true">'+t[2]+'</span><span class="amlab">'+t[1]+"</span>"+
@@ -8168,6 +8197,25 @@ function vPaymentsAdmin(){
   '<h3 style="margin:22px 0 12px">সব পেমেন্ট</h3>'+
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="payments">'+
   '<div id="list-payments">'+collectionRows("payments","")+"</div>"}
+function vFaqsAdmin(){
+ var pend=(DB.faqQuestions||[]).filter(function(x){
+  return x.status==="pending"});
+ var pendHtml=pend.length?pend.map(function(x){
+  return '<div class="itemrow"><div class="grow"><b class="t">'+
+   esc(x.q)+' <span class="tag warn">উত্তর বাকি</span></b>'+
+   '<small>'+esc(x.studentName||"শিক্ষার্থী")+
+   (x.studentLoginId?" • "+esc(x.studentLoginId):"")+
+   (x.classId?" • "+esc(className(x.classId)):"")+
+   (x.date?" • "+esc(fmtDate(x.date)):"")+'</small></div>'+
+   '<div class="actions">'+
+   '<button class="btn small" data-faqanswer="'+x.id+'">উত্তর দিন</button>'+
+   '<button class="btn danger small" data-faqdelq="'+x.id+'">বাদ দিন / মুছুন</button>'+
+   '</div></div>'}).join("")
+  :'<div class="empty">শিক্ষার্থীদের কোনো নতুন প্রশ্ন নেই।</div>';
+ return '<section class="block"><h3>❓ শিক্ষার্থীদের প্রশ্ন ('+
+  bnNum(pend.length)+'টি উত্তর বাকি)</h3>'+
+  '<p class="sub">উত্তর দিলে প্রশ্ন-উত্তর FAQ পেজে আসবে। বাদ দিলে প্রশ্নটি মুছে যাবে।</p>'+
+  pendHtml+'</section>'+vCollection("faqs")}
 function vCollection(key){
  var c=COLS[key];
  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
@@ -8385,6 +8433,7 @@ function vAdmin(){
  else if(adminTab==="fees")inner=vFees();
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
+ else if(adminTab==="faqs")inner=vFaqsAdmin();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -9557,6 +9606,32 @@ function bindForms(){
   stu.password=hashPw(d.pw1);stu.recoveryCode="";stu.recoveryExpiry=0;save();
   authMode="login";lastRecoveryCode="";render();window.scrollTo(0,0);
   toast("পাসওয়ার্ড বদলানো হয়েছে ✅ এখন নতুন পাসওয়ার্ডে লগইন করুন।")};
+ if(f=$("faqAskForm"))f.onsubmit=function(e){e.preventDefault();
+  var stu=me();if(!stu){toast("আগে Student Login করুন।");return}
+  var q=String(formData(e.target).q||"").trim().slice(0,500);
+  if(q.length<3){toast("প্রশ্নটি লিখুন।");return}
+  var item={id:uid("faqq"),studentId:stu.id,
+   studentName:stu.name,studentLoginId:stu.studentId||"",
+   classId:stu.classId||"",q:q,date:todayStr(),status:"pending"};
+  DB.faqQuestions=DB.faqQuestions||[];
+  DB.faqQuestions.unshift(item);
+  if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
+   queueInbox("faqQuestion",cloneJson(item));
+  save();render();
+  toast("✅ প্রশ্ন পাঠানো হয়েছে — Admin উত্তর দিলে FAQ পেজে আসবে।")};
+ if(f=$("faqAnswerForm"))f.onsubmit=function(e){e.preventDefault();
+  if(!isAdmin)return;
+  var a=String(formData(e.target).a||"").trim().slice(0,2000);
+  if(!a){toast("উত্তর লিখুন।");return}
+  var item=(DB.faqQuestions||[]).find(function(x){
+   return x.id===e.target.dataset.id});if(!item)return;
+  DB.faqs.unshift({id:uid("faq"),q:item.q,a:a,
+   fromStudentId:item.studentId,fromStudentName:item.studentName||"",
+   date:todayStr()});
+  DB.faqQuestions=DB.faqQuestions.filter(function(x){
+   return x.id!==item.id});
+  save();closeModal();render();
+  toast("✅ উত্তর FAQ পেজে প্রকাশ হয়েছে।")};
  if(f=$("payApplyForm"))f.onsubmit=function(e){e.preventDefault();
   var stu=me();if(!stu)return;
   var d=formData(e.target);
@@ -9677,7 +9752,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -9765,6 +9840,21 @@ document.addEventListener("click",function(e){
   else if(pact==="handpaid"){pp.method="নগদে অফিসে";stampPaid(pp,"hand");
    toast("🤲 হাতে হাতে পেমেন্ট নেওয়া হয়েছে — Paid দেখাবে, রিসিট ডাউনলোড করা যাবে।")}
   save();render();return}
+ if(t.dataset.faqanswer){if(!isAdmin)return;
+  var fq1=(DB.faqQuestions||[]).find(function(x){
+   return x.id===t.dataset.faqanswer});if(!fq1)return;
+  openModal("<h3>প্রশ্নের উত্তর দিন</h3><p><b>"+esc(fq1.q)+"</b></p>"+
+   "<p class='sub'>"+esc(fq1.studentName||"শিক্ষার্থী")+
+   (fq1.studentLoginId?" • "+esc(fq1.studentLoginId):"")+"</p>"+
+   '<form id="faqAnswerForm" data-id="'+fq1.id+'">'+
+   '<label class="f">উত্তর *<textarea name="a" required maxlength="2000" placeholder="উত্তর লিখুন"></textarea></label>'+
+   "<div class='actions'><button class='btn' type='submit' style='flex:1'>FAQ-তে প্রকাশ করুন</button>"+
+   "<button class='btn ghost' type='button' data-act='closeModal'>বাতিল</button></div></form>");
+  bindForms();return}
+ if(t.dataset.faqdelq){if(!isAdmin)return;
+  DB.faqQuestions=(DB.faqQuestions||[]).filter(function(x){
+   return x.id!==t.dataset.faqdelq});
+  save();render();toast("প্রশ্নটি বাদ দেওয়া হয়েছে");return}
  if(t.dataset.tab){if(!isAdmin)return;adminTab=t.dataset.tab;render();return}
  if(t.dataset.appfilter){appFilter=t.dataset.appfilter;render();return}
  if(t.dataset.add){if(!isAdmin)return;openItemForm(t.dataset.add);bindForms();return}
