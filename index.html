@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.11",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.12",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -2103,8 +2103,8 @@ function buildStudentSlice(db,stu,existing){
 
 /* ===== Teacher scoped slice =====
    Prottek teacher-er alada encrypted slice: shudhu assign kora
-   class-subject-er shikkharthi (naam/roll/class), oi bishoyer
-   nombor, assign/class-teacher class-er hajira ar nijer notice.
+   class-subject-er shikkharthi (naam/roll/class), oi class-er
+   shob bishoyer nombor (nijer-ta edit, onnogulo shudhu dekha), assign/class-teacher class-er hajira ar nijer notice.
    Puro vault, onno teacher/student-er password, payment,
    application, Admin totho — kichui teacher slice-e thake na,
    tai Teacher password diye puro private vault khola jay na.
@@ -2134,15 +2134,15 @@ function teacherContent(db,t){
  var inClass={};classIds.forEach(function(id){inClass[id]=1});
  var exams=cloneJson((db.exams||[]).filter(function(e){
   return inClass[e.classId]}));
- var allowedByExam={};
+ var subsByExam={};
  exams.forEach(function(e){
-  allowedByExam[e.id]=teacherAllowedSubs(t,e)});
+  subsByExam[e.id]=(e.subjects&&e.subjects.length)?e.subjects:[]});
  var results=[];
  (db.results||[]).forEach(function(r){
-  var allowed=allowedByExam[r.examId];
-  if(!allowed||!allowed.length)return;
+  var allSubs=subsByExam[r.examId];
+  if(!allSubs)return;
   var marks={};
-  allowed.forEach(function(sub){
+  allSubs.forEach(function(sub){
    if(r.marks&&r.marks[sub.id]!=null)marks[sub.id]=cloneJson(r.marks[sub.id]);
    else if(r.marks&&r.marks[sub.name]!=null)
     marks[sub.name]=cloneJson(r.marks[sub.name])});
@@ -7813,7 +7813,7 @@ function vTeacher(){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(e.name)+' '+
       (e.published?'<span class="tag ok">প্রকাশিত</span>':'<span class="tag warn">খসড়া • অপ্রকাশিত</span>')+'</b>'+
       '<small>'+esc(className(e.classId))+(e.group?" • "+esc(examGroupLabel(e.group)):"")+
-      ' • আপনার বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+'</small>'+
+      ' • আপনার বিষয়: '+esc(r.subs.map(function(x){return x.name}).join(", "))+' • অন্য বিষয় শুধু দেখা যাবে</small>'+
       '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের আপনার বিষয়ের নম্বর দেওয়া হয়েছে</small></div>'+
       '<div class="actions"><button class="btn small" data-tmarks="'+e.id+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
     :(selAssign?'<div class="empty">'+esc(className(selAssign.classId))+" — "+esc(selAssign.subject)+'-এর কোনো পরীক্ষা এখনো তৈরি হয়নি। Admin পরীক্ষা তৈরি করলেই এখানে আসবে।</div>'
@@ -8586,7 +8586,7 @@ function renderExamForm(){
 function marksSummaryHtml(exam,marks,onlySubs){
  if(onlySubs){ /* teacher: shudhu nijer bishoyer obostha, mot/GPA noy */
   var given=onlySubs.filter(function(sub){return markPresent(marks,sub)}).length;
-  return "<span>আপনার বিষয়: <b>"+esc(onlySubs.map(function(x){return x.name}).join(", "))+"</b></span>"+
+  return "<span>আপনার বিষয় (বদলানো যাবে): <b>"+esc(onlySubs.map(function(x){return x.name}).join(", "))+"</b></span><span>অন্য বিষয় শুধু দেখা যাবে</span>"+
    "<span>"+(given?bnNum(given)+"/"+bnNum(onlySubs.length)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"}
  var c=resultCalc(exam,marks);
  return "<span>মোট: <b>"+c.total+" / "+c.fullTotal+"</b></span>"+
@@ -8614,7 +8614,8 @@ function openMarksForm(examId,studentId){
  var sid=studs.some(function(s){return s.id===studentId})?studentId:studs[0].id;
  var existing=DB.results.find(function(r){return r.examId===examId&&r.studentId===sid});
  var marks=existing?existing.marks:{};
- var subs=allowedSubs||examSubjects(exam),lv=classLevel(exam.classId);
+ var subs=examSubjects(exam),lv=classLevel(exam.classId);
+ var allowedIds={};(allowedSubs||[]).forEach(function(x){allowedIds[x.id]=1});
  openModal("<h3>নম্বর দিন — "+esc(exam.name)+
   ' <span class="tag '+(exam.published?"ok":"warn")+'">'+
   (exam.published?"প্রকাশিত":"খসড়া • অপ্রকাশিত")+'</span></h3>'+
@@ -8629,18 +8630,20 @@ function openMarksForm(examId,studentId){
      (deptOf(s)?" ("+esc(deptOf(s))+")":"")+"</option>"}).join("")+"</select></label>"+
   '<div class="marksummary" id="marksSummary">'+marksSummaryHtml(exam,marks,allowedSubs)+"</div>"+
   '<div class="row c2">'+subs.map(function(sub){
+    var ro=sTeacher&&!allowedIds[sub.id];
     var p=markPartsOf(marks,sub,lv),pat=p.pattern;
     function partInput(part,label,full,val,first){
      return '<label class="f">'+label+" (পূর্ণমান "+bnNum(full)+")"+
       '<input name="m_'+esc(sub.id)+"_"+part+'" data-markinput data-subid="'+esc(sub.id)+
       '" data-part="'+part+'" data-label="'+esc(label)+'" data-full="'+full+'" data-subname="'+esc(sub.name)+'"'+
       (first&&p.legacy!=null?' data-legacy="'+p.legacy+'"':"")+
-      ' type="number" min="0" max="'+full+'" step="any" inputmode="decimal" value="'+
+      ' type="number" min="0" max="'+full+'" step="any" inputmode="decimal"'+(ro?' disabled readonly aria-readonly="true" title="শুধু দেখা যাবে"':"")+' value="'+
       (val==null?"":val)+'" placeholder="'+
       (part==="total"?"মোট নম্বর বসান":label+" নম্বর")+'"></label>'}
     return '<div class="marksub"><div class="marksubhead">'+esc(sub.name)+
      (sub.code?" ("+esc(sub.code)+")":"")+
      (sub.kind==="optional"?' <span class="tag warn">ঐচ্ছিক (৪র্থ)</span>':"")+
+     (sTeacher?(ro?' <span class="tag">👁 শুধু দেখা যাবে</span>':' <span class="tag ok">✏️ আপনার বিষয়</span>'):"")+
      "</div>"+
      (p.totalOnly
       ?'<div class="markparts one">'+
@@ -8737,7 +8740,7 @@ function render(){
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
 function collectMarksFromForm(form){
  var bySub={},order=[],bad=null;
- form.querySelectorAll("[data-markinput]").forEach(function(inp){
+ form.querySelectorAll("[data-markinput]:not([disabled])").forEach(function(inp){
   var id=inp.dataset.subid;
   if(!bySub[id]){bySub[id]={name:inp.dataset.subname,vals:{},labels:{},
    legacy:null,inputs:{},parts:[]};order.push(id)}
@@ -8787,6 +8790,9 @@ function saveMarksFromForm(form,goNext){
   var merged={};
   if(existing)Object.keys(existing.marks||{}).forEach(function(k){merged[k]=existing.marks[k]});
   allowed.forEach(function(sub){delete merged[sub.id];delete merged[sub.name]});
+  var ownMarks={};allowed.forEach(function(sub){
+   if(marks[sub.id]!=null)ownMarks[sub.id]=marks[sub.id]});
+  marks=ownMarks;
   Object.keys(marks).forEach(function(k){merged[k]=marks[k]});
   cleared=!Object.keys(marks).length;
   if(!Object.keys(merged).length){
