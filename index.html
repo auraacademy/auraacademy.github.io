@@ -1553,7 +1553,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
   </div>
   <div class="mobilemenu" id="mobileMenu"></div>
 </div></header>
-<div class="offlinebar" id="offlineBar" role="status" style="display:none!important"></div>
+<div class="offlinebar" id="offlineBar" role="status">📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলছে। ডাটা এই ফোনে জমা থাকবে; WiFi / মোবাইল ডাটা চালু করুন, ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>
 <main id="app"></main>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.10",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.11",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3097,34 +3097,16 @@ function cacheLocal(){
 function isOnline(){return navigator.onLine!==false}
 var offlineConfirmed=false,offlineProbeAt=0;
 function setSync(st){
- if(st==="offline"&&isOnline())st="retrying"; /* online-e offline bar kokhonoi na */
+ if(st==="offline"&&isOnline())st="retrying";
  syncState=st;
+ offlineConfirmed=!isOnline();
  var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",
-  st==="offline"&&!isOnline()&&offlineConfirmed);
- if(st==="offline"&&!isOnline()&&!offlineConfirmed)
-  probeOffline()}
+ if(bar)bar.classList.toggle("show",!isOnline())}
 function probeOffline(){
- var now=Date.now();
- if(now-offlineProbeAt<4000)return;
- offlineProbeAt=now;
- /* navigator.onLine majhe majhe vul bole (browser/preview):
-    nijer site-e chhoto request giye pouchale online-i dhora
-    hobe, bar dekhabe na. Sotti offline hole request fail
-    kore tokhoni bar asbe. */
- fetch("data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA3MjYzYiIsImRlc2NyaXB0aW9uIjoiQXVyYSBBY2FkZW15IOKAlCDgpoXgpqjgprLgpr7gpofgpqgg4Kat4Kaw4KeN4Kak4Ka/LCDgpqjgp4vgpp/gpr/gprYsIOCmsOCnh+CmnOCmvuCmsuCnjeCmnyDgppMg4Ka44KeN4KaV4KeB4KayIOCmpOCmpeCnjeCmr+ClpCIsImRpciI6Imx0ciIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6ImJuIiwibmFtZSI6IkF1cmEgQWNhZGVteSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBdXJhIEFjYWRlbXkiLCJzdGFydF91cmwiOiIuLi9pbmRleC5odG1sIiwidGhlbWVfY29sb3IiOiIjMDcyNjNiIn0="+now,
-  {cache:"no-store"}).then(function(){
-   offlineConfirmed=false;
-   var bar=document.getElementById("offlineBar");
-   if(bar)bar.classList.remove("show");
-   if(syncState==="offline")
-    syncState=localDirty?"saving":"online";
-  }).catch(function(){
-   if(isOnline())return;
-   offlineConfirmed=true;
-   var bar=document.getElementById("offlineBar");
-   if(bar)bar.classList.add("show");
-   syncState="offline"}) }
+ offlineConfirmed=!isOnline();
+ var bar=document.getElementById("offlineBar");
+ if(bar)bar.classList.toggle("show",offlineConfirmed);
+ if(offlineConfirmed)syncState="offline"}
 function syncFailed(){setSync(isOnline()?"retrying":"offline");scheduleRetry()}
 function markReady(){supaReady=true;
  readyWaiters.splice(0).forEach(function(r){r()})}
@@ -4001,11 +3983,18 @@ function syncNow(){
  if(localDirty){pushRemote();return}
  loadRemote()}
 window.addEventListener("online",function(){
- /* internet elo — bar ekhoni lukiye pending data sathe sathe pathao */
+ /* internet elo — 2 second-er moddhe backup/sync shuru */
  offlineConfirmed=false;
  retryDelay=3000;clearTimeout(syncTimer);
- setSync(localDirty?"saving":"online");syncNow()});
-window.addEventListener("offline",function(){setSync("offline")});
+ setSync(localDirty?"saving":"online");
+ setTimeout(function(){syncNow()},300);
+ setTimeout(function(){
+  if(!isOnline())return;
+  if(localDirty&&supaReady)pushRemote();
+  else if(!supaReady)loadRemote()},1500)});
+window.addEventListener("offline",function(){
+ offlineConfirmed=true;setSync("offline");
+ toast("📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।")});
 function refreshOfflineBar(){
  var bar=document.getElementById("offlineBar");
  if(isOnline()){
@@ -4013,9 +4002,9 @@ function refreshOfflineBar(){
   if(bar)bar.classList.remove("show");
   if(syncState==="offline")syncState=localDirty?"saving":"online";
   return}
- if(bar)bar.classList.toggle("show",offlineConfirmed);
- syncState="offline";
- if(!offlineConfirmed)probeOffline()}
+ offlineConfirmed=true;
+ if(bar)bar.classList.add("show");
+ syncState="offline"}
 refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
 window.addEventListener("pageshow",refreshOfflineBar);
 document.addEventListener("DOMContentLoaded",refreshOfflineBar);
@@ -8710,7 +8699,7 @@ function vApp(){var s=DB.settings;
   '<div class="appdlgrid">'+
   card("pwa","সবচেয়ে সহজ","","PWA অ্যাপ","APK লাগবে না • ডাউনলোড ০ MB",
    "ব্রাউজার থেকেই ইনস্টল — কোনো APK ফাইল ছাড়াই হোম স্ক্রিনে অ্যাপের মতো চলবে। Android, iPhone আর কম্পিউটার — সবখানেই হবে।",
-   ["ইন্টারনেটে লাইভ খুলবে",
+   ["ইন্টারনেট ছাড়াও অফলাইনে চলবে",
     "ওয়েবসাইট বদলালে অ্যাপও সাথে সাথে বদলে যাবে",
     "ফোনে জায়গা প্রায় লাগেই না"],
    '<button class="btn gold" data-act="installApp">📲 এখনই ইনস্টল করো</button>')+
@@ -8729,6 +8718,7 @@ function vApp(){var s=DB.settings;
    '<a class="btn" href="'+apkHref("AuraAcademy.apk")+
    '" download="AuraAcademy.apk">⬇️ WebView APK ডাউনলোড</a>')+
   "</div>"+
+  '<div class="appdlnote"><b>অফলাইন:</b> একবার অনলাইনে খুলে ইনস্টল করলে অ্যাপ ইন্টারনেট ছাড়াও চলবে। ইন্টারনেট না থাকলে শুধু সতর্কবার্তা দেখাবে, ডাটা ফোনে জমা থাকবে, আর ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>'+
   '<div class="appdlnote"><b>কোনটা নেবেন?</b> PWA অ্যাপ সবসময় সর্বশেষ version ('+APP_VERSION+') — ওয়েবসাইট আপডেট হলেই অ্যাপও আপডেট। WebView APK-ও ওয়েবসাইট থেকেই খোলে বলে সর্বশেষটাই দেখাবে। Kotlin APK ডিসেম্বর ২০২৬-এ তৈরি পুরোনো ফাইল — ইনস্টল বা লগইনে সমস্যা হলে PWA ব্যবহার করুন।</div>'+
   '<div class="appdlnote"><b>APK ইনস্টল করার নিয়ম:</b> ডাউনলোড শেষে ফাইলটিতে চাপ দিয়ে <b>Install</b> করুন। '+
   'ফোন যদি "Unknown apps" অনুমতি চায়, <b>Allow</b> করে দিন — এটা '+esc(s.name)+
@@ -10104,21 +10094,16 @@ function hideSelfTest(){
 }
 new MutationObserver(hideSelfTest).observe(document.documentElement,{childList:true,subtree:true});
 hideSelfTest();
-/* full online gate: no offline use */
-var gate=document.createElement("div");
-gate.id="netGate";
-gate.setAttribute("style","display:none;position:fixed;inset:0;z-index:99999;background:#07263b;color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:'Noto Sans Bengali',sans-serif");
-gate.innerHTML="<div><div style='font-size:44px'>📶</div><h2>ইন্টারনেট সংযোগ লাগবে</h2><p>WiFi / মোবাইল ডাটা চালু করুন।</p></div>";
-document.body.appendChild(gate);
+/* app offline: warning only, app cholbe, data joma thakbe */
 function netCheck(){
+ var bar=document.getElementById("offlineBar");
  var off=navigator.onLine===false;
- gate.style.display=off?"flex":"none";
- if(!off&&gate.dataset.was==="1"){gate.dataset.was="";try{if(typeof loadRemote==="function")loadRemote()}catch(e){} try{if(typeof render==="function")render()}catch(e){}}
- if(off)gate.dataset.was="1";
+ if(bar)bar.classList.toggle("show",off);
+ if(off&&typeof toast==="function")
+  toast("📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।");
 }
-window.addEventListener("online",netCheck);window.addEventListener("offline",netCheck);netCheck();
-/* clear old caches */
-try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v206")caches.delete(k)})})}catch(e){}
+window.addEventListener("online",netCheck);
+window.addEventListener("offline",netCheck);netCheck();
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
