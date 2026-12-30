@@ -91,7 +91,7 @@ window.logoFallback=function(img){
   if(ic){ic.type="image/png";ic.href="logo.png?v=20261230exact"}
   var ap=document.getElementById("pwaAppleIcon");
   if(ap)ap.href="apple-touch-icon.png?v=20261230exact";
-  var hp=document.getElementById("heroPreload");if(hp)hp.href="hero.webp";
+  var hp=document.getElementById("heroPreload");if(hp)hp.href="hero.svg";
   var lp=document.getElementById("logoPreload");
   if(lp)lp.href="logo.png?v=20261230exact"};
  probe.src="assets/logo.webp?v=20261230exact"})();
@@ -293,7 +293,7 @@ body.installed-app [data-install-btn]{display:none!important}
  background:linear-gradient(135deg,var(--gold),#b97f22);color:#2e1f00;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;
  padding:8px 13px;min-height:40px;font-weight:800;font-size:13.5px;line-height:1;box-shadow:0 8px 20px rgba(7,38,59,.30)}}
 .brand b{font-size:18.5px;line-height:1.15;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand small{color:var(--dim);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:#b45309;font-weight:800;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* main navigation: pill links + login / app buttons */
 header.site .wrap{max-width:1420px}
 .headrow{gap:10px}
@@ -333,7 +333,7 @@ nav.main .navpill.loginbtn.on{
  background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2));
  box-shadow:var(--shadow-sm)}
 .mobilemenu .menubrand b{font-size:19px}
-.mobilemenu .menubrand small{color:#cfe3f2;font-size:12.5px}
+.mobilemenu .menubrand small{color:#ffd93b;font-weight:800;text-shadow:0 1px 8px rgba(255,183,3,.5);font-size:12.5px}
 .mobilemenu .menulogo{width:48px;height:48px;border-radius:14px}
 .mobilemenu .installmenu{width:100%;margin:0 0 12px;min-height:56px;border-radius:16px;
  font-size:16.5px;box-shadow:0 12px 24px rgba(185,127,34,.32)}
@@ -365,7 +365,7 @@ nav.main .navpill.logoutbtn .nic{display:inline}
  .menugrid .navpill.loginbtn{font-size:15.5px}}
 .offlinebar{display:none;background:#fdecea;border-bottom:1px solid #f0b3ae;color:#7a1a14;
  text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
-.offlineblock{display:none;position:fixed;inset:0;z-index:999;background:var(--bg,#fff);align-items:center;justify-content:center;text-align:center;padding:24px}.offlineblock.show{display:flex}.offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
+.offlinebar.show{display:block;animation:offline-blink 3.2s ease-in-out infinite}
 .offlinebar.show:hover,.offlinebar.show:focus-within{animation:none;opacity:1}
 @keyframes offline-blink{0%,58%,100%{opacity:1}74%,86%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.offlinebar.show{animation:none;opacity:1}}
@@ -400,7 +400,34 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .hero h1::after{content:"";display:block;width:84px;height:5px;border-radius:99px;
  background:var(--gold);margin-top:10px}
 .hero p{font-size:17.5px;opacity:.95;margin:0 0 16px;max-width:560px}
-/* hero buttons: PC-te 6-ta ek line-e, mobile-e line-e 3-ta kore (2 line) */
+.hero .heroslogan{font-size:clamp(21px,5vw,29px);font-weight:800;line-height:1.35;
+ color:#ffd93b;opacity:1;margin:0 auto 12px;max-width:660px;width:fit-content;text-align:center;
+ background:rgba(5,28,44,.55);border:1.5px solid rgba(255,217,59,.65);
+ border-radius:16px;padding:9px 15px;
+ box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 -3px 0 rgba(255,183,3,.8)}
+.hero h1.heroslogan::after{display:none}
+.mobbr{display:none}
+/* mobile-e slogan majhkhane, dui line-e: "Aura Academy —" / "যেখানে স্বপ্ন সত্যি হয়!" */
+@media(max-width:640px){
+ .mobbr{display:block}
+ .hero .heroslogan{margin-left:auto;margin-right:auto;text-align:center;max-width:100%}
+ h2.sloganline{justify-content:center;text-align:center}
+ h2.sloganline::before{display:none}}
+/* Slogan: fota-utha ujjol gradient — ondhokar jaygay holud-sonali theke
+   sobuj, halka jaygay (sloganline) gobhir sonali theke sobuj, jate
+   du jaygatei chokhe pore ar pora jay */
+.sloganpop{color:#ffd93b;font-weight:800;min-width:0;overflow-wrap:anywhere}
+@supports((-webkit-background-clip:text) or (background-clip:text)){
+ .sloganpop{background:linear-gradient(92deg,#fff3a6 0%,#ffd93b 38%,#ffb703 68%,#7bf1a8 115%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(255,183,3,.45))}
+ h2.sloganline .sloganpop{background-image:linear-gradient(92deg,#9a3412 0%,#d97706 45%,#15803d 105%);
+  filter:none}
+ @media(prefers-color-scheme:dark){
+  h2.sloganline .sloganpop{background-image:linear-gradient(92deg,#fde68a 0%,#fbbf24 42%,#4ade80 110%)}}}
+@media(prefers-color-scheme:dark){.brand small{color:#fbbf24}h2.sloganline{color:#fbbf24}}
+/* hero buttons: mobile-e 2-ta button majhkhane (center) */
 .hero .cta{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch}
 .hero .cta .btn{width:100%;min-width:0;min-height:58px;padding:12px 10px;font-size:15.5px;
  line-height:1.35;text-align:center;border-radius:15px;border:1px solid rgba(255,255,255,.28);
@@ -409,7 +436,7 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 .hero .cta .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45)}
 @media(hover:hover){.hero .cta .btn:hover{filter:brightness(1.07);transform:translateY(-2px)}}
 @media(max-width:899px){
- .hero .cta{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .hero .cta{grid-template-columns:repeat(2,calc((100% - 18px)/3));justify-content:center;gap:9px}
  .hero .cta .btn{min-height:62px;padding:10px 6px;font-size:14.5px;border-radius:14px}}
 @media(max-width:560px){.hero .inner{padding:26px 0 32px}}
 
@@ -429,6 +456,7 @@ input:disabled,button:disabled{opacity:.55;cursor:not-allowed}
 section.block{padding:22px 0 4px}
 h2.sec{font-size:clamp(24px,4.5vw,30px);margin:0 0 4px;line-height:1.25;font-weight:700;
  display:flex;align-items:center;gap:11px}
+h2.sloganline{color:#b45309;font-weight:800}
 h2.sec::before{content:"";width:6px;height:1.05em;border-radius:99px;flex:none;
  background:linear-gradient(var(--gold),var(--accent))}
 .sub{color:var(--dim);margin:0 0 12px}
@@ -568,6 +596,47 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 .tabs button{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;
  padding:9px 16px;font-weight:700;min-height:44px}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Admin abedon: ek-i set option — songkhya shoho filter tile,
+   upore alada stat card nai (double lekha bad).
+   Phone-e 3 column kore 2 sari, PC-te 6-ta ek sari */
+.appfilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 14px}
+@media(min-width:760px){.appfilters{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}}
+.appfilter{--afc:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-height:92px;padding:10px 5px 9px;background:var(--surface);color:var(--text);
+ border:1.5px solid var(--border);border-radius:16px;box-shadow:var(--shadow-sm);
+ text-align:center;cursor:pointer;
+ transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.appfilter .afic{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;
+ font-size:18px;line-height:1;
+ background:color-mix(in srgb,var(--afc) 15%,var(--surface));
+ border:1px solid color-mix(in srgb,var(--afc) 40%,var(--border))}
+.appfilter .aflab{font-weight:800;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.appfilter .afcount{min-width:30px;padding:1px 10px;border-radius:999px;
+ background:color-mix(in srgb,var(--afc) 14%,var(--surface));color:var(--afc);
+ font-weight:800;font-size:15px;line-height:1.45}
+@media(hover:hover){.appfilter:hover{border-color:var(--afc);transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.appfilter{transition:none}.appfilter:hover{transform:none}}
+.appfilter.on{background:linear-gradient(130deg,var(--navy),var(--accent2));color:#fff;
+ border-color:transparent;box-shadow:inset 0 -3px 0 var(--gold),0 10px 22px rgba(7,38,59,.25)}
+.appfilter.on .afic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.appfilter.on .afcount{background:linear-gradient(135deg,#ffd93b,#ffb703);color:#3a2700}
+.appfilter:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.appfilter[data-appfilter="all"]{--afc:#0d5a86}
+.appfilter[data-appfilter="pending"]{--afc:#b45309}
+.appfilter[data-appfilter="admitted"]{--afc:#15803d}
+.appfilter[data-appfilter="rejected"]{--afc:#c62828}
+.appfilter[data-appfilter="paid"]{--afc:#0f766e}
+.appfilter[data-appfilter="unpaid"]{--afc:#c2410c}
+@media(prefers-color-scheme:dark){
+ .appfilter[data-appfilter="all"]{--afc:#5eb2e4}
+ .appfilter[data-appfilter="pending"]{--afc:#fbbf24}
+ .appfilter[data-appfilter="admitted"]{--afc:#4ade80}
+ .appfilter[data-appfilter="rejected"]{--afc:#f87171}
+ .appfilter[data-appfilter="paid"]{--afc:#2dd4bf}
+ .appfilter[data-appfilter="unpaid"]{--afc:#fb923c}}
+@media(max-width:380px){.appfilters{gap:7px}.appfilter{min-height:86px;padding:9px 3px 8px}
+ .appfilter .afic{width:33px;height:33px;font-size:16.5px}
+ .appfilter .aflab{font-size:13.5px}.appfilter .afcount{font-size:14px;padding:1px 8px}}
 /* Student Dashboard menu: profile/result/note/fee/payment/hajira/document/password
    — soman maper icon tile grid, PC-te ek sari, phone-e 4 column kore 2 sari */
 .tabs.stutabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
@@ -662,7 +731,7 @@ footer.site .socialhead{color:#fff}
 @media(min-width:820px){.whygrid{grid-template-columns:1.05fr .95fr}}
 .sloganbox{border-radius:var(--radius);color:#fff;padding:16px 18px;box-shadow:var(--shadow);
  background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2))}
-.sloganbox b{font-family:"Noto Sans Bengali",sans-serif;font-size:21px;line-height:1.3;display:block;margin-bottom:4px}
+.sloganbox b{font-family:"Noto Sans Bengali",sans-serif;font-size:22px;font-weight:800;color:#ffd93b;line-height:1.3;display:block;margin-bottom:4px}
 .sloganbox span{color:#dbe7f3;font-weight:600}
 .featurecard h3{margin-bottom:10px}
 .featurelist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
@@ -686,9 +755,9 @@ footer.site::before{content:"";position:absolute;top:0;left:0;right:0;height:4px
 .footbrandcol .footlogo{width:66px;height:66px;border-radius:17px;
  border:1.5px solid rgba(217,161,59,.55);box-shadow:0 10px 24px rgba(0,0,0,.32)}
 .footbrandcol .footbrand h4{font-size:24px!important}
-.foottag{margin:0 0 5px;font-size:15.5px;line-height:1.45;color:#e8f1f9}
+.foottag{margin:0 0 5px;font-size:17px;line-height:1.45;color:#ffd93b;font-weight:800}
 .footabout{margin:0 0 11px;color:#c7d8e8;font-size:14.5px;line-height:1.5}
-.footslogan{margin:0 0 9px;color:var(--gold);font-weight:800;font-size:15.5px;line-height:1.4}
+.footslogan{margin:0 0 9px;color:#ffd93b;font-weight:800;font-size:15.5px;line-height:1.4}
 .footcontact{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .footcontact li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .footcontact .fcic{width:35px;height:35px;flex:none;display:grid;place-items:center;font-size:16px;
@@ -1607,8 +1676,6 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  nav.main .navpill{padding:8px 9px;font-size:14.5px}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
-/* v124.30: mobile-e home-er 2 button (vorti + Login/Dashboard) jora hishebe center, size ager moto */
-@media(max-width:899px){.hero .cta{grid-template-columns:repeat(2,minmax(0,1fr));max-width:calc((100% - 18px)*2/3 + 9px);margin:0 auto}}
 </style>
 <style>
 /* Picture (SVG) icon — emoji-r bodle, jayga onujayi size */
@@ -1626,33 +1693,6 @@ svg.picon{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.24em;
 .bcheck .picon{width:17px;height:17px}
 /* load speed: niche section screen-e ashar age render na */
 section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 640px}
-/* v124.29: slogan bold, ujjol holud-sonali theke sobuj gradient */
-.sloganbox b,.footslogan,.sloganh{font-weight:800;
- background:linear-gradient(92deg,#ffe259 0%,#f7c948 34%,#a8d94e 68%,#35b26f 100%);
- -webkit-background-clip:text;background-clip:text;
- color:transparent;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 1px 5px rgba(247,201,72,.35))}
-.sloganbox b{font-size:23px}
-@media(max-width:640px){
- .sloganbox{text-align:center}
- .sloganbox b{text-align:center}
- .footslogan{text-align:center}
- .sloganhwrap{text-align:center}}
-/* v124.29: Admin application option tile (ek set, double lekha na) */
-.apptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
-@media(min-width:900px){.apptiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.apptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
- background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
- padding:14px 8px 12px;cursor:pointer;color:var(--text);box-shadow:var(--shadow-sm);
- font-family:inherit;transition:transform .15s ease,border-color .15s ease}
-@media(hover:hover){.apptile:hover{transform:translateY(-2px);border-color:var(--gold)}}
-.apptile .appic{font-size:24px;line-height:1}
-.apptile b{font-size:24px;line-height:1.15;color:var(--navy)}
-@media(prefers-color-scheme:dark){.apptile b{color:var(--accent)}}
-.apptile span:last-child{font-size:14px;font-weight:700;color:var(--dim);text-align:center;line-height:1.3}
-.apptile.on{background:linear-gradient(140deg,var(--navy),var(--accent2));border-color:var(--gold)}
-.apptile.on b,.apptile.on span:last-child{color:#fff}
-input[readonly]{background:var(--alt);font-weight:800;letter-spacing:.4px;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1665,8 +1705,8 @@ input[readonly]{background:var(--alt);font-weight:800;letter-spacing:.4px;cursor
   </div>
   <div class="mobilemenu" id="mobileMenu"></div>
 </div></header>
-<div class="offlinebar" id="offlineBar" role="status">📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলছে। ডাটা এই ফোনে জমা থাকবে; WiFi / মোবাইল ডাটা চালু করুন, ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>
-<div class="offlineblock" id="offlineBlock" role="alert"><div><h2>📶 ইন্টারনেট সংযোগ লাগবে</h2><p>ব্রাউজারে অফলাইনে চলবে না। WiFi / মোবাইল ডাটা চালু করুন।</p></div></div><main id="app"></main>
+<div class="offlinebar" id="offlineBar" role="status">📶 ইন্টারনেট নেই — ডাটা এই ডিভাইসে জমা থাকবে; WiFi / মোবাইল ডাটা চালু করুন, ইন্টারনেট এলেই ২ সেকেন্ডের মধ্যে backup/sync শুরু হবে।</div>
+<main id="app"></main>
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
 <nav class="bottomnav" id="bottomNav" aria-label="মোবাইল মেনু"></nav>
@@ -1677,7 +1717,7 @@ input[readonly]{background:var(--alt);font-weight:800;letter-spacing:.4px;cursor
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.30",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.31",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1751,17 +1791,29 @@ function hashAllPasswords(){
  (DB.students||[]).forEach(function(st){
   st.password=ensureHashedPw(st.password);
   if(st.recoveryCode)st.recoveryCode=ensureHashedPw(st.recoveryCode)})}
-/* Student password system: password khali thakle Student ID-i
-   auto password. Student login kore nijer password bodlate
-   paren; bhule gele reset request pathaben, Admin reset
-   korle password abar Student ID hoye jabe (khali). */
+/* Student password ager moto: prothom (auto) password-i
+   Student ID. Login kore password tab theke nijer password
+   bodle nile shetai cholbe, tokhon ID ar password thakbe na.
+   Admin reset korle password abar Student ID hoye jabe.
+   Majhe chalu howa random ekbarer password (pwTemp/
+   mustChangePw) migrate()-e muche ID password-e fire jay;
+   nijer bodlano password bodlay na. Slice wrap oi
+   password-er hash diyei. */
+var studentPwReverted=0;
+function resetStudentPwToId(stu){
+ stu.password=hashPw(String(stu.studentId||"").toUpperCase());
+ delete stu.pwTemp;stu.mustChangePw=0;return stu.studentId}
 function studentPwIsDefault(stu){
- return !stu.password||verifyPw(stu.studentId,stu.password)}
+ return !stu.password||!!stu.mustChangePw||
+  verifyPw(String(stu.studentId||"").toUpperCase(),stu.password)||
+  verifyPw(stu.studentId,stu.password)}
 function studentPwMatches(stu,pw){
- if(stu.password&&!studentPwIsDefault(stu))
-  return verifyPw(pw,stu.password);
- return String(pw||"").trim().toUpperCase()===
-  String(stu.studentId||"").toUpperCase()}
+ if(String(pw||"").trim().toUpperCase()===
+    String(stu.studentId||"").toUpperCase())
+  return !stu.password||
+   verifyPw(String(stu.studentId||"").toUpperCase(),stu.password)||
+   verifyPw(stu.studentId,stu.password);
+ return verifyPw(pw,stu.password)}
 /* ===== Admin login (malik-er set kora) =====
    Shudhu malik-er set kora Admin email + password diyei login
    hobe — onno kono email/password cholbe na. Email/password
@@ -1868,8 +1920,9 @@ function cleanupSampleData(){
    - Prottek student-er nijer slice (nijer record/payment/
      hajira/note/class-notice) alada key diye encrypted; slice
      key wrap kora student-er nijer password-hash diye.
-     Password set na thakle slice kholar wrap thake na —
-     Student ID jana keu private slice porte parbe na.
+     Prothom password Student ID-i (auto), tai slice wrap
+     oi ID password-er hash diyei thake; student nijer
+     password bodle nile wrap-o shei password-e bodle jay.
    - Public admission / student payment / password change:
      Admin-er RSA public key diye encrypt kore inbox-e jay;
      Admin/Teacher unlock korlei merge hoye vault-e dhoke.
@@ -1880,6 +1933,79 @@ var vaultMode=false,vaultPayload=null,vaultKeyRaw=null;
 var sliceKeyRaw=null,sliceStudentId=null,sliceRecoveryCode="";
 var teacherKeyRaw=null,teacherSliceEmailHash="";
 var inboxPubJwk=null,wrapCache={},sliceCache={},teacherSliceCache={};
+/* Application tracking: serial ID onuman kora jay bole
+   tracking entry-te mobile number-er hash-o thake —
+   sothik mobile na dile abedoner abostha dekha jabe
+   na. Ek-i serial dujon peye gele (ek-i somoye
+   abedon) dujoner entry-i ek hash-e talika akare
+   thake; mobile miliye jar-ta takei dekhano hoy, tai
+   abedonkari je ID peyechen sheta diyei tracking
+   cholbe. */
+function trackingPhoneHash(tid,phone){
+ var p=String(phone||"").replace(/\D/g,"").slice(-11);
+ return sha256Hex("track|"+String(tid||"").toUpperCase()+"|"+p)}
+function trackingEntryFor(a,tid){
+ return{status:a.status||"pending",paid:!!a.paid,
+  classId:a.classId||"",date:a.date||"",
+  tid:tid||a.trackingId||"",
+  dh:applicationDupHash(a.name,a.phone,a.dob),
+  ph:trackingPhoneHash(tid||a.trackingId,a.phone)}}
+/* Online vorti duplicate check: naam + mobile + jonmo tarikh
+   tin-tai mile gele notun abedon joma hobe na — duplicated
+   ID bolbe. Public payload-e naam/mobile/DOB plain thake na,
+   shudhu ei hash-ta tracking entry-te thake, tai login
+   charao submit-er somoy-i duplicate dhora pore. */
+function normAppName(n){
+ return String(n||"").trim().toLowerCase()
+  .replace(/[.,'’\-]/g," ").replace(/\s+/g," ").trim()}
+function applicationDupHash(name,phone,dob){
+ var p=String(phone||"").replace(/\D/g,"").slice(-11);
+ var d=String(dob||"").trim();
+ if(!normAppName(name)||p.length<11||!d)return "";
+ return sha256Hex("appdup|"+normAppName(name)+"|"+p+"|"+d)}
+function findDuplicateApplication(name,phone,dob){
+ var dh=applicationDupHash(name,phone,dob);
+ if(!dh)return null;
+ var p=String(phone||"").replace(/\D/g,"").slice(-11);
+ var app=(DB.applications||[]).find(function(a){
+  return applicationDupHash(a.name,a.phone,a.dob)===dh});
+ if(app)return{trackingId:app.trackingId||app.aliasTrackingId||""};
+ var stu=(DB.students||[]).find(function(x){
+  return applicationDupHash(x.name,x.phone,x.dob)===dh});
+ if(stu)return{studentId:stu.studentId||""};
+ var maps=[];
+ if(vaultPayload&&vaultPayload.tracking)
+  maps.push(vaultPayload.tracking);
+ if(typeof pendingTracking!=="undefined")maps.push(pendingTracking);
+ for(var i=0;i<maps.length;i++){
+  var keys=Object.keys(maps[i]);
+  for(var j=0;j<keys.length;j++){
+   var raw=maps[i][keys[j]];
+   var list=Array.isArray(raw)?raw:[raw];
+   for(var k=0;k<list.length;k++)
+    if(list[k]&&list[k].dh===dh)
+     return{trackingId:list[k].tid||""}}}
+ return null}
+function putTrackingEntry(map,h,entry){
+ if(Array.isArray(entry)){entry.forEach(function(e){
+  putTrackingEntry(map,h,e)});return}
+ if(!entry)return;
+ var cur=map[h];
+ if(!cur){map[h]=entry;return}
+ var list=Array.isArray(cur)?cur:[cur];
+ var i=list.findIndex(function(x){
+  return x&&x.ph&&entry.ph&&x.ph===entry.ph});
+ if(i>-1)list[i]=entry;else list.push(entry);
+ map[h]=list.length===1?list[0]:list}
+function pickTrackingEntry(raw,tid,phone){
+ if(!raw)return null;
+ var list=Array.isArray(raw)?raw:[raw];
+ var want=trackingPhoneHash(tid,phone);
+ /* Mobile hash na mille kichui dekhabe na — purono
+    hash-chhara entry-o noy (Admin save korlei segulo
+    hash-soho notun kore toiri hobe). Serial onuman
+    kore onner abedoner abostha jana jabe na. */
+ return list.find(function(x){return x&&x.ph===want})||null}
 var pendingInboxPromises=[],pendingTracking={},effHashByStudent={},effHashByTeacher={};
 var mergedInboxIds={},inboxErrorCount=0,plaintextRemoteProblem=false;
 var migratingVault=false,rotateKeysNext=false,forceNewSliceKeys=false;
@@ -2014,7 +2140,7 @@ function seedWrapCache(payload,db){
   (db.students||[]).forEach(function(st){
    var sl=sliceBlobFor(payload,st.studentId);
    if(!sl||!sl.wrapStu)return;
-   var eff=effectiveHash(st,st.studentId,sl.wrapStu);
+   var eff=effectiveHash(st,String(st.studentId||"").toUpperCase(),sl.wrapStu);
    /* slice key jana nei ekhane; wrap cache sliceKey diye hoy,
       tai buildPayload-e sliceKey paoar por cache boshe.
       Hash kokhonoi payload-e lekha hoy na, shudhu memory-te. */
@@ -2045,9 +2171,7 @@ function splitPublic(db){
   products:cloneJson(db.products||[]),
   attendanceDays:cloneJson(db.attendanceDays||[]),
   notices:cloneJson((db.notices||[]).filter(isAllClassNotice)),
-  exams:[],results:[],students:[],teachers:[],attSummary:{},
-  applicationSeq:Number(db.applicationSeq)||0,
-  applicationRegistry:buildApplicationRegistry(db)};
+  exams:[],results:[],students:[],teachers:[],attSummary:{}};
  Object.keys(db.settings||{}).forEach(function(k){
   /* Shakkhorer naam/chhobi/style/podobi public result card-eo
      lagbe, tai public payload-e thake (shudhu shikkhagoto
@@ -2087,8 +2211,6 @@ function expandPublic(pub){
  db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
  db.faqQuestions=[];db.passwordResetRequests=[];
  db.reservedStudentIds=[]; /* private vault theke mergePrivate-e ashe */
- db.applicationSeq=Number(db.applicationSeq)||0;
- if(!Array.isArray(db.applicationRegistry))db.applicationRegistry=[];
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -2097,7 +2219,6 @@ function privatePart(db){
   settings:cloneJson(db.settings||{}),
   students:cloneJson(db.students||[]),
   reservedStudentIds:cloneJson(db.reservedStudentIds||[]),
-  applicationSeq:Number(db.applicationSeq)||0,
   teachers:cloneJson(db.teachers||[]),
   applications:cloneJson(db.applications||[]),
   payments:cloneJson(db.payments||[]),
@@ -2119,8 +2240,6 @@ function mergePrivate(pub,priv){
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db.reservedStudentIds=Array.isArray(priv.reservedStudentIds)
   ?cloneJson(priv.reservedStudentIds):[];
- db.applicationSeq=Math.max(Number(db.applicationSeq)||0,
-  Number(priv.applicationSeq)||0);
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
  db.studentIdAura3V1=priv.studentIdAura3V1?1:
   (db.studentIdAura3V1?1:0);
@@ -2205,11 +2324,9 @@ function buildStudentSlice(db,stu,existing){
     sliceCache[upper].contentHash===contentHash&&
     existing.wrapStu)
   return Promise.resolve(existing);
- /* Password khali thakle Student ID-i auto password: slice
-    wrap oi ID password diyei hobe, tai notun/reset kora
-    student Student ID diye login korte parben. Student
-    nijer password bodlale wrap notun password-e hobe. */
- var eff=effectiveHash(stu,stu.studentId,
+ /* Slice wrap student-er password-er hash diyei — prothom
+    password Student ID (auto), bodlale nijer password. */
+ var eff=effectiveHash(stu,String(stu.studentId||"").toUpperCase(),
   existing&&existing.wrapStu);
  function withSliceKey(sliceKey){
   if(eff){
@@ -2418,16 +2535,14 @@ function buildPayload(db){
    .filter(function(it){return !mergedInboxIds[it.id]});
   var tracking=cloneJson((vaultPayload&&vaultPayload.tracking)||{});
   Object.keys(pendingTracking).forEach(function(k){
-   tracking[k]=pendingTracking[k]});
+   putTrackingEntry(tracking,k,pendingTracking[k])});
   var liveTid={};
   (db.applications||[]).forEach(function(a){
-   var h=sha256Hex(String(a.trackingId||"").toUpperCase());
-   liveTid[h]=1;
-   tracking[h]={status:a.status||"pending",paid:!!a.paid,
-    classId:a.classId||"",date:a.date||""};
-   if(a.applicationId&&a.applicationId!==a.trackingId){
-    var h2=sha256Hex(String(a.applicationId).toUpperCase());
-    liveTid[h2]=1;tracking[h2]=tracking[h]}});
+   [a.trackingId,a.aliasTrackingId].forEach(function(tid){
+    if(!tid)return;
+    var h=sha256Hex(String(tid).toUpperCase());
+    liveTid[h]=1;
+    putTrackingEntry(tracking,h,trackingEntryFor(a,tid))})});
   inbox.forEach(function(it){if(it.tidHash)liveTid[it.tidHash]=1});
   Object.keys(tracking).forEach(function(h){
    if(!liveTid[h])delete tracking[h]});
@@ -2535,30 +2650,38 @@ function collectPendingInbox(){
   items.forEach(function(it){
    if(it&&!vaultPayload.inbox.some(function(x){
      return x.id===it.id}))vaultPayload.inbox.push(it)});
+  vaultPayload.tracking=vaultPayload.tracking||{};
   Object.keys(pendingTracking).forEach(function(k){
-   vaultPayload.tracking=vaultPayload.tracking||{};
-   vaultPayload.tracking[k]=pendingTracking[k]});
+   putTrackingEntry(vaultPayload.tracking,k,pendingTracking[k])});
   pendingTracking={}})}
 function applyInboxData(kind,data){
  if(kind==="application"&&data&&data.trackingId){
-  if(DB.applications.some(function(a){
-    return a.trackingId===data.trackingId}))
-   return true;
-  /* Naam+mobile+DOB mile gele duplicate application
-     Admin talikay dhukbe na (ager Application ID-i thakbe) */
-  if(findDuplicateApplication(data.name,data.phone,data.dob))
-   return true;
-  ensureApplicationIds();
-  var appSer=applicationSerialOf(data);
-  if(!appSer||DB.applications.some(function(a){
-    return applicationSerialOf(a)===appSer})){
-   /* Serial onno karo shathe mile gele porer serial —
-      delete hoye jawa number-o ar fire ashe na */
-   data.applicationId=nextApplicationId();
-   data.trackingId=data.applicationId}
-  else{data.applicationId="Aura-Academy-"+appSer;
-   DB.applicationSeq=Math.max(Number(DB.applicationSeq)||0,appSer)}
+  var dupApp=DB.applications.find(function(a){
+   return String(a.trackingId||"").toUpperCase()===
+    String(data.trackingId).toUpperCase()});
+  if(dupApp&&dupApp.id===data.id)return true;
+  /* Ek-i serial dujon abedonkari peye gele (ek-i somoye
+     abedon) porer jon hariye jabe na — Admin talikay
+     take porer serial deoya hobe, kintu abedonkari je
+     ID peyechen sheta alias hishebe thakbe, tai oi ID
+     + nijer mobile diyei tini tracking korte parben. */
+  if(dupApp){data.aliasTrackingId=data.trackingId;
+   data.trackingId=nextApplicationId()}
+  /* Naam + mobile + jonmo tarikh mile gele duplicate abedon
+     Admin talikay dhukbe na — ager abedon-tai thakbe, ar
+     duplicate ID-ta alias hishebe thakay oi ID + mobile
+     diyeo tracking-e ager abedon-i dekhabe. */
+  var dupTrio=DB.applications.find(function(a){
+   return a.id!==data.id&&
+    applicationDupHash(a.name,a.phone,a.dob)&&
+    applicationDupHash(a.name,a.phone,a.dob)===
+     applicationDupHash(data.name,data.phone,data.dob)});
+  if(dupTrio){
+   if(!dupTrio.aliasTrackingId)
+    dupTrio.aliasTrackingId=data.trackingId;
+   return true}
   DB.applications.unshift(data);
+  syncApplicationSerial();
   return true}
  if(kind==="payment"&&data&&data.id){
   var ex=DB.payments.find(function(p){return p.id===data.id});
@@ -2568,6 +2691,7 @@ function applyInboxData(kind,data){
  if(kind==="studentPassword"&&data&&data.studentId){
   var st=DB.students.find(function(x){return x.id===data.studentId});
   if(st){st.password=data.passwordHash||"";
+   delete st.pwTemp;st.mustChangePw=0;
    st.recoveryCode="";st.recoveryExpiry=0}
   return true}
  if(kind==="studentEmail"&&data&&data.studentId){
@@ -2720,7 +2844,7 @@ function maybeSecurityMigrate(persistPlain){
  if(idChanged===null&&!legacy)return;
  if(idChanged>0&&typeof render==="function")render();
  function idToast(){
-  if(idChanged>0)toast("✅ পুরোনো শিক্ষার্থীদের Student ID নতুন নিয়মে (AURA+৩ সংখ্যা) বদলে গেছে — মোট "+bnNum(idChanged)+" জন। যাদের পাসওয়ার্ড বদলানো হয়নি, তাদের পাসওয়ার্ডও নতুন Student ID।")}
+  if(idChanged>0)toast("✅ পুরোনো শিক্ষার্থীদের Student ID নতুন নিয়মে (AURA+৩ সংখ্যা) বদলে গেছে — মোট "+bnNum(idChanged)+" জন। যাদের পাসওয়ার্ড বদলানো হয়নি, তাদের পাসওয়ার্ড নতুন Student ID-ই।")}
  if(vaultMode&&vaultKeyRaw){
   if(legacy)rotateKeysNext=true;
   save("system").then(function(ok){
@@ -2751,7 +2875,12 @@ function unlockWithVaultKey(payload){
    var needSliceFix=(DB.students||[]).some(function(st){
     var sl=sliceBlobFor(payload,st.studentId);
     return !sl||!sl.wrapStu});
-   if(merged||needSliceFix){DB._ts=Date.now();save("system")}
+   /* Ekbarer password theke ID password-e fira student-der
+      slice wrap-o ID password-e notun kore banate save lagbe,
+      nahole Student ID diye login khulbe na. */
+   if(studentPwReverted)needSliceFix=true;
+   if(merged||needSliceFix){studentPwReverted=0;
+    DB._ts=Date.now();save("system")}
    return merged})})}
 function selfTestPayload(payload){
  return decStr(vaultKeyRaw,payload.vault).then(function(json){
@@ -2841,9 +2970,8 @@ function securityProblemsList(){
   var defaultPw=(DB.students||[]).filter(function(st){
    return studentPwIsDefault(st)}).length;
   if(defaultPw)
-   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড এখনো Student ID-ই আছে (অটো পাসওয়ার্ড) — "+
-    "তাদের লগইন করে পাসওয়ার্ড বদলে নিতে বলুন, "+
-    "কারণ Student ID জানলেই অন্য কেউ লগইন করতে পারবে।")}
+   p.push(bnNum(defaultPw)+" জন শিক্ষার্থীর পাসওয়ার্ড এখনো Student ID-ই (অটো পাসওয়ার্ড) — "+
+    "লগইন করে পাসওয়ার্ড ট্যাব থেকে নিজের পাসওয়ার্ড বদলে নিতে বলুন।")}
  if(typeof isAdmin!=="undefined"&&isAdmin&&DB){
   var plainPw=false;
   if(DB.settings&&DB.settings.adminPassword&&
@@ -3234,15 +3362,14 @@ function seed(){return {
   {id:"b1",title:"ভালো ফলাফলের জন্য ৫টি অভ্যাস",date:"2026-12-10",body:"প্রতিদিন নির্দিষ্ট সময়ে পড়া, ক্লাসের নোট গুছিয়ে রাখা, সপ্তাহে একবার রিভিশন, মোবাইল থেকে দূরে থাকা এবং পর্যাপ্ত ঘুম — এই পাঁচটি অভ্যাসই ভালো ফলাফলের ভিত্তি।"},
   {id:"b2",title:"অভিভাবকদের জন্য: সন্তানের পড়াশোনায় পাশে থাকুন",date:"2026-12-05",body:"সন্তানের প্রতিদিনের পড়ার খোঁজ নিন, শিক্ষকদের সঙ্গে যোগাযোগ রাখুন এবং ছোট সাফল্যেও উৎসাহ দিন।"}],
  faqs:[
-  {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Application ID (Aura-Academy-1, 2, 3…) পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
+  {id:"f1",q:"অনলাইনে ভর্তির আবেদন কীভাবে করব?",a:"Admission পেজে ফর্মটি পূরণ করে সাবমিট করুন। সঙ্গে সঙ্গে একটি Application ID পাবেন — সেটি দিয়ে পরে আবেদনের অবস্থা জানতে পারবেন।"},
   {id:"f2",q:"ভর্তি ফি কীভাবে পরিশোধ করব?",a:"মেনু থেকে ফি পরিশোধ অপশনে ক্লিক করলেই বিকাশ / নগদ / রকেট নম্বর দেখতে পাবেন। ফি পাঠিয়ে Transaction ID-টি আবেদন ফর্মে বা স্কুল অফিসে জানান। যাচাই শেষে আবেদন Paid হিসেবে চিহ্নিত হবে।"},
   {id:"f4",q:"Student Login কীভাবে করব?",a:"🔐 Login বাটনে আপনার Student ID দিন। প্রথম পাসওয়ার্ডও আপনার Student ID-ই (অটো পাসওয়ার্ড) — লগইনের পর পাসওয়ার্ড ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন। পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠান; Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে। লগইন করে নিজের রেজাল্ট, নোট, পেমেন্ট ও ID কার্ড দেখতে পারবেন।"},
   {id:"f3",q:"রেজাল্ট কীভাবে দেখব?",a:"🔐 Login করে Student Dashboard-এর রেজাল্ট অংশে নিজের প্রকাশিত পরীক্ষার ফলাফল ও রেজাল্ট কার্ড দেখতে পাবেন। অন্য কারো রেজাল্ট দেখা যাবে না।"}],
   products:seedShopProducts(),
   textbooks:seedTextbooks(),
   groupSubjects:seedGroupSubjects(),
-  applications:[],applicationSeq:0,applicationRegistry:[],
-  payments:[],notes:[],attendance:[],faqQuestions:[],
+  applications:[],payments:[],notes:[],attendance:[],faqQuestions:[],
   passwordResetRequests:[],
   attendanceDays:[]
  }}
@@ -3287,22 +3414,25 @@ function cacheLocal(){
     abar password dite hobe na. */
  if(typeof persistAdminDeviceSession==="function")
   persistAdminDeviceSession()}
+/* Sync status lekha dekhano hoy na — sync pichone nirobe chole.
+   Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
+   Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
+   pichone retry cholbe, data pending flag-e thekei jabe. */
 function isApkApp(){return /;\s*wv\)/i.test(navigator.userAgent||"")||/AuraAcademyApp/i.test(navigator.userAgent||"")}
-function applyOfflineRule(){var off=navigator.onLine===false,apk=isApkApp();
- var blk=document.getElementById("offlineBlock");if(blk)blk.classList.toggle("show",off&&!apk);
- var bar=document.getElementById("offlineBar");if(bar)bar.classList.toggle("show",off&&apk);return off}
+/* Offline hole shudhu upore bar dekhabe — pura page dheke
+   overlay hobe na, page dekha o babohar kora jabe. */
+function applyOfflineRule(){var off=navigator.onLine===false;
+ var bar=document.getElementById("offlineBar");if(bar)bar.classList.toggle("show",off);return off}
 function isOnline(){return navigator.onLine!==false}
 var offlineConfirmed=false,offlineProbeAt=0;
 function setSync(st){
  if(st==="offline"&&isOnline())st="retrying";
  syncState=st;
  offlineConfirmed=!isOnline();
- var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",!isOnline()&&isApkApp());applyOfflineRule()}
+ applyOfflineRule()}
 function probeOffline(){
  offlineConfirmed=!isOnline();
- var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",offlineConfirmed&&isApkApp());applyOfflineRule();
+ applyOfflineRule();
  if(offlineConfirmed)syncState="offline"}
 function syncFailed(){setSync(isOnline()?"retrying":"offline");
  /* Warning na dekhiye pichone auto auth session + auto-retry */
@@ -3926,8 +4056,7 @@ function rebaseOntoRemote(remote){
    vaultPayload.inbox.push(it)});
  vaultPayload.tracking=vaultPayload.tracking||{};
  Object.keys(ours.tracking||{}).forEach(function(k){
-  if(!vaultPayload.tracking[k])
-   vaultPayload.tracking[k]=ours.tracking[k]});
+  putTrackingEntry(vaultPayload.tracking,k,ours.tracking[k])});
  if(teacherKeyRaw&&teacherSliceEmailHash){
   var oursT=(ours.teacherSlices||{})[teacherSliceEmailHash];
   if(oursT){
@@ -3995,8 +4124,7 @@ function mergeRemoteInboxIntoLocal(remote){
    vaultPayload.inbox.push(it)});
  vaultPayload.tracking=vaultPayload.tracking||{};
  Object.keys(remote.tracking||{}).forEach(function(k){
-  if(!vaultPayload.tracking[k])
-   vaultPayload.tracking[k]=remote.tracking[k]})}
+  putTrackingEntry(vaultPayload.tracking,k,remote.tracking[k])})}
 function doPush(){
  if(!localDirty){setSync(isOnline()?"online":"offline");
   return Promise.resolve(true)}
@@ -4275,6 +4403,11 @@ function loadRemote(){
   else setSync("online");
   if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
  }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
+/* ===== Offline / Online auto-sync =====
+   Offline-e sob change localStorage-e pending flag shoho save hoy.
+   Internet ele (online event), proti 30 second-e, ar app-e fire ele
+   pending change nije nije Supabase-e jay; pending na thakle
+   onno device-er notun data nije nije neme ashe. */
 function syncNow(){
  if(!isOnline()){setSync("offline");return}
  /* online achi — bar sathe sathe lukao, sync pichone choluk */
@@ -4284,7 +4417,7 @@ function syncNow(){
  if(localDirty){pushRemote();return}
  loadRemote()}
 window.addEventListener("online",function(){
- applyOfflineRule(); /* online hole overlay sathe sathe shore jabe */
+ /* internet elo — 2 second-er moddhe backup/sync shuru */
  offlineConfirmed=false;
  retryDelay=3000;clearTimeout(syncTimer);
  setSync(localDirty?"saving":"online");
@@ -4294,21 +4427,21 @@ window.addEventListener("online",function(){
   if(localDirty&&supaReady)pushRemote();
   else if(!supaReady)loadRemote()},1500)});
 window.addEventListener("offline",function(){
- offlineConfirmed=true;applyOfflineRule();setSync("offline");
- toast(isApkApp()?"📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।":"📶 ইন্টারনেট সংযোগ লাগবে — ব্রাউজারে অফলাইনে চলবে না।")});
+ offlineConfirmed=true;setSync("offline");
+ toast("📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।")});
 function refreshOfflineBar(){
- applyOfflineRule(); /* online/slow hole overlay page atke rakhbe na; browser offline-ei shudhu dekhabe, APK-te bar */
  if(isOnline()){
   offlineConfirmed=false;
+  applyOfflineRule();
   if(syncState==="offline")syncState=localDirty?"saving":"online";
   return}
  offlineConfirmed=true;
+ applyOfflineRule();
  syncState="offline"}
 refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
 window.addEventListener("pageshow",refreshOfflineBar);
 document.addEventListener("DOMContentLoaded",refreshOfflineBar);
 setInterval(function(){
- applyOfflineRule(); /* online event miss holeo overlay shore jabe */
  if(document.hidden)return;
  if(!isOnline()){setSync("offline");return}
  if(syncState==="offline"){syncNow();return} /* online event miss holeo dhora porbe */
@@ -4336,10 +4469,12 @@ window.addEventListener("pagehide",function(){
    name-e geche, sheta chirodin oi student-er-i. Student
    delete holeo oi ID onno karo jonno ar use hobe na.
    reservedStudentIds talikay {studentId, ownerId} thake —
-   ownerId holo student-er vitore id, tai ek-i student
-   nijer purono ID-te fire jete paren, kintu onno keu
-   (notun student / admission / Admin nije likhe dileo)
-   oi ID paben na. Talika private vault-e thake, public
+   ownerId holo student-er vitore id. Student ID lock:
+   Admin chailao kono student-er ID bodlate parben na
+   (form-e disabled + save-e ager ID jor kore rakha hoy),
+   notun ID shobshomoy random auto. Onno keu (notun
+   student / admission) reserve ID paben na. Talika
+   private vault-e thake, public
    payload-e jay na. */
 function normStudentIdKey(v){
  /* OLD-77 ar OLD77 ek-i ID hishebe dhora hoy — hyphen/
@@ -4383,8 +4518,9 @@ function randomStudentId(exceptId){
  while(taken["AURA"+n])n++;
  return "AURA"+n}
 function uniqueStudentId(base,exceptId){
- /* Admin nije ID likhle shetai thakbe (duplicate hole
-    sheshe -2, -3 jog hobe); khali rakhle random ID. */
+ /* Admin form theke ar ID lekha jay na (lock) — ei
+    function ekhon form-e use hoy na, shudhu purono
+    code-er jonno rakha. Khali base hole random ID. */
  base=String(base||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
  if(!base)return randomStudentId(exceptId);
  /* Admin nije ID likhleo reserve kora ID onno karo hobe na:
@@ -4395,87 +4531,29 @@ function uniqueStudentId(base,exceptId){
  var cand=base,n=2;
  while(taken[normStudentIdKey(cand)]){cand=base+"-"+n;n++}
  return cand}
-/* ===== Application ID: Aura-Academy-1, 2, 3 serial =====
-   Counter (applicationSeq) alada save thake — application
-   delete holeo number pichabe na, oi number ar karo hobe
-   na. Public payload-e counter + duplicate-check hash
-   registry jay (naam/mobile/DOB-r hash, asol totho na),
-   tai login chara vorti-teo duplicate dhora pore. */
-function normPhone11(v){
- var d=String(v==null?"":v)
-  .replace(/[০-৯]/g,function(c){
-   return "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(c)]})
-  .replace(/\D/g,"");
- if(d.length===13&&d.indexOf("880")===0)d=d.slice(2);
- return d}
-function normAppName(v){
- return String(v||"").trim().toLowerCase().replace(/\s+/g," ")}
-function appDupHash(name,phone,dob){
- return sha256Hex(normAppName(name)+"|"+
-  normPhone11(phone).slice(-11)+"|"+String(dob||"").trim())}
-function applicationSerialOf(a){
- var m=/^Aura-Academy-(\d+)$/i.exec(
-  String((a&&(a.applicationId||a.trackingId))||"").trim());
+/* Application ID: Aura-Academy-<serial number>
+   (jemon Aura-Academy-1, Aura-Academy-2, Aura-Academy-3...).
+   Ekbar je serial geche sheta ar karo hobe na: shesh
+   serial settings.appSerial-e save thake (public
+   payload-eo thake, tai notun abedonkari porer
+   serial-tai paben), ar purono application thakle
+   tader songkhya/serial thekeo hisab hoy. Application
+   muche felleo serial pichiye jabe na. */
+function applicationSerialOf(tid){
+ var m=/^AURA-ACADEMY-(\d+)$/.exec(
+  String(tid||"").trim().toUpperCase());
  return m?Number(m[1]):0}
-function applicationIdOf(a){
- return (a&&(a.applicationId||a.trackingId))||""}
-function applicationSeqNow(withLocal){
- var mx=Number(DB&&DB.applicationSeq)||0;
- if(withLocal){try{
-  mx=Math.max(mx,Number(localStorage.getItem("auraAppSeq"))||0)}
-  catch(e){}}
- ((DB&&DB.applications)||[]).forEach(function(a){
-  mx=Math.max(mx,applicationSerialOf(a))});
- ((DB&&DB.applicationRegistry)||[]).forEach(function(r){
-  var m=/^Aura-Academy-(\d+)$/i.exec(String((r&&r.appId)||""));
-  if(m)mx=Math.max(mx,Number(m[1]))});
- return mx}
+function syncApplicationSerial(){
+ if(!DB.settings)DB.settings={};
+ var last=Math.max(0,Number(DB.settings.appSerial)||0,
+  (DB.applications||[]).length);
+ (DB.applications||[]).forEach(function(a){
+  last=Math.max(last,applicationSerialOf(a&&a.trackingId))});
+ DB.settings.appSerial=last;return last}
 function nextApplicationId(){
- /* Ei device-e age deya serial-o mone thake, tai Admin
-    save korar age abar submit holeo eki number asbe na */
- var n=applicationSeqNow(true)+1;DB.applicationSeq=n;
- try{localStorage.setItem("auraAppSeq",String(n))}catch(e){}
- return "Aura-Academy-"+n}
-function ensureApplicationIds(){
- if(!Array.isArray(DB.applications))DB.applications=[];
- var mx=applicationSeqNow();
- /* Purono application-gulo tarikh onujayi serial pabe;
-    tader purono Tracking ID bodlabe na (tracking cholbe) */
- DB.applications.slice().sort(function(a,b){
-  return String(a.date||"").localeCompare(String(b.date||""))})
- .forEach(function(a){
-  var ser=applicationSerialOf(a);
-  if(!ser){mx++;a.applicationId="Aura-Academy-"+mx}
-  else if(!a.applicationId)
-   a.applicationId="Aura-Academy-"+ser});
- DB.applicationSeq=Math.max(Number(DB.applicationSeq)||0,mx);
- return DB.applicationSeq}
-function buildApplicationRegistry(db){
- return ((db&&db.applications)||[])
-  .filter(function(a){
-   return a&&a.name&&a.dob&&normPhone11(a.phone).length>=11})
-  .map(function(a){
-   return{h:appDupHash(a.name,a.phone,a.dob),
-    appId:applicationIdOf(a)}})}
-function findDuplicateApplication(name,phone,dob){
- if(!normAppName(name)||!String(dob||"").trim())return "";
- var h=appDupHash(name,phone,dob);
- var hit=(DB.applications||[]).find(function(a){
-  return appDupHash(a.name,a.phone,a.dob)===h});
- if(hit)return applicationIdOf(hit);
- var reg=(DB.applicationRegistry||[]).find(function(r){
-  return r&&r.h===h});
- return reg?reg.appId:""}
-/* Home/nav Login button: student login thakle প্রোফাইল,
-   Admin/Teacher login thakle ড্যাশবোর্ড, na hole Login */
-function loginBtnLabel(){
- try{
-  if(isAdmin||meTeacher())return "ড্যাশবোর্ড";
-  if(me())return "প্রোফাইল"}catch(e){}
- return "Login"}
-function loginBtnIcon(){
- var l=loginBtnLabel();
- return l==="প্রোফাইল"?"👤":l==="ড্যাশবোর্ড"?"📊":"🔐"}
+ var serial=syncApplicationSerial()+1;
+ DB.settings.appSerial=serial;
+ return "Aura-Academy-"+serial}
 /* Purono student-der ID-o ek-i niyome bodle jabe: Admin
    login-e (ba lifetime session restore-e) ekbar migration.
    Jader ID age thekei AURA+3 onko (duplicate na) tader-ta
@@ -4483,12 +4561,13 @@ function loginBtnIcon(){
    duplicate) notun AURA+3 onker random ID hobe — 3 onker
    combination shesh hole randomStudentId() nijei 4, 5...
    onke jabe, duplicate hobe na. Password age bodlano na
-   thakle (khali ba purono ID-i password) password khali
-   thakbe, mane auto password notun Student ID-i hobe;
+   thakle (khali ba purono ID-i password) notun Student ID-i
+   password hobe (ager moto auto password);
    student nijer password bodle thakle shetai thakbe.
-   Admin pore reset korleo password notun Student ID hobe
-   (reset-e password khali hoy). Ekbar hoye gele flag boshe,
-   tai pore Admin nije ID likhle sheta ar bodlabe na.
+   Admin reset korleo password abar Student ID hobe.
+   Ekbar hoye gele flag boshe;
+   erpor Student ID lock — Admin chailao ar bodlate
+   parben na, notun student-er ID-o random auto hobe.
    Return: agei hoye thakle null, na hole koyjon bodleche. */
 function migrateOldStudentIds(){
  if(!DB||DB.studentIdAura3V1)return null;
@@ -4507,7 +4586,7 @@ function migrateOldStudentIds(){
   if(oldId)reserveStudentId(oldId,st.id);
   var newId=randomStudentId(st.id);
   st.studentId=newId;reserveStudentId(newId,st.id);
-  if(wasDefault)st.password="";
+  if(wasDefault)resetStudentPwToId(st);
   if(DB._recoveryCodes&&oldId&&
      DB._recoveryCodes[oldId]&&!DB._recoveryCodes[newId]){
    DB._recoveryCodes[newId]=DB._recoveryCodes[oldId];
@@ -4878,24 +4957,32 @@ function migrate(){
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=randomStudentId(st.id);
   reserveStudentId(st.studentId,st.id);
-  if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane auto password: Student ID-i password */
+  if((!vaultMode||vaultKeyRaw)&&
+     (st.mustChangePw||st.pwTemp||!st.password)){
+   /* Random ekbarer password bondho — ager moto Student ID-i
+      password. Nijer bodlano password-e haat porbe na. */
+   resetStudentPwToId(st);studentPwReverted++}
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
   if(st.discountValue==null)st.discountValue="0";
   st.photo=studentPhoto(st)});
- ensureApplicationIds();
  DB.applications.forEach(function(a){
   if(!hasDepartment(a.classId))a.department="";
   else if(a.department==null)a.department="";
   a.photo=studentPhoto(a)});
- /* Admin vault khola thakle (ba local application thakle)
-    registry ekhonkar talika diye notun hobe; public-e
-    payload theke asha registry-i thakbe (muche jabe na) */
- if((typeof vaultKeyRaw!=="undefined"&&vaultKeyRaw)||
-    DB.applications.length)
-  DB.applicationRegistry=buildApplicationRegistry(DB);
- else if(!Array.isArray(DB.applicationRegistry))
-  DB.applicationRegistry=[];
+ /* Application ID serial counter thik rakha: purono
+    application thakle porer serial shekhan thekei shuru. */
+ syncApplicationSerial();
+ /* Ager "Tracking ID" lekha ekhon "Application ID" —
+    purono notice/FAQ-te thakleo bodle jabe. */
+ (DB.notices||[]).forEach(function(n){
+  if(n.title)n.title=String(n.title).replace(/Tracking ID/g,"Application ID");
+  if(n.body)n.body=String(n.body).replace(/Tracking ID/g,"Application ID")});
+ (DB.faqs||[]).forEach(function(f){
+  if(f.q)f.q=String(f.q).replace(/Tracking ID/g,"Application ID");
+  if(f.a)f.a=String(f.a).replace(/Tracking ID/g,"Application ID")
+   .replace("প্রথম পাসওয়ার্ড Admin আলাদা করে জানাবেন (Student ID পাসওয়ার্ড নয়) — লগইনের পরই পাসওয়ার্ড ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন। পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠান; Admin রিসেট করে নতুন একবারের পাসওয়ার্ড জানাবেন।",
+    "প্রথম পাসওয়ার্ডও আপনার Student ID-ই (অটো পাসওয়ার্ড) — লগইনের পর পাসওয়ার্ড ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন। পাসওয়ার্ড ভুলে গেলে ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠান; Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে।")});
  DB.payments.forEach(function(p){
   if(!p.studentId){var st=DB.students.find(function(x){return String(x.roll)===String(p.roll)&&x.name===p.studentName})||
    DB.students.find(function(x){return String(x.roll)===String(p.roll)});
@@ -5079,7 +5166,7 @@ function apkHref(name){
  var preview=window.self!==window.top||window.location.pathname.indexOf("/spaces/")===0;
  return (preview?"assets/":"")+name}
 function loginHead(){var s=DB.settings;return '<div class="loginhead">'+logoImg("loginlogo logoinline")+
- '<b>'+esc(s.name)+'</b><small>'+esc(tagShort(s))+'</small></div>'}
+ '<b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></div>'}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3400)}
 /* ===== Shikkhagoto joggota (certificate multi-select) =====
    Ek ba ekadhik certificate chip select kora jay; select kora naam
@@ -6155,6 +6242,15 @@ function bindClassGroupToggle(form){
 function grade(m){if(m>=80)return["A+",5];if(m>=70)return["A",4];if(m>=60)return["A-",3.5];if(m>=50)return["B",3];if(m>=40)return["C",2];if(m>=33)return["D",1];return["F",0]}
 var NAV=[["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]];
 var NAV_ICONS={home:"🏠",admission:"📝",notices:"📢",blog:"📰",result:"🏆",selftest:"📝",faq:"💬",textbooks:"📚",shop:"🛍️",payfee:"💳",contact:"📞",login:"🔐"};
+/* Home/nav-er Login option: login thakle student-er jonno
+   "প্রোফাইল", Admin/Teacher-er jonno "ড্যাশবোর্ড" hoye jabe;
+   logout hole abar "Login" dekhabe. */
+function loginNavState(){
+ try{
+  if(isAdmin||meTeacher())return{logged:true,label:"ড্যাশবোর্ড",icon:"📊"};
+  if(me())return{logged:true,label:"প্রোফাইল",icon:"👤"}}
+ catch(e){}
+ return{logged:false,label:"Login",icon:"🔐"}}
 /* Self Test: admin Settings theke link set koren; link thakle click-e
    sorasori oi link (notun tab), na thakle link nei bole message */
 function selfTestUrl(){return safeBookUrl(DB.settings&&DB.settings.selfTestLink)}
@@ -6164,7 +6260,7 @@ function selfTestBtn(cls,label){var u=selfTestUrl();
 
 function taglineFull(s){s=s||DB.settings;var x=String(s.tagline||"").trim();
  if(!x)return s.name;return (x.indexOf(s.name)>-1||x.indexOf("Aura")===0)?x:s.name+" — "+x}
-function tagShort(s){s=s||DB.settings;var x=String(s.tagline||"").trim(),n=String(s.name||"").trim();if(n&&x.indexOf(n)===0)x=x.slice(n.length).replace(/^\s*[—-]\s*/,"");return x} function sloganFull(s){s=s||DB.settings;var x=String(s.slogan||"").trim();
+function sloganFull(s){s=s||DB.settings;var x=String(s.slogan||"").trim();
  if(!x)return "";return (x.indexOf(s.name)>-1||x.indexOf("Aura")===0)?x:s.name+" — "+x}
 function socialHtml(cls){var s=DB.settings;
  var items=[
@@ -6194,7 +6290,8 @@ function marqueeHtml(s){
  var group='<div class="marquee-group">'+seg+'<span class="mq-sep" aria-hidden="true">•</span></div>';
  var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidden="true"')
   .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
-  return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
+ /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
+ return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
 /* Google tag puropuri bad (Abu Hasan-er order).
    Purono save kora ID thakleo muche jabe; head-er Search Console
    verification meta tag thakbe. */
@@ -6208,7 +6305,7 @@ function renderChrome(){
  purgeGoogleTags();
  var mq=marqueeHtml(s);
  if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
- $("brandName").textContent=s.name;$("brandTag").textContent=tagShort(s);
+ $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
  /* Admin-er custom logo header + browser tab icon-eo boshe;
     logo muche dile default logo fire ashe. */
  var lm=$("logoMark"),wantLogo=logoSrc();
@@ -6259,11 +6356,13 @@ function renderChrome(){
    sinner='<span class="nic" aria-hidden="true">'+NAV_ICONS.selftest+'</span><span>'+n[1]+"</span>";
    return su?'<a href="'+esc(su)+'" target="_blank" rel="noopener" class="navpill selfbtn">'+sinner+"</a>"
     :'<button data-selftest="1" class="navpill selfbtn">'+sinner+"</button>"}
-  var cls="navpill"+(view===n[0]?" on":"")+(n[0]==="login"?" loginbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
-  var lbl=n[1],logged=false;try{logged=!!(isAdmin||me()||meTeacher());if(n[0]==="login")lbl=loginBtnLabel()}catch(e){}
+  var ls=n[0]==="login"?loginNavState():null;
+  var isOn=view===n[0]||(ls&&ls.logged&&["student","teacher","admin"].indexOf(view)>-1);
+  var cls="navpill"+(isOn?" on":"")+(n[0]==="login"?" loginbtn":n[0]==="shop"?" shopbtn":n[0]==="textbooks"?" bookbtn":n[0]==="payfee"?" paybtn":"");
+  var lbl=ls?ls.label:n[1],logged=!!(ls&&ls.logged);
   if(n[0]==="login"&&logged)cls+=" haslogout";
-  var pill='<button data-go="'+n[0]+'" class="'+cls+'"'+(view===n[0]?' aria-current="page"':"")+'>'+
-  '<span class="nic" aria-hidden="true">'+(n[0]==="login"?loginBtnIcon():NAV_ICONS[n[0]])+'</span><span>'+lbl+"</span></button>";
+  var pill='<button data-go="'+n[0]+'" class="'+cls+'"'+(isOn?' aria-current="page"':"")+'>'+
+  '<span class="nic" aria-hidden="true">'+(ls?ls.icon:NAV_ICONS[n[0]])+'</span><span>'+lbl+"</span></button>";
   if(n[0]==="login"&&logged)pill+='<button data-act="navLogout" class="navpill logoutbtn">'+
    '<span class="nic" aria-hidden="true">🚪</span><span>লগআউট</span></button>';
   return pill}).join("")}
@@ -6271,10 +6370,11 @@ function renderChrome(){
  $("mainNav").innerHTML=navPills(NAV.filter(function(n){
   return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
-  '<span><b>'+esc(s.name)+'</b><small>'+esc(tagShort(s))+'</small></span></div>'+
+  '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
+ var bnState=loginNavState();
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
-  ["login",loginBtnIcon(),loginBtnLabel()]];
+  ["login",bnState.icon,bnState.label]];
  $("bottomNav").innerHTML=bn.map(function(n){
   var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
   return '<button data-go="'+n[0]+'" class="'+(bnOn?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
@@ -6282,8 +6382,8 @@ function renderChrome(){
  $("foot").innerHTML=
   '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
   '<h4>'+esc(s.name)+'</h4></div>'+
-  '<p class="foottag">'+esc(tagShort(s))+'</p>'+
-  (sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<p class="footslogan">'+esc(sloganFull(s))+'</p>':"")+
+  '<p class="foottag"><span class="sloganpop">'+esc(taglineFull(s))+'</span></p>'+
+  (sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<p class="footslogan"><span class="sloganpop">'+esc(sloganFull(s))+'</span></p>':"")+
   (s.about?'<p class="footabout">'+esc(s.about)+'</p>':"")+
   '<ul class="footcontact">'+
   '<li><span class="fcic" aria-hidden="true">📍</span><span>'+esc(s.address)+"</span></li>"+
@@ -6298,9 +6398,9 @@ function renderChrome(){
   '<div class="footbar"><span>© ২০২০–'+bnNum(new Date().getFullYear())+" "+esc(s.name)+" — সর্বস্বত্ব সংরক্ষিত</span></div>";
 }
 function go(v){
- if(v==="login"){if(isAdmin&&!me()&&!meTeacher())loginTab="admin";
+ if(v==="login"){if(isAdmin){loginTab="admin";adminTab="dashboard"}
   else if(meTeacher())loginTab="teacher";
-  else if(me())loginTab="student"}
+  else if(me()){loginTab="student";studentTab="profile"}}
  view=v;blogOpen=null;syncHash(true);closeModal();$("mobileMenu").classList.remove("open");
  var bg=$("burger");if(bg){bg.textContent="☰";bg.setAttribute("aria-expanded","false")}
  render();window.scrollTo(0,0)}
@@ -6323,13 +6423,13 @@ function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(f
  :'<div class="empty">কোনো নোটিশ নেই।</div>'}
 function vHome(){var s=DB.settings;
  var feats=String(s.features||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
- return '<div class="hero"><img src="assets/hero.webp" alt="" fetchpriority="high" decoding="async" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=&#39;hero.webp&#39;}else{this.remove()}"><div class="wrap"><div class="inner">'+
+ return '<div class="hero"><img src="assets/hero.webp" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" decoding="async" onerror="var f=+this.dataset.fbk||0;this.dataset.fbk=f+1;if(f===0)this.src=&#39;hero.webp&#39;;else if(f===1)this.src=&#39;hero.svg&#39;;else this.remove()"><div class="wrap"><div class="inner">'+
+ '<h1 class="heroslogan">✨ <span class="sloganpop">'+esc(sloganFull(s)||taglineFull(s)).replace(" — ",' —<br class="mobbr">')+'</span></h1>'+
  '<p>📚 '+esc(s.about)+'</p>'+
- '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn" data-go="login">'+loginBtnIcon()+" "+loginBtnLabel()+'</button></div>'+
+ '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn" data-go="login">'+loginNavState().icon+" "+loginNavState().label+'</button></div>'+
  '</div></div></div><div class="wrap">'+
  '<section class="block"><div class="whygrid"><div>'+
-  '<h2 class="sec sloganhwrap">🎓 <span class="sloganh">'+esc(taglineFull(s))+'</span></h2><p class="sub" style="font-size:16.5px">📚 '+esc(s.about)+'</p>'+
-  '<div class="sloganbox">'+(sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<b>'+esc(sloganFull(s))+'</b>':"")+'<span>💥 '+esc(s.ctaLine)+'</span></div></div>'+
+  '<div class="sloganbox"><span>✨ '+esc(s.ctaLine)+'</span></div></div>'+
   '<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
   '</ul></div></div></section>'+
@@ -6363,7 +6463,7 @@ function vAdmission(){var s=DB.settings;
  photoFieldHtml("photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","")+
  '<div class="row c2"><label class="f">ভর্তি হতে চান কোন শ্রেণিতে *<select name="classId" required>'+classOptions()+'</select></label>'+
  deptFieldHtml("",DB.classes.length?DB.classes[0].id:"")+'</div>'+
- '<div class="row c2"><label class="f">জন্ম তারিখ (Date of Birth) *<input type="date" name="dob" required></label>'+
+ '<div class="row c2"><label class="f">জন্ম তারিখ *<input type="date" name="dob" required></label>'+
  '<label class="f">আগের স্কুল<input name="prevSchool" placeholder="আগের স্কুলের নাম"></label></div>'+
  '<div class="row c2"><label class="f">অভিভাবকের নাম *<input name="guardian" required></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label></div>'+
@@ -6371,7 +6471,8 @@ function vAdmission(){var s=DB.settings;
  '<label class="f">ঠিকানা<textarea name="address" placeholder="বাসা/গ্রাম, উপজেলা, জেলা"></textarea></label>'+
  '<div class="row c2"><label class="f">পেমেন্ট মাধ্যম<select name="payMethod"><option value="">পরে দিব</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>নগদে অফিসে</option></select></label>'+
  '<label class="f">Transaction ID<input name="trx" placeholder="যেমন: 9HX7K2LMNP"></label></div>'+
- '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button><div id="admOut" style="margin-top:12px"></div>'+
+ '<div id="admDupMsg"></div>'+
+ '<button class="btn" type="submit" style="width:100%">আবেদন জমা দিন</button>'+
  '<button type="button" class="btn" data-admission-pdf="1" style="width:100%;margin-top:10px">⬇️ ভর্তি ফর্ম ডাউনলোড করুন (PDF)</button></form></div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3>আবেদনের অবস্থা জানুন</h3><p style="margin-bottom:12px">Application ID ও মোবাইল নম্বর দিয়ে আবেদন খুঁজুন।</p>'+
  '<form id="trackForm"><label class="f">Application ID<input name="tid" required placeholder="Aura-Academy-1"></label>'+
@@ -7852,7 +7953,7 @@ function vLogin(){
   '<label class="f">পাসওয়ার্ড *<input type="password" name="pw" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"></label>'+
   '<button class="btn" type="submit" style="width:100%">লগইন করুন</button></form>'+
   '<button class="btn ghost" data-act="forgotUnified" style="width:100%;margin-top:10px">পাসওয়ার্ড ভুলে গেছেন?</button>'+
-  '<p class="sub" style="margin:12px 0 0;text-align:center">শিক্ষার্থীদের প্রথম পাসওয়ার্ড Student ID-ই — লগইনের পর বদলে নিন।</p>'+
+  '<p class="sub" style="margin:12px 0 0;text-align:center">শিক্ষার্থীদের প্রথম পাসওয়ার্ড Admin আলাদা করে জানাবেন — লগইনের পরই বদলে নিন।</p>'+
   '</div>'+loginBenefitsHtml()+
   '</div></section></div>'}
 function adminLoginFail(){
@@ -7995,7 +8096,8 @@ function attemptStudentLogin(sid,pw,delayed){
    attemptStudentLogin(sid,pw,true)},sDelay);
   return}
  function stuOk(stu){loginLockClear("student",sid);
-  currentStudentId=stu.id;loginTab="student";view="student";studentTab="profile";authMode="login";
+  currentStudentId=stu.id;loginTab="student";view="student";
+  studentTab="profile";authMode="login"; /* ID password-ei dashboard cholbe, password bodlano oichhik */
   try{localStorage.setItem("auraStudentSession",stu.id)}catch(err){}
   render();window.scrollTo(0,0);toast(studentWelcomeName(stu)+" 🎓")}
  if(vaultMode&&!vaultKeyRaw){
@@ -8003,13 +8105,11 @@ function attemptStudentLogin(sid,pw,delayed){
   var blob=sliceBlobFor(vaultPayload,upper);
   if(!blob||!blob.wrapStu){studentLoginFail(sid);return}
   toast("লগইন হচ্ছে…");
-  /* Auto password Student ID: chhoto/boro hater ID
-     password hishebe likhleo login hobe. */
   var pwTry=String(pw||"");
+  /* Prothom password Student ID-i — chhoto/boro hater
+     jekono bhabe likhleo ID password milbe. */
+  if(pwTry.trim().toUpperCase()===upper)pwTry=upper;
   var unwrapTry=unwrapKeyForPassword(pwTry,blob.wrapStu);
-  if(pwTry.trim().toUpperCase()===upper&&pwTry!==upper)
-   unwrapTry=unwrapTry.catch(function(){
-    return unwrapKeyForPassword(upper,blob.wrapStu)});
   unwrapTry
   .then(function(raw){
    sliceKeyRaw=raw;
@@ -8068,14 +8168,14 @@ function vStudentLogin(){
  var left="";
  if(authMode==="forgot"){
   left='<h2 class="sec">পাসওয়ার্ড ভুলে গেছেন?</h2>'+
-  '<p class="sub">পাসওয়ার্ড বদলে না থাকলে আপনার <b>Student ID-ই পাসওয়ার্ড</b> — সেটি দিয়েই লগইন করুন। বদলানো পাসওয়ার্ড ভুলে গেলে নিচে রিসেট রিকোয়েস্ট পাঠান; Admin যাচাই করে রিসেট করলে পাসওয়ার্ড আবার <b>Student ID</b> হয়ে যাবে।</p>'+
+  '<p class="sub">প্রথম পাসওয়ার্ডও আপনার <b>Student ID-ই</b> (অটো পাসওয়ার্ড)। নিজের বদলানো পাসওয়ার্ড ভুলে গেলে নিচে রিসেট রিকোয়েস্ট পাঠান; Admin যাচাই করে রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে।</p>'+
   '<form id="stuForgotForm"><label class="f">Student ID *<input name="sid" required value="'+esc(forgotPrefill.indexOf("@")===-1?forgotPrefill:"")+'" placeholder="আপনার Student ID" autocomplete="username"></label>'+
   '<label class="f">মোবাইল নম্বর *<input name="phone" required inputmode="tel" placeholder="স্কুলে দেওয়া মোবাইল নম্বর"></label>'+
   '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড রিসেট রিকোয়েস্ট পাঠান</button></form>'+
   '<button class="btn ghost" data-act="stuBackLogin" style="width:100%;margin-top:10px">← লগইনে ফিরুন</button>';
  }else if(authMode==="resetSent"){
   left='<h2 class="sec">রিকোয়েস্ট পাঠানো হয়েছে ✅</h2>'+
-  '<p class="sub">Admin যাচাই করে পাসওয়ার্ড রিসেট করলে আপনার পাসওয়ার্ড আবার <b>Student ID</b> হয়ে যাবে। তখন Student ID দিয়েই লগইন করে পাসওয়ার্ড ট্যাব থেকে নতুন পাসওয়ার্ড বদলে নিন। দেরি হলে স্কুল অফিসে যোগাযোগ করুন: <b>'+esc(DB.settings.phone||"")+'</b></p>'+
+  '<p class="sub">Admin যাচাই করে পাসওয়ার্ড রিসেট করলে পাসওয়ার্ড আবার আপনার Student ID হয়ে যাবে। Student ID দিয়ে লগইন করে পাসওয়ার্ড ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন। দেরি হলে স্কুল অফিসে যোগাযোগ করুন: <b>'+esc(DB.settings.phone||"")+'</b></p>'+
   '<button class="btn" data-act="stuBackLogin" style="width:100%">← লগইনে ফিরুন</button>';
  }else{
   left='<h2 class="sec">🎓 Student Login</h2>'+
@@ -8139,6 +8239,8 @@ function stuPayFeeHtml(stu){
 function vStudent(){
  var stu=me();
  if(!stu)return vLogin();
+ /* Auto password (Student ID) thakleo puro dashboard
+    cholbe — password bodlano oichhik, badhyotamulok noy. */
  var inner="";
  if(studentTab==="results"){
   var rs=resultsFor(stu);
@@ -8236,13 +8338,13 @@ function vStudent(){
      '<button class="btn small" data-doc="'+d[0]+'">⬇️ ডাউনলোড (PDF)</button></div></div>'}).join("")+"</div>";
  }else if(studentTab==="password"){
   inner='<div class="grid c2"><div class="card"><h3>পাসওয়ার্ড বদলান</h3>'+
-   (studentPwIsDefault(stu)?'<p style="margin-bottom:12px">আপনার বর্তমান পাসওয়ার্ড <b>Student ID ('+esc(stu.studentId)+')</b> — নিরাপত্তার জন্য নতুন পাসওয়ার্ড বদলে নিন।</p>':"")+
+   (studentPwIsDefault(stu)?'<p style="margin-bottom:12px">আপনি এখন <b>Student ID-ই পাসওয়ার্ড</b> (অটো পাসওয়ার্ড) দিয়ে লগইন করেছেন — চাইলে নিজের নতুন পাসওয়ার্ড বদলে নিতে পারেন।</p>':"")+
    '<form id="stuPwForm"><label class="f">বর্তমান পাসওয়ার্ড *<input type="password" name="cur" required></label>'+
    '<label class="f">নতুন পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৪ অক্ষর"></label>'+
    '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form></div>'+
    '<div class="card"><h3>ইমেইল ঠিক করুন</h3>'+
-   '<p style="margin-bottom:12px">পাসওয়ার্ড ভুলে গেলে লগইন পেজের ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠাবেন — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হবে।</p>'+
+   '<p style="margin-bottom:12px">পাসওয়ার্ড ভুলে গেলে লগইন পেজের ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠাবেন — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে।</p>'+
    '<form id="stuEmailForm"><label class="f">ইমেইল<input type="email" name="email" value="'+esc(stu.email||"")+'" placeholder="ইমেইল দিন"></label>'+
    '<button class="btn navy" type="submit" style="width:100%">ইমেইল সেভ করুন</button></form></div></div>';
  }else{
@@ -8276,7 +8378,7 @@ function vStudent(){
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
-  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনার পাসওয়ার্ড এখনো <b>Student ID</b>-ই আছে। নিরাপত্তার জন্য এখনই <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
+  (studentPwIsDefault(stu)?'<div class="warnbar" role="alert"><span class="wic" aria-hidden="true">⚠️</span><div class="wbody"><h3>সতর্কতা!</h3><p>🔐 আপনি এখন <b>Student ID-ই পাসওয়ার্ড</b> (অটো পাসওয়ার্ড) ব্যবহার করছেন। চাইলে <b>পাসওয়ার্ড</b> ট্যাব থেকে নিজের নতুন পাসওয়ার্ড বদলে নিতে পারেন।</p></div><button class="btn small" data-stutab="password">🔐 এখনই পাসওয়ার্ড বদলান</button></div>':"")+
   stuTabsHtml(stu)+inner+"</section></div>"}
 
 /* ===== Hajira (Attendance) =====
@@ -8693,13 +8795,13 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — অটো AURA+৩ সংখ্যা, যেমন AURA482; একবারের ID lifetime ওই শিক্ষার্থীরই, বদলানো যাবে না, মুছলেও অন্য কেউ পাবে না)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — 🔒 Admin-ও বদলাতে পারবেন না; নতুন শিক্ষার্থীর ID সেভ করলেই AURA482-এর মতো random অটো হবে, lifetime ওই শিক্ষার্থীরই, মুছলেও অন্য কেউ পাবে না)","studentid"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর জন্য খালি রাখলে Student ID-ই পাসওয়ার্ড হবে)","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
-    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID (অটো — এখনো বদলানো হয়নি)":"•••••• (নিজের বদলানো পাসওয়ার্ড)")]}},
+    "পাসওয়ার্ড: "+(studentPwIsDefault(x)?"Student ID-ই ("+(x.studentId||"—")+") — লগইন করে বদলে নিতে বলুন":"•••••• (নিজের বদলানো পাসওয়ার্ড)")]}},
  teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে ও Teacher Panel-এর উপরে দেখাবে।"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
@@ -8921,8 +9023,15 @@ function adminShell(inner){
     (badgeN?'<span class="ambadge">'+bnNum(badgeN)+"</span>":"")+"</button>"}).join("")+
   '<button class="amlogout" data-act="logout"><span class="amic" aria-hidden="true">🚪</span>'+
   '<span class="amlab">লগআউট</span></button></nav>'+inner+"</section></div>"}
+function appCounts(){
+ var c={all:DB.applications.length,pending:0,admitted:0,
+  rejected:0,paid:0,unpaid:0};
+ DB.applications.forEach(function(a){
+  if(c[a.status]!=null)c[a.status]++;
+  if(a.paid)c.paid++;else c.unpaid++});
+ return c}
 function vDashboard(){
- var pend=DB.applications.filter(function(a){return a.status==="pending"}).length;
+ var ac=appCounts(),pend=ac.pending;
  var paid=DB.payments.filter(function(p){return p.status==="paid"}).reduce(function(a,p){return a+(Number(p.amount)||0)},0);
  return problemStatusHtml()+
   '<div class="stats" style="margin:0">'+
@@ -8934,11 +9043,13 @@ function vDashboard(){
    return pendP.length?'<section class="block"><div class="paypendhead"><h3>⏳ পেমেন্ট রিকোয়েস্ট (Pending) — '+pendP.length+'টি</h3>'+
     '<button class="btn ghost small" data-tab="payments">সব পেমেন্ট দেখুন</button></div>'+
     pendP.slice().reverse().map(paymentAdminRow).join("")+"</section>":""})()+
- pwResetRequestsHtml()+'<section class="block"><h3>সাম্প্রতিক আবেদন</h3>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
+ pwResetRequestsHtml()+'<section class="block"><div class="paypendhead"><h3>সাম্প্রতিক আবেদন</h3>'+
+  '<button class="btn ghost small" data-tab="applications" data-appfilter="pending">⏳ অপেক্ষমাণ: '+bnNum(ac.pending)+' জন</button>'+
+  '<button class="btn ghost small" data-tab="applications" data-appfilter="unpaid">💳 Unpaid: '+bnNum(ac.unpaid)+' জন</button></div>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
 function appRow(a){
  return '<div class="itemrow">'+(studentPhoto(a)?'<img decoding="async" loading="lazy" class="rowphoto" src="'+esc(a.photo)+'" alt="শিক্ষার্থীর ছবি">':"")+
  '<div class="grow"><b class="t">'+esc(a.name)+' '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+'</b>'+
- '<small>'+esc(applicationIdOf(a))+(a.trackingId&&a.trackingId!==applicationIdOf(a)?' (Tracking: '+esc(a.trackingId)+")":"")+' • '+esc(className(a.classId))+' • '+(deptOf(a)?"বিভাগ: "+esc(deptOf(a))+" • ":"")+'অভিভাবক: '+esc(a.guardian||"—")+'</small>'+
+ '<small>Application ID: '+esc(a.trackingId)+(a.aliasTrackingId&&a.aliasTrackingId!==a.trackingId?' (আবেদনকারীর ID: '+esc(a.aliasTrackingId)+')':"")+' • '+esc(className(a.classId))+' • '+(deptOf(a)?"বিভাগ: "+esc(deptOf(a))+" • ":"")+'অভিভাবক: '+esc(a.guardian||"—")+'</small>'+
   '<small>📞 '+esc(a.phone||"")+(a.email?" • ✉️ "+esc(a.email):"")+(a.prevSchool?" • আগের স্কুল: "+esc(a.prevSchool):"")+(a.trx?" • "+esc(a.payMethod||"")+" Trx: "+esc(a.trx):"")+'</small></div>'+
  '<div class="actions">'+
  (a.status!=="admitted"?'<button class="btn small" data-app="admit" data-id="'+a.id+'">ভর্তি নিশ্চিত</button>':"")+
@@ -8947,20 +9058,19 @@ function appRow(a){
  '<button class="btn ghost small" data-app="paid" data-id="'+a.id+'">'+(a.paid?"Unpaid করুন":"Paid করুন")+'</button>'+
  '<button class="btn danger small" data-app="del" data-id="'+a.id+'">মুছুন</button></div></div>'}
 function vApplications(){
+ var ac=appCounts();
  var list=DB.applications.filter(function(a){return appFilter==="all"||a.status===appFilter||(appFilter==="paid"&&a.paid)||(appFilter==="unpaid"&&!a.paid)});
- function appCnt(f){return DB.applications.filter(function(a){
-  return f==="all"||a.status===f||(f==="paid"&&a.paid)||
-   (f==="unpaid"&&!a.paid)}).length}
- var tiles=[["all","📋","সব আবেদন"],["pending","⏳","অপেক্ষমাণ"],
-  ["admitted","✅","ভর্তি নিশ্চিত"],["rejected","❌","বাতিল"],
-  ["paid","💰","Paid"],["unpaid","🧾","Unpaid"]];
- return '<div class="apptiles" aria-label="আবেদনের অবস্থা">'+
-  tiles.map(function(f){
-   return '<button type="button" data-appfilter="'+f[0]+
-    '" class="apptile'+(appFilter===f[0]?" on":"")+
-    '" aria-pressed="'+(appFilter===f[0])+'">'+
-    '<span class="appic" aria-hidden="true">'+f[1]+'</span><b>'+
-    bnNum(appCnt(f[0]))+'</b><span>'+f[2]+"</span></button>"}).join("")+"</div>"+
+ /* Ek-i set option: prottek tile-e icon + nam + songkhya, click-e
+    oi obosthar abedon list. Upre alada stat card nai — double lekha bad. */
+ return '<div class="appfilters" role="group" aria-label="আবেদনের অবস্থা অনুযায়ী দেখুন">'+
+  [["all","📋","সব আবেদন"],["pending","⏳","অপেক্ষমাণ"],["admitted","✅","ভর্তি নিশ্চিত"],
+   ["rejected","🚫","বাতিল"],["paid","💚","Paid"],["unpaid","💳","Unpaid"]].map(function(f){
+   var on=appFilter===f[0];
+   return '<button type="button" data-appfilter="'+f[0]+'" class="appfilter'+(on?" on":"")+'"'+
+    ' aria-pressed="'+on+'" aria-label="'+f[2]+": "+bnNum(ac[f[0]])+' জন">'+
+    '<span class="afic" aria-hidden="true">'+f[1]+'</span>'+
+    '<span class="aflab">'+f[2]+'</span>'+
+    '<span class="afcount">'+bnNum(ac[f[0]])+"</span></button>"}).join("")+"</div>"+
  (list.length?list.slice().reverse().map(appRow).join(""):'<div class="empty">এই অবস্থায় কোনো আবেদন নেই।</div>')}
 function vPaymentsAdmin(){
  var pend=DB.payments.filter(function(p){return p.status==="pending"});
@@ -9008,7 +9118,7 @@ function pwResetRequestsHtml(){
   return x.status==="pending"});
  if(!pend.length)return "";
  return '<section class="block"><div class="paypendhead"><h3>🔐 পাসওয়ার্ড রিসেট রিকোয়েস্ট — '+bnNum(pend.length)+'টি</h3></div>'+
-  '<p class="sub">রিসেট করলে শিক্ষার্থীর পাসওয়ার্ড আবার তার Student ID হয়ে যাবে — তখন Student ID দিয়েই লগইন করে সে নতুন পাসওয়ার্ড বদলে নিতে পারবে। মোবাইল নম্বর মিলিয়ে যাচাই করে রিসেট করুন।</p>'+
+  '<p class="sub">রিসেট করলে পাসওয়ার্ড আবার ওই শিক্ষার্থীর Student ID হয়ে যাবে — সে Student ID দিয়ে লগইন করে নিজের পাসওয়ার্ড বদলে নেবে। মোবাইল নম্বর মিলিয়ে যাচাই করে রিসেট করুন।</p>'+
   pend.map(function(x){
    var stu=DB.students.find(function(z){
     return z.id===x.studentId||
@@ -9296,11 +9406,11 @@ function openModal(html,wide){var sh=$("sheet");sh.innerHTML=html;sh.scrollTop=0
 function closeModal(){$("modal").classList.remove("open")}
 function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
- /* Student ID lock: Admin form-e readonly/disabled —
-    notun student-er ID save-ei auto AURA+3 hobe */
- if(name==="studentId")return '<label class="f">'+label+
-  '<input name="studentId" type="text" readonly disabled value="'+
-  esc(val||"")+'" placeholder="সেভ করলেই অটো Student ID হবে (AURA+৩ সংখ্যা)"></label>';
+ if(type==="studentid")return '<label class="f">'+label+
+  '<input name="'+name+'" type="text" value="'+esc(val||"")+'"'+
+  (val?'':' placeholder="সেভ করলেই অটো তৈরি হবে (AURA+৩ সংখ্যা)"')+
+  ' readonly disabled aria-readonly="true" tabindex="-1"'+
+  ' title="Student ID বদলানো যাবে না — Admin-ও না"></label>';
  if(type==="education")return educationPickerHtml(name,label,val);
  if(type==="photo")return photoFieldHtml(name,label,val,f[4]);
  if(type==="blogimage")return blogImageFieldHtml(name,label,val);
@@ -9773,37 +9883,38 @@ function bindForms(){
   window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
   closeModal();toast("WhatsApp-এ অর্ডার পাঠানো হচ্ছে ✅")};
  if(f=$("admForm"))f.onsubmit=function(e){e.preventDefault();var d=formData(e.target);
-  function admErr(msg){var out=$("admOut");
-   if(out)out.innerHTML='<p style="color:var(--danger);font-weight:700;margin:0">'+esc(msg)+"</p>";
-   toast(msg)}
-  if(!String(d.dob||"").trim()){
-   admErr("জন্ম তারিখ (Date of Birth) অবশ্যই দিন।");return}
-  var phone11=normPhone11(d.phone);
-  if(!/^01\d{9}$/.test(phone11)){
-   admErr("মোবাইল নম্বর ১১ সংখ্যার হতে হবে (01XXXXXXXXX)।");return}
-  /* Naam+mobile+DOB tin-tai mile gele submit hobe na */
-  var dupAppId=findDuplicateApplication(d.name,phone11,d.dob);
-  if(dupAppId){
-   admErr("Duplicated ID — এই নাম, মোবাইল নম্বর ও জন্ম তারিখে আগেই আবেদন আছে। আগের Application ID: "+dupAppId);
-   return}
   if(!hasDepartment(d.classId))d.department="";
-  d.phone=phone11;
+  if(String(d.phone||"").replace(/\D/g,"").length<11){
+   toast("ঠিক মোবাইল নম্বর দিন (১১ সংখ্যার)।");return}
+  if(!String(d.dob||"").trim()){
+   toast("জন্ম তারিখ দিন।");return}
+  var dup=findDuplicateApplication(d.name,d.phone,d.dob);
+  if(dup){
+   var dupMsg="⚠️ Duplicated ID — এই নাম, মোবাইল নম্বর ও জন্ম তারিখ দিয়ে আগেই "+
+    (dup.studentId?"ভর্তি করা আছে। আপনার Student ID: <b>"+esc(dup.studentId)+"</b>"
+     :"আবেদন করা হয়েছে।"+(dup.trackingId?" আপনার Application ID: <b>"+esc(dup.trackingId)+"</b>":""))+
+    " — নতুন আবেদন জমা হয়নি।"+
+    (dup.trackingId?" ওই Application ID ও মোবাইল নম্বর দিয়ে নিচে আবেদনের অবস্থা দেখুন।":"");
+   var dm=$("admDupMsg");
+   if(dm){dm.innerHTML='<div class="noticebar" role="alert" style="margin:0 0 14px;background:#fef2f2;border-color:#fecaca;color:#991b1b">'+dupMsg+"</div>";
+    dm.scrollIntoView({behavior:"smooth",block:"center"})}
+   toast("⚠️ Duplicated ID — আগেই আবেদন করা হয়েছে, নতুন আবেদন জমা হয়নি।");
+   return}
   var tid=nextApplicationId();
-  var app={id:uid("app"),trackingId:tid,applicationId:tid,name:d.name,photo:studentPhoto(d),classId:d.classId,department:d.department,
+  var app={id:uid("app"),trackingId:tid,name:d.name,photo:studentPhoto(d),classId:d.classId,department:d.department,
    dob:d.dob,prevSchool:d.prevSchool,guardian:d.guardian,phone:d.phone,email:d.email,address:d.address,
    payMethod:d.payMethod,trx:d.trx,status:"pending",paid:false,date:new Date().toISOString().slice(0,10)};
   DB.applications.push(app);
-  DB.applicationRegistry=buildApplicationRegistry(DB);
   if(vaultMode&&!vaultKeyRaw){
    /* Private totho encrypted inbox-e Admin-er kache jabe */
    queueInbox("application",cloneJson(app),tid);
-   pendingTracking[sha256Hex(tid.toUpperCase())]={status:"pending",paid:false,
-    classId:app.classId,date:app.date}}
+   pendingTracking[sha256Hex(tid.toUpperCase())]=
+    trackingEntryFor(app,tid)}
   save();lastTrack=tid;lastTrackPhone=app.phone||"";render();toast("আবেদন জমা হয়েছে! Application ID: "+tid+" — PDF ডাউনলোড হচ্ছে");setTimeout(function(){if(window.downloadSubmittedAdmission)window.downloadSubmittedAdmission(app)},300)};
  if(f=$("trackForm"))f.onsubmit=function(e){e.preventDefault();var td=formData(e.target),tid=td.tid.trim().toUpperCase(),tph=String(td.tphone||td.tmobile||"").replace(/\D/g,"");if(!tid||tph.length<11){$("trackOut").innerHTML='<p style="color:var(--danger);font-weight:600">Application ID ও মোবাইল নম্বর দুটোই দিন।</p>';return}
-  var a=DB.applications.find(function(x){return (String(x.trackingId||"").toUpperCase()===tid||String(x.applicationId||"").toUpperCase()===tid)&&normPhone11(x.phone).slice(-11)===tph.slice(-11)});
+  var a=DB.applications.find(function(x){return (String(x.trackingId||"").toUpperCase()===tid||String(x.aliasTrackingId||"").toUpperCase()===tid)&&String(x.phone||"").replace(/\D/g,"").slice(-11)===tph.slice(-11)});
   var tr=!a&&vaultPayload&&vaultPayload.tracking?
-   vaultPayload.tracking[sha256Hex(tid)]:null;
+   pickTrackingEntry(vaultPayload.tracking[sha256Hex(tid)],tid,tph):null;
   $("trackOut").innerHTML=a?'<div class="itemrow" style="margin:0"><div class="grow"><b class="t">'+esc(a.name)+'</b>'+
    '<small>'+esc(className(a.classId))+(deptOf(a)?' • বিভাগ: '+esc(deptOf(a)):"")+' • আবেদন: '+esc(a.date||"")+'</small>'+
    '<small>অবস্থা: '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+"</small></div></div>"
@@ -10109,17 +10220,25 @@ function bindForms(){
    var dvv=moneyNum(item.discountValue);
    if(item.discountType==="percent")dvv=Math.min(100,dvv);
    item.discountValue=String(dvv);
-   /* Student ID lock: ager student-er ID save-e ager-tai
-      thakbe (Admin change korte parbe na); notun student-er
-      ID auto AURA+3 (combination sesh hole 4, 5... onko),
-      lifetime reserve — delete holeo reuse hobe na */
-   if(prev&&prev.studentId)item.studentId=prev.studentId;
-   else item.studentId=randomStudentId(item.id);
+   /* Student ID lock: ekbar ID hole Admin chailao bodlate
+      parben na — form-e field disabled, ar save-eo ager
+      ID-i jor kore rakha hoy (keu field khule onno ID
+      pathaleo sheta neoya hobe na). Notun student-er ID
+      shobshomoy AURA+3 onker random auto — Admin nije
+      ID likhteo parben na. ID khali thaka purono student
+      prothom save-e ekbar auto ID paben, tarpor lock. */
+   item.studentId=(prev&&prev.studentId)?prev.studentId:
+    randomStudentId(item.id);
    reserveStudentId(item.studentId,item.id);
     if(!item.password&&prev&&prev.password)item.password=prev.password;
-    else if(item.password)
-     item.password=String(item.password)===String(item.studentId)
-      ?"":hashPw(item.password)}
+    else if(item.password&&
+      String(item.password).trim().toUpperCase()!==
+       String(item.studentId).toUpperCase()){
+     /* Admin password dile shetai student-er password —
+        student-ke janiye din, se login kore bodle nite parbe. */
+     item.password=hashPw(item.password);
+     delete item.pwTemp;item.mustChangePw=0}
+    else resetStudentPwToId(item)}
   if(key==="teachers")item.photo=studentPhoto(item);
   if(key==="classes"){
    item.name=String(item.name||"").trim();
@@ -10202,7 +10321,7 @@ function bindForms(){
    renameExamSubjectsForAdminSubject(prev,item,"groupSubjects");
    subjectRevived=unhideExamSubjectsForAdminSubject(item,"groupSubjects")}
   save();closeModal();render();
-  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?item.studentId+" (অটো — Student ID-ই পাসওয়ার্ড)":"•••••• (বদলানো পাসওয়ার্ড)"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
+  toast(key==="students"?"সেভ হয়েছে ✅ Student ID: "+item.studentId+" • পাসওয়ার্ড: "+(studentPwIsDefault(item)?"Student ID-ই ("+item.studentId+")":"•••••• (বদলানো পাসওয়ার্ড)"):subjectRevived?"সেভ হয়েছে ✅ রেজাল্টে বিষয়টি আগের নম্বরসহ আবার যোগ হয়েছে।":"সেভ হয়েছে ✅")};
  if(f=$("examForm")){
   var ec=$("examClass"),eg=$("examGroup");
   if(ec)ec.onchange=function(){syncExamDraft();
@@ -10444,7 +10563,7 @@ function bindForms(){
    queueInbox("passwordResetRequest",cloneJson(req));
   else applyInboxData("passwordResetRequest",req);
   save();authMode="resetSent";render();window.scrollTo(0,0);
-  toast("✅ পাসওয়ার্ড রিসেট রিকোয়েস্ট পাঠানো হয়েছে — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হবে।")};
+  toast("✅ পাসওয়ার্ড রিসেট রিকোয়েস্ট পাঠানো হয়েছে — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে।")};
  if(f=$("faqAskForm"))f.onsubmit=function(e){e.preventDefault();
   var stu=me();if(!stu){toast("আগে Student Login করুন।");return}
   var q=String(formData(e.target).q||"").trim().slice(0,500);
@@ -10550,7 +10669,7 @@ function bindForms(){
    toast("নতুন পাসওয়ার্ড Student ID-র মতোই হলো — আলাদা পাসওয়ার্ড দিন।");return}
   if(String(d.pw1).length<4){toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।");return}
   if(d.pw1!==d.pw2){toast("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");return}
-  stu.password=hashPw(d.pw1);
+  stu.password=hashPw(d.pw1);delete stu.pwTemp;stu.mustChangePw=0;
   if(vaultMode&&sliceKeyRaw&&!vaultKeyRaw)
    queueInbox("studentPassword",
     {studentId:stu.id,passwordHash:stu.password});
@@ -10566,7 +10685,6 @@ function bindForms(){
     if(!data.settings||!data.students)throw 0;
     var keepPriv=DB._inboxPrivJwk,keepCodes=DB._recoveryCodes;
     var keepReserved=cloneJson(DB.reservedStudentIds||[]);
-    var keepAppSeq=Number(DB.applicationSeq)||0;
     var keepAdminPw2=DB.settings&&DB.settings.adminPassword;
     var keepAdminEmail2=DB.settings&&DB.settings.adminEmail;
     var keepAdminRec2=DB.settings&&DB.settings.adminRecoveryHash;
@@ -10588,8 +10706,6 @@ function bindForms(){
     if(!Array.isArray(DB.reservedStudentIds))DB.reservedStudentIds=[];
     keepReserved.forEach(function(r){
      reserveStudentId(r&&r.studentId,r&&r.ownerId)});
-    DB.applicationSeq=Math.max(keepAppSeq,
-     Number(DB.applicationSeq)||0);
     migrate();migrateOldStudentIds();wrapCache={};sliceCache={};
     if(vaultMode&&vaultKeyRaw)save();
     else if(isAdmin)migrateToVault().then(function(ok){
@@ -10678,8 +10794,9 @@ document.addEventListener("click",function(e){
   var rrc=DB.results.find(function(x){return x.id===t.dataset.resultcard});
   if(rrc)downloadResultCard(rrc);return}
  if(t.dataset.resetpw){if(!isAdmin)return;var rst=DB.students.find(function(x){return x.id===t.dataset.resetpw});if(!rst)return;
-  rst.password="";rst.recoveryCode="";rst.recoveryExpiry=0;save();render();
-  toast("✅ "+rst.name+"-এর পাসওয়ার্ড রিসেট হয়েছে — এখন Student ID ("+rst.studentId+") দিয়েই লগইন হবে।");return}
+  resetStudentPwToId(rst);
+  rst.recoveryCode="";rst.recoveryExpiry=0;save();render();
+  toast("✅ "+rst.name+"-এর পাসওয়ার্ড আবার Student ID ("+rst.studentId+") হয়ে গেছে — ওই ID দিয়েই লগইন করতে বলুন।");return}
  if(t.dataset.pwreq){if(!isAdmin)return;
   var preq=(DB.passwordResetRequests||[]).find(function(x){
    return x.id===t.dataset.id});if(!preq)return;
@@ -10689,12 +10806,13 @@ document.addEventListener("click",function(e){
      String(x.studentId||"").toUpperCase()===
       String(preq.studentLoginId||"").toUpperCase()});
    if(!pstu){toast("এই Student ID-তে শিক্ষার্থী পাওয়া যায়নি।");return}
-   pstu.password="";pstu.recoveryCode="";pstu.recoveryExpiry=0;
+   resetStudentPwToId(pstu);
+   pstu.recoveryCode="";pstu.recoveryExpiry=0;
    DB.passwordResetRequests=DB.passwordResetRequests.filter(function(x){
     return String(x.studentLoginId||"").toUpperCase()!==
      String(pstu.studentId||"").toUpperCase()});
    save();render();
-   toast("✅ "+pstu.name+"-এর পাসওয়ার্ড রিসেট হয়েছে — এখন Student ID ("+pstu.studentId+") দিয়েই লগইন হবে।");return}
+   toast("✅ "+pstu.name+"-এর পাসওয়ার্ড আবার Student ID ("+pstu.studentId+") হয়ে গেছে — ওই ID দিয়েই লগইন করতে বলুন।");return}
   DB.passwordResetRequests=DB.passwordResetRequests.filter(function(x){
    return x.id!==preq.id});
   save();render();toast("রিসেট রিকোয়েস্ট বাদ দেওয়া হয়েছে");return}
@@ -10730,7 +10848,9 @@ document.addEventListener("click",function(e){
   DB.faqQuestions=(DB.faqQuestions||[]).filter(function(x){
    return x.id!==t.dataset.faqdelq});
   save();render();toast("প্রশ্নটি বাদ দেওয়া হয়েছে");return}
- if(t.dataset.tab){if(!isAdmin)return;adminTab=t.dataset.tab;render();return}
+ if(t.dataset.tab){if(!isAdmin)return;adminTab=t.dataset.tab;
+  if(t.dataset.appfilter)appFilter=t.dataset.appfilter;
+  render();return}
  if(t.dataset.appfilter){appFilter=t.dataset.appfilter;render();return}
  if(t.dataset.add){if(!isAdmin)return;openItemForm(t.dataset.add);bindForms();return}
  if(t.dataset.edit){if(!isAdmin)return;openItemForm(t.dataset.edit,t.dataset.id);bindForms();return}
@@ -10769,10 +10889,7 @@ document.addEventListener("click",function(e){
   save();closeModal();render();toast("রেজাল্ট মুছে ফেলা হয়েছে");return}
  if(t.dataset.app){if(!isAdmin)return;var a=DB.applications.find(function(x){return x.id===t.dataset.id});if(!a)return;
   var act=t.dataset.app;
-  if(act==="del"){DB.applications=DB.applications.filter(function(x){return x.id!==a.id});
-   DB.applicationRegistry=buildApplicationRegistry(DB);
-   /* applicationSeq pichabe na — muche fela number ar asbe na */
-   toast("আবেদন মুছে ফেলা হয়েছে")}
+  if(act==="del"){DB.applications=DB.applications.filter(function(x){return x.id!==a.id});toast("আবেদন মুছে ফেলা হয়েছে")}
   else if(act==="paid"){a.paid=!a.paid;toast(a.paid?"Paid হিসেবে চিহ্নিত ✅":"Unpaid করা হয়েছে")}
   else if(act==="admit"){a.status="admitted";
    var existStu=DB.students.find(function(s){return s.phone===a.phone&&s.name===a.name});
@@ -10781,8 +10898,10 @@ document.addEventListener("click",function(e){
       .reduce(function(m,s){return Math.max(m,Number(s.roll)||0)},0);
     var newRoll=String(maxRoll+1),newSid=randomStudentId(),newStuId=uid("st");
     reserveStudentId(newSid,newStuId);
-    DB.students.push({id:newStuId,studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""});
-    toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+" • Student ID ও পাসওয়ার্ড: "+newSid)}
+    var newStu={id:newStuId,studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""};
+    resetStudentPwToId(newStu);
+    DB.students.push(newStu);
+    toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+" • Student ID: "+newSid+" • পাসওয়ার্ডও Student ID-ই")}
    else{if(!studentPhoto(existStu)&&studentPhoto(a))existStu.photo=a.photo;
     toast("ভর্তি নিশ্চিত ✅")}}
   else if(act==="reject"){a.status="rejected";toast("আবেদন বাতিল করা হয়েছে")}
@@ -10855,7 +10974,7 @@ document.addEventListener("click",function(e){
    openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে খালি ডেটা ও default সেটিংস ফিরে আসবে (Admin Login থাকবে)। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword,keepAdminRec=DB.settings.adminRecoveryHash,keepReserved2=cloneJson(DB.reservedStudentIds||[]),keepAppSeq2=Number(DB.applicationSeq)||0;DB=seed();DB.reservedStudentIds=keepReserved2;DB.applicationSeq=keepAppSeq2;DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminRecoveryHash=keepAdminRec||"";DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword,keepAdminRec=DB.settings.adminRecoveryHash,keepReserved2=cloneJson(DB.reservedStudentIds||[]);DB=seed();DB.reservedStudentIds=keepReserved2;DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminRecoveryHash=keepAdminRec||"";DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
   teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("রিসেট হয়েছে — খালি ডেটা ফিরিয়ে আনা হয়েছে")}
@@ -10990,7 +11109,7 @@ function netCheck(){
  var off=navigator.onLine===false;
  if(typeof applyOfflineRule==="function")applyOfflineRule();
  if(off&&typeof toast==="function")
-  toast(typeof isApkApp==="function"&&isApkApp()?"📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।":"📶 ইন্টারনেট সংযোগ লাগবে — ব্রাউজারে অফলাইনে চলবে না।");
+  toast(typeof isApkApp==="function"&&isApkApp()?"📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।":"📶 ইন্টারনেট নেই — WiFi / মোবাইল ডাটা চালু করুন।");
 }
 window.addEventListener("online",netCheck);
 window.addEventListener("offline",netCheck);netCheck();
@@ -11089,7 +11208,7 @@ window.downloadBlankAdmissionForm=function(){
 window.downloadSubmittedAdmission=function(app){
  if(!app)return;
  var cn="";try{cn=className(app.classId)}catch(e){cn=app.classId||""}
- var lines=["Application ID: "+(app.applicationId||app.trackingId||""),
+ var lines=["Application ID: "+(app.trackingId||""),
  "শিক্ষার্থীর নাম: "+(app.name||""),
  "শ্রেণি: "+cn+(app.department?" • বিভাগ: "+app.department:""),
  "জন্ম তারিখ: "+(app.dob||""),
