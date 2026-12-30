@@ -1648,7 +1648,7 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.26",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.27",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -2000,7 +2000,7 @@ var SIGN_SETTING_KEYS=["principalSignText","principalSignImage",
  "principalSignStyle","teacherSignText","teacherSignImage",
  "teacherSignDesignation","teacherSignEducation",
  "teacherSignStyle"];
-var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1",
+var PUBLIC_FLAGS=["subjects910V1","subjectsAllClassesV1","subjectsUnifiedV1",
  "nctbBooksV1","nctbBooksV2","halfYearly2026RandomV1",
  "sscSuggestionShopV1","sscSuggestionShopV2","sscSuggestionShopV3",
  "studentIdAura3V1"];
@@ -2055,6 +2055,7 @@ function expandPublic(pub){
   if(!Array.isArray(db[k]))db[k]=[]});
  db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
  db.faqQuestions=[];db.passwordResetRequests=[];
+ db.reservedStudentIds=[]; /* private vault theke mergePrivate-e ashe */
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
 function privatePart(db){
@@ -2062,6 +2063,7 @@ function privatePart(db){
   _adminSavedAt:Number(db._adminSavedAt)||0,
   settings:cloneJson(db.settings||{}),
   students:cloneJson(db.students||[]),
+  reservedStudentIds:cloneJson(db.reservedStudentIds||[]),
   teachers:cloneJson(db.teachers||[]),
   applications:cloneJson(db.applications||[]),
   payments:cloneJson(db.payments||[]),
@@ -2081,6 +2083,8 @@ function mergePrivate(pub,priv){
   "notes","attendance","notices","exams","results",
   "faqQuestions","passwordResetRequests"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
+ db.reservedStudentIds=Array.isArray(priv.reservedStudentIds)
+  ?cloneJson(priv.reservedStudentIds):[];
  db._inboxPrivJwk=priv._inboxPrivJwk||null;
  db.studentIdAura3V1=priv.studentIdAura3V1?1:
   (db.studentIdAura3V1?1:0);
@@ -3163,12 +3167,12 @@ function addMissingShopProducts(list){
    DB.products.push(sp)})}
 function seed(){return {
  _adminRev:0,_adminSavedAt:0,
- subjects910V1:1,subjectsAllClassesV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,studentIdAura3V1:1,
+ subjects910V1:1,subjectsAllClassesV1:1,subjectsUnifiedV1:1,sscSuggestionShopV1:1,sscSuggestionShopV2:1,sscSuggestionShopV3:1,studentIdAura3V1:1,
  settings:{name:"Aura Academy",tagline:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",about:"ক্লাস ৬-১২ এর যেকোনো বিষয়ের অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড সাজেশন আমরা দিয়ে থাকি।",features:"অধ্যায়ভিত্তিক সমস্যা সমাধান\nবোর্ড পরীক্ষার 100% কমন টার্গেট\nসহজ ভাষায় ভিডিও ক্লাস\nসাপ্তাহিক সাজেশন ও প্রস্তুতি গাইড\nশিক্ষকগণ রয়েছেন একদম পাশে",slogan:"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!",ctaLine:"এখনই যুক্ত হও, SSC/HSC তে A+ পাওয়ার পথ শুরু হোক আজ থেকেই!",telegram:"https://t.me/aura_academy_bd",youtube:"https://youtube.com/@AuraAcademyEdu",whatsappChannel:"https://whatsapp.com/channel/0029VafDMoZHFxP8ZQ1qiI3X",facebookPage:"https://www.facebook.com/aura.academy.bd",facebookGroup:"https://www.facebook.com/groups/aura.academy.edu/",selfTestLink:"",logo:"",phone:"01978588571",email:"auraacademy.edu@gmail.com",adminEmail:"",address:"বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",bkash:"01978588571",nagad:"01978588571",rocket:"01978588571",admissionFee:"500",monthlyFee:"800",classFees:{"6":"800","7":"800","8":"800","9":"800","10":"800","11":"800","12":"800"},classDiscounts:{"6":{type:"none",value:"0"},"7":{type:"none",value:"0"},"8":{type:"none",value:"0"},"9":{type:"none",value:"0"},"10":{type:"none",value:"0"},"11":{type:"none",value:"0"},"12":{type:"none",value:"0"}},principalSignText:"Abu Hasan",principalSignImage:"",principalSignDesignation:"অধ্যক্ষ",principalSignEducation:"",principalSignStyle:"great-vibes",teacherSignText:"",teacherSignImage:"",teacherSignDesignation:"শ্রেণি শিক্ষক",teacherSignEducation:"",teacherSignStyle:"great-vibes",adminPassword:"",adminRecoveryHash:"",attendanceWeekend:[],notice:"২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।",marquee:"📞 01978588571 • ✉️ auraacademy.edu@gmail.com • ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে — অনলাইনে আবেদন করুন।"},
  departments:[{id:"d1",name:"বিজ্ঞান (Science)"},{id:"d2",name:"মানবিক (Humanities)"},{id:"d3",name:"ব্যবসায় শিক্ষা (Business)"}],
  classes:[{id:"c1",name:"ষষ্ঠ শ্রেণি",section:"A",group:""},{id:"c2",name:"সপ্তম শ্রেণি",section:"A",group:""},{id:"c3",name:"অষ্টম শ্রেণি",section:"A",group:""},{id:"c4",name:"নবম শ্রেণি",section:"A",group:""},{id:"c5",name:"দশম শ্রেণি",section:"A",group:""}],
  subjects:seedClassSubjects(),
- teachers:[],students:[],exams:[],results:[],
+ teachers:[],students:[],reservedStudentIds:[],exams:[],results:[],
  notices:[
   {id:"n1",title:"২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি",date:"2026-12-20",body:"ষষ্ঠ থেকে দশম শ্রেণিতে সীমিত আসনে ভর্তি চলছে। অনলাইনে আবেদন করে Tracking ID সংরক্ষণ করুন।"},
   {id:"n3",title:"রেজাল্ট দেখার নিয়ম",date:"2026-12-29",body:"প্রকাশিত পরীক্ষার ফলাফল Student Login করে নিজের ড্যাশবোর্ডের রেজাল্ট অংশে দেখা যাবে।"}],
@@ -4283,10 +4287,38 @@ window.addEventListener("pagehide",function(){
    ney — duplicate hobe na. 3 onker shob combination
    (100-999) shesh hole 4 onko, tarpor 5, 6... evabe
    student barar shathe shathe number-o barbe. */
-function randomStudentId(exceptId){
+/* Student ID lifetime reserve: ekbar je ID je student-er
+   name-e geche, sheta chirodin oi student-er-i. Student
+   delete holeo oi ID onno karo jonno ar use hobe na.
+   reservedStudentIds talikay {studentId, ownerId} thake —
+   ownerId holo student-er vitore id, tai ek-i student
+   nijer purono ID-te fire jete paren, kintu onno keu
+   (notun student / admission / Admin nije likhe dileo)
+   oi ID paben na. Talika private vault-e thake, public
+   payload-e jay na. */
+function normStudentIdKey(v){
+ /* OLD-77 ar OLD77 ek-i ID hishebe dhora hoy — hyphen/
+    space bad diye miliye dekha hoy, jate purono ID-r
+    onno roop-eo reuse na hoy. */
+ return String(v==null?"":v).toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function reserveStudentId(sid,ownerId){
+ sid=normStudentIdKey(sid);if(!sid)return;
+ if(!Array.isArray(DB.reservedStudentIds))DB.reservedStudentIds=[];
+ var hit=DB.reservedStudentIds.find(function(r){
+  return normStudentIdKey(r&&r.studentId)===sid});
+ if(hit){if(!hit.ownerId&&ownerId)hit.ownerId=ownerId;return}
+ DB.reservedStudentIds.push({studentId:sid,ownerId:ownerId||""})}
+function studentIdTakenSet(exceptId){
  var taken={};
+ (DB.reservedStudentIds||[]).forEach(function(r){
+  if(r&&r.ownerId!==exceptId){
+   var k=normStudentIdKey(r.studentId);if(k)taken[k]=1}});
  (DB.students||[]).forEach(function(x){
-  if(x.id!==exceptId)taken[String(x.studentId||"").toUpperCase()]=1});
+  if(x.id!==exceptId){
+   var k=normStudentIdKey(x.studentId);if(k)taken[k]=1}});
+ return taken}
+function randomStudentId(exceptId){
+ var taken=studentIdTakenSet(exceptId);
  for(var len=3;len<=12;len++){
   var min=Math.pow(10,len-1),max=Math.pow(10,len)-1,span=max-min+1,used=0;
   Object.keys(taken).forEach(function(k){
@@ -4310,8 +4342,13 @@ function uniqueStudentId(base,exceptId){
     sheshe -2, -3 jog hobe); khali rakhle random ID. */
  base=String(base||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
  if(!base)return randomStudentId(exceptId);
+ /* Admin nije ID likhleo reserve kora ID onno karo hobe na:
+    onno student-er (ba delete hoye jawa student-er) ID
+    likhle sheshe -2, -3 jog hoye alada ID hobe. Nijer
+    ager ID likhle shetai thakbe. */
+ var taken=studentIdTakenSet(exceptId);
  var cand=base,n=2;
- while(DB.students.some(function(x){return x.id!==exceptId&&String(x.studentId||"").toUpperCase()===cand})){cand=base+"-"+n;n++}
+ while(taken[normStudentIdKey(cand)]){cand=base+"-"+n;n++}
  return cand}
 /* Purono student-der ID-o ek-i niyome bodle jabe: Admin
    login-e (ba lifetime session restore-e) ekbar migration.
@@ -4333,7 +4370,7 @@ function migrateOldStudentIds(){
  (DB.students||[]).forEach(function(st){
   var sid=String(st.studentId||"").trim().toUpperCase();
   if(/^AURA\d{3}$/.test(sid)&&!seen[sid]){
-   seen[sid]=1;st.studentId=sid}
+   seen[sid]=1;st.studentId=sid;reserveStudentId(sid,st.id)}
   else need.push(st)});
  need.forEach(function(st){
   var origId=String(st.studentId||"").trim();
@@ -4341,8 +4378,9 @@ function migrateOldStudentIds(){
   var wasDefault=!st.password||
    verifyPw(origId,st.password)||
    (oldId!==origId&&verifyPw(oldId,st.password));
+  if(oldId)reserveStudentId(oldId,st.id);
   var newId=randomStudentId(st.id);
-  st.studentId=newId;
+  st.studentId=newId;reserveStudentId(newId,st.id);
   if(wasDefault)st.password="";
   if(DB._recoveryCodes&&oldId&&
      DB._recoveryCodes[oldId]&&!DB._recoveryCodes[newId]){
@@ -4600,6 +4638,33 @@ function migrate(){
   seedClassSubjects().forEach(function(x){
    if(!haveSub[x.classLevel+"|"+x.group+"|"+x.name.toLowerCase()])
     DB.subjects.push(x)})}
+ /* Ek-i "বিষয়" option-e sob shreni (6-12): ager
+    "বিষয় (৯ম-১০ম)" talika (groupSubjects)-i nobom-doshomer
+    asol talika chilo — Admin-er jog/bodlano/muchha jemon ache
+    temon-i subjects-er 9 o 10 dutotei boshe, muchhe fela
+    bishoy seed theke fire ashe na. Kono shrenite (6-8, 11-12)
+    bishoy ekebarei na thakle oi shrenir seed bishoy boshe.
+    Ekbar-i hoy (subjectsUnifiedV1) — pore Admin muchle abar
+    auto ashe na. Admin save kore thakleo (adminFrozen) ei
+    ekbar-er miliye neya cholbe, na hole 9-10-er edit hariye
+    jeto. */
+ if(!DB.subjectsUnifiedV1){DB.subjectsUnifiedV1=1;
+  if(DB.groupSubjects.length){
+   DB.subjects=DB.subjects.filter(function(x){
+    var lv=Number(x.classLevel);return lv!==9&&lv!==10});
+   [9,10].forEach(function(lv){
+    DB.groupSubjects.forEach(function(g){
+     if(g.group!=="Science"&&isBgs150(g))return;
+     DB.subjects.push({id:"cs"+lv+"-"+g.id,
+      name:String(g.name||"").trim(),
+      code:String(g.code==null?"":g.code).trim(),
+      classLevel:lv,group:g.group,
+      serial:Number(g.serial)||0})})})}
+  SUBJECT_CLASS_LEVELS.forEach(function(lv){
+   if(DB.subjects.some(function(x){
+     return Number(x.classLevel)===lv}))return;
+   seedClassSubjects().forEach(function(x){
+    if(x.classLevel===lv)DB.subjects.push(x)})})}
  /* Bangladesh o Bishwoporichoy (150) class 9-10-e shudhu Science
     group-er bishoy. Purono data-te Business Studies (Commerce),
     Humanities (Arts), Compulsory ba Optional talikay thakle
@@ -4665,10 +4730,28 @@ function migrate(){
     ?"admin":"custom"})});
  if(!adminFrozen)cleanupExamSubjects();
  DB.results.forEach(function(r){if(!r.marks||typeof r.marks!=="object")r.marks={}});
+ /* Reserved Student ID talika: purono data-te na thakle
+    ekhonkar sob student-er ID diye shuru hoy; recovery
+    code / password reset request-e thaka purono ID-o
+    reserve hoye jay, jate shegulo ar karo na hoy. */
+ if(!Array.isArray(DB.reservedStudentIds))DB.reservedStudentIds=[];
+ DB.reservedStudentIds=DB.reservedStudentIds.filter(function(r){
+  return r&&normStudentIdKey(r.studentId)})
+  .map(function(r){return{studentId:normStudentIdKey(r.studentId),
+   ownerId:r.ownerId||""}});
+ (function(){var seenR={},dedup=[];
+  DB.reservedStudentIds.forEach(function(r){
+   if(seenR[r.studentId])return;seenR[r.studentId]=1;dedup.push(r)});
+  DB.reservedStudentIds=dedup})();
+ Object.keys(DB._recoveryCodes||{}).forEach(function(k){
+  reserveStudentId(k,"")});
+ (DB.passwordResetRequests||[]).forEach(function(r){
+  if(r&&r.studentLoginId)reserveStudentId(r.studentLoginId,r.studentId||"")});
  DB.students.forEach(function(st){
   if(!hasDepartment(st.classId))st.department="";
   else if(st.department==null)st.department="";
   if(!st.studentId)st.studentId=randomStudentId(st.id);
+  reserveStudentId(st.studentId,st.id);
   if(st.password==null||st.password===st.studentId)st.password=""; /* khali mane auto password: Student ID-i password */
   if(st.email==null)st.email="";
   if(["percent","amount"].indexOf(st.discountType)===-1)st.discountType="none";
@@ -4747,7 +4830,9 @@ function applyHash(force){
 window.addEventListener("hashchange",function(){applyHash(false)});
 
 var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane nobom-doshom) */
-var subjectGroup="Science"; /* nobom-doshom group-er bishoy: Science / Commerce / Arts tab */
+var subjectGroup="Science"; /* nobom theke group-er bishoy: Science / Commerce / Arts tab */
+var adminSubjectClass=0; /* Admin "বিষয়": 0 = sob shreni, 6-12 = oi shreni */
+var publicSubjectClass=6; /* public "বিষয়সমূহ" section-e beche neya shreni (6-12) */
 var examDraft=null; /* Admin porikkha form-e sajano bishoy talika (save-er age) */
 var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="",forgotPrefill="";
 var loginTab="student"; /* shesh login kora account-er dhoron (tab nei, ekta-i Login) */
@@ -6257,41 +6342,78 @@ function vTextbooks(){
      "<th>ক্রমিক</th><th>বইয়ের নাম</th><th>ডাউনলোড লিংক</th>"+
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
    :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি।</div>')+
-  (bookClass===9?groupSubjectsHtml():"")+
+  allSubjectsHtml()+
   "</section></div>"}
-/* ===== বিষয়সমূহ: নবম-দশম শ্রেণির Science / Commerce / Arts Group ===== */
-function groupSubjectsFor(group){
- return (DB.groupSubjects||[]).filter(function(s){
+/* ===== বিষয়সমূহ: সব শ্রেণি (৬-১২); নবম থেকে গ্রুপ অনুযায়ী =====
+   Asol talika ekta-i: DB.subjects (Admin-er "বিষয়" option).
+   groupSubjects holo nobom shrenir purono mirror — subjects
+   bodlale mirror-o mile jay, jate purono backup/code-eo
+   eki talika thake. */
+function syncGroupSubjectsMirror(){
+ DB.groupSubjects=(DB.subjects||[]).filter(function(x){
+  return Number(x.classLevel)===9})
+  .map(function(x){return{id:x.id,group:x.group||"Compulsory",
+   serial:Number(x.serial)||0,name:x.name,code:x.code}})}
+function groupSubjectsFor(group,lv){
+ lv=Number(lv)||9;
+ var scoped=(DB.subjects||[]).filter(function(x){
+  return Number(x.classLevel)===lv});
+ var src=scoped.length?scoped:(DB.groupSubjects||[]);
+ return src.filter(function(s){
   return s.group===group&&(group==="Science"||!isBgs150(s))})
   .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)||
    String(a.name||"").localeCompare(String(b.name||""))})}
-function groupSubjectsHtml(){
+function subjectsOfClass(lv){
+ return (DB.subjects||[]).filter(function(x){
+  return Number(x.classLevel)===Number(lv)})
+  .sort(function(a,b){
+   var order={Compulsory:0,Science:1,Commerce:2,Arts:3,Optional:4};
+   return (order[a.group]==null?-1:order[a.group])-
+    (order[b.group]==null?-1:order[b.group])||
+    (Number(a.serial)||0)-(Number(b.serial)||0)||
+    String(a.name||"").localeCompare(String(b.name||""))})}
+function allSubjectsHtml(){
+ var lv=SUBJECT_CLASS_LEVELS.indexOf(publicSubjectClass)>-1
+  ?publicSubjectClass:9;
  var groups=[["Compulsory","📚 বাধ্যতামূলক (সব গ্রুপ)"],["Science","🔬 বিজ্ঞান (Science)"],
   ["Commerce","💼 ব্যবসায় শিক্ষা (Business Studies)"],["Arts","🎨 মানবিক (Humanities)"],
   ["Optional","⭐ ঐচ্ছিক (৪র্থ বিষয়)"]];
  if(!groups.some(function(g){return g[0]===subjectGroup}))subjectGroup="Compulsory";
- var list=groupSubjectsFor(subjectGroup);
+ var list=lv>=9?groupSubjectsFor(subjectGroup,lv):subjectsOfClass(lv);
  var rows=list.map(function(s,i){
   var code=String(s.code==null?"":s.code).trim();
   return "<tr>"+
-  '<td class="serial">'+bnNum(s.serial||i+1)+"</td>"+
+  '<td class="serial">'+bnNum(i+1)+"</td>"+
   '<td class="subjname">'+esc(s.name||"—")+"</td>"+
   '<td class="codecell">'+(code
    ?'<span class="codepill">'+esc(code)+"</span>"
    :'<span class="codepill blank" title="কোড এখনো যোগ করা হয়নি">—</span>')+"</td></tr>"}).join("");
- return '<section class="block"><h2 class="sec">📖 নবম-দশম শ্রেণির বিষয় (বাধ্যতামূলক / গ্রুপ / ঐচ্ছিক)</h2>'+
-  '<p class="sub">এই গ্রুপের বিষয় ও বিষয় কোড শুধু <b>নবম ও দশম শ্রেণির</b> জন্য — ষষ্ঠ, সপ্তম ও অষ্টম শ্রেণিতে কোনো গ্রুপ নেই। গ্রুপে চাপ দিলেই সেই গ্রুপের তালিকা খুলবে।</p>'+
-  '<div class="tabs subjtabs" role="tablist" aria-label="গ্রুপ বেছে নিন">'+
-  groups.map(function(g){
-   return '<button type="button" role="tab" aria-selected="'+(subjectGroup===g[0])+
-    '" data-subjectgroup="'+g[0]+'" class="'+(subjectGroup===g[0]?"on":"")+'">'+g[1]+"</button>"}).join("")+
+ var head=lv>=9
+  ?esc(subjectClassLabel(lv))+" — "+esc(groupSubjectCatLabel(subjectGroup))+
+   " — বিষয় ও Code ("+bnNum(list.length)+"টি বিষয়)"
+  :esc(subjectClassLabel(lv))+"র বিষয় ও Code ("+bnNum(list.length)+"টি বিষয়)";
+ return '<section class="block"><h2 class="sec">📖 বিষয়সমূহ</h2>'+
+  '<p class="sub">ষষ্ঠ থেকে দ্বাদশ — <b>সব শ্রেণির</b> বিষয় ও বিষয় কোড। শ্রেণি বেছে নিন'+
+  ' — নবম শ্রেণি থেকে গ্রুপ (বাধ্যতামূলক / বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক / ঐচ্ছিক) অনুযায়ীও দেখা যাবে।</p>'+
+  '<div class="tabs subjtabs" role="tablist" aria-label="শ্রেণি বেছে নিন">'+
+  SUBJECT_CLASS_LEVELS.map(function(c){
+   return '<button type="button" role="tab" aria-selected="'+(lv===c)+
+    '" data-publicsubjectclass="'+c+'" class="'+(lv===c?"on":"")+'">'+
+    esc(subjectClassLabel(c))+"</button>"}).join("")+
   "</div>"+
-  '<h3 style="margin:0 0 12px">'+esc(groupSubjectCatLabel(subjectGroup))+" — বিষয় ও Code ("+bnNum(list.length)+"টি বিষয়)</h3>"+
+  (lv>=9
+   ?'<div class="tabs subjtabs" role="tablist" aria-label="গ্রুপ বেছে নিন">'+
+    groups.map(function(g){
+     return '<button type="button" role="tab" aria-selected="'+(subjectGroup===g[0])+
+      '" data-subjectgroup="'+g[0]+'" class="'+(subjectGroup===g[0]?"on":"")+'">'+g[1]+"</button>"}).join("")+
+    "</div>"
+   :"")+
+  '<h3 style="margin:0 0 12px">'+head+"</h3>"+
   (list.length
-   ?'<div class="subjtablewrap"><table class="subjtable" aria-label="'+esc(groupSubjectCatLabel(subjectGroup))+'-এর বিষয় ও কোড"><thead><tr>'+
+   ?'<div class="subjtablewrap"><table class="subjtable" aria-label="'+head+'"><thead><tr>'+
      '<th class="serial">ক্রমিক</th><th>Subject Name</th><th class="codecell">Code</th>'+
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
-   :'<div class="empty">এই গ্রুপের বিষয় এখনো যোগ করা হয়নি।</div>')+
+   :'<div class="empty">এই শ্রেণির বিষয় এখনো যোগ করা হয়নি।</div>')+
   "</section>"}
 function vShop(){var s=DB.settings;
  var cats=["all"];DB.products.forEach(function(p){
@@ -6401,9 +6523,10 @@ function optionalSubjects910(lv){ /* oicchik (4th) bishoy: oi class-er talika th
   .sort(function(a,b){return (Number(a.serial)||0)-(Number(b.serial)||0)})
   .forEach(function(x){add(x.name,x.code)});
  if(lv===9||lv===10){
-  var list=groupSubjectsFor("Optional");
+  var list=groupSubjectsFor("Optional",lv);
   if(list.length)list.forEach(function(x){add(x.name,x.code)});
-  else SUBJECTS_910.Optional.forEach(function(x){add(x[0],x[1])})}
+  else if(!(DB.subjects||[]).length)
+   SUBJECTS_910.Optional.forEach(function(x){add(x[0],x[1])})}
  return out}
 function subjectsForClassGroup(lv,group){
  /* Admin-er "বিষয়" talika theke oi class/group-er bishoy.
@@ -6454,10 +6577,11 @@ function autoExamSubjects(classId,group){
    if(["Science","Commerce","Arts"].indexOf(group)>-1)cats.push(group);
    cats.forEach(function(cat){
     var kind=cat==="Compulsory"?"compulsory":"group";
-    var list=groupSubjectsFor(cat);
+    var list=groupSubjectsFor(cat,lv);
     if(list.length)list.forEach(function(x){push(x.name,x.code,kind)});
-    else if(!out.length)SUBJECTS_910[cat].forEach(function(x){
-     push(x[0],x[1],kind,"fallback")})});
+    else if(!out.length&&!(DB.subjects||[]).length)
+     SUBJECTS_910[cat].forEach(function(x){
+      push(x[0],x[1],kind,"fallback")})});
    return out}
   /* Class 11-12: talikay na thakle purono sadharon bishoy */
   if(!out.length)(DB.subjects||[]).filter(function(x){
@@ -6521,7 +6645,7 @@ function subjectActiveInAdmin(exam,sub){
     cats.push(exam.group);
    else cats=cats.concat(["Science","Commerce","Arts"]);
    cats.forEach(function(cat){
-    groupSubjectsFor(cat).forEach(function(x){list.push(x)})})}}
+    groupSubjectsFor(cat,lv).forEach(function(x){list.push(x)})})}}
  return list.some(function(x){return subMatch(x,sub)})}
 function examSubjectVisible(exam,sub){
  if(!sub||sub.hidden)return false;
@@ -8436,7 +8560,7 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে AURA48291-এর মতো random অটো হবে)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — খালি রাখলে AURA482-এর মতো random অটো হবে; একবারের ID lifetime ওই শিক্ষার্থীরই, মুছলেও অন্য কেউ পাবে না)","text"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর অটো পাসওয়ার্ড Student ID)","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
@@ -8456,7 +8580,7 @@ var COLS={
   line:function(x){var lv=Number(x.classLevel);
    return["কোড: "+(x.code||"—")+" • "+subjectClassLabel(lv)+
     (lv>=9?" • গ্রুপ: "+subjectGroupLabel(x.group||"Compulsory"):"")]}},
- groupSubjects:{label:"নবম-দশম শ্রেণির বিষয়",
+ groupSubjects:{label:"বিষয়",
   fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
    ["serial","ক্রমিক","number",1],
    ["name","বিষয়ের নাম","text",1],
@@ -8507,7 +8631,7 @@ var COLS={
 };
 var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি","📝"],
  ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
- ["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
+ ["subjects","বিষয়","📚"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
  ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন","🧾"],
  ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
@@ -8767,6 +8891,28 @@ function pwResetRequestsHtml(){
     '</div></div>'}).join("")+'</section>'}
 function vStudentsAdmin(){
  return pwResetRequestsHtml()+vCollection("students")}
+/* Admin "বিষয়": sob shrenir (6-12) bishoy ek option-e.
+   Shreni tab-e chap dile shudhu oi shrenir talika, "সব শ্রেণি"-te
+   sob ekshathe (shreni onujayi sajano). */
+function vSubjectsAdmin(){
+ var total=(DB.subjects||[]).length;
+ function cnt(lv){return (DB.subjects||[]).filter(function(x){
+  return Number(x.classLevel)===lv}).length}
+ var tabs=[[0,"সব শ্রেণি ("+bnNum(total)+")"]].concat(
+  SUBJECT_CLASS_LEVELS.map(function(lv){
+   return[lv,subjectClassLabel(lv)+" ("+bnNum(cnt(lv))+")"]}));
+ return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'+
+  '<h3 style="flex:1;margin:0">বিষয় ('+bnNum(total)+'টি)</h3>'+
+  '<button class="btn small" data-add="subjects">+ নতুন বিষয় যোগ করুন</button></div>'+
+  '<p class="sub" style="margin:0 0 10px">ষষ্ঠ থেকে দ্বাদশ — সব শ্রেণির বিষয় এখানে। শ্রেণি বেছে নিয়ে দেখুন; নতুন বিষয় একসাথে একাধিক শ্রেণিতেও যোগ করা যাবে। নবম শ্রেণি থেকে গ্রুপ (বাধ্যতামূলক / বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক / ঐচ্ছিক) অনুযায়ী বিষয় থাকে।</p>'+
+  '<div class="tabs" role="tablist" aria-label="শ্রেণি বেছে নিন">'+
+  tabs.map(function(t){
+   return '<button type="button" role="tab" aria-selected="'+
+    (adminSubjectClass===t[0])+'" data-subjectclass="'+t[0]+
+    '" class="'+(adminSubjectClass===t[0]?"on":"")+'">'+
+    esc(t[1])+"</button>"}).join("")+"</div>"+
+  '<input class="searchbar" placeholder="বিষয় খুঁজুন…" data-search="subjects">'+
+  '<div id="list-subjects">'+collectionRows("subjects","")+"</div>"}
 function vCollection(key){
  var c=COLS[key];
  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">'+c.label+' ('+DB[key].length+')</h3>'+
@@ -8779,6 +8925,9 @@ function collectionRows(key,q){
   if(!q)return true;
   var hay=Object.assign({},x);delete hay.photo; /* chhobir data diye khujbe na */
   return JSON.stringify(hay).toLowerCase().indexOf(q.toLowerCase())>-1});
+ if(key==="subjects"&&adminSubjectClass)
+  list=list.filter(function(x){
+   return Number(x.classLevel)===adminSubjectClass});
  if(key==="subjects"){var sorder={Compulsory:0,Science:1,Commerce:2,Arts:3,Optional:4};
   list=list.slice().sort(function(a,b){
    return (Number(a.classLevel)||99)-(Number(b.classLevel)||99)||
@@ -8993,6 +9142,7 @@ function vAdmin(){
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
  else if(adminTab==="faqs")inner=vFaqsAdmin();
  else if(adminTab==="students")inner=vStudentsAdmin();
+ else if(adminTab==="subjects")inner=vSubjectsAdmin();
  else if(adminTab==="settings")inner=vSettings();
  else inner=vCollection(adminTab);
  return adminShell(inner)}
@@ -9011,7 +9161,7 @@ function fieldHtml(f,val,item){
   if(item&&item._multi)return '<div class="edu-field"><span class="edu-label">'+label+'</span>'+
    '<div class="edu-chips">'+SUBJECT_CLASS_LEVELS.map(function(lv){
     return '<label class="edu-chip"><input type="checkbox" name="classLevels" value="'+lv+'"'+
-     (lv===6?" checked":"")+'><span>'+subjectClassLabel(lv)+" (Class "+bnNum(lv)+")</span></label>"}).join("")+
+     (lv===Number(item.classLevel||6)?" checked":"")+'><span>'+subjectClassLabel(lv)+" (Class "+bnNum(lv)+")</span></label>"}).join("")+
    '</div><span class="edu-hint">একই বিষয় একসাথে যত শ্রেণিতে চান টিক দিন — প্রতি শ্রেণিতে আলাদা করে যোগ হবে। যে শ্রেণিতে বিষয়টি আগেই আছে, সেখানে আবার যোগ হবে না।</span></div>';
   return '<label class="f">'+label+'<select name="'+name+'">'+
   (!val?'<option value="" selected>সব শ্রেণি (সাধারণ)</option>':"")+
@@ -9063,7 +9213,8 @@ function openItemForm(key,id){
   item={classLevel:adminBookClass,serial:cur.length?Math.max.apply(null,cur.map(function(b){return Number(b.serial)||0}))+1:1}}
  if((key==="teachers"||key==="students")&&item)item=Object.assign({},item,{password:""});
  if(key==="payments"&&!id)item={type:"মাসিক বেতন",status:"unpaid",date:todayStr()};
- if(key==="subjects"&&!id)item={name:"",code:"",classLevel:6,group:"Compulsory",_multi:1};
+ if(key==="subjects"&&!id)item={name:"",code:"",
+  classLevel:adminSubjectClass||6,group:"Compulsory",_multi:1};
  if(key==="groupSubjects"&&!id){var gcur=groupSubjectsFor(subjectGroup);
   item={group:subjectGroup,serial:gcur.length?Math.max.apply(null,gcur.map(function(s){return Number(s.serial)||0}))+1:1,name:"",code:""}}
  openModal("<h3>"+(id?"সম্পাদনা: ":"নতুন ")+c.label+'</h3><form id="itemForm" data-key="'+key+'" data-id="'+(id||"")+'">'+
@@ -9760,6 +9911,7 @@ function bindForms(){
     if(!added.length){
      toast("যোগ হয়নি — "+skipped.join(", ")+
       "। একই বিষয় একই শ্রেণি+গ্রুপে দুইবার থাকবে না।");return}
+    syncGroupSubjectsMirror();
     save();closeModal();render();
     toast("সেভ হয়েছে ✅ "+sName+" ("+sCode+") যোগ হয়েছে: "+
      added.join(", ")+
@@ -9794,6 +9946,8 @@ function bindForms(){
    if(item.discountType==="percent")dvv=Math.min(100,dvv);
    item.discountValue=String(dvv);
    item.studentId=uniqueStudentId(item.studentId,item.id);
+   if(prev&&prev.studentId)reserveStudentId(prev.studentId,item.id);
+   reserveStudentId(item.studentId,item.id);
     if(!item.password&&prev&&prev.password)item.password=prev.password;
     else if(item.password)
      item.password=String(item.password)===String(item.studentId)
@@ -9868,7 +10022,9 @@ function bindForms(){
    if(!Number(item.serial))item.serial=
     subjectsForClassGroup(item.classLevel||0,item.group).length+1;
    renameExamSubjectsForAdminSubject(prev,item,"subjects");
-   subjectRevived=unhideExamSubjectsForAdminSubject(item,"subjects")}
+   subjectRevived=unhideExamSubjectsForAdminSubject(item,"subjects");
+   syncGroupSubjectsMirror();
+   if(item.classLevel)adminSubjectClass=Number(item.classLevel)}
   if(key==="groupSubjects"){
    if(GROUP_SUBJECT_CATS.indexOf(item.group)===-1)item.group="Science";
    item.serial=Number(item.serial)||groupSubjectsFor(item.group).length+1;
@@ -10241,6 +10397,7 @@ function bindForms(){
   var rd=new FileReader();rd.onload=function(){try{var data=JSON.parse(rd.result);
     if(!data.settings||!data.students)throw 0;
     var keepPriv=DB._inboxPrivJwk,keepCodes=DB._recoveryCodes;
+    var keepReserved=cloneJson(DB.reservedStudentIds||[]);
     var keepAdminPw2=DB.settings&&DB.settings.adminPassword;
     var keepAdminEmail2=DB.settings&&DB.settings.adminEmail;
     var keepAdminRec2=DB.settings&&DB.settings.adminRecoveryHash;
@@ -10256,6 +10413,12 @@ function bindForms(){
     DB._adminRev=Math.max(Number(DB._adminRev)||0,baseAdminRev);
     if(keepPriv)DB._inboxPrivJwk=keepPriv;
     if(keepCodes)DB._recoveryCodes=keepCodes;
+    /* Backup import-eo reserved ID hariye jabe na: ekhonkar
+       + backup-er talika mile jay, delete hoye jawa
+       student-er ID-o ar karo hobe na. */
+    if(!Array.isArray(DB.reservedStudentIds))DB.reservedStudentIds=[];
+    keepReserved.forEach(function(r){
+     reserveStudentId(r&&r.studentId,r&&r.ownerId)});
     migrate();migrateOldStudentIds();wrapCache={};sliceCache={};
     if(vaultMode&&vaultKeyRaw)save();
     else if(isAdmin)migrateToVault().then(function(ok){
@@ -10269,7 +10432,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -10282,7 +10445,13 @@ document.addEventListener("click",function(e){
  if(t.dataset.order){openOrderForm(t.dataset.order);bindForms();return}
  if(t.dataset.shopcat){shopCat=t.dataset.shopcat;render();return}
  if(t.dataset.bookclass){bookClass=Number(t.dataset.bookclass)||6;
+  publicSubjectClass=bookClass;
   if(view==="textbooks")render();else go("textbooks");return}
+ if(t.dataset.subjectclass!=null){if(!isAdmin)return;
+  adminSubjectClass=Number(t.dataset.subjectclass)||0;render();return}
+ if(t.dataset.publicsubjectclass){
+  publicSubjectClass=Number(t.dataset.publicsubjectclass)||9;
+  render();return}
  if(t.dataset.adminbookclass){adminBookClass=Number(t.dataset.adminbookclass)||6;render();return}
  if(t.dataset.subjectgroup){subjectGroup=t.dataset.subjectgroup;render();return}
  if(t.dataset.copy){var n=t.dataset.copy;
@@ -10436,8 +10605,9 @@ document.addEventListener("click",function(e){
    if(!existStu){
     var maxRoll=DB.students.filter(function(s){return s.classId===a.classId})
       .reduce(function(m,s){return Math.max(m,Number(s.roll)||0)},0);
-    var newRoll=String(maxRoll+1),newSid=randomStudentId();
-    DB.students.push({id:uid("st"),studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""});
+    var newRoll=String(maxRoll+1),newSid=randomStudentId(),newStuId=uid("st");
+    reserveStudentId(newSid,newStuId);
+    DB.students.push({id:newStuId,studentId:newSid,password:"",email:a.email||"",name:a.name,photo:studentPhoto(a),roll:newRoll,classId:a.classId,department:deptOf(a),guardian:a.guardian,phone:a.phone,dob:a.dob||"",admissionDate:todayStr(),address:a.address||""});
     toast("ভর্তি নিশ্চিত ✅ রোল: "+newRoll+" • Student ID ও পাসওয়ার্ড: "+newSid)}
    else{if(!studentPhoto(existStu)&&studentPhoto(a))existStu.photo=a.photo;
     toast("ভর্তি নিশ্চিত ✅")}}
@@ -10511,7 +10681,7 @@ document.addEventListener("click",function(e){
    openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে খালি ডেটা ও default সেটিংস ফিরে আসবে (Admin Login থাকবে)। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
    "<button class='btn ghost' data-act='closeModal'>বাতিল</button></div>")}
- else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword,keepAdminRec=DB.settings.adminRecoveryHash;DB=seed();DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminRecoveryHash=keepAdminRec||"";DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
+ else if(act2==="resetYes"){if(!isAdmin)return;var keepPriv2=DB._inboxPrivJwk,keepAdminEmail=DB.settings.adminEmail,keepAdminPw=DB.settings.adminPassword,keepAdminRec=DB.settings.adminRecoveryHash,keepReserved2=cloneJson(DB.reservedStudentIds||[]);DB=seed();DB.reservedStudentIds=keepReserved2;DB._adminRev=baseAdminRev;DB._inboxPrivJwk=keepPriv2;if(keepAdminPw){DB.settings.adminEmail=keepAdminEmail;DB.settings.adminPassword=keepAdminPw;DB.settings.adminRecoveryHash=keepAdminRec||"";DB.settings.adminCredSetV1=1}DB._recoveryCodes={};wrapCache={};sliceCache={};migrate();currentStudentId=null;currentTeacherId=null;marksScopeTeacherId=null;
   teacherAttClassId=null;teacherAttDate=null;adminAttClassId=null;adminAttDate=null;
   try{localStorage.removeItem("auraStudentSession");localStorage.removeItem("auraTeacherSession")}catch(err){}
   save();closeModal();render();toast("রিসেট হয়েছে — খালি ডেটা ফিরিয়ে আনা হয়েছে")}
@@ -10521,17 +10691,20 @@ document.addEventListener("click",function(e){
  var delKey=t.dataset.confirmdel;
  var delItem=(DB[delKey]||[]).find(function(x){
   return x.id===t.dataset.id});
+ if(delKey==="students"&&delItem)
+  reserveStudentId(delItem.studentId,delItem.id);
  DB[delKey]=DB[delKey].filter(function(x){return x.id!==t.dataset.id});
  /* Bishoy muchle result thekeo bad jay (soft-hide, nombor thake);
     abar add korle ager nombor soho auto fire ashe. */
  var hiddenCount=delItem&&(delKey==="subjects"||
   delKey==="groupSubjects")
   ?hideExamSubjectsForAdminSubject(delItem,delKey):0;
+ if(delKey==="subjects")syncGroupSubjectsMirror();
  if(t.dataset.confirmdel==="students"&&currentStudentId===t.dataset.id){currentStudentId=null;
   try{localStorage.removeItem("auraStudentSession")}catch(err){}}
  if(t.dataset.confirmdel==="teachers"&&currentTeacherId===t.dataset.id){currentTeacherId=null;marksScopeTeacherId=null;
   try{localStorage.removeItem("auraTeacherSession")}catch(err){}}
- save();closeModal();render();toast(hiddenCount?"মুছে ফেলা হয়েছে — রেজাল্ট থেকেও বিষয়টি বাদ গেছে। আবার যোগ করলে আগের নম্বরসহ ফিরে আসবে।":"মুছে ফেলা হয়েছে")});
+ save();closeModal();render();toast(hiddenCount?"মুছে ফেলা হয়েছে — রেজাল্ট থেকেও বিষয়টি বাদ গেছে। আবার যোগ করলে আগের নম্বরসহ ফিরে আসবে।":delKey==="students"&&delItem&&delItem.studentId?"মুছে ফেলা হয়েছে — Student ID "+delItem.studentId+" ওই শিক্ষার্থীর নামে lifetime reserve থাকবে, অন্য কারো জন্য ব্যবহার হবে না।":"মুছে ফেলা হয়েছে")});
 $("burger").addEventListener("click",function(){var o=$("mobileMenu").classList.toggle("open");
  this.textContent=o?"✕":"☰";this.setAttribute("aria-expanded",o?"true":"false")});
 
