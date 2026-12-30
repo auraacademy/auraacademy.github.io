@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v17";
+var CACHE = "aura-shell-v18";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
@@ -14,8 +14,12 @@ var CACHE = "aura-shell-v17";
    ekta 404 hole install atke jabe na. */
 var IN_ASSETS = /\/assets\/sw\.js$/.test(self.location.pathname);
 var BASE = new URL(IN_ASSETS ? "../" : "./", self.location.href).href;
+/* Speed: boro logo.png precache-e nai — page load-e logo
+   emnitei ashe, tokhon runtime cache-e joma hoye jay, tai
+   offline-eo logo thakbe; first load-e extra boro download
+   ar hobe na. */
 var SHELL = [BASE + "index.html",
-  BASE + "logo.png", BASE + "assets/logo.webp",
+  BASE + "assets/logo.webp",
   BASE + "hero.webp", BASE + "assets/hero.webp",
   BASE + "icon-192.png", BASE + "assets/icon-192.png"];
 self.addEventListener("install", function (e) {

@@ -108,6 +108,30 @@ window.logoFallback=function(img){
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://dlwxlsthpwszlfjghisx.supabase.co" crossorigin>
+<script>
+/* Speed: Supabase public data page download/parse-er shathe
+   parallel-e ana shuru hoy, tai boro file namte namtei data
+   ready thake — loadRemote() pore ei result-tai use kore,
+   alada kore abar fetch kore na. Fail hole ager motoi
+   normal fetch hobe. Kono data/option bodlay na. */
+window.__auraEarlyPub=(function(){
+ try{
+  if(navigator.onLine===false||!window.fetch)return null;
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort()},15000):null;
+  var opts={headers:{apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4",
+   Authorization:"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsd3hsc3RocHdzemxmamdoaXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTA4NzEsImV4cCI6MjExMzc4Njg3MX0.ciLCa5FcnbL0pee4wtCYy710ArCvqQ8TvA83YZuxxN4"}};
+  if(ctl)opts.signal=ctl.signal;
+  return fetch("https://dlwxlsthpwszlfjghisx.supabase.co/rest/v1/aura_public"+
+   "?id=eq.main&select=data,updated_at",opts)
+   .then(function(r){if(timer)clearTimeout(timer);
+    if(r.status===404)return{missing:true,row:null};
+    if(!r.ok)return{missing:false,row:null,error:r.status};
+    return r.json().then(function(rows){
+     return{missing:false,row:(rows&&rows[0])||null}})})
+   .catch(function(){if(timer)clearTimeout(timer);return null});
+ }catch(e){return null}})();
+</script>
 <link rel="preload" as="image" id="heroPreload" href="assets/hero.webp" fetchpriority="high">
 <link rel="preload" as="image" id="logoPreload" href="assets/logo.webp?v=20261230exact" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1787,7 +1811,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.38",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.39",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -1900,9 +1924,7 @@ function showStudentIdPw(stu,title){
   '<p class="sub">'+esc(stu.name||"শিক্ষার্থী")+"</p>"+
   '<p>Student ID: <b style="font-size:22px;'+
   'letter-spacing:2px">'+esc(stu.studentId||"")+"</b></p>"+
-  '<p class="sub">পাসওয়ার্ডও এই Student ID-ই। শিক্ষার্থীকে '+
-  "জানিয়ে দিন — লগইন করে চাইলে পাসওয়ার্ড ট্যাব থেকে নিজের "+
-  "নতুন পাসওয়ার্ড বদলে নিতে পারবে, বদলানো বাধ্যতামূলক নয়।</p>"+
+  '<p class="sub">পাসওয়ার্ডও এই Student ID-ই।</p>'+
   '<div class="actions"><button class="btn" '+
   'data-act="closeModal" style="flex:1">ঠিক আছে</button></div>')}
 /* ===== Admin login (malik-er set kora) =====
@@ -4201,6 +4223,13 @@ function scheduleRetry(){clearTimeout(syncTimer);
   loadRemote()},retryDelay);
  retryDelay=Math.min(retryDelay*2,30000)}
 function fetchTableRow(table,useAuth){
+ /* Prothom public load-e head-e shuru howa early fetch-er
+    result use hoy; pore prottek sync-e fresh fetch-i hobe. */
+ if(table==="aura_public"&&!useAuth&&window.__auraEarlyPub){
+  var earlyPub=window.__auraEarlyPub;
+  window.__auraEarlyPub=null;
+  return earlyPub.then(function(res){
+   return res||fetchTableRow(table,useAuth)})}
  return supaFetch(SUPA_URL+"/rest/v1/"+table+
   "?id=eq.main&select=data,updated_at",
   {headers:supaHeaders(null,useAuth)}).then(function(r){
@@ -6107,7 +6136,7 @@ function blogImageFieldHtml(name,label,val){
  return '<div class="photo-field"><span class="photo-label">'+label+'</span>'+
   '<input class="photofile" type="file" accept="image/*" data-blog-image-file>'+
   '<input type="hidden" name="'+name+'" value="'+esc(cur)+'">'+
-  '<label class="f" style="margin-top:10px">অথবা ছবির লিংক (Image URL)'+
+  '<label class="f" style="margin-top:10px">ছবির লিংক'+
   '<input type="url" data-blog-image-url placeholder="https://..." value="'+
   esc(isUrl?cur:"")+'"></label>'+
   '<div class="blogprev" data-blog-image-prev></div>'+
@@ -6132,7 +6161,7 @@ function bindBlogFields(form){
   var updateImg=function(){
    var src=blogImageSrc({image:hidden.value});
    prev.innerHTML=src?'<img decoding="async" loading="lazy" src="'+esc(src)+'" alt="ব্লগের ছবি">'
-    :'<span class="nophoto">ছবি নেই — উপরে ছবি আপলোড করুন বা লিংক দিন</span>';
+    :'<span class="nophoto">ছবি নেই</span>';
    if(rmBtn)rmBtn.style.display=src?"":"none"};
   if(fileInp)fileInp.addEventListener("change",function(){
    var file=fileInp.files&&fileInp.files[0];if(!file)return;
@@ -6154,7 +6183,7 @@ function bindBlogFields(form){
    var v=ytInp.value.trim(),thumb=youtubeThumb(v);
    ytPrev.innerHTML=!v?"":thumb
     ?'<img decoding="async" loading="lazy" src="'+thumb+'" alt="YouTube ভিডিওর থাম্বনেইল">'
-    :'<span class="nophoto">লিংকটি ঠিকমতো বোঝা যাচ্ছে না — YouTube ভিডিওর পুরো লিংকটি দিন</span>'};
+    :'<span class="nophoto">লিংকটি ঠিক নয়</span>'};
   ytInp.addEventListener("input",updateYt);
   updateYt()}}
 /* Podobi (designation): dropdown theke select; list-e na thakle
@@ -6191,11 +6220,11 @@ function signSettingsHtml(key,title,desPlaceholder,s){
  return '<div style="background:var(--alt);border:1px solid var(--border);border-radius:14px;padding:14px 14px 4px;margin-bottom:14px">'+
   '<h4 style="margin:0 0 12px">'+title+"-এর স্বাক্ষর</h4>"+
   '<div class="row c2">'+
-  '<label class="f">নাম লিখুন (ছবি না থাকলে এই লেখাই স্বাক্ষর হবে)<input name="'+key+'SignText" type="text" value="'+esc(s[key+"SignText"]||"")+'" placeholder="যেমন: Md. Rafiqul Islam"></label>'+
+  '<label class="f">নাম<input name="'+key+'SignText" type="text" value="'+esc(s[key+"SignText"]||"")+'" placeholder="যেমন: Md. Rafiqul Islam"></label>'+
   designationFieldHtml(key+"SignDesignation",s[key+"SignDesignation"])+'</div>'+
   educationPickerHtml(key+"SignEducation","শিক্ষাগত যোগ্যতা",s[key+"SignEducation"])+
   '<div class="row c2">'+
-  '<label class="f">স্বাক্ষরের Style — Normal / Fancy (মোট ১৫টা)<select name="'+key+'SignStyle" data-sign-style>'+
+  '<label class="f">স্বাক্ষরের Style<select name="'+key+'SignStyle" data-sign-style>'+
    SIGN_STYLES.map(function(st){
     return '<option value="'+esc(st.id)+'"'+
      (signStyleOf(s[key+"SignStyle"]).id===st.id?" selected":"")+
@@ -6353,11 +6382,11 @@ function payTypeOptions(sel){
  return ["মাসিক বেতন","ভর্তি ফি","পরীক্ষার ফি","অন্যান্য"].map(function(o){
   return '<option'+(o===sel?" selected":"")+">"+o+"</option>"}).join("")}
 function paymentStatusNote(p){
- if(p.status==="pending")return "⏳ Pending — Admin Confirm করলেই Paid দেখাবে";
+ if(p.status==="pending")return "⏳ Pending";
  if(p.status==="paid")return "✅ Payment Confirmed — Paid"+
   (p.paidDate?" • "+p.paidDate:"");
- if(p.status==="rejected")return "❌ Reject করা হয়েছে — ঠিক করে আবার Apply করুন";
- return "বাকি আছে — Apply করে পেমেন্ট রিকোয়েস্ট পাঠান"}
+ if(p.status==="rejected")return "❌ Reject করা হয়েছে";
+ return "বাকি আছে"}
 function stampPaid(p,source){
  p.status="paid";p.paidDate=todayStr();p.confirmedAt=todayStr();
  if(source)p.source=source;delete p.rejectedAt;return p}
@@ -6369,10 +6398,8 @@ function openApplyPayment(payId){
  var month=ex?paymentMonth(ex)||currentMonthStr():currentMonthStr();
  var amount=ex?paymentPayable(ex):info.payable;
  openModal('<h3>💳 পেমেন্ট Apply করুন</h3>'+
-  '<p style="color:var(--dim);margin:0 0 14px">মাস, পরিমাণ ও মাধ্যম বেছে Apply করুন। '+
-  'আপনার রিকোয়েস্ট <b>Pending</b> থাকবে — Admin Confirm করলেই এখানে <b>Paid</b> দেখাবে, '+
-  'আর তখন রিসিট ডাউনলোড করতে পারবেন। বিকাশ/নগদ/রকেট নম্বর দেখতে '+
-  '<button type="button" class="btn ghost small" data-stutab="payfee">💳 ফি পরিশোধ — নম্বর দেখুন</button></p>'+
+  '<div class="actions" style="margin:0 0 14px">'+
+  '<button type="button" class="btn ghost small" data-stutab="payfee">💳 ফি পরিশোধ — নম্বর দেখুন</button></div>'+
   '<form id="payApplyForm" data-id="'+esc(ex?ex.id:"")+'">'+
   '<label class="f">ধরন<select name="type">'+payTypeOptions(ex?ex.type:"মাসিক বেতন")+"</select></label>"+
   '<div class="row c2"><label class="f">মাস (Month) *<input type="month" name="month" required value="'+esc(month)+'"></label>'+
@@ -6384,8 +6411,6 @@ function openApplyPayment(payId){
   '<button class="btn ghost" type="button" data-act="closeModal">বাতিল</button></div></form>')}
 function openHandPayment(){
  openModal('<h3>🤲 হাতে হাতে পেমেন্ট নিন</h3>'+
-  '<p style="color:var(--dim);margin:0 0 14px">শিক্ষার্থীর কাছ থেকে সরাসরি টাকা পেয়ে থাকলে এখানে সেভ করুন — '+
-  'সঙ্গে সঙ্গে শিক্ষার্থীর পেমেন্টে <b>Paid</b> দেখাবে এবং রিসিট ডাউনলোড করা যাবে।</p>'+
   '<form id="handPayForm">'+
   '<label class="f">শিক্ষার্থী *<select name="studentId" required>'+
   DB.students.map(function(st){
@@ -6634,7 +6659,7 @@ function deptOptions(sel){return DB.departments.map(function(d){
  return '<option'+(d.name===sel?" selected":"")+">"+esc(d.name)+"</option>"}).join("")}
 function deptFieldHtml(sel,classId){
  var show=hasDepartment(classId);
- return '<label class="f" data-dept-field'+(show?"":" hidden")+'>বিভাগ (নবম শ্রেণি থেকে)<select name="department"'+(show?"":" disabled")+">"+deptOptions(sel)+"</select></label>"}
+ return '<label class="f" data-dept-field'+(show?"":" hidden")+'>বিভাগ<select name="department"'+(show?"":" disabled")+">"+deptOptions(sel)+"</select></label>"}
 function bindDeptToggle(form){
  if(!form)return;
  var cls=form.querySelector('select[name="classId"]');
@@ -6668,7 +6693,7 @@ function classGroupFieldHtml(sel,classNameValue){
  var lv=classLevel(classNameValue||"");
  var show=lv==null||lv>=9;
  return '<div data-classgroup-field'+(show?"":" hidden")+'>'+
-  '<label class="f">গ্রুপ (নবম শ্রেণি থেকে)<select name="group"'+(show?"":" disabled")+">"+
+  '<label class="f">গ্রুপ<select name="group"'+(show?"":" disabled")+">"+
   classGroupOptions(sel||"")+"</select></label>"+
   '<label class="f" data-newgroup-field hidden>নতুন গ্রুপের নাম'+
   '<input name="newGroup" type="text" placeholder="নতুন গ্রুপের নাম লিখুন" disabled></label></div>'}
@@ -6869,11 +6894,9 @@ function payCards(){var s=DB.settings;
 function isAllClassNotice(n){
  return !n.studentId&&(!n.classId||n.classId==="all")}
 function audienceLabel(n,allLabel){
- if(n.studentId)return "শুধু "+studentLabel(n.studentId)+
-  " — শুধু এই শিক্ষার্থীই Login-এ দেখবে";
+ if(n.studentId)return "শুধু "+studentLabel(n.studentId);
  if(isAllClassNotice(n))return allLabel||"সকল শ্রেণি";
- return className(n.classId)+
-  " — শুধু এই শ্রেণির শিক্ষার্থীরা Login-এ দেখবে"}
+ return className(n.classId)}
 function publicNotices(){return DB.notices.filter(isAllClassNotice)}
 function noticeCards(list){return list.length?'<div class="grid c2">'+list.map(function(n){
  return '<article class="card"><span class="date">'+esc(n.date)+'</span>'+
@@ -8737,8 +8760,7 @@ function stuPayFeeHtml(stu){
  if(feeInfo.studentDiscount>0)feeDetail.push("আপনার ছাড় −৳"+bnNum(feeInfo.studentDiscount)+
   " ("+discountLabel(feeInfo.studentDiscountType,feeInfo.studentDiscountValue)+")");
  return '<div class="paybanner"><h2>💳 ফি পরিশোধ</h2>'+
-  '<p>বিকাশ / নগদ / রকেট — যেকোনো একটি নম্বরে ফি পাঠান। '+
-  'আপনার মাসিক পরিশোধযোগ্য <b>৳'+bnNum(feeInfo.payable)+'</b>'+
+  '<p>মাসিক পরিশোধযোগ্য <b>৳'+bnNum(feeInfo.payable)+'</b>'+
   (due>0?' • বাকি আছে <b>৳'+bnNum(due)+'</b>':"")+'।</p></div>'+
   '<div class="stats" style="margin:0 0 16px">'+
   '<div class="stat"><b>৳'+bnNum(feeInfo.payable)+'</b><span>মাসিক পরিশোধযোগ্য</span></div>'+
@@ -8748,12 +8770,8 @@ function stuPayFeeHtml(stu){
   '<div class="paybreak">'+esc(feeBreakdownText(feeInfo))+
   (feeDetail.length?'<br><small>'+esc(feeDetail.join(" • "))+"</small>":"")+"</div>"+
   '<h3 style="margin:18px 0 10px">ফি পাঠানোর নম্বর</h3>'+payCards()+
-  '<div class="card" style="margin-top:16px"><h3>কীভাবে ফি পাঠাবেন?</h3><ol class="paysteps">'+
-  '<li>উপরের যেকোনো একটি নম্বর কপি করুন।</li>'+
-  '<li>বিকাশ / নগদ / রকেট অ্যাপ থেকে ওই নম্বরে ফি পাঠান (Send Money)।</li>'+
-  '<li>পাঠানোর পর নিচের <b>Apply</b> বাটনে ক্লিক করে মাস, পরিমাণ, মাধ্যম ও Transaction ID দিয়ে রিকোয়েস্ট পাঠান।</li>'+
-  '<li>রিকোয়েস্টটি <b>Pending</b> থাকবে — Admin Confirm করলেই <b>পেমেন্ট</b> ট্যাবে <b>Paid</b> দেখাবে এবং রিসিট PDF ডাউনলোড করতে পারবেন।</li></ol>'+
-  '<div class="actions" style="margin-top:14px">'+
+  '<div class="card" style="margin-top:16px">'+
+  '<div class="actions">'+
   '<button class="btn paybtn" data-payapply="">✅ Apply — পেমেন্ট রিকোয়েস্ট পাঠান</button>'+
   '<button class="btn ghost" data-stutab="payments">🧾 পেমেন্ট হিসাব দেখুন</button></div></div>'}
 
@@ -8765,8 +8783,8 @@ function vStudent(){
  var inner="";
  if(studentTab==="results"){
   var rs=resultsFor(stu);
-  inner='<h3>আমার রেজাল্ট</h3><p class="sub">শুধু প্রকাশিত পরীক্ষার ফলাফল দেখানো হচ্ছে।</p>'+
-   '<div class="selfbanner"><h2>📝 Self Test</h2><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>'+
+  inner='<h3>আমার রেজাল্ট</h3>'+
+   '<div class="selfbanner"><h2>📝 Self Test</h2>'+selfTestBtn("btn selfbtn","📝 Self Test শুরু করুন")+'</div>'+
    (rs.length?rs.map(resultHtml).join(""):'<div class="empty">এখনো কোনো প্রকাশিত রেজাল্ট নেই।</div>');
  }else if(studentTab==="notes"){
   var ns=notesFor(stu),nt=noticesFor(stu);
@@ -8780,7 +8798,6 @@ function vStudent(){
      '<h3>'+esc(n.title)+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+"</p></article>"}).join("")+"</div>"
     :'<div class="empty">আপনার জন্য এখনো কোনো নোট দেওয়া হয়নি।</div>')+
    '<h3 style="margin-top:26px">📢 নোটিশ বোর্ড</h3>'+
-   '<p class="sub">সকল শ্রেণির নোটিশ, আপনার শ্রেণির ('+esc(className(stu.classId))+') নোটিশ ও শুধু আপনার জন্য পাঠানো নোটিশ এখানে দেখাবে।</p>'+
    noticeCards(nt);
  }else if(studentTab==="payfee"){
   inner=stuPayFeeHtml(stu);
@@ -8807,9 +8824,6 @@ function vStudent(){
     '<div class="paybreak">'+esc(feeBreakdownText(feeInfo))+
     (feeDetail.length?'<br><small>'+esc(feeDetail.join(" • "))+"</small>":"")+"</div>"+
     '<div class="payapply"><h3>💳 পেমেন্ট Apply করুন</h3>'+
-    '<p>বিকাশ / নগদ / রকেটে ফি পাঠিয়ে, অথবা হাতে হাতে দিয়ে, এখান থেকে Apply করুন। '+
-    'রিকোয়েস্ট <b>Pending</b> থাকবে — Admin Confirm করলেই <b>Paid</b> দেখাবে, '+
-    'আর রিসিট ডাউনলোড করতে পারবেন।</p>'+
     '<div class="actions"><button class="btn" data-payapply="">✅ Apply — পেমেন্ট রিকোয়েস্ট পাঠান</button>'+
     '<button class="btn ghost" data-stutab="payfee">💳 ফি পরিশোধ — নম্বর দেখুন</button></div></div>'+
     (ps.length?ps.slice().sort(function(a,b){
@@ -8831,7 +8845,7 @@ function vStudent(){
         ?'<span class="tag warn">⏳ Pending</span>'
         :'<button class="btn paybtn small" data-payapply="'+esc(p.id)+'">✅ Apply করুন</button>')+
        "</div></div>"}).join("")
-     :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই — উপরের Apply বাটন থেকে প্রথম রিকোয়েস্ট পাঠান।</div>');
+     :'<div class="empty">এখনো কোনো পেমেন্টের হিসাব নেই।</div>');
  }else if(studentTab==="attendance"){
   var attS=attendanceSummary(stu);
   var pct=attS.held?Math.round(attS.present*100/attS.held):0;
@@ -8852,22 +8866,21 @@ function vStudent(){
      (a.note?"<small>"+esc(a.note)+"</small>":"")+"</div></div>"}).join("")
     :'<div class="empty">এখনো হাজিরার হিসাব দেওয়া হয়নি।</div>');
  }else if(studentTab==="documents"){
-  inner='<h3>আমার ডকুমেন্ট</h3><p class="sub">দেখুন অথবা ডাউনলোড করে প্রিন্ট করুন।</p><div class="grid c3">'+
+  inner='<h3>আমার ডকুমেন্ট</h3><div class="grid c3">'+
    [["idcard","🪪","ID কার্ড","স্কুলের পরিচয়পত্র — ছবির জায়গাসহ।"],
     ["joining","📄","ভর্তি / যোগদান পত্র","ভর্তি নিশ্চিতকরণের চিঠি।"],
     ["leave","🎓","ছাড়পত্র (Leave Certificate)","স্কুল ছাড়ার সনদপত্র।"]].map(function(d){
-     return '<div class="card quick"><span class="ic">'+d[1]+'</span><h3>'+d[2]+'</h3><p>'+d[3]+'</p>'+
+     return '<div class="card quick"><span class="ic">'+d[1]+'</span><h3>'+d[2]+'</h3>'+
      '<div class="actions"><button class="btn ghost small" data-docview="'+d[0]+'">দেখুন</button>'+
      '<button class="btn small" data-doc="'+d[0]+'">⬇️ ডাউনলোড (PDF)</button></div></div>'}).join("")+"</div>";
  }else if(studentTab==="password"){
   inner='<div class="grid c2"><div class="card"><h3>পাসওয়ার্ড বদলান</h3>'+
-   (studentPwIsDefault(stu)?'<p style="margin-bottom:12px">আপনার পাসওয়ার্ড এখন <b>Student ID-ই</b>। চাইলে এখান থেকে নিজের নতুন পাসওয়ার্ড বদলে নিতে পারেন — বদলানো বাধ্যতামূলক নয়।</p>':"")+
+   (studentPwIsDefault(stu)?'<p style="margin-bottom:12px">আপনার পাসওয়ার্ড এখন <b>Student ID-ই</b>।</p>':"")+
    '<form id="stuPwForm"><label class="f">বর্তমান পাসওয়ার্ড *<input type="password" name="cur" required></label>'+
    '<label class="f">নতুন পাসওয়ার্ড *<input type="password" name="pw1" required placeholder="কমপক্ষে ৪ অক্ষর"></label>'+
    '<label class="f">নতুন পাসওয়ার্ড আবার *<input type="password" name="pw2" required></label>'+
    '<button class="btn" type="submit" style="width:100%">পাসওয়ার্ড বদলান</button></form></div>'+
    '<div class="card"><h3>ইমেইল ঠিক করুন</h3>'+
-   '<p style="margin-bottom:12px">পাসওয়ার্ড ভুলে গেলে লগইন পেজের ‘পাসওয়ার্ড ভুলে গেছেন?’ থেকে রিসেট রিকোয়েস্ট পাঠাবেন — Admin রিসেট করলে পাসওয়ার্ড আবার Student ID হয়ে যাবে।</p>'+
    '<form id="stuEmailForm"><label class="f">ইমেইল<input type="email" name="email" value="'+esc(stu.email||"")+'" placeholder="ইমেইল দিন"></label>'+
    '<button class="btn navy" type="submit" style="width:100%">ইমেইল সেভ করুন</button></form></div></div>';
  }else{
@@ -9024,7 +9037,7 @@ function attendanceFormHtml(opts){
   (existing?'<p class="feehint" style="margin:0 0 12px">✅ এই তারিখে '+
    esc(className(opts.classId))+"-এর হাজিরা আগেই জমা আছে ("+
    bnNum(existing)+" জন"+(submittedBy?" • দিয়েছেন: "+esc(submittedBy):"")+
-   ") — বদলে আবার জমা দিলে আপডেট হয়ে যাবে।</p>":"")+
+   ")</p>":"")+
   (studs.length?studs.map(function(st){
     var rec=attRecordFor(st.id,opts.date);
     var cur=rec&&ATT_STATUSES.indexOf(rec.status)>-1?rec.status:"উপস্থিত";
@@ -9093,7 +9106,7 @@ function teacherAssignHtml(item){
       return '<label class="edu-chip"><input type="checkbox" name="assign" value="'+
        esc(encodeURIComponent(c.id)+"|"+encodeURIComponent(o.name)+"|"+encodeURIComponent(o.code||""))+'"'+
        (on?" checked":"")+'><span>'+esc(o.name)+(o.code?" ("+esc(o.code)+")":"")+"</span></label>"}).join("")+"</div>"
-     :'<p class="feehint">এই শ্রেণির কোনো বিষয় তালিকায় নেই — আগে Admin → বিষয় থেকে যোগ করুন।</p>')+
+     :'<p class="feehint">এই শ্রেণির কোনো বিষয় তালিকায় নেই।</p>')+
     "</details>"}).join("")+"</div>"}
 function assignedSubjectsForExam(t,exam){
  if(!t||!exam)return[];
@@ -9161,13 +9174,12 @@ function vTeacher(){
     seenAttC[a.classId]=1;attClassIds.push(a.classId)}});
   if(!attClassIds.length){
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে আপনার ক্লাস assign করে দিতে, অথবা Admin → শ্রেণি → সম্পাদনা থেকে আপনাকে শ্রেণি শিক্ষক করে দিতে — তারপর সেই শ্রেণির হাজিরা এখান থেকে দিতে পারবেন।</div>';
+    '<div class="empty">Admin এখনো আপনাকে কোনো ক্লাস assign করেননি।</div>';
   }else{
    if(!teacherAttClassId||attClassIds.indexOf(teacherAttClassId)===-1)
     teacherAttClassId=attClassIds[0];
    if(!attDateOk(teacherAttDate))teacherAttDate=todayStr();
    inner='<h3>✅ হাজিরা দিন (Present / Absent)</h3>'+
-    '<p class="sub">আপনার assign করা শ্রেণির প্রতিদিনের হাজিরা দিয়ে জমা দিন — জমা দিলেই Admin-এর কাছে চলে যাবে, আর সেখান থেকে রেজাল্ট কার্ডে Attendance — Total Days / Present / Absent আসবে। Off day (ছুটির দিন) count হবে না।</p>'+
     attendanceFormHtml({formId:"teacherAttForm",classId:teacherAttClassId,
      date:teacherAttDate,classes:attClassIds,labels:attLabels,
      submitLabel:"✅ Admin-এর কাছে হাজিরা জমা দিন"})+
@@ -9187,11 +9199,11 @@ function vTeacher(){
     .map(function(n){return{kind:"note",item:n}}))
    .sort(function(a,b){
     return String(b.item.date||"").localeCompare(String(a.item.date||""))});
-  inner='<h3>নোটিশ / নোট পাঠান</h3><p class="sub">কার জন্য (Audience) বেছে নিন: সকল শ্রেণির নোটিশ পাবলিক নোটিশ বোর্ডে দেখাবে। শ্রেণি অনুযায়ী পাঠালে শুধু ওই শ্রেণির শিক্ষার্থীরা, আর শিক্ষার্থী অনুযায়ী পাঠালে শুধু ওই একজন শিক্ষার্থীই Login ড্যাশবোর্ডে দেখবে — পাবলিকে দেখাবে না।</p>'+
+  inner='<h3>নোটিশ / নোট পাঠান</h3>'+
    (myClasses.length
     ?'<div class="card" style="margin-bottom:18px"><form id="teacherNoticeForm">'+
      '<div class="row c2"><label class="f">ধরন<select name="kind"><option value="notice">📢 নোটিশ</option><option value="note">🗒️ নোট</option></select></label>'+
-     '<label class="f">কার জন্য (Audience)<select name="audienceType"><option value="all">সকল শ্রেণি — পাবলিক নোটিশ বোর্ডে</option><option value="class">শ্রেণি অনুযায়ী — শুধু ওই শ্রেণির শিক্ষার্থীরা</option><option value="student">শিক্ষার্থী অনুযায়ী — শুধু একজন শিক্ষার্থী</option></select></label></div>'+
+     '<label class="f">কার জন্য (Audience)<select name="audienceType"><option value="all">সকল শ্রেণি</option><option value="class">শ্রেণি অনুযায়ী</option><option value="student">শিক্ষার্থী অনুযায়ী</option></select></label></div>'+
      '<label class="f" data-aud-class hidden>কোন শ্রেণির জন্য<select name="classId" disabled>'+
      myClasses.map(function(id){return '<option value="'+esc(id)+'">'+esc(className(id))+"</option>"}).join("")+
      '</select></label>'+
@@ -9201,23 +9213,23 @@ function vTeacher(){
       :'<option value="">আপনার ক্লাসে কোনো শিক্ষার্থী নেই</option>')+
      '</select></label>'+
      '<label class="f">শিরোনাম *<input name="title" required placeholder="শিরোনাম লিখুন"></label>'+
-     '<label class="f" data-note-subject hidden>বিষয় (নোটের জন্য, ঐচ্ছিক)<input name="subject" placeholder="যেমন: গণিত" disabled></label>'+
+     '<label class="f" data-note-subject hidden>বিষয় (ঐচ্ছিক)<input name="subject" placeholder="যেমন: গণিত" disabled></label>'+
      '<label class="f">বিবরণ<textarea name="body" placeholder="বিবরণ লিখুন"></textarea></label>'+
      '<button class="btn" type="submit" style="width:100%">📢 পাঠান</button></form></div>'
-    :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাসের access দেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে ক্লাস-বিষয় assign করে দিতে, অথবা Admin → শ্রেণি থেকে আপনাকে শ্রেণি শিক্ষক করে দিতে — তারপর ওই ক্লাস/শিক্ষার্থীদের নোটিশ ও নোট পাঠাতে পারবেন।</div>')+
+    :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাসের access দেননি।</div>')+
    '<h3>আমার পাঠানো নোটিশ ও নোট ('+bnNum(mine.length)+')</h3>'+
    (mine.length?mine.map(function(x){
      var n=x.item;
      return '<div class="itemrow"><div class="grow"><b class="t">'+
      (x.kind==="note"?"🗒️ ":"📢 ")+esc(n.title)+'</b>'+
-     '<small>'+esc(n.date||"")+" • "+esc(audienceLabel(n,"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)"))+
+     '<small>'+esc(n.date||"")+" • "+esc(audienceLabel(n,"সকল শ্রেণি"))+
      (x.kind==="note"&&n.subject?" • বিষয়: "+esc(n.subject):"")+'</small>'+
      '<small>'+esc(String(n.body||"").slice(0,120))+'</small></div>'+
      '<div class="actions"><button class="btn danger small" '+
      (x.kind==="note"?'data-tnotedel':'data-tnoticedel')+'="'+esc(n.id)+'">মুছুন</button></div></div>'}).join("")
     :'<div class="empty">আপনি এখনো কোনো নোটিশ বা নোট পাঠাননি।</div>');
  }else if(teacherTab==="idcard"){
-  inner='<h3>🪪 আমার Teacher ID কার্ড</h3><p class="sub">সামনের দিক ও পেছনের দিক — PDF ডাউনলোড করে প্রিন্ট করুন।</p>'+
+  inner='<h3>🪪 আমার Teacher ID কার্ড</h3>'+
    idCardHtml(t,true)+
    '<div class="actions" style="margin-top:16px;justify-content:center">'+
    '<button type="button" class="btn" data-tdoc="idcard">⬇️ Teacher ID কার্ড ডাউনলোড (PDF)</button></div>';
@@ -9249,7 +9261,6 @@ function vTeacher(){
      return subMatch({name:selAssign.subject,code:selAssign.code},sub)})}})
    .filter(function(r){return r.subs.length});
   inner='<h3>আমার ক্লাসের রেজাল্টের নম্বর</h3>'+
-   '<p class="sub">যে ক্লাসের access Admin আপনাকে দিয়েছেন, সেই ক্লাসের শিক্ষার্থীদের রেজাল্টের নম্বর এখান থেকে যোগ/বদল করতে পারবেন। শ্রেণি শিক্ষক হলে ওই ক্লাসের সব বিষয়ের, আর বিষয় assign থাকলে ওই বিষয়ের নম্বর দিতে পারবেন।</p>'+
    (accessClasses.length
     ?'<div class="noticebar tassignbar"><div class="tassignlabel">আপনার access পাওয়া ক্লাস-বিষয়:</div>'+
      '<div class="tassignchips" role="group" aria-label="Access পাওয়া ক্লাস ও বিষয়">'+
@@ -9264,7 +9275,7 @@ function vTeacher(){
        esc(className(a.classId))+" — "+esc(a.subject)+"</button>"}).join("")+
      "</div></div>"+
      '<div class="actions" style="margin:0 0 12px"><button type="button" class="btn gold small" data-tnewexam="">➕ নতুন পরীক্ষা তৈরি করে নম্বর দিন</button></div>'
-    :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাসের access দেননি। Admin-কে বলুন Admin Panel → শিক্ষক থেকে ক্লাস-বিষয় assign করে দিতে, অথবা Admin → শ্রেণি → সম্পাদনা থেকে আপনাকে শ্রেণি শিক্ষক করে দিতে — তারপর সেই ক্লাসের শিক্ষার্থীদের রেজাল্টের নম্বর এখান থেকে দিতে পারবেন।</div>')+
+    :'<div class="empty">Admin এখনো আপনাকে কোনো ক্লাসের access দেননি।</div>')+
    '<div id="teacherExamList">'+
    (rows.length?rows.map(function(r){
      var e=r.exam,studs=examStudents(e);
@@ -9276,11 +9287,11 @@ function vTeacher(){
      return '<div class="itemrow"><div class="grow"><b class="t">'+esc(e.name)+' '+
       (e.published?'<span class="tag ok">প্রকাশিত</span>':'<span class="tag warn">খসড়া • অপ্রকাশিত</span>')+'</b>'+
       '<small>'+esc(className(e.classId))+(e.group?" • "+esc(examGroupLabel(e.group)):"")+
-      (full?' • শ্রেণি শিক্ষক হিসেবে সব বিষয়ের নম্বর দিতে পারবেন'
-       :' • আপনার বিষয়: '+esc(subs.map(function(x){return x.name}).join(", "))+' • অন্য বিষয় শুধু দেখা যাবে')+'</small>'+
+      (full?' • শ্রেণি শিক্ষক (সব বিষয়)'
+       :' • আপনার বিষয়: '+esc(subs.map(function(x){return x.name}).join(", ")))+'</small>'+
       '<small>'+bnNum(done)+"/"+bnNum(studs.length)+' জনের '+(full?"সব বিষয়ের":"আপনার বিষয়ের")+' নম্বর দেওয়া হয়েছে</small></div>'+
       '<div class="actions"><button class="btn small" data-tmarks="'+esc(e.id)+'">নম্বর দিন / বদলান</button></div></div>'}).join("")
-    :(accessClasses.length?'<div class="empty">আপনার access পাওয়া ক্লাসের কোনো পরীক্ষা এখনো তৈরি হয়নি। উপরের ‘নতুন পরীক্ষা তৈরি করে নম্বর দিন’ বাটনে পরীক্ষা তৈরি করলেই শিক্ষার্থীদের নম্বর যোগ করতে পারবেন — Admin প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা রেজাল্ট দেখতে পাবে না।</div>':""))+"</div>";
+    :(accessClasses.length?'<div class="empty">আপনার access পাওয়া ক্লাসের কোনো পরীক্ষা এখনো তৈরি হয়নি।</div>':""))+"</div>";
  }
  return '<div class="wrap"><section class="block">'+
   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
@@ -10233,50 +10244,50 @@ function downloadDoc(type,stu){
 
 /* ===== Admin ===== */
 var COLS={
- students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি আপলোড করুন (ঐচ্ছিক)","photo"],["studentId","Student ID (লগইন আইডি — 🔒 Admin-ও বদলাতে পারবেন না; নতুন শিক্ষার্থীর ID সেভ করলেই AURA482-এর মতো random অটো হবে, lifetime ওই শিক্ষার্থীরই, মুছলেও অন্য কেউ পাবে না)","studentid"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ (নবম শ্রেণি থেকে)","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল (যোগাযোগের জন্য)","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","শিক্ষার্থীর ছাড়ের ধরন (মাসিক বেতনে)","discountType"],["discountValue","ছাড়ের পরিমাণ (% অথবা ৳ — ধরন অনুযায়ী)","number"],["password","নতুন পাসওয়ার্ড (খালি রাখলে আগেরটা থাকবে; নতুন শিক্ষার্থীর জন্য খালি রাখলে পাসওয়ার্ড Student ID-ই হবে)","password"]],
+ students:{label:"শিক্ষার্থী",fields:[["name","নাম","text",1],["photo","শিক্ষার্থীর ছবি (ঐচ্ছিক)","photo"],["studentId","Student ID","studentid"],["roll","রোল","text",1],["classId","শ্রেণি","class"],["department","বিভাগ","department"],["guardian","অভিভাবক","text"],["phone","মোবাইল","text"],["email","ইমেইল","email"],["dob","জন্ম তারিখ","date"],["admissionDate","ভর্তির তারিখ","date"],["address","ঠিকানা","textarea"],["discountType","ছাড়ের ধরন","discountType"],["discountValue","ছাড়ের পরিমাণ","number"],["password","নতুন পাসওয়ার্ড","password"]],
    line:function(x){return["Student ID: "+(x.studentId||"—")+" • রোল "+x.roll+" • "+className(x.classId)+(deptOf(x)?" • বিভাগ: "+deptOf(x):""),
     "অভিভাবক: "+(x.guardian||"—")+" • "+(x.phone||"")+(x.email?" • ✉️ "+x.email:" • ইমেইল দেওয়া হয়নি"),
     feeBreakdownText(feeInfoForStudent(x))+
      (feeInfoForStudent(x).studentDiscount>0?" • নিজের ছাড়: "+
       discountLabel(x.discountType,x.discountValue):""),
     "পাসওয়ার্ড: "+(studentPwIsDefault(x)?
-     "Student ID-ই ("+(x.studentId||"—")+") — শিক্ষার্থী চাইলে বদলে নিতে পারবে":
+     "Student ID-ই ("+(x.studentId||"—")+")":
      "•••••• (নিজের বদলানো পাসওয়ার্ড)")]}},
- teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি আপলোড করুন (ঐচ্ছিক)","photo",0,"পাসপোর্ট সাইজের ছবি দিন — ছবি অটো ছোট (compress) হয়ে সেভ হবে। এই ছবি হোম পেজের ‘আমাদের শিক্ষক’ অংশে ও Teacher Panel-এর উপরে দেখাবে।"],["designation","পদবি (Designation — ID কার্ডে দেখাবে)","text"],["teacherId","Teacher ID (ID কার্ডে দেখাবে; খালি রাখলে অটো হবে)","text"],["subject","বিষয় (প্রোফাইলে দেখাবে)","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড (খালি রাখলে আগেরটাই থাকবে; শিক্ষককে জানিয়ে দিন)","password"]],
+ teachers:{label:"শিক্ষক",fields:[["name","নাম","text",1],["photo","শিক্ষকের ছবি (ঐচ্ছিক)","photo"],["designation","পদবি (Designation)","text"],["teacherId","Teacher ID","text"],["subject","বিষয়","text"],["education","শিক্ষাগত যোগ্যতা","education"],["phone","মোবাইল","text"],["email","Teacher Login ইমেইল","email"],["password","Teacher Login নতুন পাসওয়ার্ড","password"]],
   line:function(x){var ctc=classTeacherClassIds(x);
    return[[x.subject,x.education].filter(Boolean).join(" • "),x.phone||"",
-   x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"—"):"🔐 Teacher Login দেওয়া হয়নি — সম্পাদনা করে ইমেইল ও পাসওয়ার্ড দিন",
+   x.email?"🔐 Login: "+x.email+" • পাসওয়ার্ড: "+(x.password?"•••••• (সেট করা আছে)":"—"):"🔐 Teacher Login দেওয়া হয়নি",
    "Assign: "+assignmentLabel(x)].concat(ctc.length?
     ["👩‍🏫 শ্রেণি শিক্ষক: "+ctc.map(function(id){
       return className(id)}).join(", ")]:[])}},
  departments:{label:"বিভাগ",fields:[["name","বিভাগের নাম","text",1]],line:function(){return[]}},
- subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড (অবশ্যই দিতে হবে)","text",1],
-   ["classLevel","শ্রেণি — একসাথে একাধিক শ্রেণিতে যোগ করতে টিক দিন","subjectclass"],["group","গ্রুপ (নবম শ্রেণি থেকে)","subjectgroup"]],
+ subjects:{label:"বিষয়",fields:[["name","বিষয়ের নাম","text",1],["code","কোড","text",1],
+   ["classLevel","শ্রেণি","subjectclass"],["group","গ্রুপ","subjectgroup"]],
   line:function(x){var lv=Number(x.classLevel);
    return["কোড: "+(x.code||"—")+" • "+subjectClassLabel(lv)+
     (lv>=9?" • গ্রুপ: "+subjectGroupLabel(x.group||"Compulsory"):"")]}},
  groupSubjects:{label:"বিষয়",
-  fields:[["group","ধরন / গ্রুপ (শুধু নবম-দশম শ্রেণির জন্য)","subjectcat"],
+  fields:[["group","ধরন / গ্রুপ","subjectcat"],
    ["serial","ক্রমিক","number",1],
    ["name","বিষয়ের নাম","text",1],
-   ["code","Code (বিষয় কোড — অবশ্যই দিতে হবে)","text",1]],
+   ["code","Code","text",1]],
   line:function(x){return[groupSubjectCatLabel(x.group||"Science")+
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
    " • Code: "+(x.code||"—")]}},
- classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ (নবম শ্রেণি থেকে)","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"]],
+ classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"]],
   line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv),
    ct=classTeacherOf(x.id);
    return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—")+
     " • শ্রেণি শিক্ষক: "+(ct?ct.name:"নির্ধারণ করা হয়নি"),
     "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
-     discountLabel(cd.type,cd.value)+" (💳 মাসিক বেতন ও ছাড় থেকে বদলানো যাবে)"]}},
+     discountLabel(cd.type,cd.value)]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কার জন্য (Audience)","audience",0,"notice"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
-   title:"title",line:function(x){return[(x.date||"")+" • "+audienceLabel(x,"সকল শ্রেণি (পাবলিক নোটিশ বোর্ডে)")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
+   title:"title",line:function(x){return[(x.date||"")+" • "+audienceLabel(x,"সকল শ্রেণি")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["image","ছবি (ঐচ্ছিক)","blogimage"],["youtube","YouTube ভিডিও লিংক (ঐচ্ছিক)","youtube"],["body","লেখা","textarea"]],
   title:"title",line:function(x){return[(x.date||"")+(blogImageSrc(x)?" • 🖼️ ছবি আছে":"")+(youtubeId(x.youtube)?" • ▶ YouTube ভিডিও আছে":""),String(x.body||"").slice(0,90)]}},
  faqs:{label:"জিজ্ঞাসা (FAQ)",fields:[["q","প্রশ্ন","text",1],["a","উত্তর","textarea"]],
   title:"q",line:function(x){return[String(x.a||"").slice(0,90)]}},
- payments:{label:"পেমেন্ট / ফি",fields:[["studentId","শিক্ষার্থী (Student Login-এ দেখাবে)","studentOpt"],["studentName","শিক্ষার্থীর নাম","text"],["roll","রোল","text"],["type","ধরন","select:ভর্তি ফি,মাসিক বেতন,পরীক্ষার ফি,অন্যান্য"],["month","মাস (Month)","month"],["amount","পরিমাণ / পরিশোধযোগ্য (৳) — মাসিক বেতনে অটো হবে","number"],["method","মাধ্যম","select:বিকাশ,নগদ,রকেট,নগদে অফিসে"],["trx","Transaction ID","text"],["date","তারিখ","date"],["status","অবস্থা","select:paid,unpaid,pending,rejected"]],
+ payments:{label:"পেমেন্ট / ফি",fields:[["studentId","শিক্ষার্থী","studentOpt"],["studentName","শিক্ষার্থীর নাম","text"],["roll","রোল","text"],["type","ধরন","select:ভর্তি ফি,মাসিক বেতন,পরীক্ষার ফি,অন্যান্য"],["month","মাস (Month)","month"],["amount","পরিমাণ / পরিশোধযোগ্য (৳)","number"],["method","মাধ্যম","select:বিকাশ,নগদ,রকেট,নগদে অফিসে"],["trx","Transaction ID","text"],["date","তারিখ","date"],["status","অবস্থা","select:paid,unpaid,pending,rejected"]],
   title:"studentName",line:function(x){return[(x.type||"")+" • "+payMonthLabel(paymentMonth(x))+" • ৳"+paymentPayable(x)+" • "+(x.method||""),
     paymentBreakdownText(x),
     (x.studentId?studentLabel(x.studentId)+" • ":"")+"রোল "+(x.roll||"—")+" • Trx: "+(x.trx||"—")+" • "+(x.date||"")]},
@@ -10285,7 +10296,7 @@ var COLS={
    title:"title",line:function(x){return[(x.subject?x.subject+" • ":"")+(x.date||"")+" • "+
     audienceLabel(x,"সব শিক্ষার্থী")+(x.author?" • দিয়েছেন: "+x.author:""),
     String(x.body||"").slice(0,90)]}},
- products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳) — ০ দিলে ‘দাম জানতে কল করুন’ দেখাবে","number",1],["sold","বিক্রির সংখ্যা — বেশি বিক্রি হলে Home-এ Best Selling হিসেবে আগে দেখাবে (০ = এখনো বিক্রি হয়নি)","number"],["emoji","আইকন (কভারে picture icon দেখাবে)","prodicon"],["image","পণ্যের ছবি আপলোড করুন বা ছবির লিংক দিন (ঐচ্ছিক — না দিলে বইয়ের কভার ডিজাইন দেখাবে)","blogimage"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
+ products:{label:"শপের পণ্য",fields:[["name","পণ্যের নাম","text",1],["category","ধরন","select:সাজেশন বই,সাজেশন বই / কম্বো প্যাক,বই,নোট / সাজেশন,স্টেশনারি,অন্যান্য"],["price","দাম (৳)","number",1],["sold","বিক্রির সংখ্যা","number"],["emoji","আইকন","prodicon"],["image","পণ্যের ছবি (ঐচ্ছিক)","blogimage"],["description","বিবরণ","textarea"],["stock","স্টক অবস্থা","select:স্টকে আছে,স্টক শেষ,শীঘ্রই আসছে"]],
    line:function(x){return[(x.category||"")+" • "+productPriceText(x)+" • "+(x.stock||"স্টকে আছে")+(productSold(x)>0?" • 🔥 বিক্রি: "+bnNum(productSold(x))+"টি":""),
     String(x.description||"").slice(0,90)]},
    tag:function(x){return statusTag(x.stock||"স্টকে আছে")}},
@@ -10295,7 +10306,7 @@ var COLS={
    ["enName","পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)","text",1]],
   line:function(x){var n=[x.bnLink1,x.bnLink2,x.enLink1,x.enLink2].filter(function(u){return safeBookUrl(u)}).length;
    return[bookClassLabel(Number(x.classLevel))+" • ক্রমিক "+bnNum(x.serial||"—")+" • ইংরেজি ভার্সন: "+(x.enName||"—"),
-    n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে"]}},
+    n?"ডাউনলোড লিংক যোগ করা হয়েছে: "+bnNum(n)+"/৪টি":"নিজস্ব ডাউনলোড লিংক নেই"]}},
  attendance:{label:"হাজিরা",fields:[["studentId","শিক্ষার্থী","student"],["date","তারিখ","date"],["status","অবস্থা","select:উপস্থিত,অনুপস্থিত,দেরি,ছুটি"],["note","মন্তব্য","text"]],
    title:function(x){return studentLabel(x.studentId)},
    line:function(x){var st=DB.students.find(function(z){return z.id===x.studentId});
@@ -10485,7 +10496,7 @@ function vDashboard(){
     pendP.slice().reverse().map(paymentAdminRow).join("")+"</section>":""})()+
  pwResetRequestsHtml()+'<section class="block"><div class="paypendhead"><h3>সাম্প্রতিক আবেদন</h3>'+
   '<button class="btn ghost small" data-tab="applications" data-appfilter="pending">⏳ অপেক্ষমাণ: '+bnNum(ac.pending)+' জন</button>'+
-  '<button class="btn ghost small" data-tab="applications" data-appfilter="unpaid">💳 Unpaid: '+bnNum(ac.unpaid)+' জন</button></div>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি। Admission পেজ থেকে আবেদন করলে এখানে দেখা যাবে।</div>')+"</section>"}
+  '<button class="btn ghost small" data-tab="applications" data-appfilter="unpaid">💳 Unpaid: '+bnNum(ac.unpaid)+' জন</button></div>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি।</div>')+"</section>"}
 function appRow(a){
  return '<div class="itemrow">'+(studentPhoto(a)?'<img decoding="async" loading="lazy" class="rowphoto" src="'+esc(a.photo)+'" alt="শিক্ষার্থীর ছবি">':"")+
  '<div class="grow"><b class="t">'+esc(a.name)+' '+statusTag(a.status)+' '+(a.paid?statusTag("paid"):statusTag("unpaid"))+'</b>'+
@@ -10530,7 +10541,7 @@ function vPaymentsAdmin(){
   '</b><span>Paid পেমেন্ট</span></div></div>'+
   (pend.length?'<div class="paypendhead"><h3>⏳ শিক্ষার্থীদের পেমেন্ট রিকোয়েস্ট — Confirm / Reject করুন</h3></div>'+
    pend.slice().reverse().map(paymentAdminRow).join("")
-   :'<div class="empty">এখন কোনো Pending পেমেন্ট রিকোয়েস্ট নেই। শিক্ষার্থী Apply করলে এখানে আসবে।</div>')+
+   :'<div class="empty">এখন কোনো Pending পেমেন্ট রিকোয়েস্ট নেই।</div>')+
   '<h3 style="margin:22px 0 12px">সব পেমেন্ট</h3>'+
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="payments">'+
   '<div id="list-payments">'+collectionRows("payments","")+"</div>"}
@@ -10551,14 +10562,12 @@ function vFaqsAdmin(){
   :'<div class="empty">শিক্ষার্থীদের কোনো নতুন প্রশ্ন নেই।</div>';
  return '<section class="block"><h3>❓ শিক্ষার্থীদের প্রশ্ন ('+
   bnNum(pend.length)+'টি উত্তর বাকি)</h3>'+
-  '<p class="sub">উত্তর দিলে প্রশ্ন-উত্তর FAQ পেজে আসবে। বাদ দিলে প্রশ্নটি মুছে যাবে।</p>'+
   pendHtml+'</section>'+vCollection("faqs")}
 function pwResetRequestsHtml(){
  var pend=(DB.passwordResetRequests||[]).filter(function(x){
   return x.status==="pending"});
  if(!pend.length)return "";
  return '<section class="block"><div class="paypendhead"><h3>🔐 পাসওয়ার্ড রিসেট রিকোয়েস্ট — '+bnNum(pend.length)+'টি</h3></div>'+
-  '<p class="sub">রিসেট করলে পাসওয়ার্ড আবার ওই শিক্ষার্থীর Student ID হয়ে যাবে — সে Student ID দিয়ে লগইন করে নিজের পাসওয়ার্ড বদলে নেবে। মোবাইল নম্বর মিলিয়ে যাচাই করে রিসেট করুন।</p>'+
   pend.map(function(x){
    var stu=DB.students.find(function(z){
     return z.id===x.studentId||
@@ -10598,7 +10607,6 @@ function vSubjectsAdmin(){
  return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'+
   '<h3 style="flex:1;margin:0">বিষয় ('+bnNum(total)+'টি)</h3>'+
   '<button class="btn small" data-add="subjects">+ নতুন বিষয় যোগ করুন</button></div>'+
-  '<p class="sub" style="margin:0 0 10px">ষষ্ঠ থেকে দ্বাদশ — সব শ্রেণির বিষয় এখানে। শ্রেণি বেছে নিয়ে দেখুন; নতুন বিষয় একসাথে একাধিক শ্রেণিতেও যোগ করা যাবে। নবম শ্রেণি থেকে গ্রুপ (বাধ্যতামূলক / বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক / ঐচ্ছিক) অনুযায়ী বিষয় থাকে।</p>'+
   '<div class="tabs" role="tablist" aria-label="শ্রেণি বেছে নিন">'+
   tabs.map(function(t){
    return '<button type="button" role="tab" aria-selected="'+
@@ -10669,10 +10677,10 @@ function vTextbooksAdmin(){
    var n=[b.bnLink1,b.bnLink2,b.enLink1,b.enLink2].filter(function(u){return safeBookUrl(u)}).length;
    return '<div class="itemrow"><div class="grow"><b class="t">'+bnNum(b.serial||"—")+". "+esc(b.bnName||"—")+"</b>"+
    "<small>ইংরেজি ভার্সন: "+esc(b.enName||"—")+"</small>"+
-   "<small>"+(n?"ডাউনলোড লিংক: "+bnNum(n)+"/৪টি যোগ করা হয়েছে":"নিজস্ব ডাউনলোড লিংক নেই — লিংক-১ NCTB পেজে যাবে")+"</small></div>"+
+   "<small>"+(n?"ডাউনলোড লিংক: "+bnNum(n)+"/৪টি যোগ করা হয়েছে":"নিজস্ব ডাউনলোড লিংক নেই")+"</small></div>"+
    '<div class="actions"><button class="btn ghost small" data-edit="textbooks" data-id="'+esc(b.id)+'">সম্পাদনা</button>'+
    '<button class="btn danger small" data-del="textbooks" data-id="'+esc(b.id)+'">মুছুন</button></div></div>'}).join("")
-  :'<div class="empty">এই শ্রেণিতে কোনো পাঠ্যপুস্তক নেই। উপরের বাটন দিয়ে বই যোগ করুন।</div>')}
+  :'<div class="empty">এই শ্রেণিতে কোনো পাঠ্যপুস্তক নেই।</div>')}
 function vExams(){
  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><h3 style="flex:1;margin:0">পরীক্ষা ও রেজাল্ট ('+DB.exams.length+')</h3>'+
  '<button class="btn small" data-act="addExam">+ নতুন পরীক্ষা</button></div>'+
@@ -10687,28 +10695,28 @@ function vExams(){
    ' জনের নম্বর দেওয়া হয়েছে'+
    (e.published?(attDateOk(e.publishedDate)
      ?' • Result Published: '+fmtDate(e.publishedDate)
-     :' • Result Published তারিখ দেওয়া হয়নি — সম্পাদনা করে বসান'):"")+'</small>'+
+     :' • Result Published তারিখ দেওয়া হয়নি'):"")+'</small>'+
    '<small>'+esc(subs.slice(0,6).map(function(s){return s.name}).join(", "))+
    (subs.length>6?" … আরো "+bnNum(subs.length-6)+"টি":"")+"</small></div>"+
    '<div class="actions"><button class="btn small" data-marks="'+esc(e.id)+'">নম্বর দিন</button>'+
    '<button class="btn ghost small" data-publish="'+esc(e.id)+'">'+(e.published?"অপ্রকাশিত করুন":"✅ প্রকাশ করুন")+'</button>'+
    '<button class="btn ghost small" data-editexam="'+esc(e.id)+'">সম্পাদনা</button>'+
    '<button class="btn danger small" data-delexam="'+esc(e.id)+'">মুছুন</button></div></div>'}).join("")
- :'<div class="empty">কোনো পরীক্ষা নেই। উপরের বাটন দিয়ে নতুন পরীক্ষা যোগ করুন।</div>')}
+ :'<div class="empty">কোনো পরীক্ষা নেই।</div>')}
 function vSettings(){var s=DB.settings;
  function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
  return '<div class="grid c2"><div class="card"><h3>স্কুলের তথ্য</h3>'+
  '<form id="settingsForm">'+
- f("name","স্কুলের নাম *",s.name)+f("tagline","ট্যাগলাইন (নামের পরে দেখাবে)",s.tagline)+
+ f("name","স্কুলের নাম *",s.name)+f("tagline","ট্যাগলাইন",s.tagline)+
  '<h3 style="margin-top:8px">লোগো</h3>'+
  '<div id="logoPrev" style="display:flex;gap:14px;align-items:center;margin-bottom:12px"></div>'+
  '<label class="f">লোগোর ছবি আপলোড করুন<input id="logoFile" type="file" accept="image/*"></label>'+
- '<label class="f">অথবা লোগোর ছবির লিংক (Image URL)<input id="logoLink" type="url" inputmode="url" autocomplete="off" placeholder="https://..." value="'+esc(validLogo(s.logo)&&validLogo(s.logo).indexOf("data:")!==0?validLogo(s.logo):"")+'"></label>'+
+ '<label class="f">লোগোর ছবির লিংক<input id="logoLink" type="url" inputmode="url" autocomplete="off" placeholder="https://..." value="'+esc(validLogo(s.logo)&&validLogo(s.logo).indexOf("data:")!==0?validLogo(s.logo):"")+'"></label>'+
  '<input name="logo" type="hidden" value="'+esc(validLogo(s.logo))+'">'+
  '<div class="actions" style="margin-bottom:12px"><button class="btn danger small" type="button" id="logoRemove">আগের (default) লোগো ফিরিয়ে আনুন</button></div>'+
- '<label class="f">পরিচিতি (ক্লাস ৬-১২ সম্পর্কে)<textarea name="about">'+esc(s.about)+"</textarea></label>"+
- '<label class="f">সেবার তালিকা (প্রতি লাইনে একটি)<textarea name="features">'+esc(s.features)+"</textarea></label>"+
- f("slogan","স্লোগান (নামের পরে দেখাবে)",s.slogan)+f("ctaLine","SSC/HSC আহ্বানের লাইন",s.ctaLine)+
+ '<label class="f">পরিচিতি<textarea name="about">'+esc(s.about)+"</textarea></label>"+
+ '<label class="f">সেবার তালিকা<textarea name="features">'+esc(s.features)+"</textarea></label>"+
+ f("slogan","স্লোগান",s.slogan)+f("ctaLine","SSC/HSC আহ্বানের লাইন",s.ctaLine)+
  '<div class="row c2">'+f("phone","মোবাইল",s.phone,"tel")+f("email","ইমেইল",s.email,"email")+"</div>"+
  f("address","ঠিকানা",s.address)+
  '<label class="f">হোম পেজের ঘোষণা<textarea name="notice">'+esc(s.notice)+"</textarea></label>"+
@@ -10730,9 +10738,9 @@ function vSettings(){var s=DB.settings;
  signSettingsHtml("teacher","শ্রেণি শিক্ষক (Teacher)","যেমন: শ্রেণি শিক্ষক",s)+
  '<h3 style="margin-top:8px">🔐 Admin Login (ইমেইল ও পাসওয়ার্ড)</h3>'+
  f("adminEmail","Admin Login ইমেইল *",s.adminEmail||"","email")+
-  '<label class="f">বর্তমান Admin পাসওয়ার্ড (শুধু ইমেইল/পাসওয়ার্ড বদলালে লাগবে)<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
-  '<label class="f">নতুন Admin পাসওয়ার্ড (বদলাতে চাইলে নতুন লিখুন — খালি রাখলে আগেরটাই থাকবে)<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
-  '<label class="f">নতুন Admin পাসওয়ার্ড আবার (নতুন পাসওয়ার্ড দিলে)<input name="adminPasswordConfirm" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন"></label>'+
+  '<label class="f">বর্তমান Admin পাসওয়ার্ড<input name="adminCurrentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড দিন"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড<input name="adminPassword" type="password" autocomplete="new-password" placeholder="•••••• (সেট করা আছে)"></label>'+
+  '<label class="f">নতুন Admin পাসওয়ার্ড আবার<input name="adminPasswordConfirm" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন"></label>'+
  '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
  '</form>'+
  '<h3 style="margin-top:16px">🗝️ Forget password — Recovery Key</h3>'+
@@ -10744,7 +10752,7 @@ function vSettings(){var s=DB.settings;
  '<button class="btn ghost" type="submit" style="width:100%">'+(s.adminRecoveryHash?"নতুন Recovery Key বানান":"Recovery Key বানান")+'</button></form>'+
  '</div>'+
  '<div><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:12px">ব্যাকআপ (Export / Import)</h3>'+
-  '<p class="feehint">বর্তমান version: <b>'+APP_VERSION+'</b> ('+APP_VERSION_DATE+') — ব্যাকআপ ফাইলের নামেও এই version থাকবে।</p>'+
+  '<p class="feehint">বর্তমান version: <b>'+APP_VERSION+'</b> ('+APP_VERSION_DATE+')</p>'+
  '<div class="actions"><button class="btn" data-act="export">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>'+
  '<label class="btn ghost" style="cursor:pointer">⬆️ ব্যাকআপ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>'+
  '</div></div>'}
@@ -10774,7 +10782,7 @@ function vAttendanceAdmin(){
    String(a.classId||"").localeCompare(String(b.classId||""))});
  return '<div class="card attcal"><h3>🗓️ On Day / Off Day ক্যালেন্ডার</h3>'+
   '<form id="weekendForm"><span style="font-weight:700;font-size:14.5px">'+
-  'সাপ্তাহিক ছুটির দিন (প্রতি সপ্তাহে off day)</span>'+
+  'সাপ্তাহিক ছুটির দিন</span>'+
   '<div class="edu-chips" style="margin:8px 0 12px">'+
   [6,0,1,2,3,4,5].map(function(d){
    return '<label class="edu-chip"><input type="checkbox" name="weekend" value="'+d+'"'+
@@ -10784,11 +10792,11 @@ function vAttendanceAdmin(){
   '<div class="attsep"><form id="attDayForm">'+
   '<div class="row c2">'+
   '<label class="f">তারিখ (থেকে) *<input type="date" name="from" required value="'+todayStr()+'"></label>'+
-  '<label class="f">তারিখ (পর্যন্ত) — ছুটির রেঞ্জের জন্য<input type="date" name="to"></label></div>'+
+  '<label class="f">তারিখ (পর্যন্ত)<input type="date" name="to"></label></div>'+
   '<div class="row c2">'+
   '<label class="f">ধরন<select name="type">'+
-  '<option value="off">Off day — ছুটি (count হবে না)</option>'+
-  '<option value="on">On day — ক্লাস হবে (Attendance — Total Days-এ count হবে)</option></select></label>'+
+  '<option value="off">Off day — ছুটি</option>'+
+  '<option value="on">On day — ক্লাস হবে</option></select></label>'+
   '<label class="f">কোন শ্রেণির জন্য<select name="classId">'+
   '<option value="">সব শ্রেণি</option>'+
   DB.classes.map(function(c){
@@ -10808,7 +10816,7 @@ function vAttendanceAdmin(){
      (d.note?" • "+esc(d.note):"")+"</small></div>"+
      '<div class="actions"><button class="btn danger small" data-attdaydel="'+
      esc(d.id)+'">মুছুন</button></div></div>'}).join("")
-   :'<div class="empty">ক্যালেন্ডারে এখনো কোনো on/off day দেওয়া হয়নি। উপরে থেকে ছুটির দিন (off day) ও ক্লাসের দিন (on day) যোগ করুন।</div>')+
+   :'<div class="empty">ক্যালেন্ডারে এখনো কোনো on/off day দেওয়া হয়নি।</div>')+
   "</div></div>"+
   '<div class="card" style="margin-bottom:16px"><h3>✅ দৈনিক হাজিরা — দেখুন / বদলান</h3>'+
   (DB.classes.length
@@ -10849,9 +10857,7 @@ function fieldHtml(f,val,item){
  var name=f[0],label=f[1],type=f[2],req=f[3]?" required":"";
  if(type==="studentid")return '<label class="f">'+label+
   '<input name="'+name+'" type="text" value="'+esc(val||"")+'"'+
-  (val?'':' placeholder="সেভ করলেই অটো তৈরি হবে (AURA+৩ সংখ্যা)"')+
-  ' readonly disabled aria-readonly="true" tabindex="-1"'+
-  ' title="Student ID বদলানো যাবে না — Admin-ও না"></label>';
+  ' readonly disabled aria-readonly="true" tabindex="-1"></label>';
  if(type==="education")return educationPickerHtml(name,label,val);
  if(type==="photo")return photoFieldHtml(name,label,val,f[4]);
  if(type==="blogimage")return blogImageFieldHtml(name,label,val);
@@ -10890,15 +10896,15 @@ function fieldHtml(f,val,item){
   (DB.teachers.length?DB.teachers.map(function(t){
     return '<option value="'+esc(t.id)+'"'+(t.id===val?" selected":"")+">"+
      esc(t.name)+(t.subject?" ("+esc(t.subject)+")":"")+"</option>"}).join("")
-   :'<option value="" disabled>আগে Admin → শিক্ষক থেকে শিক্ষক যোগ করুন</option>')+
+   :'<option value="" disabled>শিক্ষক নেই</option>')+
   "</select></label>";
  if(type==="classAll")return '<label class="f">'+label+'<select name="'+name+'"><option value="all"'+(!val||val==="all"?" selected":"")+'>সব শ্রেণি</option>'+classOptions(val)+"</select></label>";
  if(type==="audience"){var audType=item&&item.studentId?"student":
    (val&&val!=="all"?"class":"all");
   return '<label class="f">'+label+'<select name="audienceType">'+
-   '<option value="all"'+(audType==="all"?" selected":"")+">"+(f[4]==="note"?"সব শিক্ষার্থী":"সকল শ্রেণি — পাবলিক নোটিশ বোর্ডে")+"</option>"+
-   '<option value="class"'+(audType==="class"?" selected":"")+'>শ্রেণি অনুযায়ী — শুধু ওই শ্রেণির শিক্ষার্থীরা</option>'+
-   '<option value="student"'+(audType==="student"?" selected":"")+'>শিক্ষার্থী অনুযায়ী — শুধু একজন শিক্ষার্থী</option>'+
+   '<option value="all"'+(audType==="all"?" selected":"")+">"+(f[4]==="note"?"সব শিক্ষার্থী":"সকল শ্রেণি")+"</option>"+
+   '<option value="class"'+(audType==="class"?" selected":"")+'>শ্রেণি অনুযায়ী</option>'+
+   '<option value="student"'+(audType==="student"?" selected":"")+'>শিক্ষার্থী অনুযায়ী</option>'+
    '</select></label>'+
    '<label class="f" data-aud-class'+(audType==="class"?"":" hidden")+'>কোন শ্রেণির জন্য<select name="classId"'+(audType==="class"?"":" disabled")+">"+
    classOptions(val&&val!=="all"?val:(DB.classes.length?DB.classes[0].id:""))+"</select></label>"+
@@ -10990,9 +10996,9 @@ function renderExamForm(){
   '" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬"></label>'+
   '<div class="row c2"><label class="f">শ্রেণি<select name="classId" id="examClass">'+
   classOptions(d.classId)+"</select></label>"+
-  (showGroup?'<label class="f">গ্রুপ (নবম শ্রেণি থেকে)<select name="group" id="examGroup">'+
+  (showGroup?'<label class="f">গ্রুপ<select name="group" id="examGroup">'+
    groupOpts+"</select></label>":"")+"</div>"+
-  '<label class="f">Result Published তারিখ (রেজাল্ট কার্ডে দেখাবে)'+
+  '<label class="f">Result Published তারিখ'+
   '<input type="date" name="publishedDate" value="'+esc(d.publishedDate||"")+'"></label>'+
   (showGroup?optionalPickHtml(d):"")+
   "<h4 style=\"margin:0 0 10px\">বিষয়সমূহ ("+bnNum(d.subjects.length)+"টি)</h4>"+
@@ -11019,7 +11025,6 @@ function openTeacherExamForm(){
   toast("Admin এখনো আপনাকে কোনো ক্লাসের access দেননি।");return}
  var lv=classLevel(classes[0]);
  openModal("<h3>➕ নতুন পরীক্ষা তৈরি করুন</h3>"+
-  '<p class="sub">আপনার access পাওয়া ক্লাসের জন্য পরীক্ষা তৈরি করে শিক্ষার্থীদের নম্বর দিন। পরীক্ষাটি খসড়া থাকবে — Admin প্রকাশ না করা পর্যন্ত শিক্ষার্থীরা রেজাল্ট দেখতে পাবে না। বিষয়গুলো ক্লাস/গ্রুপ অনুযায়ী অটো আসবে।</p>'+
   '<form id="teacherExamForm">'+
   '<label class="f">পরীক্ষার নাম *<input name="name" required placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬"></label>'+
   '<div class="row c2"><label class="f">শ্রেণি<select name="classId" id="teacherExamClass">'+
@@ -11038,14 +11043,14 @@ function openTeacherExamForm(){
 function marksSummaryHtml(exam,marks,onlySubs){
  if(onlySubs){ /* teacher: shudhu nijer bishoyer obostha, mot/GPA noy */
   var given=onlySubs.filter(function(sub){return markPresent(marks,sub)}).length;
-  return "<span>আপনার বিষয় (বদলানো যাবে): <b>"+esc(onlySubs.map(function(x){return x.name}).join(", "))+"</b></span><span>অন্য বিষয় শুধু দেখা যাবে</span>"+
+  return "<span>আপনার বিষয়: <b>"+esc(onlySubs.map(function(x){return x.name}).join(", "))+"</b></span>"+
    "<span>"+(given?bnNum(given)+"/"+bnNum(onlySubs.length)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"}
  var c=resultCalc(exam,marks);
  return "<span>মোট: <b>"+c.total+" / "+c.fullTotal+"</b></span>"+
   "<span>GPA: <b>"+c.gpa.toFixed(2)+"</b></span>"+
   "<span>গ্রেড: <b>"+c.letter+"</b></span>"+
   "<span>"+(c.entered?bnNum(c.entered)+"/"+bnNum(c.subjectCount)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"+
-  (c.incomplete?'<span class="tag warn">অসম্পূর্ণ — সব অংশের নম্বর দিন</span>':"")+
+  (c.incomplete?'<span class="tag warn">অসম্পূর্ণ</span>':"")+
   (c.entered?(c.fail?'<span class="tag bad">অকৃতকার্য (FAIL)</span>'
    :c.passAll?'<span class="tag ok">কৃতকার্য (PASS)</span>'
    :'<span class="tag warn">অসম্পূর্ণ ফলাফল</span>'):"")}
@@ -11105,7 +11110,7 @@ function openMarksForm(examId,studentId){
          return partInput(pt.key,pt.label,pt.full,p.parts[pt.key],i===0)
         }).join("")+"</div>"+
        (p.legacy!=null?'<small class="legacynote">আগের মোট নম্বর: <b>'+p.legacy+
-        "</b> — অংশগুলো খালি রাখলে এটাই থাকবে; আলাদা নম্বর বসালে নতুন হিসাব হবে।</small>":""))+
+        "</b></small>":""))+
      "</div>"}).join("")+"</div>"+
   '<div class="modalfoot"><div class="actions">'+
   '<button class="btn" type="submit" style="flex:1">'+
@@ -11992,7 +11997,7 @@ function bindForms(){
    if(teSubs)teSubs.textContent=subs.length
     ?"বিষয় ("+bnNum(subs.length)+"টি): "+
      subs.map(function(s){return s.name}).join(", ")
-    :"এই শ্রেণির কোনো বিষয় তালিকায় নেই — Admin-কে Admin → বিষয় থেকে বিষয় যোগ করতে বলুন।"}
+    :"এই শ্রেণির কোনো বিষয় তালিকায় নেই।"}
   if(teClass)teClass.onchange=teSync;
   if(teGroup)teGroup.onchange=teSync;
   teSync();
@@ -12392,7 +12397,6 @@ document.addEventListener("click",function(e){
    return String(x.id)===String(t.dataset.teachercard)});
   if(!tcard){toast("শিক্ষক পাওয়া যায়নি — তালিকা আবার খুলে চেষ্টা করুন।");return}
   openModal("<h3>🪪 শিক্ষক ID কার্ড — "+esc(tcard.name||"শিক্ষক")+"</h3>"+
-   '<p class="sub">সামনের দিক ও পেছনের দিক — PDF ডাউনলোড করে প্রিন্ট করুন।</p>'+
    idCardHtml(tcard,true)+
    "<div class='actions' style='margin-top:16px'>"+
    "<button type='button' class='btn' data-doc='idcard' data-teacher='"+esc(tcard.id)+"' style='flex:1'>⬇️ PDF ডাউনলোড করুন</button>"+
@@ -12408,7 +12412,6 @@ document.addEventListener("click",function(e){
    return String(x.id)===String(t.dataset.studentcard)});
   if(!scard){toast("শিক্ষার্থী পাওয়া যায়নি — তালিকা আবার খুলে চেষ্টা করুন।");return}
   openModal("<h3>🪪 শিক্ষার্থী ID কার্ড — "+esc(scard.name||"শিক্ষার্থী")+"</h3>"+
-   '<p class="sub">সামনের দিক ও পেছনের দিক — PDF ডাউনলোড করে প্রিন্ট করুন।</p>'+
    idCardHtml(scard)+
    "<div class='actions' style='margin-top:16px'>"+
    "<button type='button' class='btn' data-doc='idcard' data-stu='"+esc(scard.id)+"' style='flex:1'>⬇️ PDF ডাউনলোড করুন</button>"+
@@ -12766,9 +12769,22 @@ document.addEventListener("click",function(e){
  var t=e.target.closest&&e.target.closest('[data-go="home"]');
  if(!t)return;
  var now=Date.now();if(now-lastCheck<15000)return;lastCheck=now;
- fetch("index.html?check="+now,{cache:"no-store"}).then(function(r){return r.text()}).then(function(txt){
-   var m=txt.match(/APP_VERSION="([^"]+)"/);
-   if(m&&typeof APP_VERSION!=="undefined"&&m[1]!==APP_VERSION)location.reload();
+ /* Speed: puro boro index.html na namiye shudhu APP_VERSION
+    porjonto porei download thamiye dey — check ager motoi. */
+ fetch("index.html?check="+now,{cache:"no-store"}).then(function(r){
+   function done(txt){
+     var m=txt.match(/APP_VERSION="([^"]+)"/);
+     if(m&&typeof APP_VERSION!=="undefined"&&m[1]!==APP_VERSION)location.reload()}
+   if(r.body&&r.body.getReader&&window.TextDecoder){
+     var reader=r.body.getReader(),dec=new TextDecoder(),buf="";
+     (function pump(){reader.read().then(function(res){
+       if(res.done){done(buf);return}
+       buf+=dec.decode(res.value,{stream:true});
+       var at=buf.indexOf('APP_VERSION="');
+       if((at>-1&&buf.indexOf('"',at+13)>-1)||buf.length>400000){
+         done(buf);try{reader.cancel()}catch(e){}return}
+       pump()}).catch(function(){})})();
+   }else r.text().then(done);
  }).catch(function(){});
 },true);
 /* Professional canvas A4 PDF (vorti form / document):
