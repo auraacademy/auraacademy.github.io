@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.7",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.8",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5764,25 +5764,22 @@ function vTextbooks(){
  var rows=list.map(function(b){
   return "<tr>"+
   '<td class="serial">'+bnNum(b.serial||"—")+"</td>"+
-  '<td data-label="পাঠ্যপুস্তকের নাম (বাংলা ভার্সন)"><span class="bookname">'+esc(b.bnName||"—")+"</span></td>"+
-  '<td class="bookdlcell" data-label="ডাউনলোড লিংক (বাংলা ভার্সন)"><div class="bookdls">'+
-   bookDlBtn(b.bnLink1,"ডাউনলোড লিংক-১",b.bnName,nctbUrl)+bookDlBtn(b.bnLink2,"ডাউনলোড লিংক-২",b.bnName)+"</div></td>"+
-  '<td data-label="পাঠ্যপুস্তকের নাম (ইংরেজি ভার্সন)"><span class="bookname">'+esc(b.enName||"—")+"</span></td>"+
-  '<td class="bookdlcell" data-label="ডাউনলোড লিংক (ইংরেজি ভার্সন)"><div class="bookdls">'+
-   bookDlBtn(b.enLink1,"ডাউনলোড লিংক-১",b.enName,nctbUrl)+bookDlBtn(b.enLink2,"ডাউনলোড লিংক-২",b.enName)+"</div></td>"+
+  '<td data-label="বইয়ের নাম"><span class="bookname">'+esc(b.bnName||"—")+"</span></td>"+
+  '<td class="bookdlcell" data-label="ডাউনলোড লিংক"><div class="bookdls">'+
+   bookDlBtn(b.bnLink1,"ডাউনলোড",b.bnName,nctbUrl)+bookDlBtn(b.bnLink2,"ডাউনলোড লিংক-২",b.bnName)+"</div></td>"+
   "</tr>"}).join("");
  return '<div class="wrap"><section class="block">'+
   '<div class="bookbanner"><h2>📚 পাঠ্যপুস্তক</h2>'+
-  '<p>ষষ্ঠ থেকে দশম শ্রেণির সব পাঠ্যপুস্তক এক জায়গায় — বাংলা ভার্সন ও ইংরেজি ভার্সন, দুটোই। '+
-  'শ্রেণি বেছে নিয়ে NCTB-র অফিসিয়াল পেজ থেকে বই ডাউনলোড করুন।</p></div>'+
+  '<p>ষষ্ঠ থেকে দশম শ্রেণির সব পাঠ্যপুস্তক এক জায়গায়। '+
+  'শ্রেণি বেছে নিয়ে বই ডাউনলোড করুন।</p></div>'+
   bookClassTabs("bookclass",bookClass)+
   "<h3 style=\"margin:0 0 12px\">"+bookClassLabel(bookClass)+" — পাঠ্যপুস্তকের তালিকা ("+bnNum(list.length)+"টি বই)</h3>"+
   (list.length
    ?'<div class="booktablewrap"><table class="booktable"><thead><tr>'+
-     "<th>ক্রমিক</th><th>পাঠ্যপুস্তকের নাম<br>(বাংলা ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
-     "<th>পাঠ্যপুস্তকের নাম<br>(ইংরেজি ভার্সন)</th><th>ডাউনলোড লিংক</th>"+
+     "<th>ক্রমিক</th><th>বইয়ের নাম</th><th>ডাউনলোড লিংক</th>"+
      "</tr></thead><tbody>"+rows+"</tbody></table></div>"
    :'<div class="empty">এই শ্রেণির পাঠ্যপুস্তক এখনো যোগ করা হয়নি।</div>')+
+  (bookClass===9?groupSubjectsHtml():"")+
   "</section></div>"}
 /* ===== বিষয়সমূহ: নবম-দশম শ্রেণির Science / Commerce / Arts Group ===== */
 function groupSubjectsFor(group){
