@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.12",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.13",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -7976,13 +7976,13 @@ var COLS={
      (x.date&&st&&isAttOffDay(x.date,st.classId)?" • Off day (count হবে না)":""),
      (x.teacherName?"দিয়েছেন: "+x.teacherName+" • ":"")+(x.note||"")]}}
 };
-var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি আবেদন","📝"],
+var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applications","ভর্তি","📝"],
  ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
- ["subjects","বিষয়","📖"],["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
- ["exams","পরীক্ষা ও রেজাল্ট","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
- ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন ও ছাড়","🧾"],
+ ["groupSubjects","বিষয় (৯ম-১০ম)","📚"],["classes","শ্রেণি","🏫"],
+ ["exams","পরীক্ষা","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
+ ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন","🧾"],
  ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
- ["products","শপের পণ্য","🛍️"],["settings","সেটিংস ও ব্যাকআপ","⚙️"]];
+ ["products","শপ","🛍️"],["settings","সেটিংস","⚙️"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
    3 bar bhul password dile ei device-e 24 ghonta Admin Login bondho.
    Attempts/lock-until localStorage-e thake, Supabase-e noy — tai
