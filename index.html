@@ -1811,7 +1811,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.39",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.40",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5649,6 +5649,59 @@ function apkHref(name){
 function loginHead(){var s=DB.settings;return '<div class="loginhead">'+logoImg("loginlogo logoinline")+
  '<b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></div>'}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3400)}
+/* ===== Download helper (APK bridge + browser fallback) =====
+   Android WebView APK-te blob: URL DownloadManager diye name na,
+   tai APK-te native bridge window.AuraAndroid.saveFile(base64,
+   filename, mimeType) diye Downloads folder-e direct save hoy
+   (popup chara). Browser-e bridge nai, tai ager motoi blob URL
+   anchor download. Bridge fail hole anchor/popup fallback thake.
+   Boro PDF-eo FileReader.readAsDataURL — chunk loop na. */
+function hasAndroidBridge(){
+ try{return !!(window.AuraAndroid&&
+  typeof window.AuraAndroid.saveFile==="function")}
+ catch(e){return false}}
+function blobAnchorDownload(blob,filename){
+ var url=URL.createObjectURL(blob);
+ try{var a=document.createElement("a");a.href=url;
+  a.download=filename;document.body.appendChild(a);
+  a.click();a.remove()}catch(e){}
+ setTimeout(function(){URL.revokeObjectURL(url)},4000);
+ return url}
+function saveBlobFile(blob,filename,opts){
+ opts=opts||{};
+ var successMsg=opts.successMsg||"ডাউনলোড হয়েছে ✅";
+ function fallback(){
+  if(typeof opts.onFallback==="function"){
+   try{opts.onFallback(blob,filename);return}catch(e){}}
+  blobAnchorDownload(blob,filename);
+  if(typeof toast==="function")toast(successMsg)}
+ if(hasAndroidBridge()){
+  try{
+   var reader=new FileReader();
+   reader.onload=function(){
+    try{
+     var dataUrl=String(reader.result||"");
+     var comma=dataUrl.indexOf(",");
+     var base64=comma>=0?dataUrl.slice(comma+1):dataUrl;
+     if(!base64)throw new Error("empty file");
+     var ret=window.AuraAndroid.saveFile(base64,filename,
+      blob.type||"application/octet-stream");
+     if(ret===false)throw new Error("bridge save failed");
+     if(typeof toast==="function")toast(successMsg);
+     if(typeof opts.onDone==="function")opts.onDone(true);
+    }catch(e){fallback()}};
+   reader.onerror=function(){fallback()};
+   reader.readAsDataURL(blob);
+   return true;
+  }catch(e){fallback();return false}}
+ if(opts.browserFallback&&
+    typeof opts.onFallback==="function"){
+  opts.onFallback(blob,filename);return false}
+ blobAnchorDownload(blob,filename);
+ if(typeof toast==="function")toast(successMsg);
+ return false}
+window.saveBlobFile=saveBlobFile;
+window.hasAndroidBridge=hasAndroidBridge;
 /* ===== Shikkhagoto joggota (certificate multi-select) =====
    Ek ba ekadhik certificate chip select kora jay; select kora naam
    gulo hidden input-e "B.Sc, M.Sc" hishebe thake, tai ager string
@@ -6645,14 +6698,10 @@ function downloadReceipt(p){
   push(enc(xrefStr+"trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n"+
    xref+"\n%%EOF"));
   var blob=new Blob(chunks,{type:"application/pdf"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="payment-receipt-"+
+  saveBlobFile(blob,"payment-receipt-"+
    String((stu&&stu.studentId)||p.roll||"student").replace(/[^\w-]+/g,"-")+
-   "-"+(paymentMonth(p)||"paid")+".pdf";
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-  toast("রিসিট PDF ডাউনলোড হয়েছে ✅");
+   "-"+(paymentMonth(p)||"paid")+".pdf",
+   {successMsg:"রিসিট PDF ডাউনলোড হয়েছে ✅"});
   }catch(err){toast("রিসিট PDF তৈরি করা যায়নি, আবার চেষ্টা করুন।")}}}
 
 function deptOptions(sel){return DB.departments.map(function(d){
@@ -8356,14 +8405,10 @@ function downloadResultCard(r){
   push(enc(xrefStr+"trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\n"+
    "startxref\n"+xref+"\n%%EOF"));
   var blob=new Blob(chunks,{type:"application/pdf"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="result-card-"+
+  saveBlobFile(blob,"result-card-"+
    String(stu.studentId||stu.roll||"student")
-    .replace(/[^\w-]+/g,"-")+".pdf";
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-  toast("রেজাল্ট কার্ড PDF ডাউনলোড হয়েছে ✅");
+    .replace(/[^\w-]+/g,"-")+".pdf",
+   {successMsg:"রেজাল্ট কার্ড PDF ডাউনলোড হয়েছে ✅"});
   }catch(err){
    toast("PDF তৈরি করা যায়নি, আবার চেষ্টা করুন।")}}}
 function vResult(){
@@ -10237,10 +10282,9 @@ function downloadDoc(type,stu){
   '<style>body{font-family:"Noto Sans Bengali",sans-serif;background:#eef3f8;margin:0;padding:26px 14px}</style></head><body>'+
   docFragment(type,stu)+"<\/body><\/html>";
  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download=names[type]+"-"+stu.studentId+".html";
- document.body.appendChild(a);a.click();a.remove();
- toast(titles[type]+" ডাউনলোড হয়েছে ✅ ফাইলটি খুলে প্রিন্ট করতে পারবেন।")}
+ saveBlobFile(blob,names[type]+"-"+stu.studentId+".html",
+  {successMsg:titles[type]+
+   " ডাউনলোড হয়েছে ✅ ফাইলটি খুলে প্রিন্ট করতে পারবেন।"})}
 
 /* ===== Admin ===== */
 var COLS={
@@ -12604,11 +12648,9 @@ document.addEventListener("click",function(e){
    exportDb._backupVersion=APP_VERSION;
    exportDb._backupDate=new Date().toISOString().slice(0,10);
    var blob=new Blob([JSON.stringify(exportDb,null,2)],{type:"application/json"});
-  var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);
-  a2.download="aura-academy-backup-"+APP_VERSION+"-"+
-   new Date().toISOString().slice(0,10)+".json";
-  document.body.appendChild(a2);a2.click();a2.remove();
-  toast("ব্যাকআপ ডাউনলোড হয়েছে ✅ ("+APP_VERSION+")")}
+  saveBlobFile(blob,"aura-academy-backup-"+APP_VERSION+"-"+
+   new Date().toISOString().slice(0,10)+".json",
+   {successMsg:"ব্যাকআপ ডাউনলোড হয়েছে ✅ ("+APP_VERSION+")"})}
  else if(act2==="reset"){if(!isAdmin)return;
    openModal("<h3>সব রিসেট করবেন?</h3><p>সব ডেটা মুছে খালি ডেটা ও default সেটিংস ফিরে আসবে (Admin Login থাকবে)। আগে ব্যাকআপ নিয়েছেন তো?</p>"+
    "<div class='actions'><button class='btn danger' data-act='resetYes' style='flex:1'>হ্যাঁ, রিসেট করুন</button>"+
@@ -13507,9 +13549,16 @@ function canvasPdf(title,lines,filename,opts){
      " /Root 1 0 R /Info "+infoN+" 0 R >>\n"+
      "startxref\n"+xref+"\n%%EOF"));
     var blob=new Blob(chunks,{type:"application/pdf"});
-    var url=URL.createObjectURL(blob);
+    /* APK bridge thakle Downloads-e direct save, popup na.
+       Browser-e ba bridge fail hole niche anchor + popup
+       fallback ager motoi thakbe. */
+    saveBlobFile(blob,filename,{
+     successMsg:"ডাউনলোড হয়েছে ✅",
+     browserFallback:true,
+     onFallback:function(b,fn){
+    var url=URL.createObjectURL(b);
     try{var a=document.createElement("a");a.href=url;
-     a.download=filename;document.body.appendChild(a);
+     a.download=fn;document.body.appendChild(a);
      a.click();a.remove()}catch(e){}
     /* ID card / vorti-jogdan potro / chharpotro: click-ei direct
        PDF download try hoy. Kintu async toiri shesh-e program
@@ -13552,6 +13601,7 @@ function canvasPdf(title,lines,filename,opts){
       '<span>PDF খুলুন</span></a>'+
       '</div></div>',true);
     },600);
+     }});
   });
   }
   /* kagoj + logo watermark */
