@@ -1624,8 +1624,8 @@ svg.picon{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.24em;
 .bcheck .picon{width:17px;height:17px}
 /* load speed: niche section screen-e ashar age render na */
 section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 640px}
-/* v124.28: slogan bold, ujjol holud-sonali theke sobuj gradient */
-.sloganbox b,.footslogan{font-weight:800;
+/* v124.29: slogan bold, ujjol holud-sonali theke sobuj gradient */
+.sloganbox b,.footslogan,.sloganh{font-weight:800;
  background:linear-gradient(92deg,#ffe259 0%,#f7c948 34%,#a8d94e 68%,#35b26f 100%);
  -webkit-background-clip:text;background-clip:text;
  color:transparent;-webkit-text-fill-color:transparent;
@@ -1634,8 +1634,9 @@ section.block,footer.site{content-visibility:auto;contain-intrinsic-size:auto 64
 @media(max-width:640px){
  .sloganbox{text-align:center}
  .sloganbox b{text-align:center}
- .footslogan{text-align:center}}
-/* v124.28: Admin application option tile (ek set, double lekha na) */
+ .footslogan{text-align:center}
+ .sloganhwrap{text-align:center}}
+/* v124.29: Admin application option tile (ek set, double lekha na) */
 .apptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
 @media(min-width:900px){.apptiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .apptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -1674,7 +1675,7 @@ input[readonly]{background:var(--alt);font-weight:800;letter-spacing:.4px;cursor
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.28",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.29",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3284,10 +3285,6 @@ function cacheLocal(){
     abar password dite hobe na. */
  if(typeof persistAdminDeviceSession==="function")
   persistAdminDeviceSession()}
-/* Sync status lekha dekhano hoy na — sync pichone nirobe chole.
-   Offline bar SHUDHU sotti offline holei (navigator.onLine false) dekhabe.
-   Online thaka obosthay fetch fail hole (timeout/server) bar dekhabe na —
-   pichone retry cholbe, data pending flag-e thekei jabe. */
 function isApkApp(){return /;\s*wv\)/i.test(navigator.userAgent||"")||/AuraAcademyApp/i.test(navigator.userAgent||"")}
 function applyOfflineRule(){var off=navigator.onLine===false,apk=isApkApp();
  var blk=document.getElementById("offlineBlock");if(blk)blk.classList.toggle("show",off&&!apk);
@@ -3299,11 +3296,11 @@ function setSync(st){
  syncState=st;
  offlineConfirmed=!isOnline();
  var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",!isOnline())}
+ if(bar)bar.classList.toggle("show",!isOnline()&&isApkApp());applyOfflineRule()}
 function probeOffline(){
  offlineConfirmed=!isOnline();
  var bar=document.getElementById("offlineBar");
- if(bar)bar.classList.toggle("show",offlineConfirmed);
+ if(bar)bar.classList.toggle("show",offlineConfirmed&&isApkApp());applyOfflineRule();
  if(offlineConfirmed)syncState="offline"}
 function syncFailed(){setSync(isOnline()?"retrying":"offline");
  /* Warning na dekhiye pichone auto auth session + auto-retry */
@@ -4276,11 +4273,6 @@ function loadRemote(){
   else setSync("online");
   if(droppedUnsynced)toast("অনলাইনে আরও নতুন ডেটা ছিল — সেটাই লোড হয়েছে। দরকার হলে পরিবর্তনটি আবার করুন।");
  }).catch(function(){remoteLoading=false;markReady();syncFailed()})}
-/* ===== Offline / Online auto-sync =====
-   Offline-e sob change localStorage-e pending flag shoho save hoy.
-   Internet ele (online event), proti 30 second-e, ar app-e fire ele
-   pending change nije nije Supabase-e jay; pending na thakle
-   onno device-er notun data nije nije neme ashe. */
 function syncNow(){
  if(!isOnline()){setSync("offline");return}
  /* online achi — bar sathe sathe lukao, sync pichone choluk */
@@ -4290,7 +4282,7 @@ function syncNow(){
  if(localDirty){pushRemote();return}
  loadRemote()}
 window.addEventListener("online",function(){
- /* internet elo — 2 second-er moddhe backup/sync shuru */
+ applyOfflineRule(); /* online hole overlay sathe sathe shore jabe */
  offlineConfirmed=false;
  retryDelay=3000;clearTimeout(syncTimer);
  setSync(localDirty?"saving":"online");
@@ -4300,22 +4292,21 @@ window.addEventListener("online",function(){
   if(localDirty&&supaReady)pushRemote();
   else if(!supaReady)loadRemote()},1500)});
 window.addEventListener("offline",function(){
- offlineConfirmed=true;setSync("offline");
- toast("📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।")});
+ offlineConfirmed=true;applyOfflineRule();setSync("offline");
+ toast(isApkApp()?"📶 ইন্টারনেট নেই — অ্যাপ অফলাইনে চলবে, ডাটা জমা থাকবে। ইন্টারনেট চালু করুন।":"📶 ইন্টারনেট সংযোগ লাগবে — ব্রাউজারে অফলাইনে চলবে না।")});
 function refreshOfflineBar(){
- var bar=document.getElementById("offlineBar");
+ applyOfflineRule(); /* online/slow hole overlay page atke rakhbe na; browser offline-ei shudhu dekhabe, APK-te bar */
  if(isOnline()){
   offlineConfirmed=false;
-  if(bar)bar.classList.remove("show");
   if(syncState==="offline")syncState=localDirty?"saving":"online";
   return}
  offlineConfirmed=true;
- applyOfflineRule();
  syncState="offline"}
 refreshOfflineBar(); /* offline obosthay khulle prothom thekei bar */
 window.addEventListener("pageshow",refreshOfflineBar);
 document.addEventListener("DOMContentLoaded",refreshOfflineBar);
 setInterval(function(){
+ applyOfflineRule(); /* online event miss holeo overlay shore jabe */
  if(document.hidden)return;
  if(!isOnline()){setSync("offline");return}
  if(syncState==="offline"){syncNow();return} /* online event miss holeo dhora porbe */
@@ -5086,7 +5077,7 @@ function apkHref(name){
  var preview=window.self!==window.top||window.location.pathname.indexOf("/spaces/")===0;
  return (preview?"assets/":"")+name}
 function loginHead(){var s=DB.settings;return '<div class="loginhead">'+logoImg("loginlogo logoinline")+
- '<b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></div>'}
+ '<b>'+esc(s.name)+'</b><small>'+esc(tagShort(s))+'</small></div>'}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3400)}
 /* ===== Shikkhagoto joggota (certificate multi-select) =====
    Ek ba ekadhik certificate chip select kora jay; select kora naam
@@ -6171,7 +6162,7 @@ function selfTestBtn(cls,label){var u=selfTestUrl();
 
 function taglineFull(s){s=s||DB.settings;var x=String(s.tagline||"").trim();
  if(!x)return s.name;return (x.indexOf(s.name)>-1||x.indexOf("Aura")===0)?x:s.name+" — "+x}
-function sloganFull(s){s=s||DB.settings;var x=String(s.slogan||"").trim();
+function tagShort(s){s=s||DB.settings;var x=String(s.tagline||"").trim(),n=String(s.name||"").trim();if(n&&x.indexOf(n)===0)x=x.slice(n.length).replace(/^\s*[—-]\s*/,"");return x} function sloganFull(s){s=s||DB.settings;var x=String(s.slogan||"").trim();
  if(!x)return "";return (x.indexOf(s.name)>-1||x.indexOf("Aura")===0)?x:s.name+" — "+x}
 function socialHtml(cls){var s=DB.settings;
  var items=[
@@ -6201,8 +6192,7 @@ function marqueeHtml(s){
  var group='<div class="marquee-group">'+seg+'<span class="mq-sep" aria-hidden="true">•</span></div>';
  var copy=group.replace('class="marquee-group"','class="marquee-group" aria-hidden="true"')
   .replace(/class="mq-link/g,'tabindex="-1" class="mq-link');
- /* prottek ordhek-e 4 copy, jate boro screen-eo faka na pore; -50% gelei loop mile jay */
- return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
+  return '<div class="marquee-track">'+group+copy+copy+copy+copy+copy+copy+copy+"</div>"}
 /* Google tag puropuri bad (Abu Hasan-er order).
    Purono save kora ID thakleo muche jabe; head-er Search Console
    verification meta tag thakbe. */
@@ -6216,7 +6206,7 @@ function renderChrome(){
  purgeGoogleTags();
  var mq=marqueeHtml(s);
  if(mq!==lastMarqueeHtml){lastMarqueeHtml=mq;$("topbar").innerHTML=mq}
- $("brandName").textContent=s.name;$("brandTag").textContent=s.tagline;
+ $("brandName").textContent=s.name;$("brandTag").textContent=tagShort(s);
  /* Admin-er custom logo header + browser tab icon-eo boshe;
     logo muche dile default logo fire ashe. */
  var lm=$("logoMark"),wantLogo=logoSrc();
@@ -6279,7 +6269,7 @@ function renderChrome(){
  $("mainNav").innerHTML=navPills(NAV.filter(function(n){
   return ["selftest","faq","textbooks","payfee","contact"].indexOf(n[0])===-1}));
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
-  '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
+  '<span><b>'+esc(s.name)+'</b><small>'+esc(tagShort(s))+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
   ["login",loginBtnIcon(),loginBtnLabel()]];
@@ -6290,7 +6280,7 @@ function renderChrome(){
  $("foot").innerHTML=
   '<div class="footcol footbrandcol"><div class="footbrand">'+logoImg("footlogo logoinline")+
   '<h4>'+esc(s.name)+'</h4></div>'+
-  '<p class="foottag">'+esc(taglineFull(s))+'</p>'+
+  '<p class="foottag">'+esc(tagShort(s))+'</p>'+
   (sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<p class="footslogan">'+esc(sloganFull(s))+'</p>':"")+
   (s.about?'<p class="footabout">'+esc(s.about)+'</p>':"")+
   '<ul class="footcontact">'+
@@ -6336,7 +6326,7 @@ function vHome(){var s=DB.settings;
  '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn" data-go="login">'+loginBtnIcon()+" "+loginBtnLabel()+'</button></div>'+
  '</div></div></div><div class="wrap">'+
  '<section class="block"><div class="whygrid"><div>'+
-  '<h2 class="sec">🎓 '+esc(taglineFull(s))+'</h2><p class="sub" style="font-size:16.5px">📚 '+esc(s.about)+'</p>'+
+  '<h2 class="sec sloganhwrap">🎓 <span class="sloganh">'+esc(taglineFull(s))+'</span></h2><p class="sub" style="font-size:16.5px">📚 '+esc(s.about)+'</p>'+
   '<div class="sloganbox">'+(sloganFull(s)&&sloganFull(s)!==taglineFull(s)?'<b>'+esc(sloganFull(s))+'</b>':"")+'<span>💥 '+esc(s.ctaLine)+'</span></div></div>'+
   '<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+
   feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
