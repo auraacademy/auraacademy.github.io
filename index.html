@@ -1565,7 +1565,7 @@ details.faq summary{display:flex;align-items:center;gap:8px}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.3",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.4",APP_VERSION_DATE="2026-12-30"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -5578,7 +5578,7 @@ function renderChrome(){
  $("mobileMenu").innerHTML='<div class="menubrand">'+logoImg("menulogo logoinline")+
   '<span><b>'+esc(s.name)+'</b><small>'+esc(s.tagline)+'</small></span></div>'+
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["shop","শপ"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
- var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
+ var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["shop","🛍️","শপ"],["notices","📢","নোটিশ"],
   ["login","📊","ড্যাশবোর্ড"]];
  $("bottomNav").innerHTML=bn.map(function(n){
   var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
@@ -10030,7 +10030,7 @@ function netCheck(){
 }
 window.addEventListener("online",netCheck);window.addEventListener("offline",netCheck);netCheck();
 /* clear old caches */
-try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v203")caches.delete(k)})})}catch(e){}
+try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(k!=="aura-academy-v204")caches.delete(k)})})}catch(e){}
 /* login clean + double submit guard */
 document.addEventListener("submit",function(e){
  var f=e.target;
