@@ -1811,7 +1811,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.40",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.41",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -7536,7 +7536,10 @@ function renameExamSubjectsForAdminSubject(prev,item,source){
    CQ 70. Pass 33% — ongsho thakle protiti ongshoy alada alada,
    shudhu mot-er bishoye mot-er 33%. Badhyotamulok/group bishoyer
    ektate fail hole mot result FAIL, GPA 0; oicchik (4th) bishoye
-   fail hole mot FAIL hobe na, GP 2.00-er beshi ongsho GPA-te bonus.
+   fail hole mot FAIL hobe na. Oicchik bishoyer counted point:
+   Grade C (GP 2.00) ba tar kom hole mot GPA-te kichui jog hobe
+   na; GP 3.00 hole 1.00, GP 4.00 hole 2.00, GP 5.00 hole 3.00
+   jog hobe — orthat GP theke 2.00 bad diye baki ongsho.
    Grade shotangsho (mot/purnoman) onujayi. Purono onno bibhajoner
    nombor mot nombor hisebe-i thake (legacy). */
 var MCQ_FULL=30,CQ_FULL=70,PASS_PCT=33,TOTAL_FULL=100;
@@ -7656,6 +7659,11 @@ function markPartsOf(marks,sub,lv){
  var n2=numOrNull(v);
  if(out.totalOnly)out.total=n2;else{out.legacy=n2;out.total=n2}
  return out}
+/* Oicchik (4th) bishoyer counted point: GP 2.00 (Grade C) ba tar
+   kom hole 0 — mot GPA-te count hobe na; GP 3.00 hole 1.00,
+   GP 4.00 hole 2.00, GP 5.00 hole 3.00 count hobe. */
+function optionalCountedPoint(point){
+ return point>2?round2(point-2):0}
 function resultCalc(exam,marks){
  var subs=examSubjects(exam),lv=classLevel(exam?exam.classId:""),
   total=0,fullTotal=0,gp=0,bonus=0,entered=0,complete=0,mainCount=0,
@@ -7681,17 +7689,21 @@ function resultCalc(exam,marks){
    var gr=grade(p.total/pat.full*100);g=gr[0];point=gr[1]}
   if(p.total!=null){total+=p.total;entered++;if(!optional)mainEntered++}
   if(isComplete){complete++;if(!optional)mainComplete++}
+  var counted=0;
   if(!optional){
    mainCount++;
    if(pass===false)failCount++;
    if(isComplete)gp+=point}
   else{
    if(pass===false)optionalFailCount++;
-   if(isComplete&&pass)bonus+=Math.max(0,point-2)}
+   if(isComplete&&pass){
+    counted=optionalCountedPoint(point);bonus+=counted}}
   return{sub:sub,optional:optional,full:pat.full,pattern:pat,
    totalOnly:p.totalOnly,parts:p.parts,partPasses:partPasses,
    legacy:p.legacy,mark:p.total,pass:pass,
-   complete:isComplete,grade:g}});
+   complete:isComplete,grade:g,
+   point:isComplete?point:null,
+   countedPoint:optional&&isComplete?counted:null}});
  total=round2(total);
  var fail=failCount>0; /* shudhu badhyotamulok/group bishoyer fail */
  var gpa=fail?0:(mainComplete?Math.min(5,(gp+bonus)/mainComplete):0);
@@ -7812,9 +7824,18 @@ function transcriptData(r,exam,stu,calc){
  if(calc.optionalFailCount&&!calc.fail)
   notes.push("ঐচ্ছিক (৪র্থ) বিষয়ে অকৃতকার্য হলেও মোট ফলাফল FAIL হয়নি — "+
    "ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল ফেল হয় না।");
- if(calc.optionalBonus>0&&!calc.fail)
-  notes.push("ঐচ্ছিক (৪র্থ) বিষয়ের বোনাস GPA-তে যোগ হয়েছে: +"+
-   calc.optionalBonus.toFixed(2)+" (গ্রেড পয়েন্ট ২.০০-এর বেশি অংশ)।");
+ if(!calc.fail){
+  var optPassRows=calc.rows.filter(function(row){
+   return row.optional&&row.complete&&row.pass});
+  if(calc.optionalBonus>0)
+   notes.push("ঐচ্ছিক (৪র্থ) বিষয়ের পয়েন্ট থেকে ২.০০ বাদ দিয়ে বাকি +"+
+    calc.optionalBonus.toFixed(2)+" মোট GPA-তে যোগ হয়েছে।");
+  else if(optPassRows.length)
+   notes.push("ঐচ্ছিক (৪র্থ) বিষয়ে "+
+    optPassRows.map(function(row){
+     return "গ্রেড "+row.grade+" (পয়েন্ট "+
+      Number(row.point||0).toFixed(2)+")"}).join(", ")+
+    " — ২.০০ বা তার কম হওয়ায় মোট GPA-তে যোগ হয়নি।")}
  var out={merit:merit,sectionPos:sectionPos,classPos:classPos,
   highest:highest,cls:cls,session:session,
   group:groupLabel,section:cls&&cls.section?cls.section:"—",
@@ -11090,8 +11111,12 @@ function marksSummaryHtml(exam,marks,onlySubs){
   return "<span>আপনার বিষয়: <b>"+esc(onlySubs.map(function(x){return x.name}).join(", "))+"</b></span>"+
    "<span>"+(given?bnNum(given)+"/"+bnNum(onlySubs.length)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"}
  var c=resultCalc(exam,marks);
+ var optDone=!c.fail&&c.rows.some(function(row){
+  return row.optional&&row.complete});
  return "<span>মোট: <b>"+c.total+" / "+c.fullTotal+"</b></span>"+
   "<span>GPA: <b>"+c.gpa.toFixed(2)+"</b></span>"+
+  (optDone?"<span>ঐচ্ছিক যোগ: <b>+"+
+   c.optionalBonus.toFixed(2)+"</b></span>":"")+
   "<span>গ্রেড: <b>"+c.letter+"</b></span>"+
   "<span>"+(c.entered?bnNum(c.entered)+"/"+bnNum(c.subjectCount)+" বিষয়ে নম্বর দেওয়া হয়েছে":"এখনো নম্বর দেওয়া হয়নি")+"</span>"+
   (c.incomplete?'<span class="tag warn">অসম্পূর্ণ</span>':"")+
