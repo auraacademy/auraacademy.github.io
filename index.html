@@ -605,6 +605,14 @@ textarea{min-height:80px;resize:vertical}
 .payapply .actions .btn{background:#fff;color:#0d3a56;font-weight:800}
 .payapply .actions .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45)}
 .payreq{border:1.5px solid var(--amber,#b97f22)}
+/* baki payment notice: student account-er upore */
+.duenotice{border-radius:18px;color:#fff;padding:16px 18px;margin:0 0 14px;
+ background:linear-gradient(120deg,#7c2d12,#b45309 58%,#92400e);
+ box-shadow:var(--shadow-sm)}
+.duenotice h3{color:#fff;margin:0 0 8px;font-size:20px}
+.duenotice ul{margin:0 0 8px;padding-left:20px;line-height:1.65}
+.duenotice p{margin:0 0 10px;color:#ffedd5}
+.duenotice .actions .btn{background:#fff;color:#7c2d12;font-weight:800}
 .paypendhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .paypendhead h3{flex:1;margin:0}
 .searchbar{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:13px;
@@ -1811,7 +1819,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.43",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.44",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -6443,6 +6451,119 @@ function paymentStatusNote(p){
 function stampPaid(p,source){
  p.status="paid";p.paidDate=todayStr();p.confirmedAt=todayStr();
  if(source)p.source=source;delete p.rejectedAt;return p}
+/* ===== Baki (due) payment notice =====
+   Baki = unpaid payment record (ager hisab-i, notun poriman
+   banano hoy na). Admin chaile bar bar notice pathate parben —
+   prottekbar count + tarikh update hoye student-er account-e
+   abar dekhabe. Mash sesh hole porer masher 1 tarikhe auto
+   notice: ager masher baki thakle ei mashe ekbar-i auto hobe
+   (dueNoticeAutoMonth diye dedupe — bar bar load-e duplicate
+   hobe na). Admin load-e auto notice record-e save hoy;
+   student load-e save na holeo eki notice-i dekhabe. Paid
+   hole notice nije nije chole jabe (shudhu unpaid diye hisab). */
+function autoDuePending(p){
+ var m=paymentMonth(p);
+ return !!(p&&p.status==="unpaid"&&m&&m<currentMonthStr()&&
+  p.dueNoticeAutoMonth!==currentMonthStr())}
+function materializeAutoDueNotice(p){
+ if(!autoDuePending(p))return false;
+ p.dueNoticeCount=(Number(p.dueNoticeCount)||0)+1;
+ p.dueNoticeLastSent=currentMonthStr()+"-01";
+ p.dueNoticeLastKind="auto";
+ p.dueNoticeAutoMonth=currentMonthStr();
+ return true}
+function ensureAutoDueNotices(){
+ var changed=false;
+ (DB.payments||[]).forEach(function(p){
+  if(materializeAutoDueNotice(p))changed=true});
+ return changed}
+function dueNoticeStats(list){
+ var unpaid=(list||[]).filter(function(p){
+  return p.status==="unpaid"});
+ var count=0,lastSent="",active=false;
+ unpaid.forEach(function(p){
+  var auto=autoDuePending(p);
+  var c=(Number(p.dueNoticeCount)||0)+(auto?1:0);
+  if(c>count)count=c;
+  var d=auto?currentMonthStr()+"-01":"";
+  if(String(p.dueNoticeLastSent||"")>d)d=String(p.dueNoticeLastSent);
+  if(d>lastSent)lastSent=d;
+  if(c>0)active=true});
+ return{unpaid:unpaid,count:count,lastSent:lastSent,active:active,
+  total:unpaid.reduce(function(a,p){return a+paymentPayable(p)},0)}}
+function dueStudentForPayment(p){
+ return paymentStudent(p)||DB.students.find(function(x){
+  return String(x.roll)===String(p.roll)&&x.name===p.studentName})||null}
+function dueKeyForPayment(p){
+ var stu=dueStudentForPayment(p);
+ return stu?stu.id:"orphan:"+(p.studentName||"")+"|"+(p.roll||"")}
+function dueGroups(){
+ var map={},order=[];
+ (DB.payments||[]).filter(function(p){
+  return p.status==="unpaid"}).forEach(function(p){
+  var key=dueKeyForPayment(p);
+  if(!map[key]){map[key]={key:key,stu:dueStudentForPayment(p),
+   name:p.studentName||"—",payments:[]};order.push(key)}
+  map[key].payments.push(p)});
+ return order.map(function(k){var g=map[k];
+  g.stats=dueNoticeStats(g.payments);return g})
+  .sort(function(a,b){
+   return String(a.stu?a.stu.name:a.name)
+    .localeCompare(String(b.stu?b.stu.name:b.name))})}
+function sendDueNotices(key){
+ var groups=key==="all"?dueGroups()
+  :dueGroups().filter(function(g){return g.key===key});
+ groups.forEach(function(g){
+  g.payments.forEach(function(p){
+   materializeAutoDueNotice(p);
+   p.dueNoticeCount=(Number(p.dueNoticeCount)||0)+1;
+   p.dueNoticeLastSent=todayStr();
+   p.dueNoticeLastKind="manual"})});
+ return groups}
+function dueNoticeLines(list){
+ return list.slice().sort(function(a,b){
+   return String(paymentMonth(a)).localeCompare(
+    String(paymentMonth(b)))})
+  .map(function(p){
+   return "<li>"+esc(p.type||"ফি")+" — "+
+    esc(payMonthLabel(paymentMonth(p)))+" — <b>৳"+
+    bnNum(paymentPayable(p))+"</b></li>"}).join("")}
+function studentDueNoticeHtml(stu){
+ var st=dueNoticeStats(paymentsFor(stu));
+ if(!st.active)return "";
+ return '<div class="duenotice" role="alert">'+
+  "<h3>📢 পেমেন্ট নোটিশ — বাকি আছে ৳"+bnNum(st.total)+"</h3>"+
+  "<ul>"+dueNoticeLines(st.unpaid)+"</ul>"+
+  "<p>নোটিশ পাঠানো হয়েছে: "+
+  esc(bnNum(fmtDate(st.lastSent)))+" • মোট "+
+  bnNum(st.count)+" বার</p>"+
+  '<div class="actions"><button class="btn" data-stutab="payfee">'+
+  "💳 ফি পরিশোধ করুন</button></div></div>"}
+function adminDueNoticeHtml(){
+ var groups=dueGroups();
+ if(!groups.length)return "";
+ return '<div class="paypendhead"><h3>📢 বাকি আছে — পেমেন্ট নোটিশ ('+
+  bnNum(groups.length)+' জন)</h3>'+
+  '<button class="btn small" data-duenotice="all">'+
+  "📢 সবাইকে নোটিশ পাঠান</button></div>"+
+  groups.map(function(g){
+   var stu=g.stu,st=g.stats;
+   return '<div class="itemrow payreq"><div class="grow">'+
+    '<b class="t">'+esc(stu?stu.name:g.name)+
+    ' <span class="tag warn">বাকি ৳'+bnNum(st.total)+"</span></b>"+
+    "<small>"+(stu?"Student ID: "+esc(stu.studentId)+
+     " • রোল "+esc(stu.roll)+" • "+esc(className(stu.classId))+
+     (deptOf(stu)?" • "+esc(deptOf(stu)):"")+" • ":"")+
+    st.unpaid.map(function(p){
+     return esc(p.type||"ফি")+" "+
+      esc(payMonthLabel(paymentMonth(p)))+" ৳"+
+      bnNum(paymentPayable(p))}).join(" • ")+"</small>"+
+    "<small>"+(st.count>0
+     ?"নোটিশ পাঠানো হয়েছে: "+esc(bnNum(fmtDate(st.lastSent)))+
+      " • মোট "+bnNum(st.count)+" বার"
+     :"নোটিশ পাঠানো হয়নি")+"</small></div>"+
+    '<div class="actions"><button class="btn small" data-duenotice="'+
+    esc(g.key)+'">📢 নোটিশ পাঠান</button></div></div>'}).join("")}
 function openApplyPayment(payId){
  var stu=me();if(!stu)return;
  var ex=payId?DB.payments.find(function(x){return x.id===payId}):null;
@@ -9055,7 +9176,7 @@ function vStudent(){
   selfTestBtn("btn selfbtn small","📝 Self Test")+
   '<button class="btn ghost small" data-act="stuLogout">লগআউট</button></div>'+
   '<p class="sub">'+esc(className(stu.classId))+(deptOf(stu)?' • বিভাগ: '+esc(deptOf(stu)):"")+' • রোল '+esc(stu.roll)+' • Student ID: <b>'+esc(stu.studentId)+"</b></p>"+
-  stuTabsHtml(stu)+inner+"</section></div>"}
+  studentDueNoticeHtml(stu)+stuTabsHtml(stu)+inner+"</section></div>"}
 
 /* ===== Hajira (Attendance) =====
    Class teacher (assign kora class) protidin Present/Absent diye
@@ -10718,6 +10839,7 @@ function vPaymentsAdmin(){
   '<div class="stat"><b>৳'+paidT+'</b><span>মোট আদায় (Paid)</span></div>'+
   '<div class="stat"><b>'+DB.payments.filter(function(p){return p.status==="paid"}).length+
   '</b><span>Paid পেমেন্ট</span></div></div>'+
+  adminDueNoticeHtml()+
   (pend.length?'<div class="paypendhead"><h3>⏳ শিক্ষার্থীদের পেমেন্ট রিকোয়েস্ট — Confirm / Reject করুন</h3></div>'+
    pend.slice().reverse().map(paymentAdminRow).join("")
    :'<div class="empty">এখন কোনো Pending পেমেন্ট রিকোয়েস্ট নেই।</div>')+
@@ -10840,7 +10962,8 @@ function collectionRows(key,q){
       '<button class="btn danger small" data-payact="reject" data-id="'+esc(x.id)+'">❌ Reject</button>'
      :x.status==="paid"
      ?'<button class="btn small" data-receipt="'+esc(x.id)+'">🧾 রিসিট PDF</button>'
-     :'<button class="btn paybtn small" data-payact="handpaid" data-id="'+esc(x.id)+'">🤲 হাতে হাতে পেয়েছি — Paid করুন</button>'):"")+
+     :'<button class="btn small" data-duenotice="'+esc(dueKeyForPayment(x))+'">📢 নোটিশ পাঠান</button>'+
+      '<button class="btn paybtn small" data-payact="handpaid" data-id="'+esc(x.id)+'">🤲 হাতে হাতে পেয়েছি — Paid করুন</button>'):"")+
    (key==="teachers"?'<button class="btn ghost small" data-teachercard="'+esc(x.id)+'">🪪 শিক্ষক ID কার্ড</button>':"")+
    (key==="students"?'<button class="btn ghost small" data-resetpw="'+esc(x.id)+'">পাসওয়ার্ড রিসেট</button>'+
      '<button class="btn ghost small" data-studentcard="'+esc(x.id)+'">🪪 শিক্ষার্থী ID কার্ড</button>':"")+
@@ -11369,6 +11492,11 @@ function vApp(){var s=DB.settings;
   '-র নিজের ওয়েবসাইটের অ্যাপ। PWA নিলে এসব কিছুই লাগবে না, ব্রাউজার থেকেই ইনস্টল হয়ে যাবে।</div>'+
   "</section></div>"}
 function render(){
+ /* 1 tarikher auto baki notice: Admin load-e ekbar record-e
+    save hobe, dedupe thakay bar bar load-e duplicate hobe na. */
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof ensureAutoDueNotices==="function"&&
+    ensureAutoDueNotices())save("system");
  auraSyncHistory();
  renderChrome();
  var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
@@ -12639,6 +12767,15 @@ document.addEventListener("click",function(e){
  if(t.dataset.receipt){
   var rp=DB.payments.find(function(x){return x.id===t.dataset.receipt});
   if(rp)downloadReceipt(rp);return}
+ if(t.dataset.duenotice){if(!isAdmin)return;
+  var sentGroups=sendDueNotices(t.dataset.duenotice);
+  if(!sentGroups.length){toast("বাকি আছে এমন শিক্ষার্থী নেই।");return}
+  save();render();
+  toast("📢 পেমেন্ট নোটিশ পাঠানো হয়েছে — "+
+   (sentGroups.length===1
+    ?(sentGroups[0].stu?sentGroups[0].stu.name:sentGroups[0].name)
+    :bnNum(sentGroups.length)+" জন শিক্ষার্থী")+" ✅");
+  return}
  if(t.dataset.payact){if(!isAdmin)return;
   var pact=t.dataset.payact;
   if(pact==="hand"){openHandPayment();bindForms();return}
