@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v24";
+var CACHE = "aura-shell-v25";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
@@ -19,9 +19,9 @@ var BASE = new URL(IN_ASSETS ? "../" : "./", self.location.href).href;
    offline-eo logo thakbe; first load-e extra boro download
    ar hobe na. */
 var SHELL = [BASE + "index.html",
-  BASE + "assets/logo.webp",
+  BASE + "assets/logo.webp?v=20270101logoT",
   BASE + "hero.webp", BASE + "assets/hero.webp",
-  BASE + "icon-192.png", BASE + "assets/icon-192.png"];
+  BASE + "icon-192.png?v=20270101logoT", BASE + "assets/icon-192.png?v=20270101logoT"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(SHELL.map(function (u) {
