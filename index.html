@@ -586,13 +586,6 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{
 .edu-custom .btn{flex:none;align-self:stretch}
 .edu-hint{display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
 textarea{min-height:80px;resize:vertical}
-/* class-wise masik beton o chhar (Admin settings) */
-.feegrid{display:grid;gap:10px;margin:4px 0 16px}
-.feerow{display:grid;gap:0 10px;background:var(--alt);border:1px solid var(--border);
- border-radius:14px;padding:12px 12px 2px}
-.feerow .feelabel{font-weight:800;color:var(--navy);padding:4px 0 10px}
-@media(min-width:640px){.feerow{grid-template-columns:104px 1fr 1fr 1fr}
- .feerow .feelabel{padding-top:36px}}
 .feehint{color:var(--dim);font-size:13.5px;margin:-4px 0 14px}
 .paybreak{background:var(--alt);border:1px solid var(--border);border-radius:13px;
  padding:11px 13px;margin:0 0 14px;font-weight:600;overflow-wrap:anywhere}
@@ -612,9 +605,46 @@ textarea{min-height:80px;resize:vertical}
 .duenotice h3{color:#fff;margin:0 0 8px;font-size:20px}
 .duenotice ul{margin:0 0 8px;padding-left:20px;line-height:1.65}
 .duenotice p{margin:0 0 10px;color:#ffedd5}
+.duenotice .duedeadline{color:#fff;font-weight:700}
 .duenotice .actions .btn{background:#fff;color:#7c2d12;font-weight:800}
 .paypendhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .paypendhead h3{flex:1;margin:0}
+/* Admin payment: 4ta kajer button — phone-e 2 column kore 2 sari,
+   PC-te 4ta ek sari. Baki/request button-e click-e niche panel khule. */
+.payactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:7px;margin:2px 0 10px}
+@media(min-width:760px){.payactions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+.paytile{--pac:var(--navy);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;
+ min-height:52px;padding:6px 9px;background:var(--surface);color:var(--text);
+ border:1.5px solid var(--border);border-radius:13px;box-shadow:var(--shadow-sm);
+ text-align:left;cursor:pointer;font:inherit;
+ transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.paytile .ptic{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;
+ font-size:15px;line-height:1;
+ background:color-mix(in srgb,var(--pac) 15%,var(--surface));
+ border:1px solid color-mix(in srgb,var(--pac) 40%,var(--border))}
+.paytile .ptlab{flex:1 1 auto;min-width:0;font-weight:800;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.paytile .ptcount{flex:0 0 auto;min-width:26px;padding:0 8px;border-radius:999px;
+ background:color-mix(in srgb,var(--pac) 14%,var(--surface));color:var(--pac);
+ font-weight:800;font-size:12.5px;line-height:1.4}
+@media(hover:hover){.paytile:hover{border-color:var(--pac);transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.paytile{transition:none}.paytile:hover{transform:none}}
+.paytile.on{background:linear-gradient(130deg,var(--navy),var(--accent2));color:#fff;
+ border-color:transparent;box-shadow:inset 0 -3px 0 var(--gold),0 10px 22px rgba(7,38,59,.25)}
+.paytile.on .ptic{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.paytile.on .ptcount{background:linear-gradient(135deg,#ffd93b,#ffb703);color:#3a2700}
+.paytile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.paytile[data-paytile="hand"]{--pac:#15803d}
+.paytile[data-paytile="add"]{--pac:#0d5a86}
+.paytile[data-paytile="due"]{--pac:#c2410c}
+.paytile[data-paytile="request"]{--pac:#b45309}
+@media(prefers-color-scheme:dark){
+ .paytile[data-paytile="hand"]{--pac:#4ade80}
+ .paytile[data-paytile="add"]{--pac:#5eb2e4}
+ .paytile[data-paytile="due"]{--pac:#fb923c}
+ .paytile[data-paytile="request"]{--pac:#fbbf24}}
+@media(max-width:380px){.payactions{gap:6px}.paytile{min-height:50px;padding:6px 7px;gap:6px}
+ .paytile .ptic{width:25px;height:25px;font-size:14px}
+ .paytile .ptlab{font-size:12.5px}.paytile .ptcount{font-size:12px;padding:0 7px}}
 .searchbar{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:13px;
  background:var(--surface);min-height:48px;margin-bottom:10px;font-size:16px}
 
@@ -1819,7 +1849,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.44",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.45",APP_VERSION_DATE="2027-01-01"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3335,13 +3365,13 @@ function securityProblemsList(){
    p.push("শপের "+bnNum(noImage)+"টি পণ্যের ছবি দেওয়া হয়নি — Admin Panel → শপের পণ্য থেকে ছবি আপলোড করুন বা ছবির লিংক দিন। ছবি না থাকলে বইয়ের কভার ডিজাইন দেখাবে।");
   if(!(Number(s.admissionFee)>0))
    p.push("ভর্তি ফি বসানো হয়নি — সেটিংস ও ব্যাকআপ থেকে ভর্তি ফি (৳) বসান।");
-  var feeLevels=[6,7,8,9,10,11,12].filter(function(lv){
-   var cf=(s.classFees||{})[lv];
-   return !(Number(cf!=null&&cf!==""?cf:s.monthlyFee)>0)});
-  if(feeLevels.length)
+  var noFeeClasses=((DB&&DB.classes)||[]).filter(function(c){
+   return !(typeof classRecordFee==="function"&&
+    classRecordFee(c).fee>0)});
+  if(noFeeClasses.length)
    p.push("মাসিক বেতন বসানো হয়নি ("+
-    feeLevels.map(function(lv){return bnNum(lv)+"ম"}).join(", ")+
-    " শ্রেণি) — মাসিক বেতন ও ছাড় থেকে বসান।");
+    noFeeClasses.map(function(c){return c.name}).join(", ")+
+    ") — Admin Panel → শ্রেণি → সম্পাদনা থেকে বসান।");
   if(["ঢাকা, বাংলাদেশ","ঢাকা"].indexOf(
      String(s.address||"").trim())>-1)
    p.push("ঠিকানা এখনো পুরোনো default আছে — সেটিংস থেকে আসল ঠিকানা বসান।")}
@@ -4614,6 +4644,7 @@ function updateOwnSliceBlob(){
    wrapAdmin:existing.wrapAdmin||null,recCodeEnc:r[3]};
   vaultPayload._ts=Number(DB._ts)||Date.now()})}
 function save(actor){
+ if(typeof stripPreviewAutoDue==="function")stripPreviewAutoDue();
  /* Admin change save hole revision barbe — porer Admin
     change na asha porjonto ei version-i shesh kotha.
     Auto/system save (inbox merge, migration) revision
@@ -5543,6 +5574,7 @@ window.addEventListener("hashchange",function(){applyHash(false)});
 var bookClass=6,adminBookClass=6; /* pathyopustok class 6, 7, 8 o 9-10 (9 mane nobom-doshom) */
 var subjectGroup="Science"; /* nobom theke group-er bishoy: Science / Commerce / Arts tab */
 var adminSubjectClass=0; /* Admin "বিষয়": 0 = sob shreni, 6-12 = oi shreni */
+var adminPayPanel="due"; /* Admin payment button panel: "due" / "request" / "" (bondho) */
 var publicSubjectClass=6; /* public "বিষয়সমূহ" section-e beche neya shreni (6-12) */
 var examDraft=null; /* Admin porikkha form-e sajano bishoy talika (save-er age) */
 var studentTab="profile",authMode="login",recoveryLoginId="",lastRecoveryCode="",forgotPrefill="";
@@ -5738,8 +5770,8 @@ function parseEducation(value){
 function signDateText(published){
  var pub=String(published||"").trim();
  if(pub)return pub;
- var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
- return pad(d.getDate())+"-"+pad(d.getMonth()+1)+"-"+d.getFullYear()}
+ var t=todayStr().split("-");
+ return t[2]+"-"+t[1]+"-"+t[0]}
 function educationPickerHtml(name,label,value){
  var selected=parseEducation(value),sel={},all=CERTIFICATES.slice();
  selected.forEach(function(c){
@@ -6370,6 +6402,18 @@ function classFeeForLevel(lv){var s=DB.settings||{},cf=s.classFees||{};
  return Math.round(moneyNum(v))}
 function classDiscountForLevel(lv){var s=DB.settings||{},cd=(s.classDiscounts||{})[lv]||{};
  return{type:["percent","amount"].indexOf(cd.type)>-1?cd.type:"none",value:moneyNum(cd.value)}}
+/* Proti class-er nijer masik beton o shrenir chhar class
+   record-ei thake (Admin -> শ্রেণি -> oi class-er সম্পাদনা).
+   Class-e nijer man bosano na thakle ager shreni (level)
+   onujayi man-i cholbe, tai purono hisab bodlay na. */
+function classRecordFee(c){
+ var lv=classLevel(c?c.name:"");
+ var fee=c&&c.monthlyFee!=null&&c.monthlyFee!==""?
+  Math.round(moneyNum(c.monthlyFee)):classFeeForLevel(lv);
+ var cd=c&&["none","percent","amount"].indexOf(c.feeDiscountType)>-1?
+  {type:c.feeDiscountType,value:moneyNum(c.feeDiscountValue)}:
+  classDiscountForLevel(lv);
+ return{level:lv,fee:fee,discount:cd}}
 function discountCalc(base,type,value){base=moneyNum(base);value=moneyNum(value);
  if(type==="percent")return Math.min(base,Math.round(base*Math.min(100,value)/100));
  if(type==="amount")return Math.min(base,Math.round(value));
@@ -6379,7 +6423,11 @@ function discountLabel(type,value){value=moneyNum(value);
  if(type==="amount"&&value>0)return "৳"+Math.round(value);
  return "ছাড় নেই"}
 function feeInfoForStudent(stu){var lv=stu?classLevel(stu.classId):null;
- var fee=classFeeForLevel(lv),cd=classDiscountForLevel(lv);
+ var cls=stu?(DB.classes||[]).find(function(c){
+   return c.id===stu.classId}):null;
+ var rf=cls?classRecordFee(cls):
+  {fee:classFeeForLevel(lv),discount:classDiscountForLevel(lv)};
+ var fee=rf.fee,cd=rf.discount;
  var classDiscount=discountCalc(fee,cd.type,cd.value);
  var rest=Math.max(0,fee-classDiscount);
  var sType=stu&&["percent","amount"].indexOf(stu.discountType)>-1?stu.discountType:"none";
@@ -6477,6 +6525,74 @@ function ensureAutoDueNotices(){
  (DB.payments||[]).forEach(function(p){
   if(materializeAutoDueNotice(p))changed=true});
  return changed}
+/* ===== 1 tarikh auto baki (unpaid) record =====
+   Notun mash shuru hole ager masher masik beton-er unpaid
+   record sob active shikkharthir jonno nije nije toiri
+   hobe — Admin-ke hate unpaid korte hobe na. Ek-i
+   shikkharthi+mashe paid/pending/unpaid record thaklei
+   duplicate hobe na (reject kora request thakle baki
+   record hobe, karon taka ekhono paoya jayni). Vhortir
+   mash ager masher pore hole, ba porishodhjoggo 0 hole
+   (puro chhar) record hobe na. Admin load-e record
+   save hoy; student load-e record save na holeo banner-e
+   eki baki dekhabe (virtual candidate, DB-te lekha hoy
+   na). Space/preview-te (iframe ba /spaces/ path) record
+   shudhu screen-e dekhabe — _previewAutoDue mark thake,
+   save()/backup-e segulo bad jay, tai test record real
+   Supabase data-te likha hoy na. Live site-e (top-level)
+   record save hoye jabe. */
+function auraPreviewMode(){
+ try{return window.self!==window.top||
+  location.pathname.indexOf("/spaces/")===0}
+ catch(e){return true}}
+function prevMonthStr(cm){
+ var y=Number(String(cm).slice(0,4)),m=Number(String(cm).slice(5,7))-1;
+ if(m<1){m=12;y--}
+ return y+"-"+(m<10?"0":"")+m}
+function studentIsActive(stu){
+ if(!stu||!stu.id)return false;
+ if(stu.active===false)return false;
+ return !/inactive|left|passed|alumni|বাতিল|ছেড়ে/
+  .test(String(stu.status||"").toLowerCase())}
+function autoDueCandidateFor(stu,month){
+ month=month||prevMonthStr(currentMonthStr());
+ if(!studentIsActive(stu)||!DB.payments)return null;
+ var adm=String(stu.admissionDate||"").slice(0,7);
+ if(/^\d{4}-\d{2}$/.test(adm)&&adm>month)return null;
+ var exists=paymentsFor(stu).some(function(p){
+  return p.type==="মাসিক বেতন"&&paymentMonth(p)===month&&
+   ["paid","pending","unpaid"].indexOf(p.status)>-1});
+ if(exists)return null;
+ var info=feeInfoForStudent(stu);
+ if(!(info.payable>0))return null;
+ return{id:"auto-due-"+stu.id+"-"+month,studentId:stu.id,
+  studentName:stu.name,roll:stu.roll,type:"মাসিক বেতন",
+  month:month,amount:String(info.payable),feeAmount:info.fee,
+  classDiscountAmount:info.classDiscount,
+  studentDiscountAmount:info.studentDiscount,
+  discountAmount:info.discount,method:"",trx:"",
+  date:currentMonthStr()+"-01",status:"unpaid",
+  source:"auto-due",autoDueMonth:month}}
+function ensureAutoDueRecords(){
+ if(!DB.payments)DB.payments=[];
+ var month=prevMonthStr(currentMonthStr()),changed=false;
+ var preview=auraPreviewMode();
+ (DB.students||[]).forEach(function(stu){
+  var rec=autoDueCandidateFor(stu,month);
+  if(!rec)return;
+  rec.id=uid("pay");
+  if(preview)rec._previewAutoDue=1;
+  DB.payments.push(rec);changed=true});
+ return changed}
+function stripPreviewAutoDue(){
+ if(DB&&DB.payments)DB.payments=DB.payments.filter(
+  function(p){return !p._previewAutoDue})}
+function dueTotalForStudent(stu){
+ var total=paymentsFor(stu).filter(function(p){
+  return p.status==="unpaid"}).reduce(function(a,p){
+  return a+paymentPayable(p)},0);
+ var cand=autoDueCandidateFor(stu);
+ return total+(cand?paymentPayable(cand):0)}
 function dueNoticeStats(list){
  var unpaid=(list||[]).filter(function(p){
   return p.status==="unpaid"});
@@ -6528,26 +6644,47 @@ function dueNoticeLines(list){
    return "<li>"+esc(p.type||"ফি")+" — "+
     esc(payMonthLabel(paymentMonth(p)))+" — <b>৳"+
     bnNum(paymentPayable(p))+"</b></li>"}).join("")}
+/* koy mash baki: masik beton-er alada alada mash gona hoy
+   (ek-i mashe 2ta record thakle 1 mash-i); masik beton na
+   thakle sob baki record-er mash. Deadline: cholti masher
+   shesh tarikh. */
+function dueMonthCount(list){
+ var monthly=list.filter(function(p){return p.type==="মাসিক বেতন"});
+ var src=monthly.length?monthly:list,seen={},n=0;
+ src.forEach(function(p){var m=paymentMonth(p);
+  if(m&&!seen[m]){seen[m]=1;n++}});
+ return n}
+function dueDeadlineLabel(){
+ var cm=currentMonthStr(),y=Number(cm.slice(0,4)),m=Number(cm.slice(5,7));
+ var last=new Date(Date.UTC(y,m,0)).getUTCDate();
+ return bnNum(last)+" "+PAY_MONTHS[m-1]+" "+bnNum(y)}
 function studentDueNoticeHtml(stu){
- var st=dueNoticeStats(paymentsFor(stu));
+ var list=paymentsFor(stu),cand=autoDueCandidateFor(stu);
+ if(cand)list=list.concat([cand]);
+ var st=dueNoticeStats(list);
  if(!st.active)return "";
+ var months=dueMonthCount(st.unpaid);
  return '<div class="duenotice" role="alert">'+
   "<h3>📢 পেমেন্ট নোটিশ — বাকি আছে ৳"+bnNum(st.total)+"</h3>"+
   "<ul>"+dueNoticeLines(st.unpaid)+"</ul>"+
+  '<p class="duedeadline">⏰ '+
+  (months>0?"মোট <b>"+bnNum(months)+" মাসের</b> বাকি আছে। ":"")+
+  "মাসের শেষ তারিখ <b>"+dueDeadlineLabel()+
+  "</b>-এর মধ্যে পরিশোধ করুন।</p>"+
   "<p>নোটিশ পাঠানো হয়েছে: "+
   esc(bnNum(fmtDate(st.lastSent)))+" • মোট "+
   bnNum(st.count)+" বার</p>"+
   '<div class="actions"><button class="btn" data-stutab="payfee">'+
   "💳 ফি পরিশোধ করুন</button></div></div>"}
 function adminDueNoticeHtml(){
+ /* Heading ekhon payment-er button-ei ache, panel-e double lekha na */
  var groups=dueGroups();
- if(!groups.length)return "";
- return '<div class="paypendhead"><h3>📢 বাকি আছে — পেমেন্ট নোটিশ ('+
-  bnNum(groups.length)+' জন)</h3>'+
+ if(!groups.length)return '<div class="empty">এখন কারো বাকি নেই।</div>';
+ return '<div class="paypendhead" style="justify-content:flex-end">'+
   '<button class="btn small" data-duenotice="all">'+
   "📢 সবাইকে নোটিশ পাঠান</button></div>"+
   groups.map(function(g){
-   var stu=g.stu,st=g.stats;
+   var stu=g.stu,st=g.stats,months=dueMonthCount(st.unpaid);
    return '<div class="itemrow payreq"><div class="grow">'+
     '<b class="t">'+esc(stu?stu.name:g.name)+
     ' <span class="tag warn">বাকি ৳'+bnNum(st.total)+"</span></b>"+
@@ -6558,6 +6695,10 @@ function adminDueNoticeHtml(){
      return esc(p.type||"ফি")+" "+
       esc(payMonthLabel(paymentMonth(p)))+" ৳"+
       bnNum(paymentPayable(p))}).join(" • ")+"</small>"+
+    "<small>⏰ "+(months>0?"মোট <b>"+bnNum(months)+
+     " মাসের</b> বাকি আছে। ":"")+
+    "মাসের শেষ তারিখ <b>"+dueDeadlineLabel()+
+    "</b>-এর মধ্যে পরিশোধ করুন।</small>"+
     "<small>"+(st.count>0
      ?"নোটিশ পাঠানো হয়েছে: "+esc(bnNum(fmtDate(st.lastSent)))+
       " • মোট "+bnNum(st.count)+" বার"
@@ -8670,11 +8811,24 @@ function vContact(){var s=DB.settings;
  '<div class="actions" style="margin-top:14px"><button class="btn paybtn" data-go="payfee">ফি পরিশোধ — নম্বর দেখুন</button></div></div></div>'+'</section></div>'}
 function vPayFee(){var s=DB.settings;
  var admFee=Number(s.admissionFee)||0;
- var feeRows=[6,7,8,9,10,11,12].map(function(lv){
-  var fee=classFeeForLevel(lv);
-  return '<div class="itemrow"><div class="grow"><b class="t">'+
-   feeLevelLabel(lv)+' — মাসিক বেতন</b></div>'+
-   '<b>'+(fee>0?"৳"+bnNum(fee):"অফিসে জানুন")+'</b></div>'}).join("");
+ /* Proti class-er nijer masik beton-i ekhane dekhabe. */
+ var feeRows=(DB.classes&&DB.classes.length?
+  DB.classes.slice().sort(function(a,b){
+   var la=classLevel(a.name),lb=classLevel(b.name);
+   return (la==null?99:la)-(lb==null?99:lb)||
+    String(a.name||"").localeCompare(String(b.name||""))||
+    String(a.section||"").localeCompare(String(b.section||""))})
+  .map(function(c){
+   var fee=classRecordFee(c).fee;
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    esc(className(c.id)+(c.group?" • "+c.group:""))+
+    ' — মাসিক বেতন</b></div>'+
+    '<b>'+(fee>0?"৳"+bnNum(fee):"অফিসে জানুন")+'</b></div>'})
+  :[6,7,8,9,10,11,12].map(function(lv){
+   var fee=classFeeForLevel(lv);
+   return '<div class="itemrow"><div class="grow"><b class="t">'+
+    feeLevelLabel(lv)+' — মাসিক বেতন</b></div>'+
+    '<b>'+(fee>0?"৳"+bnNum(fee):"অফিসে জানুন")+'</b></div>'})).join("");
  return '<div class="wrap"><section class="block">'+
  '<div class="paybanner"><h2>💳 ফি পরিশোধ</h2>'+
  '<p>বিকাশ / নগদ / রকেট — যেকোনো একটি নম্বরে ফি পাঠান। নম্বর কপি করে সরাসরি অ্যাপে বসাতে পারবেন।</p></div>'+
@@ -8718,7 +8872,22 @@ function attendanceFor(stu){return DB.attendance.filter(function(a){return a.stu
 function resultsFor(stu){return DB.results.filter(function(r){
  var ex=DB.exams.find(function(e){return e.id===r.examId});
  return r.studentId===stu.id&&ex&&ex.published})}
-function todayStr(){return new Date().toISOString().slice(0,10)}
+/* Bangladesh time (Asia/Dhaka): UTC date nile 1 tarikh
+   rat 12ta-sokal 6ta porjonto ager mash dekhaito, tai
+   auto baki/notice deri hoto. Sob date ekhon Dhaka
+   time onujayi hobe, device-er timezone jai hok. */
+function dhakaDateStr(now){
+ var d=now||new Date();
+ try{
+  var parts=new Intl.DateTimeFormat("en-GB",
+   {timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",
+    day:"2-digit"}).formatToParts(d);
+  var o={};parts.forEach(function(x){o[x.type]=x.value});
+  if(o.year&&o.month&&o.day)return o.year+"-"+o.month+"-"+o.day;
+ }catch(e){}
+ /* Intl timeZone na thakle UTC+6 (Bangladesh) hisab */
+ return new Date(d.getTime()+6*60*60*1000).toISOString().slice(0,10)}
+function todayStr(){return dhakaDateStr()}
 
 /* Ekta-i Login: Student ID dile Student, email dile Teacher/Admin —
    ID/email + password dekhe account nije nije chena hoy, alada tab nei. */
@@ -9009,8 +9178,7 @@ function stuTabsHtml(stu){
 /* Dashboard-er bhetorei Fee Porishodh: nijer poriman, number, Apply */
 function stuPayFeeHtml(stu){
  var ps=paymentsFor(stu);
- var due=ps.filter(function(p){return p.status==="unpaid"})
-  .reduce(function(a,p){return a+paymentPayable(p)},0);
+ var due=dueTotalForStudent(stu);
  var pendAmt=ps.filter(function(p){return p.status==="pending"})
   .reduce(function(a,p){return a+paymentPayable(p)},0);
  var paid=ps.filter(function(p){return p.status==="paid"})
@@ -9065,8 +9233,7 @@ function vStudent(){
   inner=stuPayFeeHtml(stu);
  }else if(studentTab==="payments"){
    var ps=paymentsFor(stu);
-   var due=ps.filter(function(p){return p.status==="unpaid"})
-    .reduce(function(a,p){return a+paymentPayable(p)},0);
+   var due=dueTotalForStudent(stu);
    var pendAmt=ps.filter(function(p){return p.status==="pending"})
     .reduce(function(a,p){return a+paymentPayable(p)},0);
    var paid=ps.filter(function(p){return p.status==="paid"})
@@ -9146,8 +9313,7 @@ function vStudent(){
    '<form id="stuEmailForm"><label class="f">ইমেইল<input type="email" name="email" value="'+esc(stu.email||"")+'" placeholder="ইমেইল দিন"></label>'+
    '<button class="btn navy" type="submit" style="width:100%">ইমেইল সেভ করুন</button></form></div></div>';
  }else{
-  var ps2=paymentsFor(stu);
-  var due2=ps2.filter(function(p){return p.status==="unpaid"}).reduce(function(a,p){return a+paymentPayable(p)},0);
+  var due2=dueTotalForStudent(stu);
   var att2=attendanceSummary(stu);
   var pct2=att2.held?Math.round(att2.present*100/att2.held):0;
   inner='<div class="stats" style="margin:0 0 16px">'+
@@ -10210,8 +10376,8 @@ function leaveDateText(v){
  if(m)return m[3]+"/"+m[2]+"/"+m[1];
  return s}
 function leaveTodayText(){
- var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
- return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
+ var t=todayStr().split("-");
+ return t[2]+"/"+t[1]+"/"+t[0]}
 /* Chharpotro-te thikana English-e: shudhu ei porichito
    Bangla thikana-tai bodlay, Admin onno thikana likhle
    sheta jemon ache temon-i thake. */
@@ -10574,13 +10740,13 @@ var COLS={
   line:function(x){return[groupSubjectCatLabel(x.group||"Science")+
    " • নবম-দশম শ্রেণি • ক্রমিক "+bnNum(x.serial||"—")+
    " • Code: "+(x.code||"—")]}},
- classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"]],
-  line:function(x){var lv=classLevel(x.name),cd=classDiscountForLevel(lv),
+ classes:{label:"শ্রেণি",fields:[["name","শ্রেণির নাম","text",1],["group","গ্রুপ","classgroup"],["section","শাখা (Section)","text"],["classTeacherId","শ্রেণি শিক্ষক","classteacher"],["monthlyFee","মাসিক বেতন (৳)","number"],["feeDiscountType","শ্রেণির ছাড়ের ধরন","discountType"],["feeDiscountValue","শ্রেণির ছাড়ের পরিমাণ","number"]],
+  line:function(x){var lv=classLevel(x.name),rf=classRecordFee(x),
    ct=classTeacherOf(x.id);
    return[(lv==null||lv>=9?"গ্রুপ: "+(x.group||"নেই")+" • ":"")+"শাখা: "+(x.section||"—")+
     " • শ্রেণি শিক্ষক: "+(ct?ct.name:"নির্ধারণ করা হয়নি"),
-    "মাসিক বেতন ৳"+classFeeForLevel(lv)+" • শ্রেণির ছাড়: "+
-     discountLabel(cd.type,cd.value)]}},
+    "মাসিক বেতন ৳"+rf.fee+" • শ্রেণির ছাড়: "+
+     discountLabel(rf.discount.type,rf.discount.value)]}},
  notices:{label:"নোটিশ",fields:[["title","শিরোনাম","text",1],["classId","কার জন্য (Audience)","audience",0,"notice"],["date","তারিখ","date"],["body","বিবরণ","textarea"]],
    title:"title",line:function(x){return[(x.date||"")+" • "+audienceLabel(x,"সকল শ্রেণি")+(x.author?" • দিয়েছেন: "+x.author:""),String(x.body||"").slice(0,90)]}},
  blog:{label:"ব্লগ",fields:[["title","শিরোনাম","text",1],["date","তারিখ","date"],["image","ছবি (ঐচ্ছিক)","blogimage"],["youtube","YouTube ভিডিও লিংক (ঐচ্ছিক)","youtube"],["body","লেখা","textarea"]],
@@ -10619,7 +10785,7 @@ var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applicat
  ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
  ["subjects","বিষয়","📚"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
- ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],["fees","মাসিক বেতন","🧾"],
+ ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],
  ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
  ["products","শপ","🛍️"],["settings","সেটিংস","⚙️"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
@@ -10829,20 +10995,37 @@ function vPaymentsAdmin(){
   .reduce(function(a,p){return a+(Number(p.amount)||0)},0);
  var dueT=DB.payments.filter(function(p){return p.status==="unpaid"})
   .reduce(function(a,p){return a+paymentPayable(p)},0);
- return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">'+
-  '<h3 style="flex:1;margin:0">পেমেন্ট / ফি ('+DB.payments.length+')</h3>'+
-  '<button class="btn paybtn small" data-payact="hand">🤲 হাতে হাতে পেমেন্ট নিন</button>'+
-  '<button class="btn small" data-add="payments">+ নতুন যোগ করুন</button></div>'+
+ /* 4ta kaj 4ta button-e: hate hate / notun jog ager motoi khule,
+    baki notice o payment request click-e niche panel-e dekhay */
+ var dueCount=dueGroups().length;
+ return '<div class="payactions" role="group" aria-label="পেমেন্টের কাজ">'+
+  '<button type="button" class="paytile" data-paytile="hand" data-payact="hand">'+
+   '<span class="ptic" aria-hidden="true">🤲</span>'+
+   '<span class="ptlab">হাতে হাতে পেমেন্ট নিন</span></button>'+
+  '<button type="button" class="paytile" data-paytile="add" data-add="payments">'+
+   '<span class="ptic" aria-hidden="true">➕</span>'+
+   '<span class="ptlab">+ নতুন যোগ করুন</span></button>'+
+  '<button type="button" class="paytile'+(adminPayPanel==="due"?" on":"")+
+   '" data-paytile="due" data-paypanel="due" aria-expanded="'+(adminPayPanel==="due")+'">'+
+   '<span class="ptic" aria-hidden="true">📢</span>'+
+   '<span class="ptlab">বাকি আছে — পেমেন্ট নোটিশ</span>'+
+   '<span class="ptcount">'+bnNum(dueCount)+' জন</span></button>'+
+  '<button type="button" class="paytile'+(adminPayPanel==="request"?" on":"")+
+   '" data-paytile="request" data-paypanel="request" aria-expanded="'+(adminPayPanel==="request")+'">'+
+   '<span class="ptic" aria-hidden="true">⏳</span>'+
+   '<span class="ptlab">Payment request</span>'+
+   '<span class="ptcount">'+bnNum(pend.length)+'টি</span></button></div>'+
   '<div class="stats" style="margin:0 0 16px">'+
   '<div class="stat"><b>'+pend.length+'</b><span>Pending রিকোয়েস্ট</span></div>'+
   '<div class="stat"><b>৳'+dueT+'</b><span>মোট বাকি (Due)</span></div>'+
   '<div class="stat"><b>৳'+paidT+'</b><span>মোট আদায় (Paid)</span></div>'+
   '<div class="stat"><b>'+DB.payments.filter(function(p){return p.status==="paid"}).length+
   '</b><span>Paid পেমেন্ট</span></div></div>'+
-  adminDueNoticeHtml()+
-  (pend.length?'<div class="paypendhead"><h3>⏳ শিক্ষার্থীদের পেমেন্ট রিকোয়েস্ট — Confirm / Reject করুন</h3></div>'+
-   pend.slice().reverse().map(paymentAdminRow).join("")
-   :'<div class="empty">এখন কোনো Pending পেমেন্ট রিকোয়েস্ট নেই।</div>')+
+  (adminPayPanel==="due"?'<div id="payPanel">'+adminDueNoticeHtml()+"</div>"
+   :adminPayPanel==="request"?'<div id="payPanel">'+
+    (pend.length?pend.slice().reverse().map(paymentAdminRow).join("")
+     :'<div class="empty">এখন কোনো Pending পেমেন্ট রিকোয়েস্ট নেই।</div>')+"</div>"
+   :"")+
   '<h3 style="margin:22px 0 12px">সব পেমেন্ট</h3>'+
   '<input class="searchbar" placeholder="খুঁজুন…" data-search="payments">'+
   '<div id="list-payments">'+collectionRows("payments","")+"</div>"}
@@ -11058,20 +11241,6 @@ function vSettings(){var s=DB.settings;
  '<div class="actions"><button class="btn" data-act="export">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>'+
  '<label class="btn ghost" style="cursor:pointer">⬆️ ব্যাকআপ Import<input type="file" id="importFile" accept=".json,application/json" hidden></label></div></div>'+
  '</div></div>'}
-function vFees(){
- function f(name,label,val,type){return '<label class="f">'+label+'<input name="'+name+'" type="'+(type||"text")+'"'+(type==="number"?' min="0" step="any"':"")+' value="'+esc(val)+'"></label>'}
- return '<div class="card"><h3>💳 শ্রেণি অনুযায়ী মাসিক বেতন ও ছাড়</h3>'+
- '<form id="feesForm">'+
- '<div class="feegrid">'+FEE_LEVELS.map(function(lv){
-   var cd=classDiscountForLevel(lv);
-   return '<div class="feerow"><div class="feelabel">'+feeLevelLabel(lv)+'</div>'+
-   f("classFee"+lv,"মাসিক বেতন (৳)",classFeeForLevel(lv),"number")+
-   '<label class="f">ছাড়ের ধরন<select name="classDiscountType'+lv+'">'+
-   [["none","ছাড় নেই"],["percent","শতকরা (%)"],["amount","টাকা (৳)"]].map(function(o){
-     return '<option value="'+o[0]+'"'+(o[0]===cd.type?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></label>"+
-   f("classDiscountValue"+lv,"ছাড়ের পরিমাণ",cd.value,"number")+"</div>"}).join("")+"</div>"+
- '<button class="btn" type="submit" style="width:100%">সেভ করুন</button>'+
- '</form></div>'}
 /* Admin Hajira page: on-day/off-day calendar + class teacher-er
    joma deya hajira dekha/bodlano + sob record */
 function vAttendanceAdmin(){
@@ -11133,12 +11302,18 @@ function vAttendanceAdmin(){
   '<div id="list-attendance">'+collectionRows("attendance","")+"</div>"}
 function vAdmin(){
  if(!isAdmin)return vLogin();
+ /* Purono "মাসিক বেতন" tab ekhon শ্রেণি-r bhitore — purono
+    history state-e fees thakle শ্রেণি-tei niye jabe. */
+ if(adminTab==="fees")adminTab="classes";
  var inner="";
  if(adminTab==="dashboard")inner=vDashboard();
  else if(adminTab==="applications")inner=vApplications();
  else if(adminTab==="exams")inner=vExams();
  else if(adminTab==="textbooks")inner=vTextbooksAdmin();
- else if(adminTab==="fees")inner=vFees();
+ else if(adminTab==="classes")
+  /* Masik beton o shrenir chhar ekhon proti class-er
+     সম্পাদনা-tei — alada card nei. */
+  inner=vCollection("classes");
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
  else if(adminTab==="faqs")inner=vFaqsAdmin();
@@ -11231,6 +11406,12 @@ function openItemForm(key,id){
  if(key==="textbooks"&&!id){var cur=booksFor(adminBookClass);
   item={classLevel:adminBookClass,serial:cur.length?Math.max.apply(null,cur.map(function(b){return Number(b.serial)||0}))+1:1}}
  if((key==="teachers"||key==="students")&&item)item=Object.assign({},item,{password:""});
+ /* Class সম্পাদনা-te oi class-er masik beton o shrenir chhar
+    ekhonkar man shoho boshe — proti class alada kore bodlano jay. */
+ if(key==="classes"&&id&&item){var rf=classRecordFee(item);
+  item=Object.assign({},item,{monthlyFee:rf.fee,
+   feeDiscountType:rf.discount.type,
+   feeDiscountValue:rf.discount.value})}
  if(key==="payments"&&!id)item={type:"মাসিক বেতন",status:"unpaid",date:todayStr()};
  if(key==="subjects"&&!id)item={name:"",code:"",
   classLevel:adminSubjectClass||6,group:"Compulsory",_multi:1};
@@ -11492,11 +11673,18 @@ function vApp(){var s=DB.settings;
   '-র নিজের ওয়েবসাইটের অ্যাপ। PWA নিলে এসব কিছুই লাগবে না, ব্রাউজার থেকেই ইনস্টল হয়ে যাবে।</div>'+
   "</section></div>"}
 function render(){
- /* 1 tarikher auto baki notice: Admin load-e ekbar record-e
-    save hobe, dedupe thakay bar bar load-e duplicate hobe na. */
+ /* 1 tarikher auto baki record + notice: Admin load-e ager
+    masher unpaid record toiri hoye save hobe, dedupe thakay
+    bar bar load-e duplicate hobe na. Space/preview-te
+    record shudhu screen-e dekhabe, save hobe na — test
+    record real Supabase data-te jabe na. */
  if(typeof isAdmin!=="undefined"&&isAdmin&&
-    typeof ensureAutoDueNotices==="function"&&
-    ensureAutoDueNotices())save("system");
+    typeof ensureAutoDueRecords==="function"){
+  var autoRecChanged=ensureAutoDueRecords();
+  var autoNoticeChanged=auraPreviewMode()
+   ?false:ensureAutoDueNotices();
+  if((autoRecChanged||autoNoticeChanged)&&
+     !auraPreviewMode())save("system")}
  auraSyncHistory();
  renderChrome();
  var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
@@ -11719,7 +11907,7 @@ function bindForms(){
   var tid=nextApplicationId();
   var app={id:uid("app"),trackingId:tid,name:d.name,photo:studentPhoto(d),classId:d.classId,department:d.department,
    dob:d.dob,prevSchool:d.prevSchool,guardian:d.guardian,phone:d.phone,email:d.email,address:d.address,
-   payMethod:d.payMethod,trx:d.trx,status:"pending",paid:false,date:new Date().toISOString().slice(0,10)};
+   payMethod:d.payMethod,trx:d.trx,status:"pending",paid:false,date:todayStr()};
   DB.applications.push(app);
   if(vaultMode&&!vaultKeyRaw){
    /* Private totho encrypted inbox-e Admin-er kache jabe */
@@ -11876,8 +12064,9 @@ function bindForms(){
   if(adminCredChanged){DB.settings.adminCredSetV1=1;
    if(newAdminPwPlain){adminPwMemory=newAdminPwPlain;
     adminSessionPwStored=false;persistAdminDeviceSession()}}
-  /* Shreni onujayi beton/chhar ekhon "💳 মাসিক বেতন ও ছাড়"
-     tab theke save hoy — settings save-e sheta bodlay na. */
+  /* Proti class-er masik beton o shrenir chhar শ্রেণি
+     tab-e oi class-er সম্পাদনা theke save hoy —
+     settings save-e sheta bodlay na. */
   syncUnpaidMonthlyPayments();
   var p=save(); /* localStorage + Supabase-e ekhoni pathano hoy */
   if(adminCredChanged)
@@ -11893,30 +12082,6 @@ function bindForms(){
      ?"Admin Login সেট হয়েছে ✅ এখন শুধু এই ইমেইল ও পাসওয়ার্ড দিয়েই লগইন হবে — অন্য কোনো ইমেইল/পাসওয়ার্ড চলবে না।"
      :"সেটিংস সেভ হয়েছে ✅ সব জায়গায় আপডেট হয়েছে।")
            :"সেটিংস এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
- if(f=$("feesForm"))f.onsubmit=function(e){e.preventDefault();
-  var d=formData(e.target),newClassFees={},newClassDiscounts={};
-  FEE_LEVELS.forEach(function(lv){
-   var fv=String(d["classFee"+lv]==null?"":d["classFee"+lv]).trim();
-   newClassFees[lv]=fv===""?String(DB.settings.monthlyFee||"")
-    :String(Math.round(moneyNum(fv)));
-   var dt=d["classDiscountType"+lv];
-   if(["percent","amount"].indexOf(dt)===-1)dt="none";
-   var dv=moneyNum(d["classDiscountValue"+lv]);
-   if(dt==="percent")dv=Math.min(100,dv);
-   newClassDiscounts[lv]={type:dt,value:String(dv)}});
-  DB.settings.classFees=newClassFees;
-  DB.settings.classDiscounts=newClassDiscounts;
-  syncUnpaidMonthlyPayments();
-  var p=save();
-  render();
-  var btn=document.querySelector("#feesForm [type=submit]");
-  if(btn){btn.disabled=true;btn.textContent="সেভ হচ্ছে…"}
-  p.then(function(ok){
-   if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent="সেভ করুন"}
-   if(!ok&&adminConflictNotice){adminConflictNotice=false;
-    toast("অনলাইনে Admin-এর আরও নতুন সেভ ছিল — সেটাই লোড হয়েছে, যাতে Admin-এর শেষ পরিবর্তন মুছে না যায়। দরকার হলে পরিবর্তনটি আবার করুন।");return}
-   toast(ok?"মাসিক বেতন ও ছাড় সেভ হয়েছে ✅ বাকি (unpaid) মাসিক বেতন অটো হিসাব হয়েছে।"
-           :"মাসিক বেতন ও ছাড় এই ব্রাউজারে সেভ হয়েছে, কিন্তু অনলাইনে পাঠানো যায়নি — ইন্টারনেট এলেই নিজে নিজে sync হবে।")})};
  if(f=$("itemForm"))f.onsubmit=function(e){e.preventDefault();var key=e.target.dataset.key,id=e.target.dataset.id,d=formData(e.target);
   if(key==="products"){
    var pr=Number(d.price),sd2=Number(d.sold);
@@ -11959,7 +12124,13 @@ function bindForms(){
     d.password=tPw?hashPw(tPw):(existTeacher?existTeacher.password||"":"")}
   if(key==="classes"){var clv=classLevel(d.name);
    if((clv==null||clv>=9)&&d.group==="__new__"&&!String(d.newGroup||"").trim()){
-    toast("নতুন গ্রুপের নাম লিখুন।");return}}
+    toast("নতুন গ্রুপের নাম লিখুন।");return}
+   if(String(d.monthlyFee==null?"":d.monthlyFee).trim()!==""&&
+      !(Number(d.monthlyFee)>=0)){
+    toast("মাসিক বেতন ঠিকমতো দিন — টাকার পরিমাণ লিখুন।");return}
+   if(String(d.feeDiscountValue==null?"":d.feeDiscountValue).trim()!==""&&
+      !(Number(d.feeDiscountValue)>=0)){
+    toast("শ্রেণির ছাড়ের পরিমাণ ঠিকমতো দিন।");return}}
   /* Bishoy: code obosshoi, ek-i class+group-e ek bishoy ekbar-i.
      Notun bishoy eksathe ekadhik shrenite jog hoy — proti
      shrenite alada entry, jekhane agei ache shekhane bad. */
@@ -12079,6 +12250,20 @@ function bindForms(){
      DB.departments.push({id:uid("dept"),name:item.group})}
    else item.group=String(d.group||"").trim();
    delete item.newGroup;
+   /* Ei class-er nijer masik beton o shrenir chhar.
+      Beton khali rakhle ager shreni (level) onujayi
+      man-i cholbe. */
+   item.monthlyFee=String(item.monthlyFee==null?"":item.monthlyFee).trim()===""?
+    "":String(Math.round(moneyNum(item.monthlyFee)));
+   if(["percent","amount"].indexOf(item.feeDiscountType)===-1)
+    item.feeDiscountType="none";
+   var fdv=moneyNum(item.feeDiscountValue);
+   if(item.feeDiscountType==="percent")fdv=Math.min(100,fdv);
+   item.feeDiscountValue=String(fdv);
+   /* Notun class-e beton/chhar na dile shreni (level)
+      onujayi ager man-i cholbe. */
+   if(!id&&item.monthlyFee===""&&item.feeDiscountType==="none"){
+    delete item.feeDiscountType;delete item.feeDiscountValue}
    if(!DB.teachers.some(function(t){return t.id===item.classTeacherId}))
     item.classTeacherId=""}
   if(key==="students")syncUnpaidMonthlyPayments(item.id);
@@ -12606,7 +12791,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-paypanel],[data-duenotice],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -12623,6 +12808,12 @@ document.addEventListener("click",function(e){
   if(view==="textbooks")render();else go("textbooks");return}
  if(t.dataset.subjectclass!=null){if(!isAdmin)return;
   adminSubjectClass=Number(t.dataset.subjectclass)||0;render();return}
+ if(t.dataset.paypanel){if(!isAdmin)return;
+  adminPayPanel=adminPayPanel===t.dataset.paypanel?"":t.dataset.paypanel;
+  render();
+  var payPanelEl=$("payPanel");
+  if(payPanelEl)payPanelEl.scrollIntoView({behavior:"smooth",block:"nearest"});
+  return}
  if(t.dataset.publicsubjectclass){
   publicSubjectClass=Number(t.dataset.publicsubjectclass)||9;
   render();return}
@@ -12770,7 +12961,7 @@ document.addEventListener("click",function(e){
  if(t.dataset.duenotice){if(!isAdmin)return;
   var sentGroups=sendDueNotices(t.dataset.duenotice);
   if(!sentGroups.length){toast("বাকি আছে এমন শিক্ষার্থী নেই।");return}
-  save();render();
+  if(!auraPreviewMode())save();render();
   toast("📢 পেমেন্ট নোটিশ পাঠানো হয়েছে — "+
    (sentGroups.length===1
     ?(sentGroups[0].stu?sentGroups[0].stu.name:sentGroups[0].name)
@@ -12788,7 +12979,8 @@ document.addEventListener("click",function(e){
    toast("❌ পেমেন্ট রিকোয়েস্ট Reject করা হয়েছে — শিক্ষার্থী আবার Apply করতে পারবে।")}
   else if(pact==="handpaid"){pp.method="নগদে অফিসে";stampPaid(pp,"hand");
    toast("🤲 হাতে হাতে পেমেন্ট নেওয়া হয়েছে — Paid দেখাবে, রিসিট ডাউনলোড করা যাবে।")}
-  save();render();return}
+  if(!(pp._previewAutoDue&&auraPreviewMode()))save();
+  render();return}
  if(t.dataset.faqanswer){if(!isAdmin)return;
   var fq1=(DB.faqQuestions||[]).find(function(x){
    return x.id===t.dataset.faqanswer});if(!fq1)return;
@@ -12915,6 +13107,8 @@ document.addEventListener("click",function(e){
   else if(act2==="export"){if(!isAdmin)return;
    cleanupSampleData();hashAllPasswords();
    var exportDb=cloneJson(DB);
+   if(exportDb.payments)exportDb.payments=exportDb.payments
+    .filter(function(p){return !p._previewAutoDue});
    delete exportDb._inboxPrivJwk;delete exportDb._recoveryCodes;
    if(exportDb.settings){delete exportDb.settings.adminPassword;
     delete exportDb.settings.adminEmail;
@@ -13943,9 +14137,9 @@ function canvasPdf(title,lines,filename,opts){
     cx,y,cw*0.55,25,600,dim);
    x.fillStyle=dim;x.font=F(600,25);x.textAlign="right";
    x.fillText(opts.enDoc
-    ?"Date: "+enDate(new Date().toISOString().slice(0,10))
+    ?"Date: "+enDate(todayStr())
     :"তারিখ: "+new Date().toLocaleDateString("bn-BD",
-     {day:"numeric",month:"long",year:"numeric"}),cx+cw,y);
+     {day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Dhaka"}),cx+cw,y);
    x.textAlign="left";y+=48}
   if(opts.body&&opts.body.length){
    opts.body.forEach(function(p){
@@ -14004,9 +14198,9 @@ function canvasPdf(title,lines,filename,opts){
   /* tarikh + shakkhor (chithite tarikh uporei ache) */
   var signW=340;
   if(!opts.body)ltext(opts.enDoc
-   ?"Date: "+enDate(new Date().toISOString().slice(0,10))
+   ?"Date: "+enDate(todayStr())
    :"তারিখ: "+new Date().toLocaleDateString("bn-BD",
-    {day:"numeric",month:"long",year:"numeric"}),
+    {day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Dhaka"}),
    cx,signY-52,420,26,600,dim);
   [cx,cx+cw-signW].forEach(function(sx,i){
    drawSignSlot(signSlots[i]||{label:"",data:null,img:null},
