@@ -1811,7 +1811,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.41",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.42",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -7739,6 +7739,24 @@ var GRADE_REF=[["A+","5","80–100"],["A","4","70–79"],["A-","3.5","60–69"],
 function ordinalEn(n){var s=["th","st","nd","rd"],v=n%100;
  return n+(s[(v-20)%10]||s[v]||s[0])}
 function gpText(p){return p==null?"":(p%1?p.toFixed(1):String(p))}
+/* Result card-e shrenir naam English-e: "নবম শ্রেণি" -> "Class 9"
+   (section alada field-e thake, tai ekhane section jog hoy na) */
+function enResultClass(label,classId){
+ var lv=null;
+ try{lv=classLevel(classId)}catch(e){}
+ if(!lv){
+  var bn={"প্রথম":1,"দ্বিতীয়":2,"তৃতীয়":3,"চতুর্থ":4,"পঞ্চম":5,
+   "ষষ্ঠ":6,"সপ্তম":7,"অষ্টম":8,"নবম":9,"দশম":10,"একাদশ":11,
+   "দ্বাদশ":12},s=String(label||"");
+  for(var k in bn)if(s.indexOf(k)>-1){lv=bn[k];break}
+  if(!lv){
+   var m=s.replace(/[০-৯]/g,function(d){
+    return "০১২৩৪৫৬৭৮৯".indexOf(d)}).match(/\d+/);
+   if(m)lv=parseInt(m[0],10)}}
+ if(lv)return "Class "+lv;
+ var t=String(label||"").trim();
+ if(!t||t==="—")return t;
+ return /[\u0980-\u09ff]/.test(t)?enText(t):t}
 function transcriptData(r,exam,stu,calc){
  var calcs=DB.results.filter(function(x){return x.examId===r.examId})
   .map(function(x){return{id:x.id,studentId:x.studentId,
@@ -7817,25 +7835,29 @@ function transcriptData(r,exam,stu,calc){
  else comment="Poor result. Work much harder and take guidance from your teachers.";
  var notes=[];
  if(!calc.fail&&!calc.passAll)
-  notes.push("সব বিষয়ের নম্বর সম্পূর্ণ না হওয়ায় ফলাফল এখনো অসম্পূর্ণ।");
+  notes.push("Result is incomplete as marks for all subjects "+
+   "are not yet complete.");
  if(calc.fail)
-  notes.push(bnNum(calc.failCount)+"টি বাধ্যতামূলক/গ্রুপ বিষয়ে "+
-   "অকৃতকার্য হওয়ায় মোট ফলাফল অকৃতকার্য (FAIL) — GPA 0.00।");
+  notes.push("Failed in "+calc.failCount+" compulsory/group "+
+   "subject"+(calc.failCount>1?"s":"")+
+   ", so the overall result is FAIL — GPA 0.00.");
  if(calc.optionalFailCount&&!calc.fail)
-  notes.push("ঐচ্ছিক (৪র্থ) বিষয়ে অকৃতকার্য হলেও মোট ফলাফল FAIL হয়নি — "+
-   "ঐচ্ছিক বিষয়ে ফেল করলে মোট ফলাফল ফেল হয় না।");
+  notes.push("Failed in the optional (4th) subject, but the "+
+   "overall result is not FAIL — failing the optional subject "+
+   "does not fail the overall result.");
  if(!calc.fail){
   var optPassRows=calc.rows.filter(function(row){
    return row.optional&&row.complete&&row.pass});
   if(calc.optionalBonus>0)
-   notes.push("ঐচ্ছিক (৪র্থ) বিষয়ের পয়েন্ট থেকে ২.০০ বাদ দিয়ে বাকি +"+
-    calc.optionalBonus.toFixed(2)+" মোট GPA-তে যোগ হয়েছে।");
+   notes.push("Optional (4th) subject bonus added to GPA: +"+
+    calc.optionalBonus.toFixed(2)+
+    " (the part of the grade point above 2.00).");
   else if(optPassRows.length)
-   notes.push("ঐচ্ছিক (৪র্থ) বিষয়ে "+
+   notes.push("Optional (4th) subject: "+
     optPassRows.map(function(row){
-     return "গ্রেড "+row.grade+" (পয়েন্ট "+
+     return "Grade "+row.grade+" (point "+
       Number(row.point||0).toFixed(2)+")"}).join(", ")+
-    " — ২.০০ বা তার কম হওয়ায় মোট GPA-তে যোগ হয়নি।")}
+    " — not added to the total GPA as it is 2.00 or below.")}
  var out={merit:merit,sectionPos:sectionPos,classPos:classPos,
   highest:highest,cls:cls,session:session,
   group:groupLabel,section:cls&&cls.section?cls.section:"—",
@@ -7855,6 +7877,8 @@ function transcriptData(r,exam,stu,calc){
   if(!out.held&&r._meta.held){
    out.held=r._meta.held;out.present=r._meta.present;
    out.absent=r._meta.absent}}
+ out.classLabel=enResultClass(out.classLabel,
+  cls?cls.id:stu.classId);
  return out}
 function tsSubValue(row){
  /* Sub = CQ + SQ (songkhipto) + theory — thakle jog kore dekhay,
@@ -7895,8 +7919,8 @@ function resultHtml(r){
    var v=row.parts[key];return v==null?"":v}
   var gp=rowGp(row);
   return "<tr><td>"+esc(row.sub.code||"")+'</td><td class="subj">'+
-   esc(row.sub.name)+
-   (row.optional?'<span class="ts-opt">ঐচ্ছিক (৪র্থ)</span>':"")+
+   esc(enSubject(row.sub.name))+
+   (row.optional?'<span class="ts-opt">Optional (4th)</span>':"")+
    "</td><td>"+row.full+"</td><td>"+
    (tsSubValue(row)==null?"":tsSubValue(row))+"</td><td>"+
    part("mcq")+"</td><td>"+part("practical")+"</td><td><b>"+
@@ -7916,7 +7940,7 @@ function resultHtml(r){
   :'<div><div class="ts-badge '+t.badge[1]+'">'+t.badge[0]+"</div></div>")+
  '<div class="ts-center">'+logoImg("ts-logo")+
  '<div class="ts-name">'+esc(s.name)+"</div>"+
-  '<div class="ts-address">'+esc(s.address||s.tagline||"")+"</div>"+
+  '<div class="ts-address">'+esc(enAddress(s.address))+"</div>"+
  '<div class="ts-address"><b>'+esc(exam.name)+'</b></div>'+
  '<span class="ts-label">Academic Transcript</span></div>'+
   '<table class="ts-grades"><tr><th>Range</th><th>Grade</th><th>Point</th></tr>'+
@@ -8071,7 +8095,7 @@ function downloadResultCard(r){
   var colX=[cx];for(var ci=0;ci<10;ci++)colX.push(colX[ci]+colW[ci]);
   var bodySize=Math.max(15,Math.min(26,rowH*0.44));
   var bodyRows=calc.rows.map(function(row){
-   var subj=wrap(row.sub.name,colW[1]-22,F(600,Math.min(25,bodySize)));
+   var subj=wrap(enSubject(row.sub.name),colW[1]-22,F(600,Math.min(25,bodySize)));
    var lh=Math.min(30,bodySize*1.18);
    var need=subj.length*lh+(row.optional?23:0)+8;
    var scale=need>rowH?Math.max(0.5,rowH/need):1;
@@ -8209,8 +8233,8 @@ function downloadResultCard(r){
    'px "Noto Sans Bengali",sans-serif';
   ctx.fillText(s.name,ccx,y+96);
   ctx.fillStyle="#33475b";
-  ctx.font=F(600,fitSize(s.address||s.tagline||"",centerW,27,600));
-  ctx.fillText(s.address||s.tagline||"",ccx,y+150);
+  ctx.font=F(600,fitSize(enAddress(s.address),centerW,27,600));
+  ctx.fillText(enAddress(s.address),ccx,y+150);
   var label="Academic Transcript";
   measure.font=F(700,25);
   var labelW=measure.measureText(label).width+58;
@@ -8281,7 +8305,7 @@ function downloadResultCard(r){
     ctx.fillText(l,colX[1]+11,sy);sy+=k.lh*sc});
    if(row.optional){
     ctx.fillStyle="#8a5a12";ctx.font=F(700,Math.round(19*sc));
-    ctx.fillText("ঐচ্ছিক (৪র্থ)",colX[1]+11,sy)}
+    ctx.fillText("Optional (4th)",colX[1]+11,sy)}
    function part(key){
     if(row.totalOnly||row.legacy!=null)return "";
     var v=row.parts[key];return v==null?"":String(v)}
@@ -9692,10 +9716,49 @@ var EN_SUBJECTS={"বাংলা":"Bangla","ইংরেজি":"English",
  "উদ্যোক্তা উন্নয়ন":"Entrepreneurship Development",
  "ব্যাংকিং":"Banking","বীমা":"Insurance",
  "সাচিবিক বিদ্যা":"Secretarial Science",
- "অফিস ব্যবস্থাপনা":"Office Management"};
+ "অফিস ব্যবস্থাপনা":"Office Management",
+ "বাংলা সাহিত্য":"Bangla Literature",
+ "বাংলা সহপাঠ":"Bangla Supplementary Reading",
+ "বাংলা ভাষার ব্যাকরণ ও নির্মিতি":"Bangla Grammar and Composition",
+ "বাংলা ব্যাকরণ ও নির্মিতি":"Bangla Grammar and Composition",
+ "ক্যারিয়ার শিক্ষা":"Career Education",
+ "শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা":
+  "Physical Education, Health Science and Sports",
+ "শারীরিক শিক্ষা ও স্বাস্থ্য":"Physical Education and Health",
+ "ধর্ম শিক্ষা":"Religious Education",
+ "গার্হস্থ্যবিজ্ঞান":"Home Science","সংগীত":"Music","পালি":"Pali",
+ "ভূগোল ও পরিবেশ":"Geography and Environment",
+ "পৌরনীতি ও নাগরিকতা":"Civics and Citizenship",
+ "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা":
+  "History of Bangladesh and World Civilization",
+ "ফিন্যান্স, ব্যাংকিং ও বীমা":"Finance, Banking and Insurance",
+ "ব্যবসায় সংগঠন ও ব্যবস্থাপনা":
+  "Business Organization and Management",
+ "উৎপাদন ব্যবস্থাপনা ও বিপণন":"Production Management and Marketing",
+ "কর্ম ও জীবনমুখী শিক্ষা":"Work and Life Oriented Education",
+ "কৃষিশিক্ষা":"Agriculture Studies",
+ "ইসলাম শিক্ষা":"Islamic Studies",
+ "হিন্দুধর্ম শিক্ষা":"Hindu Religion Education",
+ "খ্রীষ্টধর্ম শিক্ষা":"Christian Religion Education",
+ "বৌদ্ধধর্ম শিক্ষা":"Buddhist Religion Education",
+ "আরবি পাঠ":"Arabic","চারুপাঠ":"Charupath",
+ "সপ্তবর্ণা":"Saptabarna","সাহিত্য-কণিকা":"Sahitya-Kanika",
+ "আনন্দপাঠ":"Anandapath"};
 function enSubject(v){
- var s=String(v==null?"":v).trim();
- return EN_SUBJECTS[s]||enText(s)}
+ var s=String(v==null?"":v).trim().replace(/\s+/g," ");
+ if(EN_SUBJECTS[s])return EN_SUBJECTS[s];
+ /* "পদার্থবিজ্ঞান ১ম পত্র" -> "Physics 1st Paper" */
+ var paper="";
+ var pm=s.match(/\s*(১ম|২য়|1st|2nd)\s*(পত্র|Paper)$/i);
+ if(pm){paper=(pm[1]==="১ম"||/1st/i.test(pm[1])
+   ?" 1st Paper":" 2nd Paper");
+  s=s.slice(0,pm.index).trim()}
+ /* "তথ্য ও যোগাযোগ প্রযুক্তি (ICT)" -> full English + (ICT) */
+ var paren="";
+ var xm=s.match(/\s*\(([A-Za-z][A-Za-z0-9 ]*)\)$/);
+ if(xm&&EN_SUBJECTS[s.slice(0,xm.index).trim()]){
+  paren=" ("+xm[1]+")";s=s.slice(0,xm.index).trim()}
+ return (EN_SUBJECTS[s]||enText(s))+paren+paper}
 function enSignData(key){
  var d=signData(key);
  return{image:d.image,text:enName(d.text),
