@@ -1811,7 +1811,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.42",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.43",APP_VERSION_DATE="2026-12-31"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -6494,6 +6494,28 @@ function paymentAdminRow(p){
   "</div></div>"}
 function receiptNo(p){
  return "RCPT-"+String(p.id||"").replace(/[^A-Za-z0-9]/g,"").slice(-8).toUpperCase()}
+/* Receipt PDF full English: DB-te thaka Bangla value (mash, dhoron,
+   maddhom) shudhu receipt-e English-e dekhay, ek-i lekha duibar na. */
+function enPayMonth(p){
+ var m=paymentMonth(p),mm=String(m||"").match(/^(\d{4})-(\d{2})$/);
+ var EN=["January","February","March","April","May","June","July",
+  "August","September","October","November","December"];
+ if(mm&&EN[Number(mm[2])-1])return EN[Number(mm[2])-1]+" "+mm[1];
+ var t=String((p&&p.month)||"");
+ PAY_MONTHS.forEach(function(bn,i){t=t.split(bn).join(EN[i])});
+ return enText(t)||"—"}
+function enPayType(v){
+ var t=String(v==null?"":v).trim();
+ var map={"মাসিক বেতন":"Monthly Fee","ভর্তি ফি":"Admission Fee",
+  "পরীক্ষার ফি":"Examination Fee","অন্যান্য":"Other","ফি":"Fee"};
+ return map[t]||enText(t.replace(/\([^)]*\)/g,""))||"Fee"}
+function enPayMethod(v){
+ var t=String(v==null?"":v).trim();
+ if(/অফিসে|হাতে|Cash/i.test(t))return "Cash at Office";
+ if(/বিকাশ|bKash/i.test(t))return "bKash";
+ if(/রকেট|Rocket/i.test(t))return "Rocket";
+ if(/নগদ|Nagad/i.test(t))return "Nagad";
+ return enText(t.replace(/\([^)]*\)/g,""))||"—"}
 /* Paid payment-er receipt PDF: result card-er motoi canvas theke
    A4 page-e logo watermark, shikkharthir tothyo, mash, poriman,
    maddhom, tarikh o principal-er shakkhor shoho. */
@@ -6576,9 +6598,15 @@ function downloadReceipt(p){
   else{ctx.fillStyle=navy;rr(cx,y,110,110,22);ctx.fill();
    ctx.fillStyle="#fff";ctx.font=F(800,42);ctx.textAlign="center";
    ctx.fillText("AA",cx+55,y+32);ctx.textAlign="left"}
-  ltext(s.name,cx+134,y+2,cw-380,52,800,navy);
-  ltext(s.tagline||"",cx+134,y+66,cw-380,27,600,dim);
-  ltext((s.address||"")+"  •  "+(s.phone||"")+"  •  "+(s.email||""),
+  var academyName=enText(s.name||"")||"Aura Academy";
+  var sloganLine=enSlogan(s.tagline||s.slogan||"");
+  if(sloganLine.indexOf(academyName)===0)
+   sloganLine=sloganLine.slice(academyName.length)
+    .replace(/^[\s—–-]+/,"");
+  ltext(academyName,cx+134,y+2,cw-380,52,800,navy);
+  ltext(sloganLine,cx+134,y+66,cw-380,27,600,dim);
+  ltext([s.address?enAddress(s.address):"",enDigits(s.phone||""),
+   s.email||""].filter(Boolean).join("  •  "),
    cx+134,y+104,cw-380,24,400,dim);
   /* PAID stamp */
   ctx.save();ctx.translate(cx+cw-118,y+58);ctx.rotate(-0.16);
@@ -6589,7 +6617,7 @@ function downloadReceipt(p){
   ctx.textBaseline="top";ctx.textAlign="left";
   y+=168;
   ctx.fillStyle=gold;ctx.fillRect(cx,y,cw,4);y+=30;
-  var title="পেমেন্ট রিসিট  •  Money Receipt";
+  var title="Money Receipt";
   measure.font=F(800,34);
   var tw=measure.measureText(title).width+72;
   ctx.fillStyle=navy;rr(W/2-tw/2,y,tw,62,31);ctx.fill();
@@ -6597,16 +6625,17 @@ function downloadReceipt(p){
   ctx.fillText(title,W/2,y+11);ctx.textAlign="left";
   y+=104;
   var amount=paymentPayable(p);
-  var rows=[["রিসিট নং",receiptNo(p)],
-   ["তারিখ",p.paidDate||p.date||todayStr()],
-   ["শিক্ষার্থীর নাম",p.studentName||(stu?stu.name:"—")],
-   ["Student ID",stu?stu.studentId:"—"],
-   ["রোল নম্বর",p.roll||(stu?stu.roll:"—")],
-   ["শ্রেণি",stu?className(stu.classId)+(deptOf(stu)?" • "+deptOf(stu):""):"—"],
-   ["মাস",payMonthLabel(paymentMonth(p))],
-   ["ধরন",p.type||"ফি"],
-   ["মাধ্যম",p.method||"—"],
-   ["Transaction ID",p.trx||"—"]];
+  var rows=[["Receipt No.",receiptNo(p)],
+   ["Date",enDate(p.paidDate||p.date||todayStr())],
+   ["Student Name",enName(p.studentName||(stu?stu.name:""))||"—"],
+   ["Student ID",enDigits(stu?stu.studentId:"")||"—"],
+   ["Roll Number",enDigits(p.roll||(stu?stu.roll:""))||"—"],
+   ["Class",stu?[enClass(stu),enDept(deptOf(stu))]
+     .filter(Boolean).join(" • ")||"—":"—"],
+   ["Month",enPayMonth(p)],
+   ["Type",enPayType(p.type)],
+   ["Method",enPayMethod(p.method)],
+   ["Transaction ID",enText(p.trx||"")||"—"]];
   var rowH=58;
   rows.forEach(function(r,i){
    var ry=y+i*rowH;
@@ -6618,21 +6647,23 @@ function downloadReceipt(p){
    ltext(r[0],cx+22,ry+13,262,27,600,dim);
    ltext(r[1],cx+326,ry+12,cw-352,29,700,ink)});
   y+=rows.length*rowH+28;
-  var brk=paymentBreakdownText(p);
+  var brk="";
+  if(p.type==="মাসিক বেতন"&&p.feeAmount!=null&&p.feeAmount!==""){
+   var feeAmt=Math.round(moneyNum(p.feeAmount)),
+    discAmt=Math.round(Number(p.discountAmount)||0);
+   if(discAmt>0)brk="Monthly fee ৳"+feeAmt+"  •  Discount −৳"+discAmt}
   if(brk){ctext(brk,cx,y,cw,26,600,dim);y+=48}
   ctx.fillStyle="rgba(30,107,46,.08)";rr(cx,y,cw,104,16);ctx.fill();
   ctx.strokeStyle=green;ctx.lineWidth=2.5;rr(cx,y,cw,104,16);ctx.stroke();
-  ltext("মোট পরিশোধিত",cx+30,y+32,340,32,700,navy);
+  ltext("Total Paid",cx+30,y+32,340,32,700,navy);
   ctx.fillStyle=green;ctx.textAlign="right";
-  ctx.font=F(800,fit("৳ "+bnNum(amount),cw-420,56,800));
-  ctx.fillText("৳ "+bnNum(amount),cx+cw-30,y+22);ctx.textAlign="left";
+  ctx.font=F(800,fit("৳ "+amount,cw-420,56,800));
+  ctx.fillText("৳ "+amount,cx+cw-30,y+22);ctx.textAlign="left";
   y+=150;
-  ctext("✅ Payment Confirmed — আপনার পেমেন্ট সফলভাবে গৃহীত হয়েছে।",
-   cx,y,cw,28,700,green);
   /* shakkhor: bame grohonkari, dane principal */
   var signY=fy+fh-250,signW=340;
   function drawSign(x,withPrincipal,label){
-   var d=signData("principal");
+   var d=enSignData("principal");
    if(withPrincipal){
     if(signImg&&signImg.naturalWidth){
      var sc=Math.min((signW-30)/signImg.naturalWidth,86/signImg.naturalHeight);
@@ -6665,9 +6696,29 @@ function downloadReceipt(p){
    if(withPrincipal)lines.push([signDateText(""),600,22,dim]);
    lines.forEach(function(l,i){
     ctext(l[0],x,signY+104+i*30,signW,l[2],l[1],l[3])})}
-  drawSign(cx,false,"গ্রহণকারীর স্বাক্ষর");
-  drawSign(cx+cw-signW,true,"অধ্যক্ষের স্বাক্ষর ও সিল");
-  ctext("ধন্যবাদ — "+(s.slogan||s.name),cx,fy+fh-58,cw,24,600,dim);
+  drawSign(cx,false,"Receiver's Signature");
+  /* TrxID thakle grohonkarir shakkhorer jaygay Online
+     Generated seal — online payment-e hate shakkhor lage na. */
+  if(String(p.trx||"").trim()){
+   ctx.save();
+   ctx.translate(cx+signW/2,signY+30);ctx.rotate(-0.12);
+   ctx.globalAlpha=0.92;ctx.strokeStyle=green;ctx.fillStyle=green;
+   ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,76,0,Math.PI*2);ctx.stroke();
+   ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,65,0,Math.PI*2);ctx.stroke();
+   ctx.textAlign="center";ctx.textBaseline="top";
+   ctx.font=F(700,fit(academyName.toUpperCase(),88,16,700));
+   ctx.fillText(academyName.toUpperCase(),0,-54);
+   ctx.lineWidth=2;ctx.beginPath();
+   ctx.moveTo(-46,-28);ctx.lineTo(46,-28);ctx.stroke();
+   ctx.font=F(800,fit("ONLINE",118,31,800));
+   ctx.fillText("ONLINE",0,-22);
+   ctx.font=F(800,fit("GENERATED",116,25,800));
+   ctx.fillText("GENERATED",0,11);
+   ctx.font=F(700,fit("✓ TrxID Verified",80,16,700));
+   ctx.fillText("✓ TrxID Verified",0,42);
+   ctx.restore();ctx.textAlign="left";ctx.textBaseline="top"}
+  drawSign(cx+cw-signW,true,"Principal");
+  ctext("Thank you!",cx,fy+fh-58,cw,24,600,dim);
   var dataUrl=canvas.toDataURL("image/jpeg",0.92);
   var bin=atob(dataUrl.split(",")[1]);
   var jpeg=new Uint8Array(bin.length);
