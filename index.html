@@ -811,6 +811,19 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 .itemrow b.t{display:block;font-size:16.5px}
 .itemrow small{color:var(--dim);display:block}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
+/* Admin Human Chat thread + reply */
+.hchat-card{margin:-2px 0 12px;padding:14px}
+.hchat-thread{display:flex;flex-direction:column;gap:9px;
+ max-height:46dvh;overflow-y:auto;padding:2px 2px 8px;
+ -webkit-overflow-scrolling:touch}
+.hchat-time{display:block;font-size:11.5px;opacity:.72;margin-top:3px}
+.hchat-reply{display:flex;gap:8px;margin-top:10px}
+.hchat-reply input{flex:1;min-width:0;min-height:48px;padding:10px 15px;
+ border-radius:999px;border:1.5px solid var(--border);
+ background:var(--bg);color:var(--text);font-size:16px}
+.hchat-reply input:focus{outline:none;border-color:var(--accent);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.hchat-reply .btn{flex:none;border-radius:999px}
 .profilehead{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
 .avatar{width:74px;height:74px;border-radius:50%;flex:none;color:#fff;display:grid;place-items:center;
  font-family:"Noto Sans Bengali",sans-serif;font-size:31px;font-weight:800;
@@ -1496,28 +1509,30 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
  .shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:1024px){
  .shopgrid{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:14px}}
-.shopcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.shopmedia{position:relative;height:160px;display:grid;place-items:center;padding-top:30px;box-sizing:border-box;font-size:42px;
+.card.shopcard{display:flex;flex-direction:column}
+.shopmedia{position:relative;aspect-ratio:4/3;display:flex;align-items:flex-end;
+ justify-content:center;box-sizing:border-box;font-size:42px;overflow:hidden;
  background:linear-gradient(140deg,var(--alt),color-mix(in srgb,var(--gold) 26%,var(--surface)))}
-.bookcover{position:relative;width:90px;height:118px;border-radius:6px 10px 10px 6px;
- color:#fff;padding:10px 8px 8px 14px;display:flex;flex-direction:column;gap:4px;
- box-shadow:0 14px 26px rgba(7,38,59,.35),inset 0 0 0 1px rgba(255,255,255,.25);
- overflow:hidden;text-align:left}
+.bookcover{position:relative;width:90px;aspect-ratio:3/4;flex:none;
+ border-radius:4px 8px 8px 4px;box-sizing:border-box;
+ color:#fff;padding:13px 8px 10px 19px;display:flex;flex-direction:column;gap:3px;
+ box-shadow:0 12px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.25);
+ overflow:hidden;text-align:left;overflow-wrap:anywhere}
 .bookcover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;
  background:rgba(0,0,0,.28);box-shadow:inset -2px 0 3px rgba(255,255,255,.25)}
-.bookcover::after{content:"";position:absolute;right:-26px;top:-26px;width:78px;height:78px;
+.bookcover::after{content:"";position:absolute;right:-24px;top:-24px;width:74px;height:74px;
  border-radius:50%;background:rgba(255,255,255,.14)}
-.bookcover .bcbrand{font-size:9px;font-weight:800;letter-spacing:.2px;white-space:nowrap;
+.bookcover .bcbrand{font-size:8.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap;
  text-transform:uppercase;opacity:.92}
-.bookcover .bctitle{font-size:13.5px;font-weight:800;line-height:1.3}
-.bookcover .bcsub{font-size:10.5px;font-weight:700;line-height:1.35;opacity:.95}
-.bookcover .bcfoot{margin-top:auto;font-size:10px;font-weight:800;
+.bookcover .bctitle{font-size:15px;font-weight:800;line-height:1.25}
+.bookcover .bcsub{font-size:11.5px;font-weight:700;line-height:1.35;opacity:.95}
+.bookcover .bcfoot{margin-top:auto;font-size:10.5px;font-weight:800;
  border-top:1px solid rgba(255,255,255,.45);padding-top:5px}
 .shopsold{color:var(--goldink);font-weight:800;font-size:13.5px}
 .shopmedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shopmedia .stocktag{position:absolute;top:9px;left:9px;z-index:1;padding:1px 8px;font-size:12px;
+.shopmedia .stocktag{position:absolute;top:8px;left:8px;z-index:1;padding:1px 8px;font-size:11.5px;
  background:var(--surface);box-shadow:var(--shadow-sm)}
-.shopbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.shopbody{padding:13px 0 0;display:flex;flex-direction:column;gap:4px;flex:1}
 .shopbody p{margin:0;white-space:pre-line}
 .shopdesc{color:var(--dim);font-size:13.5px;line-height:1.4}
 .shopbody h3{margin:0;font-size:15.5px;line-height:1.35}
@@ -1544,16 +1559,18 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
 .orderprod small{color:var(--dim);display:block}
 @media(max-width:640px){
  .shopbanner{padding:22px 18px}
- .shopgrid .shopcard{padding:0;border-radius:16px}
- .shopmedia{height:134px;font-size:36px;padding-top:28px}
- .bookcover{width:74px;height:98px;padding:8px 7px 7px 12px}
- .bookcover .bctitle{font-size:12.5px}
- .bookcover .bcsub{font-size:10.5px}
- .bookcover .bcbrand{font-size:9px}
+ .shopgrid .shopcard{border-radius:16px}
+ .shopmedia{font-size:36px}
+ .bookcover{width:68px;padding:10px 6px 8px 15px;gap:2px}
+ .bookcover::before{width:7px}
+ .bookcover::after{right:-18px;top:-18px;width:56px;height:56px}
+ .bookcover .bctitle{font-size:13px}
+ .bookcover .bcsub{font-size:10px}
+ .bookcover .bcbrand{font-size:7.5px}
  .bookcover .bcfoot{font-size:9.5px;padding-top:4px}
- .shopmedia .stocktag{top:8px;left:8px;max-width:calc(100% - 16px);
-  padding:1px 8px;font-size:11.5px;line-height:1.5}
- .shopbody{padding:9px 10px 10px;gap:3px}
+ .shopmedia .stocktag{top:6px;left:6px;max-width:calc(100% - 12px);
+  padding:1px 7px;font-size:10.5px;line-height:1.5}
+ .shopbody{padding:10px 0 0;gap:3px}
  .shopcat{font-size:11.5px}
  .shopbody h3{font-size:14.5px;line-height:1.35}
  .shopbody p{font-size:12.5px;line-height:1.45}
@@ -1561,8 +1578,11 @@ nav.main .navpill.shopbtn.on{outline:2px solid var(--navy);outline-offset:2px;
  .shopbody .btn{min-height:38px;padding:7px 6px;font-size:13.5px;line-height:1.3}}
 @media(max-width:380px){
  .shopgrid{gap:9px}
- .shopmedia{height:128px;font-size:34px}
- .shopbody{padding:9px 10px 10px}
+ .shopmedia{font-size:34px}
+ .bookcover{width:62px}
+ .bookcover .bctitle{font-size:12px}
+ .bookcover .bcsub{font-size:9.5px}
+ .shopbody{padding:10px 0 0}
  .shopbody h3{font-size:14px}
  .shopbody p{font-size:12.5px}
  .shopprice{font-size:17.5px}}
@@ -2193,7 +2213,7 @@ svg.picon{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.24em;
 .adminmenu .amic .picon{width:20px;height:20px}
 .ic .picon,.qic .picon,.wic .picon{width:23px;height:23px}
 .oemoji .picon{width:38px;height:38px}
-.bookcover .bcfoot .picon{width:14px;height:14px}
+.bookcover .bcfoot .picon{width:13px;height:13px}
 .fcic .picon{width:17px;height:17px}
 .floatinstall .picon{width:18px;height:18px}
 .bcheck .picon{width:17px;height:17px}
@@ -2280,14 +2300,14 @@ section.block.teachsec{content-visibility:visible}
 <footer class="site"><div class="wrap foot" id="foot"></div></footer>
 <noscript><div class="wrap" style="padding:24px 16px"><h1>Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</h1><p>ক্লাস ৬–১২ এর অধ্যায়ভিত্তিক সমস্যার সমাধান, বোর্ড ফোকাসড SSC/HSC সাজেশন, অনলাইন ভর্তি, নোটিশ ও NCTB পাঠ্যপুস্তক। যোগাযোগ: 01978588571 • auraacademy.edu@gmail.com</p><p><a href="#admission">অনলাইন ভর্তি</a> • <a href="#notice">নোটিশ</a> • <a href="#blog">ব্লগ</a> • <a href="#textbooks">পাঠ্যপুস্তক</a> • <a href="#contact">যোগাযোগ</a></p></div></noscript>
 <nav class="bottomnav" id="bottomNav" aria-label="নিচের মেনু"></nav>
-<a class="floatinstall" href="#app" data-install-btn aria-label="অ্যাপ ডাউনলোড করো" title="অ্যাপ ডাউনলোড করো"><span aria-hidden="true">📱</span><span class="fitext">অ্যাপ</span></a>
+<!-- vasoman App Download button bad: oi jaygay ekhon Aura Academy Admin Bot chat button (niche) -->
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.49",APP_VERSION_DATE="2027-01-01"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.50",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -2793,7 +2813,17 @@ function splitPublic(db){
   products:cloneJson(db.products||[]),
   attendanceDays:cloneJson(db.attendanceDays||[]),
   notices:cloneJson((db.notices||[]).filter(isAllClassNotice)),
-  exams:[],results:[],students:[],teachers:[],attSummary:{}};
+  exams:[],results:[],students:[],teachers:[],attSummary:{},
+  /* Human chat: Admin-er reply shudhu encrypted blob hishebe
+     public payload-e jay (visitor-er nijer key diye encrypt
+     kora) — key chara keu porte parbe na. 30 diner purono
+     blob nije nije bad jay. */
+  humanChatOutbox:(function(){var out={},now=Date.now();
+   Object.keys(db.humanChatOutbox||{}).forEach(function(k){
+    var v=db.humanChatOutbox[k];
+    if(v&&v.iv&&v.ct&&now-(Number(v.ts)||0)<30*24*3600*1000)
+     out[k]={iv:v.iv,ct:v.ct,ts:Number(v.ts)||now}});
+   return out})()};
  Object.keys(db.settings||{}).forEach(function(k){
   /* Shakkhorer naam/chhobi/style/podobi public result card-eo
      lagbe, tai public payload-e thake (shudhu shikkhagoto
@@ -2834,6 +2864,9 @@ function expandPublic(pub){
   if(!Array.isArray(db[k]))db[k]=[]});
  db.applications=[];db.payments=[];db.notes=[];db.attendance=[];
  db.faqQuestions=[];db.passwordResetRequests=[];
+ db.humanChats=[]; /* asol chat private vault-e; public-e shudhu encrypted reply */
+ if(!db.humanChatOutbox||typeof db.humanChatOutbox!=="object")
+  db.humanChatOutbox={};
  db.reservedStudentIds=[]; /* private vault theke mergePrivate-e ashe */
  db._attSummary=db.attSummary||{};delete db.attSummary;
  return db}
@@ -2853,6 +2886,8 @@ function privatePart(db){
   results:cloneJson(db.results||[]),
   faqQuestions:cloneJson(db.faqQuestions||[]),
   passwordResetRequests:cloneJson(db.passwordResetRequests||[]),
+  humanChats:cloneJson(db.humanChats||[]),
+  humanChatOutbox:cloneJson(db.humanChatOutbox||{}),
   _inboxPrivJwk:cloneJson(db._inboxPrivJwk||null),
   studentIdAura3V1:db.studentIdAura3V1?1:0,
   _recoveryCodes:cloneJson(db._recoveryCodes||{})}}
@@ -2860,7 +2895,8 @@ function mergePrivate(pub,priv){
  var db=expandPublic(pub);
  ["settings","students","teachers","applications","payments",
   "notes","attendance","notices","exams","results",
-  "faqQuestions","passwordResetRequests"].forEach(
+  "faqQuestions","passwordResetRequests","humanChats",
+  "humanChatOutbox"].forEach(
   function(k){if(priv[k]!=null)db[k]=cloneJson(priv[k])});
  db.reservedStudentIds=Array.isArray(priv.reservedStudentIds)
   ?cloneJson(priv.reservedStudentIds):[];
@@ -3610,6 +3646,51 @@ function applyInboxData(kind,data){
     date:/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||""))?data.date:todayStr(),
     status:"pending"});
   return true}
+ if(kind==="humanChat"&&data&&data.chatId){
+  /* Chat bot-er Human chat: visitor-er message encrypted
+     inbox diye Admin-er kache ashe. Login chara pathano jay
+     bole shudhu simito field-i dhukbe — naam/mobile/text
+     kata, chat id o reply-key jachai kora. Ek-i message
+     abar ele duplicate hobe na. */
+  var hcId=String(data.chatId||"");
+  var hcText=inboxStr(data.text,1000).trim();
+  if(!/^[A-Za-z0-9_-]{16,64}$/.test(hcId)||!hcText)
+   return false;
+  DB.humanChats=DB.humanChats||[];
+  var hc=DB.humanChats.find(function(x){return x.id===hcId});
+  if(!hc){
+   /* Spam-e inbox bhore jabe na: shesh 40-ta chat-i thakbe,
+      purono nishkrio chat nije nije bad jabe. */
+   DB.humanChats.sort(function(a,b){
+    return (Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)});
+   while(DB.humanChats.length>=40){
+    var dropped=DB.humanChats.pop();
+    if(dropped&&DB.humanChatOutbox)
+     delete DB.humanChatOutbox[sha256Hex(dropped.id)]}
+   hc={id:hcId,name:"",phone:"",keyB64:"",msgs:[],
+    unread:0,createdAt:Date.now(),updatedAt:Date.now()};
+   DB.humanChats.unshift(hc)}
+  var hcName=inboxStr(data.name,80).trim();
+  var hcPhone=inboxStr(data.phone,20).trim();
+  if(hcName)hc.name=hcName;
+  if(hcPhone)hc.phone=hcPhone;
+  /* Reply encrypt korar visitor key (32 byte AES, base64) —
+     shudhu thik format-e elei neoa hobe, ekbar bosle ar
+     bodlano jabe na (onno keu chat dokhol korte parbe na). */
+  var hcKey=String(data.keyB64||"");
+  if(!hc.keyB64&&/^[A-Za-z0-9+/]{43}=$/.test(hcKey))
+   hc.keyB64=hcKey;
+  var hcMsgId=inboxId(data.id,"hcmsg");
+  if(!hc.msgs.some(function(m){return m.id===hcMsgId})){
+   var hcTs=Number(data.ts)||Date.now();
+   if(hcTs>Date.now()+5*60*1000||hcTs<Date.now()-30*24*3600*1000)
+    hcTs=Date.now();
+   hc.msgs.push({id:hcMsgId,from:"visitor",
+    text:hcText,ts:hcTs});
+   if(hc.msgs.length>120)hc.msgs=hc.msgs.slice(-120);
+   hc.unread=(Number(hc.unread)||0)+1}
+  hc.updatedAt=Date.now();
+  return true}
  if(kind==="passwordResetRequest"&&data&&data.studentLoginId){
   /* Login chara asha request: Admin jachai kore reset
      korben, tai ekhane password bodlano hoy na — shudhu
@@ -3644,12 +3725,223 @@ function applyInboxData(kind,data){
     String(data.code)}
   return true}
  return false}
+/* ===== Admin Notification (bibhinno app-er moto) =====
+   Admin je device/app-e login thakben, shei device-ei
+   payment request, vorti abedon, Human Chat sms, password
+   reset request ar student proshno ele system notification
+   asbe (sound/vibration shoho), install kora app-er icon-e
+   badge count-o uthbe. Notification pete Admin Dashboard
+   theke ekbar "Notification chalu korun" chap diye
+   permission dite hobe. App puropuri bondho thakle browser
+   notification pathate pare na — app khola ba background-e
+   thaklei asbe (20 second por por nije check kore). */
+var adminNotifPrimed=false,adminSwReg=null,adminSwPromise=null;
+function adminNotifSupported(){return "Notification" in window}
+function adminNotifGranted(){
+ return adminNotifSupported()&&Notification.permission==="granted"}
+function adminNotifIcon(){
+ var m=document.getElementById("pwaManifest");
+ var inAssets=m&&/\/assets\/manifest\.json/.test(m.href||"");
+ return (inAssets?"assets/":"")+"icon-192.png?v=20270101logoT"}
+function ensureAdminSw(){
+ if(adminSwReg)return Promise.resolve(adminSwReg);
+ if(adminSwPromise)return adminSwPromise;
+ if(!("serviceWorker" in navigator))return Promise.resolve(null);
+ /* Shudhu Admin notification chalu korlei service worker
+    register hobe — sadharon visitor-er browser-e offline
+    cache bosbe na. Live site-e sw.js index-er pashe,
+    Space test-e assets/-e thake. */
+ adminSwPromise=navigator.serviceWorker.register("sw.js")
+  .catch(function(){
+   return navigator.serviceWorker.register("assets/sw.js")})
+  .then(function(reg){adminSwReg=reg||null;return adminSwReg})
+  .catch(function(){adminSwPromise=null;return null});
+ return adminSwPromise}
+function openAdminNotifTab(tab){
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ view="admin";loginTab="admin";
+ if(tab)adminTab=tab;
+ closeModal();render();window.scrollTo(0,0)}
+if("serviceWorker" in navigator&&
+   navigator.serviceWorker.addEventListener)
+ navigator.serviceWorker.addEventListener("message",function(e){
+  var d=e.data||{};
+  if(d.type==="aura-admin-notif")openAdminNotifTab(d.tab)});
+function showAdminNotification(title,body,tab,tag){
+ if(!adminNotifGranted())return;
+ var mf=document.getElementById("pwaManifest");
+ var inAssets=mf&&/\/assets\/manifest\.json/.test(mf.href||"");
+ var url=(inAssets?"../":"")+"index.html#admin";
+ var opts={body:body||"",icon:adminNotifIcon(),
+  badge:adminNotifIcon(),tag:tag||"aura-admin",
+  renotify:true,vibrate:[180,80,180],
+  data:{tab:tab||"dashboard",url:url}};
+ ensureAdminSw().then(function(reg){
+  if(reg&&reg.showNotification){
+   reg.showNotification(title,opts).catch(function(){});
+   return}
+  try{
+   var n=new Notification(title,opts);
+   n.onclick=function(){try{window.focus()}catch(e){}
+    openAdminNotifTab(tab);n.close()}}
+  catch(e){}})}
+function adminNotifEvent(kind,data){
+ if(!data)return null;
+ function stuName(id){
+  var s=(DB.students||[]).find(function(x){return x.id===id});
+  return s?s.name:""}
+ if(kind==="payment")return{label:"পেমেন্ট",tab:"payments",
+  tag:"aura-pay-"+(data.id||""),
+  title:"💳 নতুন পেমেন্ট রিকোয়েস্ট",
+  body:(stuName(data.studentId)||"শিক্ষার্থী")+" • ৳"+
+   bnNum(data.amount||0)+" • "+(data.type||"")+" • "+
+   (data.method||"")+(data.trx?" • Trx: "+data.trx:"")};
+ if(kind==="application")return{label:"ভর্তি আবেদন",
+  tab:"applications",
+  tag:"aura-app-"+(data.id||data.trackingId||""),
+  title:"📝 নতুন ভর্তি আবেদন",
+  body:(data.name||"")+" • "+className(data.classId)+
+   (data.phone?" • 📞 "+data.phone:"")};
+ if(kind==="humanChat")return{label:"Human Chat",
+  tab:"humanchat",tag:"aura-chat-"+(data.chatId||""),
+  title:"💬 Human Chat মেসেজ",
+  body:(data.name||"অতিথি")+": "+
+   String(data.text||"").slice(0,90)};
+ if(kind==="passwordResetRequest")return{
+  label:"পাসওয়ার্ড রিসেট",tab:"students",
+  tag:"aura-pwreq-"+(data.studentLoginId||""),
+  title:"🔑 পাসওয়ার্ড রিসেট রিকোয়েস্ট",
+  body:(data.studentLoginId||"")+
+   (data.phone?" • 📞 "+data.phone:"")};
+ if(kind==="faqQuestion")return{label:"প্রশ্ন",tab:"faqs",
+  tag:"aura-faq-"+(data.id||""),
+  title:"❓ নতুন প্রশ্ন",
+  body:(stuName(data.studentId)||"শিক্ষার্থী")+": "+
+   String(data.q||"").slice(0,90)};
+ return null}
+function adminPendingCount(){
+ if(typeof DB==="undefined"||!DB)return 0;
+ var n=0;
+ n+=(DB.payments||[]).filter(function(p){
+  return p.status==="pending"}).length;
+ n+=(DB.applications||[]).filter(function(a){
+  return a.status==="pending"}).length;
+ n+=(DB.passwordResetRequests||[]).filter(function(x){
+  return x.status==="pending"}).length;
+ n+=(DB.faqQuestions||[]).filter(function(x){
+  return x.status==="pending"}).length;
+ if(typeof humanChatUnread==="function")n+=humanChatUnread();
+ return n}
+function updateAdminBadge(){
+ try{
+  if(!navigator.setAppBadge)return;
+  if(typeof isAdmin!=="undefined"&&isAdmin){
+   var n=adminPendingCount(),p=null;
+   if(n>0)p=navigator.setAppBadge(n);
+   else if(navigator.clearAppBadge)
+    p=navigator.clearAppBadge();
+   if(p&&p.catch)p.catch(function(){})}
+ }catch(e){}}
+function clearAdminBadge(){
+ try{
+  if(navigator.clearAppBadge){
+   var p=navigator.clearAppBadge();
+   if(p&&p.catch)p.catch(function(){})}
+ }catch(e){}}
+function adminNotifyEvents(events){
+ var first=!adminNotifPrimed;adminNotifPrimed=true;
+ updateAdminBadge();
+ if(!events||!events.length)return;
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ if(first||events.length>3){
+  /* Login-er somoy joma thaka request: ekta summary
+     notification-i jabe, alada alada kore birokto korbe na. */
+  var counts={};
+  events.forEach(function(ev){
+   counts[ev.label]=(counts[ev.label]||0)+1});
+  var parts=Object.keys(counts).map(function(k){
+   return k+" "+bnNum(counts[k])+"টি"});
+  showAdminNotification("🔔 Aura Academy — "+
+   bnNum(events.length)+"টি নতুন রিকোয়েস্ট",
+   parts.join(" • "),"dashboard","aura-admin-summary")}
+ else events.forEach(function(ev){
+  showAdminNotification(ev.title,ev.body,ev.tab,ev.tag)});
+ if(!document.hidden&&typeof toast==="function"){
+  toast(events.length===1
+   ?events[0].title+" — "+events[0].body
+   :"🔔 "+bnNum(events.length)+"টি নতুন রিকোয়েস্ট এসেছে");
+  try{if(navigator.vibrate)navigator.vibrate([180,80,180])}
+  catch(e){}}}
+function adminNotifCardHtml(){
+ var inner;
+ if(!adminNotifSupported())
+  inner='<div class="grow"><b class="t">🔔 Notification</b>'+
+   '<small>এই অ্যাপে notification আসবে না — Chrome দিয়ে সাইট খুলে Install app করে Admin Login থাকলে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্টের notification আসবে।</small></div>'+
+   '<div class="actions"><button class="btn small" data-act="installApp">📲 অ্যাপ ইনস্টল করুন</button></div>';
+ else if(Notification.permission==="granted")
+  inner='<div class="grow"><b class="t">🔔 Notification চালু আছে</b>'+
+   '<small>পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে এই ডিভাইসে notification আসবে (অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে)।</small></div>'+
+   '<div class="actions"><button class="btn ghost small" data-act="adminNotifTest">Test notification</button></div>';
+ else if(Notification.permission==="denied")
+  inner='<div class="grow"><b class="t">🔔 Notification বন্ধ আছে</b>'+
+   '<small>ব্রাউজারের Site settings থেকে Notification Allow করুন, তারপর এই পেজ আবার খুলুন।</small></div>';
+ else
+  inner='<div class="grow"><b class="t">🔔 Notification চালু করুন</b>'+
+   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই এই ডিভাইসে app-এর মতো notification আসবে।</small></div>'+
+   '<div class="actions"><button class="btn small" data-act="adminNotifOn">🔔 চালু করুন</button></div>';
+ return '<section class="block"><div class="itemrow">'+
+  inner+"</div></section>"}
+function enableAdminNotifications(){
+ if(!adminNotifSupported()){
+  toast("এই অ্যাপ/ব্রাউজারে notification support নেই — Chrome দিয়ে সাইট খুলে Install app করুন।");
+  return}
+ Notification.requestPermission().then(function(p){
+  if(p==="granted")
+   ensureAdminSw().then(function(){
+    showAdminNotification("🔔 Aura Academy Notification চালু হয়েছে",
+     "এখন থেকে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্ট এলে এখানে notification আসবে।",
+     "dashboard","aura-admin-test");
+    toast("🔔 Notification চালু হয়েছে ✅");
+    updateAdminBadge();render()});
+  else{
+   toast("Notification permission দেওয়া হয়নি — ব্রাউজারের Site settings থেকে Allow করুন।");
+   render()}
+ }).catch(function(){
+  toast("Notification চালু করা যায়নি — আবার চেষ্টা করুন।")})}
+function testAdminNotification(){
+ if(!adminNotifGranted()){enableAdminNotifications();return}
+ showAdminNotification("🔔 Test Notification — Aura Academy",
+  "Notification ঠিকমতো কাজ করছে ✅ নতুন রিকোয়েস্ট এলে এভাবেই আসবে।",
+  "dashboard","aura-admin-test");
+ toast("Test notification পাঠানো হয়েছে 🔔")}
+/* Notification chalu thakle Admin login obosthay proti
+   20 second-e notun request check hobe — app background-e
+   thakleo (onno app use korleo) notification pouche jabe.
+   Form-e lekha ba modal khola thakle screen-e thaka obosthay
+   pull hobe na, lekha hariye jabe na. */
+setInterval(function(){
+ if(typeof isAdmin==="undefined"||!isAdmin)return;
+ if(!adminNotifGranted())return;
+ if(typeof vaultKeyRaw==="undefined"||!vaultKeyRaw)return;
+ if(typeof isOnline==="function"&&!isOnline())return;
+ if(typeof localDirty!=="undefined"&&localDirty)return;
+ if(!document.hidden){
+  var ae=document.activeElement;
+  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+  var modal=document.getElementById("modal");
+  if(modal&&modal.classList.contains("open"))return}
+ if(typeof loadRemote==="function")loadRemote();
+},20000);
+setTimeout(function(){
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    adminNotifGranted()){
+  ensureAdminSw();updateAdminBadge()}},3000);
 function mergeInboxItems(items){
  items=(items||[]).filter(function(it){
   return it&&!mergedInboxIds[it.id]});
- if(!items.length||!DB._inboxPrivJwk)
-  return Promise.resolve(0);
- var merged=0;
+ if(!items.length||!DB._inboxPrivJwk){
+  adminNotifPrimed=true;return Promise.resolve(0)}
+ var merged=0,events=[];
  return items.reduce(function(chain,item){
   return chain.then(function(){
    /* Asol submission-er cheye onek boro item aborjona —
@@ -3665,15 +3957,18 @@ function mergeInboxItems(items){
       .then(function(verdict){
        if(verdict==="later")return;
        if(verdict==="ok"&&data)delete data._sig;
-       if(verdict==="ok"&&applyInboxData(item.kind,data))
+       if(verdict==="ok"&&applyInboxData(item.kind,data)){
         merged++;
+        var ev=adminNotifEvent(item.kind,data);
+        if(ev)events.push(ev)}
        else inboxErrorCount++;
        /* Pass hok ba banano hok — ekbar jachai howa item
           inbox-e atke thakbe na, save-e muche jabe. */
        mergedInboxIds[item.id]=1})})
     .catch(function(){
      mergedInboxIds[item.id]=1;inboxErrorCount++})})},
-  Promise.resolve()).then(function(){return merged})}
+  Promise.resolve()).then(function(){
+  adminNotifyEvents(events);return merged})}
 function decryptVaultToDB(payload){
  return decStr(vaultKeyRaw,payload.vault).then(function(json){
   var db=mergePrivate(payload.public,JSON.parse(json));
@@ -5653,7 +5948,8 @@ function migrate(){
   s.serial=Number(s.serial)||0;
   if(s.name==null)s.name="";
   if(s.code==null)s.code=""});
- ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","faqQuestions","passwordResetRequests","applications","payments","notes","attendance","attendanceDays","products"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ ["departments","classes","subjects","teachers","students","exams","results","notices","blog","faqs","faqQuestions","passwordResetRequests","applications","payments","notes","attendance","attendanceDays","products","humanChats"].forEach(function(k){if(!Array.isArray(DB[k]))DB[k]=[]});
+ if(!DB.humanChatOutbox||typeof DB.humanChatOutbox!=="object")DB.humanChatOutbox={};
  /* Teacher Login: email/password + class-subject assignment (Admin dey) */
  DB.teachers.forEach(function(t){
   if(t.email==null)t.email="";if(t.password==null)t.password="";
@@ -5849,7 +6145,7 @@ function migrate(){
  cleanupSampleData();hashAllPasswords();
 }
 migrate();cacheLocal(); /* online data loadRemote()-e ashe; age theke sync baki thakle localDirty thake */
-var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,lastTrackPhone="",appFilter="all";
+var view="home",adminTab="dashboard",isAdmin=false,blogOpen=null,lastResult=null,lastTrack=null,lastTrackPhone="",appFilter="all",adminChatOpenId="";
 /* ===== Hash routing: prottek page-er shareable URL =====
    #notice #blog #result #admission #textbooks #shop #payfee
    #faq #contact #login — link share korle oi page-i khulbe,
@@ -11563,7 +11859,7 @@ var ADMIN_TABS=[["dashboard","ড্যাশবোর্ড","📊"],["applicat
  ["students","শিক্ষার্থী","🎓"],["teachers","শিক্ষক","👩‍🏫"],["departments","বিভাগ","🗂️"],
  ["subjects","বিষয়","📚"],["classes","শ্রেণি","🏫"],
  ["exams","পরীক্ষা","🏆"],["notices","নোটিশ","📢"],["blog","ব্লগ","✍️"],
- ["faqs","FAQ","❓"],["payments","পেমেন্ট","💳"],
+ ["faqs","FAQ","❓"],["humanchat","Human Chat","💬"],["payments","পেমেন্ট","💳"],
  ["notes","নোট","🗒️"],["attendance","হাজিরা","✅"],["textbooks","পাঠ্যপুস্তক","📕"],
  ["products","শপ","🛍️"],["settings","সেটিংস","⚙️"]];
 /* ===== Admin login lockout (shudhu ei device-e) =====
@@ -11711,7 +12007,8 @@ function adminShell(inner){
    var badgeN=t[0]==="applications"?DB.applications.filter(function(a){return a.status==="pending"}).length
      :t[0]==="payments"?DB.payments.filter(function(p){return p.status==="pending"}).length
      :t[0]==="students"?(DB.passwordResetRequests||[]).filter(function(x){return x.status==="pending"}).length
-     :t[0]==="faqs"?(DB.faqQuestions||[]).filter(function(x){return x.status==="pending"}).length:0;
+     :t[0]==="faqs"?(DB.faqQuestions||[]).filter(function(x){return x.status==="pending"}).length
+     :t[0]==="humanchat"?humanChatUnread():0;
    var on=adminTab===t[0];
    return '<button data-tab="'+t[0]+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+'>'+
     '<span class="amic" aria-hidden="true">'+t[2]+'</span><span class="amlab">'+t[1]+"</span>"+
@@ -11728,7 +12025,7 @@ function appCounts(){
 function vDashboard(){
  var ac=appCounts(),pend=ac.pending;
  var paid=DB.payments.filter(function(p){return p.status==="paid"}).reduce(function(a,p){return a+(Number(p.amount)||0)},0);
- return problemStatusHtml()+
+ return problemStatusHtml()+adminNotifCardHtml()+
   '<div class="stats" style="margin:0">'+
   '<div class="stat"><b>'+DB.students.length+'</b><span>শিক্ষার্থী</span></div>'+
   '<div class="stat"><b>'+DB.teachers.length+'</b><span>শিক্ষক</span></div>'+
@@ -11738,6 +12035,8 @@ function vDashboard(){
    return pendP.length?'<section class="block"><div class="paypendhead"><h3>⏳ পেমেন্ট রিকোয়েস্ট (Pending) — '+pendP.length+'টি</h3>'+
     '<button class="btn ghost small" data-tab="payments">সব পেমেন্ট দেখুন</button></div>'+
     pendP.slice().reverse().map(paymentAdminRow).join("")+"</section>":""})()+
+ (humanChatUnread()?'<section class="block"><div class="paypendhead"><h3>💬 Human Chat — '+bnNum(humanChatUnread())+'টি নতুন মেসেজ</h3>'+
+   '<button class="btn small" data-tab="humanchat">চ্যাট দেখুন ও উত্তর দিন</button></div></section>':"")+
  pwResetRequestsHtml()+'<section class="block"><div class="paypendhead"><h3>সাম্প্রতিক আবেদন</h3>'+
   '<button class="btn ghost small" data-tab="applications" data-appfilter="pending">⏳ অপেক্ষমাণ: '+bnNum(ac.pending)+' জন</button>'+
   '<button class="btn ghost small" data-tab="applications" data-appfilter="unpaid">💳 Unpaid: '+bnNum(ac.unpaid)+' জন</button></div>'+(DB.applications.length?DB.applications.slice(-5).reverse().map(appRow).join(""):'<div class="empty">এখনো কোনো আবেদন আসেনি।</div>')+"</section>"}
@@ -11825,6 +12124,71 @@ function vFaqsAdmin(){
  return '<section class="block"><h3>❓ শিক্ষার্থীদের প্রশ্ন ('+
   bnNum(pend.length)+'টি উত্তর বাকি)</h3>'+
   pendHtml+'</section>'+vCollection("faqs")}
+/* ===== Human Chat (chat bot theke visitor ↔ Admin) =====
+   Visitor-er message encrypted inbox diye ekhane ashe;
+   Admin-er reply visitor-er key diye encrypt hoye public
+   payload-e jay, visitor-er chat-e nije nije dekhay. */
+function humanChatUnread(){
+ return (DB.humanChats||[]).reduce(function(n,c){
+  return n+(Number(c.unread)||0)},0)}
+function fmtChatTime(ts){
+ var d=new Date(Number(ts)||0);
+ if(isNaN(d.getTime()))return "";
+ var today=new Date();
+ var hm=d.toLocaleTimeString("bn-BD",
+  {hour:"numeric",minute:"2-digit"});
+ if(d.toDateString()===today.toDateString())return hm;
+ return fmtDate(d.getFullYear()+"-"+
+  String(d.getMonth()+1).padStart(2,"0")+"-"+
+  String(d.getDate()).padStart(2,"0"))+" • "+hm}
+function vHumanChatAdmin(){
+ var chats=(DB.humanChats||[]).slice().sort(function(a,b){
+  return (Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)});
+ if(!chats.length)
+  return '<section class="block"><h3>💬 Human Chat</h3>'+
+   '<div class="empty">এখনো কেউ Human chat-এ মেসেজ পাঠাননি। '+
+   'ওয়েবসাইটের চ্যাট বাটনে কেউ “Human chat” চাপলেই তাঁর মেসেজ এখানে আসবে, '+
+   'আপনি এখান থেকে উত্তর দিলে সেটা তাঁর চ্যাটেই পৌঁছে যাবে।</div></section>';
+ return '<section class="block"><h3>💬 Human Chat ('+
+  bnNum(chats.length)+'টি চ্যাট'+
+  (humanChatUnread()?' • '+bnNum(humanChatUnread())+'টি নতুন মেসেজ':"")+
+  ')</h3>'+chats.map(function(c){
+  var last=c.msgs&&c.msgs.length?c.msgs[c.msgs.length-1]:null;
+  var open=adminChatOpenId===c.id;
+  var phoneDigits=String(c.phone||"").replace(/\D/g,"");
+  var head='<div class="itemrow"><div class="grow"><b class="t">'+
+   esc(c.name||"অজানা ভিজিটর")+
+   (Number(c.unread)>0?' <span class="tag warn">নতুন '+
+    bnNum(c.unread)+'টি</span>':"")+'</b>'+
+   '<small>'+(c.phone?"📞 "+esc(c.phone)+" • ":"")+
+   esc(fmtChatTime(c.updatedAt))+'</small>'+
+   (last&&!open?'<small>'+(last.from==="admin"?"আপনি: ":"")+
+    esc(String(last.text||"").slice(0,90))+'</small>':"")+
+   '</div><div class="actions">'+
+   (phoneDigits.length>=11?
+    '<a class="btn ghost small" href="tel:+88'+
+     esc(phoneDigits.slice(-11))+'">📞 কল</a>'+
+    '<a class="btn ghost small" target="_blank" rel="noopener" '+
+     'href="https://wa.me/88'+esc(phoneDigits.slice(-11))+
+     '">WhatsApp</a>':"")+
+   '<button class="btn small" data-hchat="open" data-id="'+
+    esc(c.id)+'">'+(open?"চ্যাট বন্ধ করুন":"চ্যাট খুলুন")+'</button>'+
+   '<button class="btn danger small" data-hchat="del" data-id="'+
+    esc(c.id)+'">মুছুন</button></div></div>';
+  if(!open)return head;
+  var thread='<div class="hchat-thread" aria-label="চ্যাটের মেসেজ">'+
+   (c.msgs||[]).map(function(m){
+    return '<div class="ab-row '+(m.from==="admin"?"me":"bot")+'">'+
+     '<div class="ab-bubble">'+esc(m.text)+
+     '<span class="hchat-time">'+esc(fmtChatTime(m.ts))+
+     '</span></div></div>'}).join("")+'</div>';
+  var reply='<form id="humanChatReplyForm" data-id="'+esc(c.id)+
+   '" class="hchat-reply">'+
+   '<input name="text" maxlength="1000" autocomplete="off" '+
+   'placeholder="উত্তর লিখুন…" aria-label="উত্তর লিখুন">'+
+   '<button class="btn" type="submit">পাঠান</button></form>';
+  return head+'<div class="card hchat-card">'+thread+reply+'</div>';
+ }).join("")+'</section>'}
 function pwResetRequestsHtml(){
  var pend=(DB.passwordResetRequests||[]).filter(function(x){
   return x.status==="pending"});
@@ -12096,6 +12460,7 @@ function vAdmin(){
  else if(adminTab==="payments")inner=vPaymentsAdmin();
  else if(adminTab==="attendance")inner=vAttendanceAdmin();
  else if(adminTab==="faqs")inner=vFaqsAdmin();
+ else if(adminTab==="humanchat")inner=vHumanChatAdmin();
  else if(adminTab==="students")inner=vStudentsAdmin();
  else if(adminTab==="subjects")inner=vSubjectsAdmin();
  else if(adminTab==="settings")inner=vSettings();
@@ -12473,6 +12838,7 @@ function render(){
  bindForms();
  startTeacherRun();startHomeBlog();startNoticeRun();
  if(window.updateInstallBtns)updateInstallBtns();
+ if(typeof updateAdminBadge==="function")updateAdminBadge();
 }
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
 function collectMarksFromForm(form){
@@ -13456,6 +13822,43 @@ function bindForms(){
    return x.id!==item.id});
   save();closeModal();render();
   toast("✅ উত্তর FAQ পেজে প্রকাশ হয়েছে।")};
+ if(f=$("humanChatReplyForm"))f.onsubmit=function(e){
+  e.preventDefault();
+  if(!isAdmin)return;
+  var hcText=String(formData(e.target).text||"")
+   .trim().slice(0,1000);
+  if(!hcText){toast("উত্তর লিখুন।");return}
+  var hcChat=(DB.humanChats||[]).find(function(x){
+   return x.id===e.target.dataset.id});
+  if(!hcChat)return;
+  hcChat.msgs=hcChat.msgs||[];
+  hcChat.msgs.push({id:uid("hcmsg"),from:"admin",
+   text:hcText,ts:Date.now()});
+  if(hcChat.msgs.length>120)hcChat.msgs=hcChat.msgs.slice(-120);
+  hcChat.unread=0;hcChat.updatedAt=Date.now();
+  adminChatOpenId=hcChat.id;
+  /* Reply visitor-er key diye encrypt hoye public payload-e
+     jabe — visitor-er chat-e nije nije dekhabe, onno keu
+     porte parbe na. Key na thakle (purono chat) shudhu
+     Admin-er kachei thakbe, WhatsApp/call-e janate hobe. */
+  var hcAdminMsgs=hcChat.msgs.filter(function(m){
+   return m.from==="admin"}).map(function(m){
+   return{id:m.id,text:m.text,ts:m.ts}});
+  var hcDone=function(sent){
+   save();render();
+   var th=document.querySelector(".hchat-thread");
+   if(th)th.scrollTop=th.scrollHeight;
+   toast(sent?"✅ উত্তর পাঠানো হয়েছে — ভিজিটরের চ্যাটে পৌঁছে যাবে।"
+    :"উত্তর সেভ হয়েছে, কিন্তু এই চ্যাটে সরাসরি পাঠানো যাচ্ছে না — কল/WhatsApp-এ জানান।")};
+  if(hcChat.keyB64&&typeof encStr==="function"){
+   encStr(b64dec(hcChat.keyB64),JSON.stringify(hcAdminMsgs))
+   .then(function(blob){
+    DB.humanChatOutbox=DB.humanChatOutbox||{};
+    DB.humanChatOutbox[sha256Hex(hcChat.id)]=
+     {iv:blob.iv,ct:blob.ct,ts:Date.now()};
+    hcDone(true)})
+   .catch(function(){hcDone(false)})}
+  else hcDone(false)};
  if(f=$("payApplyForm"))f.onsubmit=function(e){e.preventDefault();
   var stu=me();if(!stu)return;
   var d=formData(e.target);
@@ -13583,7 +13986,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blogcopy],[data-blogshare],[data-blog],[data-homeblogdot],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-paypanel],[data-duenotice],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blogcopy],[data-blogshare],[data-blog],[data-homeblogdot],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-paypanel],[data-duenotice],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq],[data-hchat]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -13789,6 +14192,27 @@ document.addEventListener("click",function(e){
   DB.faqQuestions=(DB.faqQuestions||[]).filter(function(x){
    return x.id!==t.dataset.faqdelq});
   save();render();toast("প্রশ্নটি বাদ দেওয়া হয়েছে");return}
+ if(t.dataset.hchat){if(!isAdmin)return;
+  var hcChat=(DB.humanChats||[]).find(function(x){
+   return x.id===t.dataset.id});
+  if(t.dataset.hchat==="del"){
+   DB.humanChats=(DB.humanChats||[]).filter(function(x){
+    return x.id!==t.dataset.id});
+   if(DB.humanChatOutbox)
+    delete DB.humanChatOutbox[sha256Hex(t.dataset.id)];
+   if(adminChatOpenId===t.dataset.id)adminChatOpenId="";
+   save();render();toast("চ্যাটটি মুছে ফেলা হয়েছে");return}
+  if(!hcChat)return;
+  if(adminChatOpenId===hcChat.id){adminChatOpenId="";render();return}
+  adminChatOpenId=hcChat.id;
+  if(Number(hcChat.unread)>0){hcChat.unread=0;save("system")}
+  render();
+  var hcThread=document.querySelector(".hchat-thread");
+  if(hcThread)hcThread.scrollTop=hcThread.scrollHeight;
+  var hcInput=document.querySelector("#humanChatReplyForm input");
+  if(hcInput&&window.matchMedia&&
+     window.matchMedia("(pointer:fine)").matches)hcInput.focus();
+  return}
  if(t.dataset.tab){if(!isAdmin)return;adminTab=t.dataset.tab;
   if(t.dataset.appfilter)appFilter=t.dataset.appfilter;
   render();return}
@@ -13853,6 +14277,8 @@ document.addEventListener("click",function(e){
   return}
  var act2=t.dataset.act;
  if(act2==="installApp")installApp();
+ else if(act2==="adminNotifOn"&&isAdmin)enableAdminNotifications();
+ else if(act2==="adminNotifTest"&&isAdmin)testAdminNotification();
  else if(act2==="closeModal")closeModal();
  else if(act2==="blogBack"){blogOpen=null;syncHash(true);render();window.scrollTo(0,0)}
  else if(act2==="downloadSitemap"&&isAdmin)downloadSitemap();
@@ -13860,10 +14286,10 @@ document.addEventListener("click",function(e){
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="navLogout"){
-  if(isAdmin){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+  if(isAdmin){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
   else if(meTeacher()){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;lockVaultToPublic();teacherAttClassId=null;teacherAttDate=null;try{localStorage.removeItem("auraTeacherSession")}catch(err){}loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
   else if(me()){currentStudentId=null;authMode="login";lockVaultToPublic();try{localStorage.removeItem("auraStudentSession")}catch(err){}loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}}
- else if(act2==="logout"){isAdmin=false;adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+ else if(act2==="logout"){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
@@ -15370,6 +15796,1082 @@ if(window.MutationObserver&&document.body){
   });
  }).observe(document.body,{childList:true,subtree:true});
 }
+})();
+</script>
+<!-- Aura Academy Admin Bot chat button + panel -->
+<style>
+.aurabot-btn{position:fixed;right:16px;z-index:70;display:grid;place-items:center;
+ bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ width:58px;height:58px;min-height:58px;padding:0;border:2px solid rgba(255,217,59,.9);border-radius:50%;
+ background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.34),rgba(255,255,255,0) 46%),linear-gradient(145deg,var(--navy) 0%,var(--accent2) 100%);color:#fff;
+ box-shadow:none;
+ cursor:pointer;transition:transform .16s ease,filter .16s ease}
+@media(hover:hover){.aurabot-btn:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.08)}}
+.aurabot-btn:active{transform:scale(.96)}
+.aurabot-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.aurabot-btn svg{width:29px;height:29px;flex:none;filter:drop-shadow(0 2px 3px rgba(7,38,59,.45))}
+.aurabot-btn .ab-dot{position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;
+ background:linear-gradient(135deg,#ffe27a,#ffb703);border:2px solid var(--surface)}
+.aurabot-btn.ab-open{display:none}
+.aurabot-panel{position:fixed;right:16px;z-index:75;display:none;flex-direction:column;overflow:hidden;
+ bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ width:min(384px,calc(100vw - 20px));height:min(572px,calc(100dvh - 48px));
+ background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:22px;
+ box-shadow:0 24px 60px rgba(7,38,59,.38);font-family:"Noto Sans Bengali",system-ui,sans-serif}
+.aurabot-panel.ab-open{display:flex}
+.aurabot-head{display:flex;align-items:center;gap:11px;padding:13px 14px;color:#fff;
+ background:linear-gradient(120deg,var(--navydeep),var(--navy) 55%,var(--accent2))}
+.aurabot-head img{width:42px;height:42px;border-radius:12px;background:#fff;object-fit:contain;flex:none}
+.aurabot-head>div{min-width:0}
+.aurabot-head b{font-size:16px;line-height:1.25;display:block;letter-spacing:-.2px}
+.aurabot-head small{color:#ffd93b;font-weight:700;font-size:12.5px}
+.aurabot-close{margin-left:auto;flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;
+ border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;
+ font-size:19px;line-height:1;cursor:pointer}
+.aurabot-msgs{flex:1;overflow-y:auto;padding:14px 13px 8px;background:var(--bg);
+ display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+.ab-row{display:flex;max-width:88%}
+.ab-row.me{align-self:flex-end}
+.ab-bubble{padding:9px 13px;border-radius:17px;font-size:15px;line-height:1.55;white-space:pre-line;
+ overflow-wrap:anywhere}
+.ab-row.bot .ab-bubble{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:5px}
+.ab-row.me .ab-bubble{background:linear-gradient(135deg,var(--navy),var(--accent2));color:#fff;border-bottom-right-radius:5px}
+.ab-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ab-actions button,.ab-actions a{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;
+ border-radius:999px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent2);
+ font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.ab-typing{display:inline-flex;gap:4px;padding:12px 14px}
+.ab-typing i{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:abblink 1s infinite}
+.ab-typing i:nth-child(2){animation-delay:.18s}.ab-typing i:nth-child(3){animation-delay:.36s}
+@keyframes abblink{0%,100%{opacity:.25}50%{opacity:1}}
+.aurabot-chips{display:flex;flex-wrap:wrap;gap:7px;padding:9px 12px 3px;background:var(--bg)}
+.aurabot-chips button{min-height:38px;padding:6px 14px;border-radius:999px;cursor:pointer;
+ border:1.5px solid var(--gold);background:var(--surface);color:var(--goldink);
+ font-size:14px;font-weight:800;font-family:inherit}
+.aurabot-chips .ab-human-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;
+ padding:6px 15px;border-radius:999px;border:1.5px solid #0e7a3d;text-decoration:none;cursor:pointer;
+ background:linear-gradient(135deg,#17a34a,#0e7a3d);color:#fff;
+ font-size:14px;font-weight:800;font-family:inherit;box-shadow:0 4px 12px rgba(14,122,61,.32)}
+.aurabot-chips .ab-human-chip svg{width:17px;height:17px;flex:none}
+.ab-actions .ab-human-action{border-color:#0e7a3d;background:linear-gradient(135deg,#17a34a,#0e7a3d);
+ color:#fff;box-shadow:0 4px 12px rgba(14,122,61,.30)}
+.aurabot-btn .ab-badge{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;
+ padding:0 5px;border-radius:999px;display:none;place-items:center;
+ background:linear-gradient(135deg,#e5484d,#b3261e);color:#fff;
+ border:2px solid var(--surface);font-size:12px;font-weight:800;line-height:1}
+.aurabot-btn .ab-badge.show{display:grid}
+.ab-row.admin{align-self:flex-start}
+.ab-row.admin .ab-bubble{background:color-mix(in srgb,var(--accent) 13%,var(--surface));
+ border:1.5px solid color-mix(in srgb,var(--accent) 55%,var(--border));
+ border-bottom-left-radius:5px}
+.ab-from{display:block;font-size:12px;font-weight:800;color:var(--accent2);margin-bottom:2px}
+.ab-meta{display:block;font-size:11.5px;opacity:.75;margin-top:3px;text-align:right}
+.aurabot-form{display:flex;gap:8px;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ background:var(--surface);border-top:1px solid var(--border)}
+.aurabot-form input{flex:1;min-width:0;min-height:48px;padding:10px 15px;border-radius:999px;
+ border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit}
+.aurabot-send{flex:none;width:48px;height:48px;min-height:48px;border-radius:50%;border:0;cursor:pointer;
+ background:linear-gradient(135deg,var(--gold),#b97f22);color:#2e1f00;display:grid;place-items:center}
+.aurabot-send svg{width:21px;height:21px}
+@media(max-width:1023px){
+ /* age ekhane vasoman App Download button chilo (bottom 80px);
+    ekhon Aura Academy Admin Bot-i oi jaygay, bottom menu-r thik upore */
+ .aurabot-btn{right:12px;width:56px;height:56px;min-height:56px;
+  bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .aurabot-btn svg{width:28px;height:28px}
+ .aurabot-panel{right:10px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  height:min(572px,calc(100dvh - 108px))}}
+@media(prefers-reduced-motion:reduce){.ab-typing i,.aurabot-btn .ab-dot,.aurabot-btn{animation:none}
+ .aurabot-btn{transition:none}.aurabot-btn:hover{transform:none}}
+@media print{.aurabot-btn,.aurabot-panel{display:none!important}}
+</style>
+<button type="button" class="aurabot-btn" id="aurabotBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Aura Academy Admin Bot — চ্যাট করুন, মেসেজ পাঠান" title="Aura Academy Admin Bot">
+ <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.2" cy="11.5" r="1.35" fill="#ffd93b"/><circle cx="12" cy="11.5" r="1.35" fill="#ffd93b"/><circle cx="15.8" cy="11.5" r="1.35" fill="#ffd93b"/></svg>
+ <span class="ab-dot" aria-hidden="true"></span>
+ <span class="ab-badge" id="aurabotBadge" aria-hidden="true"></span>
+</button>
+<section class="aurabot-panel" id="aurabotPanel" role="dialog" aria-modal="false" aria-label="Aura Academy Admin Bot চ্যাট">
+ <div class="aurabot-head">
+  <img src="assets/logo.webp?v=20270101logoT" alt="" width="42" height="42" onerror="this.style.display='none'">
+  <div><b>Aura Academy Admin Bot</b><small id="aurabotSub">Aura Academy — যেখানে স্বপ্ন সত্যি হয়!</small></div>
+  <button type="button" class="aurabot-close" id="aurabotClose" aria-label="চ্যাট বন্ধ করুন">✕</button>
+ </div>
+ <div class="aurabot-msgs" id="aurabotMsgs" aria-live="polite"></div>
+ <div class="aurabot-chips" id="aurabotChips"></div>
+ <form class="aurabot-form" id="aurabotForm">
+  <input id="aurabotInput" type="text" autocomplete="off" placeholder="মেসেজ লিখুন…" aria-label="মেসেজ লিখুন">
+  <button type="submit" class="aurabot-send" aria-label="পাঠান">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+  </button>
+ </form>
+</section>
+<script>
+(function(){
+"use strict";
+var btn=document.getElementById("aurabotBtn"),panel=document.getElementById("aurabotPanel"),
+ msgs=document.getElementById("aurabotMsgs"),chips=document.getElementById("aurabotChips"),
+ form=document.getElementById("aurabotForm"),input=document.getElementById("aurabotInput"),
+ closeBtn=document.getElementById("aurabotClose"),
+ sub=document.getElementById("aurabotSub"),
+ badge=document.getElementById("aurabotBadge"),started=false;
+var WA="https://wa.me/8801978588571?text="+encodeURIComponent("আসসালামু আলাইকুম, Aura Academy সম্পর্কে জানতে চাই।");
+var WA_HUMAN="https://wa.me/8801978588571?text="+encodeURIComponent("আসসালামু আলাইকুম, আমি মানুষের সাথে কথা বলতে চাই (Human chat)।");
+/* ===== Human chat: visitor ↔ Admin, ei panel-er bhitorei =====
+   Visitor-er message encrypted inbox diye Admin Panel-er
+   "Human Chat" tab-e jay; Admin-er reply visitor-er nijer
+   key diye encrypt hoye ashe, tai shudhu ei device-ei
+   pora jay. Session ei device-e save thake, tai pore
+   abar khulle ager kothabarta o notun reply dekha jabe. */
+var HC_LS_KEY="auraHumanChatV1";
+var mode="bot",hcName="",hcPhone="",pollTimer=null,humanShown=false;
+var session=null;
+try{session=JSON.parse(localStorage.getItem(HC_LS_KEY))}catch(e){}
+if(session&&(!session.chatId||!session.keyB64))session=null;
+function saveSession(){
+ try{if(session)localStorage.setItem(HC_LS_KEY,JSON.stringify(session));
+  else localStorage.removeItem(HC_LS_KEY)}catch(e){}}
+function scrollDown(){msgs.scrollTop=msgs.scrollHeight}
+function addMsg(text,who,actions,meta){
+ var row=document.createElement("div");row.className="ab-row "+who;
+ var bub=document.createElement("div");bub.className="ab-bubble";
+ if(who==="admin"){
+  var from=document.createElement("span");from.className="ab-from";
+  from.textContent="🧑 Admin";bub.appendChild(from)}
+ bub.appendChild(document.createTextNode(text));
+ if(actions&&actions.length){
+  var wrap=document.createElement("div");wrap.className="ab-actions";
+  actions.forEach(function(a){
+   var el;
+   if(a.href){el=document.createElement("a");el.href=a.href;
+    if(a.href.indexOf("tel:")!==0){el.target="_blank";el.rel="noopener"}
+    if(a.cls)el.className=a.cls}
+   else{el=document.createElement("button");el.type="button";
+    if(a.cls)el.className=a.cls;
+    if(a.human)el.addEventListener("click",function(){startHuman()});
+    else{el.setAttribute("data-go",a.go);
+     el.addEventListener("click",function(){setOpen(false)})}}
+   el.textContent=a.label;wrap.appendChild(el);
+  });
+  bub.appendChild(wrap);
+ }
+ var metaEl=null;
+ if(meta){metaEl=document.createElement("span");
+  metaEl.className="ab-meta";metaEl.textContent=meta;
+  bub.appendChild(metaEl)}
+ row.appendChild(bub);msgs.appendChild(row);scrollDown();
+ return{row:row,meta:metaEl};
+}
+var RULES=[
+ {k:["human chat","human","মানুষ","manush","manus","agent","প্রতিনিধি","সরাসরি কথা","কথা বলতে চাই","kotha bolte","real person"],
+  t:"অবশ্যই! এখানেই মানুষের (Admin) সাথে সরাসরি চ্যাট করতে পারবেন — নিচের Human chat বাটনে চাপ দিন, তারপর মেসেজ লিখলেই Admin-এর কাছে পৌঁছে যাবে। Admin উত্তর দিলে এই চ্যাটেই দেখতে পাবেন।",
+  a:[{label:"🧑 Human chat শুরু করুন",human:true,cls:"ab-human-action"},{label:"📞 কল করুন",href:"tel:+8801978588571"}]},
+ {k:["ভর্তি","admission","vorti","apply","আবেদন","enroll","admit"],
+  t:"২০২৭ শিক্ষাবর্ষে ক্লাস ৬–১২-এ ভর্তি চলছে। অনলাইনে আবেদন করতে নিচের বাটনে চাপ দিন। আবেদনের পর Tracking ID দিয়ে অবস্থা দেখা যাবে।",
+  a:[{label:"অনলাইন ভর্তি",go:"admission"}]},
+ {k:["ফি","fee","বেতন","beton","payment","পেমেন্ট","টাকা","tuition","how much"],
+  t:"মাসিক বেতন ও ফি-এর হিসাব শিক্ষার্থীর Login-এ দেখা যাবে, সেখান থেকেই পেমেন্টও করা যাবে। বিস্তারিত জানতে WhatsApp করুন: 01978588571",
+  a:[{label:"ফি পেমেন্ট",go:"payfee"},{label:"WhatsApp",href:WA}]},
+ {k:["নোটিশ","notice"],
+  t:"সর্বশেষ সব নোটিশ নোটিশ পেজে পাবেন।",
+  a:[{label:"নোটিশ দেখুন",go:"notices"}]},
+ {k:["বই","শপ","shop","book","সাজেশন","suggestion","কিন"],
+  t:"আমাদের শপে SSC সাজেশন বই ২০২৭সহ বই, নোট ও স্টেশনারি আছে — WhatsApp-এ সহজে অর্ডার করা যায়।",
+  a:[{label:"আমাদের শপ",go:"shop"}]},
+ {k:["লগইন","login","password","পাসওয়ার্ড","dashboard","ড্যাশবোর্ড"],
+  t:"শিক্ষার্থী ও শিক্ষক — সবাই একই Login থেকে ঢুকতে পারবেন। পাসওয়ার্ড ভুলে গেলে Login পেজের ‘পাসওয়ার্ড ভুলে গেছেন?’ লিংক ব্যবহার করুন।",
+  a:[{label:"Login",go:"login"}]},
+ {k:["রেজাল্ট","result","মার্ক","marks","gpa"],
+  t:"রেজাল্ট শিক্ষার্থীর Login-এর ড্যাশবোর্ডে দেখা যাবে।",
+  a:[{label:"Login",go:"login"}]},
+ {k:["যোগাযোগ","contact","ফোন","phone","whatsapp","নম্বর","number","ইমেইল","email","কল"],
+  t:"যোগাযোগ:\n📞 01978588571\n✉️ auraacademy.edu@gmail.com\n📍 বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম",
+  a:[{label:"WhatsApp করুন",href:WA},{label:"যোগাযোগ পেজ",go:"contact"}]},
+ {k:["ঠিকানা","address","কোথায়","kothay","location","অবস্থান","where is","located"],
+  t:"Aura Academy-এর ঠিকানা: বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম।",
+  a:[{label:"যোগাযোগ পেজ",go:"contact"}]},
+ {k:["ক্লাস","class","শ্রেণি","কোন কোন","which classes","grades"],
+  t:"Aura Academy-তে ক্লাস ৬ থেকে ১২ পর্যন্ত পড়ানো হয় — অধ্যায়ভিত্তিক সমস্যার সমাধান ও বোর্ড ফোকাসড SSC/HSC সাজেশনসহ।",
+  a:[{label:"অনলাইন ভর্তি",go:"admission"}]},
+ {k:["অ্যাপ","app","download","ডাউনলোড"],
+  t:"Aura Academy অ্যাপ ডাউনলোড করা যাবে অ্যাপ পেজ থেকে।",
+  a:[{label:"অ্যাপ ডাউনলোড",go:"app"}]},
+ {k:["ব্লগ","blog","পোস্ট"],
+  t:"পড়াশোনার পোস্ট ও আপডেট ব্লগে পাবেন।",
+  a:[{label:"ব্লগ দেখুন",go:"blog"}]}
+];
+/* ===== Normal kotha: keu sadharon kotha bolle bot-o normal
+   bot-er motoi uttor debe, Sir bole bole, Bangla horofe.
+   Academy-r proshno (vorti, fee...) ager RULES-ei jabe. ===== */
+var chatTurn=0,jokeTurn=0,visitorName="";
+function bnDigits(n){
+ return String(n).replace(/[0-9]/g,function(d){
+  return "০১২৩৪৫৬৭৮৯"[d]});
+}
+function hasAny(s,list){
+ for(var i=0;i<list.length;i++)
+  if(s.indexOf(list[i])!==-1)return true;
+ return false;
+}
+function wordAny(s,list){
+ for(var i=0;i<list.length;i++)
+  if(new RegExp("\\b"+list[i]+"\\b").test(s))return true;
+ return false;
+}
+var JOKES=[
+ "স্যার, শিক্ষক বললেন — ‘বলো তো, পৃথিবী গোল কেন?’ ছাত্র বলল — ‘স্যার, চৌকো হলে কোণায় কোণায় ধাক্কা খেতাম!’ 😄",
+ "স্যার, ডাক্তার বললেন — ‘আপনাকে বেশি বেশি হাসতে হবে।’ রোগী বলল — ‘তাহলে বিলটা একটু কমিয়ে দিন, হাসি নিজে নিজেই আসবে!’ 😄",
+ "স্যার, বই বলল খাতাকে — ‘তুমি এত সাদা কেন?’ খাতা বলল — ‘আমার জীবনে এখনো কিছুই লেখা হয়নি!’ 😄",
+ "স্যার, ঘড়ি বলল ক্যালেন্ডারকে — ‘তোমার দিন শেষ হয়ে যাচ্ছে।’ ক্যালেন্ডার বলল — ‘আর তোমার সময়!’ 😄"
+];
+var CHAT=[
+ [["আমার নাম কী","আমার নাম কি","amar nam ki","my name"],
+  function(){return visitorName
+   ?"আপনার নাম "+visitorName+", স্যার! আমি মনে রেখেছি। 😊"
+   :"স্যার, আপনার নামটা তো এখনো বলেননি। বলুন স্যার, মনে রেখে দেব।"}],
+ [["শুভ সকাল","good morning","সুপ্রভাত"],
+  "শুভ সকাল স্যার! ☀️ আসসালামু আলাইকুম। আজকের দিনটা আপনার জন্য ভালো হোক, ইনশাআল্লাহ। কেমন আছেন স্যার?"],
+ [["শুভ দুপুর","good afternoon"],
+  "শুভ দুপুর স্যার! আসসালামু আলাইকুম। দুপুরের খাওয়া হয়েছে তো স্যার?"],
+ [["শুভ বিকাল","শুভ বিকেল","good evening","শুভ সন্ধ্যা"],
+  "শুভ সন্ধ্যা স্যার! 🌇 আসসালামু আলাইকুম। দিনটা কেমন গেল স্যার?"],
+ [["শুভ রাত্রি","good night","শুভ রাত"],
+  "শুভ রাত্রি স্যার! 🌙 আল্লাহ হাফেজ। ভালো করে ঘুমান স্যার, কাল আবার কথা হবে ইনশাআল্লাহ।"],
+ [["ঈদ মোবারক","eid mubarak"],
+  "ঈদ মোবারক স্যার! 🌙✨ আপনার ও আপনার পরিবারের জন্য অনেক দোয়া রইল।"],
+ [["শুভ জন্মদিন","happy birthday","জন্মদিন"],
+  "শুভ জন্মদিন স্যার! 🎂 আল্লাহ আপনাকে সুস্থ ও সুখী রাখুন, আমিন।"],
+ [["অভিনন্দন","congratulations","congrats","মুবারক"],
+  "অনেক অনেক অভিনন্দন স্যার! 🎉 আল্লাহ আপনার সাফল্য আরও বাড়িয়ে দিন।"],
+ [["কেমন আছো","কেমন আছেন","কেমন আছ","kemon acho","kemon achen",
+   "how are you","কী খবর","কি খবর","ki khobor","কেমন চলছে",
+   "কেমন আছিস","ভালো আছো","ভালো আছেন"],
+  "আলহামদুলিল্লাহ স্যার, আমি ভালো আছি! 😊 আপনি কেমন আছেন স্যার?"],
+ [["কী করছো","কি করছো","কী করো","কি করো","ki koro","ki korcho",
+   "what are you doing","কী করতেছ","কি করতেছ"],
+  "স্যার, আমি আপনার সাথেই কথা বলছি আর Aura Academy-এর কাজে সাহায্য করছি। আপনি কী করছেন স্যার?"],
+ [["তোমার নাম","tomar nam","your name","নাম কী তোমার","নাম কি তোমার"],
+  "স্যার, আমার নাম Aura Academy Admin Bot। 🤖 তবে আপনি আমাকে বন্ধুর মতোই ডাকতে পারেন স্যার।"],
+ [["তুমি কে","tumi ke","who are you","তুমি কি মানুষ","তুমি মানুষ",
+   "রোবট","robot","তুমি কি বট","তুমি কি ai","তুমি কি এআই"],
+  "স্যার, আমি মানুষ নই — আমি Aura Academy-এর একটি বট। 🤖 তবু আপনার সাথে সাধারণ কথাবার্তা আর Academy-এর তথ্য দিয়ে সাহায্য করতে পারি স্যার।"],
+ [["কে বানিয়েছে","কে তৈরি করেছে","কে বানাইছে","তোমাকে কে বানাল"],
+  "স্যার, আমাকে Aura Academy-এর জন্যই তৈরি করা হয়েছে, যাতে সবাই সহজে তথ্য পান আর কথা বলতে পারেন।"],
+ [["কোথায় থাকো","কোথায় থাকেন","kothay thako","where do you live",
+   "তুমি কোথায়","কোথা থেকে"],
+  "স্যার, আমি Aura Academy-এর ওয়েবসাইটেই থাকি — বুড়িশ্চর, হাটহাজারী, চট্টগ্রাম থেকে সবার সেবা করি। 😊"],
+ [["তোমার বয়স","tomar boyos","how old are you","বয়স কত তোমার"],
+  "স্যার, বটের তো বয়স হয় না! 😄 আমি সবসময় নতুন আর সতেজ, আপনার সেবায় হাজির স্যার।"],
+ [["খেয়েছো","খেয়েছেন","খাইছো","khaiso","খাওয়া হয়েছে তোমার"],
+  "স্যার, আমি বট তো, খাওয়া-দাওয়া লাগে না। 😄 আপনি খেয়েছেন তো স্যার? সময়মতো খেয়ে নেবেন।"],
+ [["ঘুম পাচ্ছে","ঘুম পায়","ঘুম ধরছে","ঘুমাতে যাব","ঘুমাব"],
+  "ঠিক আছে স্যার, বিশ্রাম নিন। 🌙 আল্লাহ হাফেজ স্যার, ঘুম থেকে উঠে আবার কথা হবে ইনশাআল্লাহ।"],
+ [["তুমি ঘুমাও","ঘুমাও না","ঘুম লাগে না"],
+  "না স্যার, আমার ঘুম লাগে না। 😊 আপনি যখনই ডাকবেন, আমি হাজির থাকব স্যার।"],
+ [["ধন্যবাদ","dhonnobad","thank you","শুকরিয়া","জাযাকাল্লাহ",
+   "অনেক উপকার"],
+  "জাযাকাল্লাহু খাইরান স্যার! 😊 আপনার সেবা করতে পেরে আমারও ভালো লাগল। আর কিছু লাগলে বলুন স্যার।"],
+ [["বিদায়","আল্লাহ হাফেজ","allah hafez","যাই তাহলে","আসি তাহলে",
+   "চলি তাহলে","পরে কথা হবে"],
+  "আল্লাহ হাফেজ স্যার! 👋 ভালো থাকবেন। আবার কথা বলতে চাইলে আমি এখানেই আছি স্যার।"],
+ [["সরি","মাফ করো","মাফ করবেন","ক্ষমা করো","ক্ষমা করবেন"],
+  "আরে স্যার, সরি বলার কিছু নেই! 😊 আমি কিছুই মনে করিনি। বলুন স্যার, কী করতে পারি আপনার জন্য?"],
+ [["বুঝলাম না","বুঝিনি","বুঝতে পারিনি","বুঝি নাই","bujhlam na"],
+  "দুঃখিত স্যার, আবার সহজ করে বলছি। কোন অংশটা বুঝতে অসুবিধা হলো, বলুন স্যার — আমি ধীরে ধীরে বুঝিয়ে দিচ্ছি।"],
+ [["আবার বলো","আবার বলুন","আরেকবার বলো","repeat"],
+  "অবশ্যই স্যার! কোন কথাটা আবার শুনতে চান, বলুন স্যার — আমি আবার বলছি।"],
+ [["জোক","joke","মজার কথা","হাসাও","funny","কৌতুক","হাসির কথা"],
+  function(){var j=JOKES[jokeTurn%JOKES.length];jokeTurn++;
+   return j+"\nআরেকটা শুনবেন স্যার?"}],
+ [["গল্প বলো","গল্প শোনাও","গল্প শুনি","golpo bolo","একটা গল্প"],
+  "স্যার, ছোট্ট একটা গল্প শুনুন — এক ছাত্র প্রতিদিন অল্প অল্প করে পড়ত, বন্ধুরা হাসত। পরীক্ষার দিন সেই ছাত্রই সবার আগে শেষ করল। শিক্ষক বললেন, ‘প্রতিদিনের অল্প চেষ্টাই বড় সাফল্য আনে।’ 📚 কেমন লাগল স্যার?"],
+ [["কবিতা","kobita","poem"],
+  "স্যার, আপনার জন্য ছোট্ট কবিতা —\n‘স্বপ্ন দেখো চোখ মেলে, মনটা রাখো বড়,\nচেষ্টা করো প্রতিদিন, সাফল্য হবে ধরো।’ 🌸\nকেমন লাগল স্যার?"],
+ [["গান গাও","গান শোনাও","গান শুনি","gan gao"],
+  "স্যার, আমি তো গান গাইতে পারি না, তবে মন ভালো করার মতো কথা বলতে পারি। 😊 আজ মনটা কেমন আছে স্যার?"],
+ [["মন খারাপ","কষ্ট হচ্ছে","কান্না পাচ্ছে","একা লাগছে","ভালো লাগছে না",
+   "ভালো নেই","মনটা খারাপ","দুঃখ"],
+  "স্যার, মন খারাপ শুনে আমারও খারাপ লাগল। 🤲 আল্লাহ আপনার মনটা শান্ত করে দিন। চাইলে আমার সাথে একটু কথা বলুন স্যার, মন হালকা হবে ইনশাআল্লাহ।"],
+ [["ক্লান্ত","অসুস্থ","জ্বর","মাথা ব্যথা","শরীর খারাপ","ব্যথা করছে"],
+  "স্যার, শরীরের যত্ন নিন আগে। 💚 বিশ্রাম নিন, পানি খান, দরকার হলে ডাক্তার দেখান স্যার। আল্লাহ আপনাকে তাড়াতাড়ি সুস্থ করে দিন, আমিন।"],
+ [["রাগ হচ্ছে","রাগ লাগছে","খুব রাগ","মেজাজ খারাপ"],
+  "স্যার, একটু শান্ত হোন। 🌿 গভীর শ্বাস নিন, এক গ্লাস পানি খান। আমি আছি স্যার, ধীরে ধীরে বলুন কী হয়েছে।"],
+ [["বোর লাগছে","একঘেয়ে","সময় কাটছে না","কিছু ভালো লাগে না"],
+  "তাহলে চলুন স্যার, একটু আড্ডা দিই! 😄 আজ দিনটা কেমন গেল স্যার? নাকি একটা মজার জোক শুনবেন?"],
+ [["হতাশ","পারব না","পারবো না","ব্যর্থ","মোটিভেশন","অনুপ্রেরণা",
+   "হাল ছেড়ে"],
+  "স্যার, হাল ছাড়বেন না। 💪 প্রতিদিনের ছোট্ট চেষ্টাই একদিন বড় সাফল্য আনে। Aura Academy-এর কথাই ধরুন — ‘যেখানে স্বপ্ন সত্যি হয়!’ আপনি পারবেন স্যার, ইনশাআল্লাহ।"],
+ [["দোয়া করো","দোয়া করবেন","দোয়া চাই","দোয়া রেখো"],
+  "অবশ্যই স্যার, আপনার জন্য মন থেকে দোয়া রইল। 🤲 আল্লাহ আপনার সব ভালো ইচ্ছা পূরণ করুন, আমিন।"],
+ [["ইনশাআল্লাহ","inshaallah","inshallah"],
+  "ইনশাআল্লাহ স্যার! 🤲 আল্লাহ চাইলে সবই হবে।"],
+ [["আলহামদুলিল্লাহ","alhamdulillah"],
+  "আলহামদুলিল্লাহ স্যার! 😊 শুনে খুব ভালো লাগল।"],
+ [["মাশাআল্লাহ","mashallah"],
+  "মাশাআল্লাহ স্যার! 🌸 আল্লাহ বরকত দিন।"],
+ [["ভালোবাসি","love you","ভালো লাগে তোমাকে","পছন্দ করি তোমাকে"],
+  "স্যার, শুনে মনটা ভরে গেল! ❤️ আমিও আপনার সেবা করতে ভালোবাসি স্যার।"],
+ [["বন্ধু হবে","বন্ধু হবা","bondhu hobe","আমার বন্ধু"],
+  "অবশ্যই স্যার, আজ থেকে আমরা বন্ধু! 🤝 যখনই কথা বলতে মন চাইবে, আমি এখানেই আছি স্যার।"],
+ [["তুমি ভালো","তুমি সুন্দর","তুমি বুদ্ধিমান","তুমি স্মার্ট",
+   "চমৎকার","দারুণ","অসাধারণ","খুব সুন্দর","ওয়েবসাইট সুন্দর"],
+  "স্যার, আপনার প্রশংসা শুনে খুব খুশি হলাম! 😊 ধন্যবাদ স্যার। আরও ভালো সেবা দেওয়ার চেষ্টা করব ইনশাআল্লাহ।"],
+ [["বোকা","গাধা","ফালতু","তুমি খারাপ","stupid","বাজে বট"],
+  "স্যার, দুঃখিত যদি আমার কোনো কথায় কষ্ট পেয়ে থাকেন। 🙏 বলুন স্যার, কোথায় ভুল হলো — ঠিক করে নিচ্ছি।"],
+ [["কয়টা বাজে","কটা বাজে","কয়টা বাজল","সময় কত","koyta baje",
+   "what time"],
+  function(){
+   var now=new Date();
+   var t=now.toLocaleTimeString("bn-BD",
+    {timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit"})
+    .replace(/\s*(AM|PM)\s*/i,"");
+   var h=Number(now.toLocaleString("en-US",
+    {timeZone:"Asia/Dhaka",hour:"numeric",hour12:false}))%24;
+   var per=h<5?"রাত":h<12?"সকাল":h<16?"দুপুর":h<19?"বিকাল":"রাত";
+   return "স্যার, এখন বাংলাদেশ সময় "+per+" "+t+" বাজে। 🕐";}],
+ [["আজ কী বার","আজ কি বার","আজকের তারিখ","কত তারিখ আজ",
+   "আজ কত তারিখ","what day","তারিখ কত"],
+  function(){
+   var d=new Date().toLocaleDateString("bn-BD",
+    {timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",
+     month:"long",year:"numeric"});
+   return "স্যার, আজ "+d+"। 📅";}],
+ [["আবহাওয়া","weather","বৃষ্টি হবে","রোদ উঠেছে"],
+  "স্যার, লাইভ আবহাওয়ার খবর আমার কাছে নেই। 🌦️ তবে বাইরে যাওয়ার আগে আকাশটা একবার দেখে নেবেন স্যার। আর কিছু জানতে চান?"],
+ [["পড়াশোনা","পড়তে ইচ্ছা","পরীক্ষা","exam","পড়া মনে থাকে না"],
+  "স্যার, পড়াশোনায় ভালো করতে প্রতিদিন অল্প অল্প করে পড়ুন, আগের পড়া বারবার ঝালাই করুন, আর না বুঝলে শিক্ষককে জিজ্ঞেস করুন। 📚 কোন ক্লাসের পড়া নিয়ে সাহায্য লাগবে স্যার?"],
+ [["ক্রিকেট","ফুটবল","খেলা দেখ","ম্যাচ"],
+  "স্যার, খেলা নিয়ে আড্ডা দিতে আমারও ভালো লাগে! ⚽🏏 আপনি কোন দলের সমর্থক স্যার?"],
+ [["প্রিয় রং","প্রিয় খাবার","পছন্দের রং","পছন্দের খাবার"],
+  "স্যার, আমার প্রিয় রং সবুজ — Aura Academy-এর রং! 💚 আর খাবার তো বটের লাগে না। আপনার প্রিয় রং কোনটা স্যার?"],
+ [["আড্ডা","কথা বলো","গল্প করি","কথা বলি","চ্যাট করি"],
+  "চলুন স্যার, আড্ডা দিই! 😊 আজ দিনটা কেমন গেল স্যার? কী কী করলেন আজ?"],
+ [["স্যার ডাকো","স্যার বলো","স্যার বলে ডাক"],
+  "অবশ্যই স্যার! 😊 এখন থেকে সবসময় স্যার বলেই কথা বলব স্যার।"],
+ [["প্রশ্ন আছে","একটা প্রশ্ন","জিজ্ঞেস করি","জানতে চাই"],
+  "অবশ্যই স্যার, বলুন! 😊 আমি শুনছি স্যার।"],
+ [["সাহায্য","help","হেল্প","সাহায্য করো","সাহায্য করুন"],
+  {t:"অবশ্যই স্যার! বলুন স্যার, কী সাহায্য লাগবে? ভর্তি, ফি, নোটিশ, বই, লগইন — যেকোনোটা জিজ্ঞেস করুন, অথবা এমনিতেই কথা বলুন স্যার।",
+   a:[{label:"ভর্তি",go:"admission"},{label:"নোটিশ",go:"notices"},
+      {label:"🧑 Human chat",human:true,cls:"ab-human-action"}]}],
+ [["ভালো আছি","খুব ভালো","খুশি আছি","আনন্দে আছি","ভালোই আছি"],
+  "শুনে খুব খুশি হলাম স্যার! 😊 আলহামদুলিল্লাহ। এমনই ভালো থাকুন সবসময় স্যার।"],
+ [["কাজ করছি","ব্যস্ত আছি","কাজে আছি"],
+  "ঠিক আছে স্যার, মন দিয়ে কাজ করুন। 💼 কাজ শেষে কথা হবে ইনশাআল্লাহ স্যার।"],
+ [["বাসায় আছি","বাড়িতে আছি","বাইরে আছি","রাস্তায় আছি"],
+  "আচ্ছা স্যার! সাবধানে থাকবেন। 😊 বলুন স্যার, কী করতে পারি আপনার জন্য?"],
+ [["😂","🤣","😄","😀","😊","❤️","👍"],
+  "স্যার, আপনার হাসি দেখে আমারও মন ভালো হয়ে গেল! 😄 আর কী খবর স্যার?"]
+];
+/* ===== Vasha: je vashay sms, sei vashay uttor.
+   Bangla horof ba Banglish hole Bangla horofe, full
+   English hole English-e — duitotei Sir bole bole. ===== */
+var BN_ROMAN=["ami","tumi","apni","amar","tomar","apnar","kemon",
+ "acho","achen","achi","ache","nai","koro","korcho","koren","korchi",
+ "nam","kothay","kobe","koto","bolo","bolun","bolen","chai","hobe",
+ "holo","dhonnobad","valo","bhalo","kharap","vorti","bhorti",
+ "beton","taka","porashona","porikkha","boi","khobor","boyos",
+ "khaiso","kheyecho","ghum","mon","golpo","kobita","gan","dela",
+ "dile","accha","thik","jani","janina","bujhlam","lagbe","lagche",
+ "parbo","parbe","parben","dao","ashbo","jabo","gelo","ajke","kalke",
+ "ekhon","keno","kake","kivabe","koyta","baje","tarikh","shubho",
+ "shuvo","sokal","bikal","rat","dupur","shondha","bondhu",
+ "valobashi","bhalobashi","rag","kosto","klanto","oshustho","jor",
+ "betha","dua","hafez","shukriya","maf","khoma","masik","shreni",
+ "kajer","kaj","bashay","barite","baire","rasta","khawa","khabo",
+ "porbo","shunbo","dekhi","dekhao","janaw","janaben","bolba",
+ "korba","hoba","asha","kori","kore","hoise","hoiche","gese",
+ "ashche","jacche","thakbo","thako","thaken","sundor","bhaloi",
+ "onek","khub","ektu","aro","abar","tahole","kintu","tobe","jodi",
+ "khela","dekhso","moja","gesilam","ekta","shono","pacche","basto",
+ "byasto","proshno","priyo","rong","khabar","abhawa","bristi",
+ "hotash","jonmodin","obhinondon","boka","gadha","shundor","sokal",
+ "mane","mone","hoi","hoy","na","ha","ji","hum","ki","ke","kar"];
+var EN_WORDS=["hi","hello","hey","how","are","you","what","is","the",
+ "an","am","my","your","name","thank","thanks","please","tell","me",
+ "about","when","where","who","why","can","could","do","does","did",
+ "have","has","want","need","know","good","morning","afternoon",
+ "evening","night","bye","goodbye","sorry","help","admission","fee",
+ "fees","notice","notices","login","password","book","books","shop",
+ "classes","result","results","contact","phone","number","email",
+ "address","location","app","download","blog","human","chat","talk",
+ "talking","speak","person","agent","call","joke","story","poem",
+ "song","time","date","today","weather","rain","study","exam",
+ "exams","feeling","sad","happy","tired","sick","angry","bored",
+ "love","friend","beautiful","nice","great","awesome","wow","ok",
+ "okay","yes","well","fine","very","much","this","that","it","for",
+ "to","of","in","on","at","from","with","will","would","should",
+ "there","here","any","some","all","more","again","repeat",
+ "understand","dont","don't","cant","can't","age","old","live",
+ "eat","eaten","sleep","sleepy","work","working","home","outside",
+ "busy","congratulations","birthday","tuition","pay","payment",
+ "enroll","grade","which","located","favourite","favorite","color",
+ "colour","food","cricket","football","match","pray","lonely",
+ "crying","fever","headache","motivate","give","question","made",
+ "robot","real","start","see","later","job","done","smart","bad",
+ "stupid","sing","let's","lets","feel","feels","going","come",
+ "coming","take","give","get","got","make","made","way","day"];
+function detectLang(q){
+ if(/[\u0980-\u09FF]/.test(q))return "bn";
+ var toks=q.toLowerCase().replace(/’/g,"'")
+  .split(/[^a-z']+/).filter(function(x){return x});
+ if(!toks.length)return "bn";
+ var bn=0,en=0;
+ toks.forEach(function(w){
+  if(BN_ROMAN.indexOf(w)!==-1)bn++;
+  else if(EN_WORDS.indexOf(w)!==-1)en++;
+ });
+ if(bn>0&&bn>=en)return "bn";
+ if(en>0)return "en";
+ return "bn";
+}
+var ACTION_EN={
+ "🧑 Human chat শুরু করুন":"🧑 Start Human chat",
+ "📞 কল করুন":"📞 Call","অনলাইন ভর্তি":"Online Admission",
+ "ফি পেমেন্ট":"Pay Fee","নোটিশ দেখুন":"See Notices",
+ "আমাদের শপ":"Our Shop","যোগাযোগ পেজ":"Contact Page",
+ "অ্যাপ ডাউনলোড":"Download App","ব্লগ দেখুন":"See Blog",
+ "WhatsApp করুন":"WhatsApp","ভর্তি":"Admission","নোটিশ":"Notices"};
+function enActions(a){
+ if(!a)return a;
+ return a.map(function(x){
+  var y={};for(var k in x)y[k]=x[k];
+  if(ACTION_EN[x.label])y.label=ACTION_EN[x.label];
+  return y});
+}
+var RULES_EN=[
+ "Of course, Sir! You can chat directly with a human (Admin) right here — press the Human chat button below, then write your message and it will reach the Admin. When the Admin replies, you will see it in this chat, Sir.",
+ "Admission is open for classes 6–12 for the 2027 session, Sir. Press the button below to apply online. After applying, you can check the status with your Tracking ID, Sir.",
+ "Monthly tuition and fee details can be seen in the student's Login, Sir, and payment can also be made from there. For details, WhatsApp us: 01978588571, Sir.",
+ "You will find all the latest notices on the Notice page, Sir.",
+ "Our shop has SSC Suggestion Books 2027 along with books, notes and stationery, Sir — easy to order on WhatsApp.",
+ "Students and teachers — everyone can enter from the same Login, Sir. If you forget your password, use the 'Forgot password?' link on the Login page, Sir.",
+ "Results can be seen in the student's Login dashboard, Sir.",
+ "Contact, Sir:\n📞 01978588571\n✉️ auraacademy.edu@gmail.com\n📍 Burishchar, Hathazari, Chattogram",
+ "Aura Academy's address is Burishchar, Hathazari, Chattogram, Sir.",
+ "Aura Academy teaches classes 6 to 12, Sir — with chapter-wise problem solving and board-focused SSC/HSC suggestions.",
+ "The Aura Academy app can be downloaded from the App page, Sir.",
+ "Study posts and updates are on the Blog, Sir."
+];
+var JOKES_EN=[
+ "Sir, the teacher asked — 'Tell me, why is the Earth round?' The student said — 'Sir, if it were square, we would keep bumping into the corners!' 😄",
+ "Sir, the doctor said — 'You need to laugh more.' The patient said — 'Then reduce the bill a little, the laughter will come by itself!' 😄",
+ "Sir, the book asked the notebook — 'Why are you so blank?' The notebook said — 'Nothing has been written in my life yet!' 😄",
+ "Sir, the clock told the calendar — 'Your days are ending.' The calendar said — 'And your time!' 😄"
+];
+var CHAT_EN=[
+ function(){return visitorName
+  ?"Your name is "+visitorName+", Sir! I remembered it. 😊"
+  :"Sir, you have not told me your name yet. Tell me, Sir, and I will remember it."},
+ "Good morning, Sir! ☀️ Assalamu alaikum. May your day go well, InshaAllah. How are you, Sir?",
+ "Good afternoon, Sir! Assalamu alaikum. Have you had your lunch, Sir?",
+ "Good evening, Sir! 🌇 Assalamu alaikum. How was your day, Sir?",
+ "Good night, Sir! 🌙 Allah Hafez. Sleep well, Sir — we will talk again tomorrow, InshaAllah.",
+ "Eid Mubarak, Sir! 🌙✨ Many prayers for you and your family, Sir.",
+ "Happy birthday, Sir! 🎂 May Allah keep you healthy and happy, Ameen.",
+ "Many many congratulations, Sir! 🎉 May Allah increase your success even more.",
+ "Alhamdulillah, Sir, I am fine! 😊 How are you, Sir?",
+ "Sir, I am talking with you and helping with Aura Academy's work. What are you doing, Sir?",
+ "Sir, my name is Aura Academy Admin Bot. 🤖 But you can call me like a friend, Sir.",
+ "Sir, I am not a human — I am a bot of Aura Academy. 🤖 Still, I can chat with you normally and help with Academy information, Sir.",
+ "Sir, I was made for Aura Academy, so that everyone can easily get information and talk.",
+ "Sir, I live on the Aura Academy website — serving everyone from Burishchar, Hathazari, Chattogram. 😊",
+ "Sir, bots do not have an age! 😄 I am always new and fresh, ready to serve you, Sir.",
+ "Sir, I am a bot, so I do not need to eat. 😄 Have you eaten, Sir? Please eat on time.",
+ "Alright, Sir, take some rest. 🌙 Allah Hafez, Sir — we will talk again after you wake up, InshaAllah.",
+ "No, Sir, I do not need sleep. 😊 Whenever you call, I will be here, Sir.",
+ "Jazakallahu khairan, Sir! 😊 I am glad I could help you. Tell me if you need anything else, Sir.",
+ "Allah Hafez, Sir! 👋 Take care. If you want to talk again, I am right here, Sir.",
+ "Oh Sir, there is nothing to be sorry for! 😊 I did not mind at all. Tell me, Sir, what can I do for you?",
+ "Sorry, Sir, let me say it again simply. Which part was hard to understand? Tell me, Sir — I will explain slowly.",
+ "Of course, Sir! Tell me which part you want to hear again, Sir — I will repeat it.",
+ function(){var j=JOKES_EN[jokeTurn%JOKES_EN.length];jokeTurn++;
+  return j+"\nShall I tell another one, Sir?"},
+ "Sir, listen to a short story — a student studied a little every day while his friends laughed. On exam day, that student finished first. The teacher said, 'A little effort every day brings big success.' 📚 How did you like it, Sir?",
+ "Sir, a short poem for you —\n'Dream with open eyes, keep your heart wide,\nTry a little every day, success will be your guide.' 🌸\nHow did you like it, Sir?",
+ "Sir, I cannot sing a song, but I can say things to make your heart feel better. 😊 How is your mood today, Sir?",
+ "Sir, I feel sad to hear that your heart is heavy. 🤲 May Allah give your heart peace. Talk with me a little if you like, Sir — your heart will feel lighter, InshaAllah.",
+ "Sir, take care of your health first. 💚 Rest, drink water, and see a doctor if needed, Sir. May Allah heal you quickly, Ameen.",
+ "Sir, please calm down a little. 🌿 Take a deep breath and drink a glass of water. I am here, Sir — tell me slowly what happened.",
+ "Then let us chat a little, Sir! 😄 How was your day, Sir? Or shall I tell you a funny joke?",
+ "Sir, do not give up. 💪 A little effort every day brings big success one day. Just like Aura Academy — 'Where dreams come true!' You can do it, Sir, InshaAllah.",
+ "Of course, Sir, my heartfelt prayers are with you. 🤲 May Allah fulfil all your good wishes, Ameen.",
+ "InshaAllah, Sir! 🤲 If Allah wills, everything will happen.",
+ "Alhamdulillah, Sir! 😊 Very glad to hear that.",
+ "MashaAllah, Sir! 🌸 May Allah bless you.",
+ "Sir, hearing that fills my heart! ❤️ I also love serving you, Sir.",
+ "Of course, Sir, from today we are friends! 🤝 Whenever you feel like talking, I am right here, Sir.",
+ "Sir, I am very happy to hear your praise! 😊 Thank you, Sir. I will try to serve even better, InshaAllah.",
+ "Sir, I am sorry if any of my words hurt you. 🙏 Tell me, Sir, where I went wrong — I will fix it.",
+ function(){
+  var t=new Date().toLocaleTimeString("en-US",
+   {timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit"});
+  return "Sir, it is now "+t+" in Bangladesh time. 🕐";},
+ function(){
+  var d=new Date().toLocaleDateString("en-GB",
+   {timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",
+    month:"long",year:"numeric"});
+  return "Sir, today is "+d+". 📅";},
+ "Sir, I do not have live weather news. 🌦️ But please look at the sky once before going out, Sir. Anything else you want to know?",
+ "Sir, to do well in studies, study a little every day, revise previous lessons again and again, and ask your teacher when you do not understand. 📚 Which class's studies do you need help with, Sir?",
+ "Sir, I also enjoy chatting about sports! ⚽🏏 Which team do you support, Sir?",
+ "Sir, my favourite colour is green — the colour of Aura Academy! 💚 And a bot does not need food. What is your favourite colour, Sir?",
+ "Let us chat, Sir! 😊 How was your day, Sir? What did you do today?",
+ "Of course, Sir! 😊 From now on I will always call you Sir, Sir.",
+ "Of course, Sir, please tell me! 😊 I am listening, Sir.",
+ "Of course, Sir! Tell me, Sir, what help do you need? Admission, fees, notices, books, login — ask anything, or just talk normally, Sir.",
+ "I am very happy to hear that, Sir! 😊 Alhamdulillah. Stay well like this always, Sir.",
+ "Alright, Sir, work with full attention. 💼 We will talk after work, InshaAllah, Sir.",
+ "Alright, Sir! Please stay safe. 😊 Tell me, Sir, what can I do for you?",
+ "Sir, seeing your smile makes my heart feel good too! 😄 What else is new, Sir?"
+];
+/* English-e bola normal kotha -> CHAT-er oi uttor (index) */
+var EN_CHAT=[
+ [["where are you","where do you stay"],13],
+ [["who made you","who created you"],12],
+ [["are you human","are you a human","are you a robot",
+   "are you ai","are you a bot"],11],
+ [["have you eaten","did you eat"],15],
+ [["i am sleepy","i feel sleepy","want to sleep",
+   "going to sleep"],16],
+ [["do you sleep"],17],
+ [["see you later","goodbye"],19],
+ [["i am sorry","i'm sorry"],20],
+ [["don't understand","dont understand","do not understand",
+   "did not understand","didn't understand"],21],
+ [["say again","say it again","tell again"],22],
+ [["tell me a story","a story please"],24],
+ [["sing a song","sing for me"],26],
+ [["i am sad","i feel sad","feeling sad","i am lonely",
+   "feel lonely","i am crying","heart is heavy"],27],
+ [["i am sick","i feel sick","i am tired","feeling tired",
+   "i have fever","headache","not feeling well"],28],
+ [["i am angry","feeling angry","very angry"],29],
+ [["i am bored","feeling bored"],30],
+ [["i give up","motivate me","i can't do","i cant do",
+   "cannot do it","feeling hopeless"],31],
+ [["pray for me","keep me in your prayers"],32],
+ [["be my friend","will you be my friend"],37],
+ [["you are nice","you are beautiful","you are smart",
+   "you are good","good job","well done","very nice"],38],
+ [["you are stupid","you are bad","bad bot"],39],
+ [["what is the date","today's date","todays date",
+   "what date"],41],
+ [["favourite color","favorite color","favourite colour",
+   "favorite colour","favourite food","favorite food"],45],
+ [["cricket","football"],44],
+ [["let's talk","lets talk","let's chat","lets chat",
+   "talk with me","chat with me"],46],
+ [["call me sir"],47],
+ [["i have a question","one question","ask you something"],48],
+ [["what can you do"],49],
+ [["i am fine","i am good","i am happy","feeling happy",
+   "i am well"],50],
+ [["i am working","i am busy","at work"],51],
+ [["i am at home","i am outside","at home"],52]
+];
+/* Banglish-e bola normal kotha -> CHAT-er oi uttor (index),
+   uttor Bangla horofei jabe */
+var ROMAN_CHAT=[
+ [["shubho sokal","shuvo sokal","shuprobhat"],1],
+ [["shubho dupur","shuvo dupur"],2],
+ [["shubho bikal","shuvo bikal","shubho shondha",
+   "shuvo shondha"],3],
+ [["shubho rat","shuvo rat","shubho ratri"],4],
+ [["eid mubarak"],5],
+ [["shubho jonmodin","shuvo jonmodin","jonmodin"],6],
+ [["obhinondon"],7],
+ [["ghum pacche","ghum pay","ghumate jabo","ghumabo"],16],
+ [["tumi ghumao","ghumao na"],17],
+ [["maf koro","maf korben","khoma koro"],20],
+ [["abar bolo","abar bolun"],22],
+ [["golpo shonao","golpo shuni","ekta golpo"],24],
+ [["gan gao","gan shonao","gan shuni"],26],
+ [["mon kharap","kosto hocche","kanna pacche","eka lagche",
+   "valo lagche na","bhalo lagche na","valo nai","dukkho"],27],
+ [["klanto","oshustho","jor","matha betha","shorir kharap"],28],
+ [["rag hocche","rag lagche","mejaj kharap"],29],
+ [["bore lagche","ekgheye","somoy katche na"],30],
+ [["hotash","parbo na","parbona","motivation","hal chere"],31],
+ [["dua koro","dua korben","dua chai","dua rekho"],32],
+ [["valobashi","bhalobashi","valo lage tomake"],37],
+ [["tumi valo","tumi bhalo","tumi sundor","tumi shundor",
+   "chomotkar","darun","oshadharon","khub sundor"],38],
+ [["boka","gadha","faltu","tumi kharap"],39],
+ [["ajke ki bar","aj ki bar","ajker tarikh","koto tarikh",
+   "tarikh koto"],41],
+ [["abhawa","bristi hobe","rod utheche"],42],
+ [["porashona","porte iccha","porikkha","pora mone thake na"],43],
+ [["priyo rong","priyo khabar","pochonder rong"],45],
+ [["adda","kotha bolo","golpo kori","kotha boli","chat kori"],46],
+ [["sir dako","sir bolo","sir bole dak"],47],
+ [["proshno ache","ekta proshno","jiggesh kori","jante chai"],48],
+ [["valo achi","bhalo achi","khub valo","khushi achi",
+   "bhaloi achi"],50],
+ [["kaj korchi","basto achi","byasto achi","kaje achi"],51],
+ [["bashay achi","barite achi","baire achi","rastay achi"],52]
+];
+var ACKS_EN=[
+ "Yes, Sir, I am listening. 😊 Please tell me more, Sir.",
+ "Alright, Sir! 😊 Anything else you want to say, Sir?",
+ "Yes, Sir! 😊 Tell me, Sir, what next?",
+ "Alright, Sir, no problem. 😊 Tell me if you need anything else, Sir.",
+ "Alright, Sir! 👍 If you need anything else, I am here, Sir.",
+ "Yes, Sir, really! 😄 What else do you want to know, Sir?",
+ "Very good, Sir! 😊 Tell me if you want to know anything else, Sir.",
+ "MashaAllah, Sir, you know everything! 😄 Then let us talk about something else, Sir?"
+];
+function finishReply(r,q){
+ var s=q.toLowerCase();
+ if(detectLang(q)==="en"&&r.tEn){
+  var t=r.tEn;
+  if((s.indexOf("assalamu")!==-1||s.indexOf("salam")!==-1)&&
+     t.toLowerCase().indexOf("wa alaikum")===-1){
+   t="Wa alaikum assalam, Sir! "+
+    t.replace(/^Sir,\s*/,"").replace(/^Sir!\s*/,"");
+  }else if(!/\bSir\b/.test(t)){
+   t="Sir, "+t;
+  }
+  return{t:t,a:enActions(r.a)};
+ }
+ var t2=r.t;
+ if((s.indexOf("আসসালামু")!==-1||s.indexOf("assalamu")!==-1||
+     s.indexOf("সালাম")!==-1)&&t2.indexOf("ওয়ালাইকুম")===-1){
+  t2="ওয়ালাইকুম আসসালাম স্যার! "+
+   t2.replace(/^স্যার,\s*/,"").replace(/^স্যার!\s*/,"");
+ }else if(!/(^|[\s,।!])স্যার([,।!\s]|$)/.test(t2)){
+  t2="স্যার, "+t2;
+ }
+ return{t:t2,a:r.a};
+}
+function chatReplyAt(i,q){
+ var v=CHAT[i][1],en=CHAT_EN[i],a=null,t="",tEn="";
+ var isEn=detectLang(q)==="en";
+ if(v&&typeof v==="object"){a=v.a;t=v.t}
+ else if(typeof v==="function"){if(!isEn)t=v()}
+ else t=v;
+ if(typeof en==="function"){if(isEn)tEn=en()}
+ else tEn=en||"";
+ if(!t)t=tEn;
+ if(!tEn)tEn=t;
+ return{t:t,tEn:tEn,a:a};
+}
+function normalReply(q,s){
+ for(var i=0;i<CHAT.length;i++){
+  if(hasAny(s,CHAT[i][0])||wordAny(s,CHAT[i][0]))
+   return chatReplyAt(i,q);
+ }
+ for(var j=0;j<EN_CHAT.length;j++){
+  if(hasAny(s,EN_CHAT[j][0]))
+   return chatReplyAt(EN_CHAT[j][1],q);
+ }
+ for(var k=0;k<ROMAN_CHAT.length;k++){
+  if(hasAny(s,ROMAN_CHAT[k][0]))
+   return chatReplyAt(ROMAN_CHAT[k][1],q);
+ }
+ return null;
+}
+function mathReply(q){
+ var e=q.replace(/[০-৯]/g,function(d){
+  return "০১২৩৪৫৬৭৮৯".indexOf(d)});
+ var m=e.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)/);
+ if(!m)return null;
+ var a=parseFloat(m[1]),b=parseFloat(m[3]),op=m[2],r=null;
+ if(op==="+")r=a+b;else if(op==="-")r=a-b;
+ else if(op==="*"||op==="x"||op==="×")r=a*b;
+ else if(op==="/"||op==="÷"){if(b===0)
+  return{t:"স্যার, শূন্য দিয়ে ভাগ করা যায় না। 😊 অন্য হিসাব বলুন স্যার।",
+   tEn:"Sir, division by zero is not possible. 😊 Tell me another calculation, Sir."};
+  r=a/b}
+ if(r===null||!isFinite(r))return null;
+ var sym=op==="*"||op==="x"?"×":op==="/"?"÷":op;
+ var out=Math.round(r*10000)/10000;
+ return{t:"স্যার, "+bnDigits(a)+" "+sym+" "+bnDigits(b)+
+  " = "+bnDigits(out)+"। 🧮 আর কোনো হিসাব আছে স্যার?",
+  tEn:"Sir, "+a+" "+sym+" "+b+" = "+out+
+  ". 🧮 Any other calculation, Sir?"};
+}
+var ACKS=[
+ [["হুম","হুমম","hmm","হু"],
+  "জি স্যার, আমি শুনছি। 😊 আরও বলুন স্যার।"],
+ [["আচ্ছা","accha","আচ্ছা ঠিক আছে"],
+  "ঠিক আছে স্যার! 😊 আর কিছু বলবেন স্যার?"],
+ [["হ্যাঁ","হ্যা","জি","জী","yes","ha","হ"],
+  "জি স্যার! 😊 বলুন স্যার, তারপর?"],
+ [["না","na","no","না না"],
+  "আচ্ছা স্যার, ঠিক আছে। 😊 অন্য কিছু লাগলে বলুন স্যার।"],
+ [["ওকে","ok","okay","ঠিক আছে","thik ache"],
+  "ঠিক আছে স্যার! 👍 আর কিছু লাগলে আমি আছি স্যার।"],
+ [["বাহ","ওয়াও","wow","সত্যি","তাই নাকি","really"],
+  "জি স্যার, সত্যিই! 😄 আর কী জানতে চান স্যার?"],
+ [["বুঝেছি","বুঝলাম","বুঝতে পেরেছি"],
+  "খুব ভালো স্যার! 😊 আর কিছু জানার থাকলে বলুন স্যার।"],
+ [["জানি","জানি তো"],
+  "মাশাআল্লাহ স্যার, আপনি তো সবই জানেন! 😄 তাহলে অন্য কিছু নিয়ে কথা বলি স্যার?"]
+];
+function reply(q){
+ var s=q.toLowerCase().trim();
+ chatTurn++;
+ /* Nam bolle mone rakha hobe */
+ if(!hasAny(s,["আমার নাম কী","আমার নাম কি","amar nam ki"])){
+  var nm=q.match(/(?:আমার নাম|amar nam|my name is)\s*[:\-]?\s*([^\n,.!?।]{1,40})/i);
+  if(nm&&nm[1]){
+   var name=nm[1].trim().replace(/\s*(হয়|হলো|is)$/i,"").trim();
+   if(name&&name.length>1){
+    visitorName=name;
+    return finishReply({t:"মাশাআল্লাহ স্যার! "+name+
+     " স্যার, আপনার নামটা মনে রেখে দিলাম। 😊 কেমন আছেন স্যার?",
+     tEn:"MashaAllah, Sir! "+name+
+     " Sir, I have remembered your name. 😊 How are you, Sir?"},q);
+   }
+  }
+ }
+ /* 1) Sadharon kothabarta — normal bot-er moto uttor */
+ var nr=normalReply(q,s);
+ if(nr)return finishReply(nr,q);
+ /* 2) Shudhu salam / hi / hello bolle */
+ var bare=s.replace(/আসসালামু আলাইকুম|ওয়ালাইকুম আসসালাম|assalamu alaikum|salam|সালাম|hello|hey|hi|হাই|হ্যালো|dela|dile|দিলে|স্যার|sir/g,"")
+  .replace(/[\s,.!?।…~\-_]+/g,"");
+ if(bare.length<=2){
+  if(hasAny(s,["আসসালামু","assalamu","সালাম","salam"]))
+   return finishReply({t:"ওয়ালাইকুম আসসালাম স্যার! 😊 কেমন আছেন স্যার? "+
+    "আমি Aura Academy Admin Bot — এমনিতেই কথা বলুন, "+
+    "অথবা ভর্তি, ফি, নোটিশ, বই কিংবা লগইন নিয়ে জিজ্ঞেস করুন স্যার।",
+    tEn:"Wa alaikum assalam, Sir! 😊 How are you, Sir? "+
+    "I am Aura Academy Admin Bot — talk normally, Sir, "+
+    "or ask about admission, fees, notices, books or login."},q);
+  if(wordAny(s,["hi","hello","hey"])||hasAny(s,["হাই","হ্যালো"]))
+   return finishReply({t:"হাই স্যার! আসসালামু আলাইকুম। 😊 কেমন আছেন স্যার? "+
+    "বলুন স্যার, আজ কী নিয়ে কথা বলব?",
+    tEn:"Hi, Sir! Assalamu alaikum. 😊 How are you, Sir? "+
+    "Tell me, Sir, what shall we talk about today?"},q);
+ }
+ /* 3) Academy-r proshno; fee-r kotha thakle fee age */
+ if(hasAny(s,["ফি","fee","বেতন","beton","tuition"]))
+  return finishReply({t:RULES[2].t,tEn:RULES_EN[2],
+   a:RULES[2].a},q);
+ for(var i=0;i<RULES.length;i++){
+  for(var j=0;j<RULES[i].k.length;j++){
+   if(s.indexOf(RULES[i].k[j])!==-1)
+    return finishReply({t:RULES[i].t,tEn:RULES_EN[i],
+     a:RULES[i].a},q);
+  }
+ }
+ /* 4) Choto sara: hum, accha, ha, na, ok... */
+ var clean=s.replace(/[\s,.!?।…~]+/g," ").trim();
+ for(var a=0;a<ACKS.length;a++){
+  for(var b=0;b<ACKS[a][0].length;b++){
+   if(clean===ACKS[a][0][b])
+    return finishReply({t:ACKS[a][1],tEn:ACKS_EN[a]},q);
+  }
+ }
+ if(wordAny(s,["bye"])||clean==="বাই")
+  return finishReply({t:"আল্লাহ হাফেজ স্যার! 👋 ভালো থাকবেন স্যার, "+
+   "আবার কথা হবে ইনশাআল্লাহ।",
+   tEn:"Allah Hafez, Sir! 👋 Take care, Sir — "+
+   "we will talk again, InshaAllah."},q);
+ if(wordAny(s,["thanks","thank"]))
+  return finishReply({t:"জাযাকাল্লাহু খাইরান স্যার! 😊 আর কিছু লাগলে বলুন স্যার।",
+   tEn:"Jazakallahu khairan, Sir! 😊 Tell me if you need anything else, Sir."},q);
+ if(wordAny(s,["sorry"]))
+  return finishReply({t:"আরে স্যার, সরি বলার কিছু নেই! 😊 বলুন স্যার, "+
+   "কী করতে পারি আপনার জন্য?",
+   tEn:"Oh Sir, there is nothing to be sorry for! 😊 Tell me, Sir, "+
+   "what can I do for you?"},q);
+ /* 5) Choto hisab */
+ var mr=mathReply(q);
+ if(mr)return finishReply(mr,q);
+ /* 6) Baki jekono normal kotha — bondhur moto sara,
+       kotha chaliye jaoa hobe, Sir bole bole */
+ var isQ=/[?？]|কী|কি|কেন|কীভাবে|কিভাবে|কখন|কোথায়|কে|কার|কত/.test(q)||
+  wordAny(s,["what","why","when","where","who","how","which"]);
+ var genericQ=[
+  "ভালো প্রশ্ন স্যার! 🤔 এটা নিয়ে আরেকটু বিস্তারিত বলুন স্যার, আমি বুঝে উত্তর দিচ্ছি। চাইলে মানুষের (Admin) সাথেও সরাসরি কথা বলতে পারবেন স্যার।",
+  "স্যার, এটা আমি ঠিক নিশ্চিত করে বলতে পারছি না। তবে ভর্তি, ফি, নোটিশ, বই বা লগইন নিয়ে হলে এখনই বলে দিচ্ছি স্যার। আরেকভাবে জিজ্ঞেস করে দেখুন স্যার?",
+  "হুম স্যার, ভাবছি। 🤔 আরেকটু খুলে বলুন স্যার — কোন বিষয়ে জানতে চাইছেন?"
+ ];
+ var generic=[
+  "বুঝেছি স্যার! 😊 তারপর কী হলো স্যার? আরও বলুন, আমি শুনছি।",
+  "আচ্ছা স্যার, বুঝলাম। 😊 আর কী খবর স্যার? আজ দিনটা কেমন যাচ্ছে?",
+  "জি স্যার, ঠিক বলেছেন। 😊 এ নিয়ে আরও কিছু বলবেন স্যার, নাকি Academy-এর কোনো তথ্য লাগবে?",
+  "হুম স্যার, মন দিয়ে শুনছি। 😊 বলতে থাকুন স্যার।"
+ ];
+ var genericQEn=[
+  "Good question, Sir! 🤔 Please tell me a little more in detail, Sir, and I will understand and answer. You can also talk directly with a human (Admin), Sir.",
+  "Sir, I cannot say this for sure. But if it is about admission, fees, notices, books or login, I will tell you right now, Sir. Please ask in another way, Sir?",
+  "Hmm, Sir, I am thinking. 🤔 Please explain a little more, Sir — what exactly do you want to know?"
+ ];
+ var genericEn=[
+  "I understand, Sir! 😊 Then what happened, Sir? Tell me more, I am listening.",
+  "Alright, Sir, I understand. 😊 What else is new, Sir? How is your day going?",
+  "Yes, Sir, you are right. 😊 Will you tell me more about this, Sir, or do you need any Academy information?",
+  "Hmm, Sir, I am listening carefully. 😊 Please keep talking, Sir."
+ ];
+ var pool=isQ?genericQ:generic;
+ var poolEn=isQ?genericQEn:genericEn;
+ return finishReply({t:pool[chatTurn%pool.length],
+  tEn:poolEn[chatTurn%poolEn.length],
+  a:[{label:"🧑 Human chat",human:true,cls:"ab-human-action"},
+     {label:"WhatsApp করুন",href:WA}]},q);
+}
+function isHumanIntent(q){
+ var s=q.toLowerCase().trim();
+ return s==="human chat"||s==="human"||s==="মানুষের সাথে কথা বলতে চাই"||
+  s.indexOf("human chat")===0||s==="মানুষ"||s==="manush";
+}
+function setMode(m){
+ mode=m;
+ if(sub)sub.textContent=(m==="human"||m==="askName"||m==="askPhone")
+  ?"🟢 Human chat — Admin-এর সাথে সরাসরি"
+  :"Aura Academy — যেখানে স্বপ্ন সত্যি হয়!";
+ input.placeholder=m==="askName"?"আপনার নাম লিখুন…"
+  :m==="askPhone"?"মোবাইল নম্বর লিখুন…"
+  :m==="human"?"Admin-কে মেসেজ লিখুন…":"মেসেজ লিখুন…";
+ renderChips();
+}
+function renderChips(){
+ chips.innerHTML="";
+ if(mode==="human"){
+  var back=document.createElement("button");back.type="button";
+  back.textContent="🤖 Bot-এ ফিরুন";
+  back.addEventListener("click",function(){
+   setMode("bot");stopPoll();
+   addMsg("ঠিক আছে স্যার, আমি Aura Academy Admin Bot 🤖 বলুন স্যার, কী নিয়ে কথা বলব? আবার Human chat চাইলে নিচের সবুজ বাটনে চাপ দিন — আগের কথাবার্তা থাকবে।","bot")});
+  chips.appendChild(back);
+  var call=document.createElement("a");call.className="ab-human-chip";
+  call.href="tel:+8801978588571";call.textContent="📞 কল করুন";
+  chips.appendChild(call);
+  var wa=document.createElement("a");wa.className="ab-human-chip";
+  wa.href=WA_HUMAN;wa.target="_blank";wa.rel="noopener";
+  wa.textContent="WhatsApp";
+  chips.appendChild(wa);
+  return;
+ }
+ var humanChip=document.createElement("button");
+ humanChip.type="button";humanChip.className="ab-human-chip";
+ humanChip.setAttribute("aria-label","Human chat — মানুষের (Admin) সাথে এখানেই চ্যাট করুন");
+ humanChip.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Human chat</span>';
+ humanChip.addEventListener("click",function(){startHuman()});
+ chips.appendChild(humanChip);
+ if(mode==="askPhone"){
+  var skip=document.createElement("button");skip.type="button";
+  skip.textContent="মোবাইল নম্বর দেব না";
+  skip.addEventListener("click",function(){finishIntro("")});
+  chips.appendChild(skip);
+  return;
+ }
+ ["ভর্তি","ফি","নোটিশ","বই / শপ","লগইন","যোগাযোগ"].forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.textContent=c;
+  b.addEventListener("click",function(){ask(c)});
+  chips.appendChild(b);
+ });
+}
+function startHuman(){
+ if(mode==="human")return;
+ if(session){resumeHuman();return}
+ setMode("askName");
+ addMsg("🧑 Human chat-এ স্বাগতম! এখানে মেসেজ লিখলেই Admin-এর কাছে পৌঁছে যাবে, Admin উত্তর দিলে এই চ্যাটেই দেখতে পাবেন।\nপ্রথমে আপনার নামটি লিখুন:","bot");
+ if(window.matchMedia&&window.matchMedia("(pointer:fine)").matches)input.focus();
+}
+function finishIntro(phone){
+ hcPhone=String(phone||"").trim().slice(0,20);
+ var idBytes=(typeof randBytes==="function")?randBytes(16):null;
+ var chatId=idBytes?Array.prototype.map.call(idBytes,function(b){
+   return ("0"+b.toString(16)).slice(-2)}).join("")
+  :("hc"+Date.now().toString(36)+Math.random().toString(36).slice(2,14));
+ var keyB64=(typeof randBytes==="function"&&typeof b64enc==="function")
+  ?b64enc(randBytes(32)):"";
+ session={chatId:chatId,keyB64:keyB64,name:hcName,phone:hcPhone,
+  history:[],seenAdmin:{},pending:[]};
+ saveSession();
+ setMode("human");humanShown=true;
+ addMsg("ধন্যবাদ "+hcName+"! ✅ এখন আপনার মেসেজটি লিখুন — Admin-এর কাছে পৌঁছে যাবে। Admin উত্তর দিলে এখানেই দেখতে পাবেন ইনশাআল্লাহ।","bot");
+ startPoll();
+}
+function resumeHuman(){
+ setMode("human");
+ if(!humanShown){
+  humanShown=true;
+  addMsg("🧑 Human chat চালু আছে"+(session.name?", "+session.name:"")+" — Admin-কে মেসেজ লিখতে পারবেন, Admin-এর উত্তর এখানেই আসবে।","bot");
+  (session.history||[]).forEach(function(m){
+   addMsg(m.text,m.from==="admin"?"admin":"me")});
+ }
+ updateBadge(0);
+ checkReplies(true);
+ startPoll();
+ if(window.matchMedia&&window.matchMedia("(pointer:fine)").matches)input.focus();
+}
+function inboxReady(){
+ return typeof queueInbox==="function"&&typeof save==="function"&&
+  typeof vaultMode!=="undefined"&&vaultMode&&
+  typeof inboxPubJwk!=="undefined"&&!!inboxPubJwk;
+}
+function deliver(data){
+ /* Admin nije test korle message shoja tar Human Chat-ei jabe */
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof applyInboxData==="function"){
+  applyInboxData("humanChat",data);
+  return Promise.resolve(save()).then(function(){return true});
+ }
+ if(!inboxReady())return Promise.resolve(false);
+ queueInbox("humanChat",data);
+ return Promise.resolve(save()).then(function(ok){return ok!==false});
+}
+function sendHuman(text){
+ var data={id:(typeof uid==="function"?uid("hcmsg")
+    :"hcmsg-"+Date.now().toString(36)),
+  chatId:session.chatId,name:session.name||"",
+  phone:session.phone||"",keyB64:session.keyB64,
+  text:text.slice(0,1000),ts:Date.now()};
+ var shown=addMsg(text,"me",null,"পাঠানো হচ্ছে…");
+ session.history=session.history||[];
+ session.history.push({id:data.id,from:"me",text:text,ts:data.ts});
+ if(session.history.length>120)session.history=session.history.slice(-120);
+ saveSession();
+ deliver(data).then(function(ok){
+  if(shown.meta)shown.meta.textContent=ok
+   ?"✓ Admin-এর কাছে পৌঁছেছে"
+   :"⏳ ইন্টারনেট/সংযোগ এলে নিজে নিজে পাঠানো হবে";
+  if(!ok){session.pending=session.pending||[];
+   session.pending.push(data);saveSession()}
+ }).catch(function(){
+  if(shown.meta)shown.meta.textContent=
+   "⏳ ইন্টারনেট/সংযোগ এলে নিজে নিজে পাঠানো হবে";
+  session.pending=session.pending||[];
+  session.pending.push(data);saveSession()});
+}
+function retryPending(){
+ if(!session||!session.pending||!session.pending.length)return;
+ if(!inboxReady()&&!(typeof isAdmin!=="undefined"&&isAdmin))return;
+ var items=session.pending.splice(0);saveSession();
+ items.forEach(function(data){
+  deliver(data).then(function(ok){
+   if(!ok){session.pending.push(data);saveSession()}})});
+}
+function updateBadge(n){
+ if(!badge)return;
+ badge.textContent=n>9?"৯+":String(n).replace(/[0-9]/g,function(d){
+  return "০১২৩৪৫৬৭৮৯"[d]});
+ badge.classList.toggle("show",n>0);
+}
+function showAdminReplies(list){
+ if(!session||!list||!list.length)return 0;
+ session.seenAdmin=session.seenAdmin||{};
+ var fresh=list.filter(function(m){
+  return m&&m.id&&!session.seenAdmin[m.id]&&m.text});
+ if(!fresh.length)return 0;
+ fresh.forEach(function(m){session.seenAdmin[m.id]=1});
+ if(mode==="human"&&panel.classList.contains("ab-open")){
+  fresh.forEach(function(m){
+   addMsg(String(m.text).slice(0,1000),"admin");
+   session.history=session.history||[];
+   session.history.push({id:m.id,from:"admin",
+    text:String(m.text).slice(0,1000),ts:Number(m.ts)||Date.now()})});
+  if(session.history.length>120)
+   session.history=session.history.slice(-120);
+  saveSession();updateBadge(0);return fresh.length;
+ }
+ /* Panel bondho / bot mode-e thakle badge-e notun uttor dekhabe;
+    Human chat khullei message gulo boshe jabe. Tai seen ekhon
+    mark kora hobe na — shudhu songkhya janano hobe. */
+ fresh.forEach(function(m){delete session.seenAdmin[m.id]});
+ updateBadge(fresh.length);
+ return fresh.length;
+}
+function decryptReplies(blob){
+ if(!blob||!blob.iv||!blob.ct||typeof decStr!=="function"||
+    typeof b64dec!=="function")return Promise.resolve([]);
+ return decStr(b64dec(session.keyB64),blob)
+  .then(function(json){
+   var list=JSON.parse(json);
+   return Array.isArray(list)?list:[]})
+  .catch(function(){return[]});
+}
+function checkReplies(useLocalFirst){
+ if(!session||typeof sha256Hex!=="function")return;
+ retryPending();
+ var hash=sha256Hex(session.chatId);
+ var local=(typeof DB!=="undefined"&&DB&&DB.humanChatOutbox)
+  ?DB.humanChatOutbox[hash]:null;
+ var localP=(useLocalFirst&&local)
+  ?decryptReplies(local).then(showAdminReplies)
+  :Promise.resolve(0);
+ localP.then(function(){
+  if(typeof SUPA_URL==="undefined"||typeof SUPA_KEY==="undefined"||
+     !window.fetch||navigator.onLine===false)return;
+  return fetch(SUPA_URL+"/rest/v1/aura_public?id=eq.main&select=data",
+   {headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}})
+  .then(function(r){return r.ok?r.json():null})
+  .then(function(rows){
+   var data=rows&&rows[0]&&rows[0].data;
+   var blob=data&&data.public&&data.public.humanChatOutbox
+    ?data.public.humanChatOutbox[hash]:null;
+   if(blob)return decryptReplies(blob).then(showAdminReplies);
+  }).catch(function(){});
+ });
+}
+function startPoll(){
+ stopPoll();
+ pollTimer=setInterval(function(){
+  if(mode==="human"&&panel.classList.contains("ab-open"))
+   checkReplies(false);
+ },10000);
+}
+function stopPoll(){
+ if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+}
+function ask(q){
+ if(!q)return;
+ if(mode==="askName"){
+  addMsg(q,"me");
+  hcName=q.trim().slice(0,80);
+  if(!hcName){addMsg("আপনার নামটি লিখুন:","bot");return}
+  setMode("askPhone");
+  addMsg("ধন্যবাদ "+hcName+"! আপনার মোবাইল নম্বরটি লিখুন — Admin প্রয়োজনে কল/WhatsApp করতে পারবেন। না দিতে চাইলে নিচের বাটনে চাপ দিন।","bot");
+  return;
+ }
+ if(mode==="askPhone"){
+  addMsg(q,"me");
+  finishIntro(q);
+  return;
+ }
+ if(mode==="human"){sendHuman(q);return}
+ if(isHumanIntent(q)){addMsg(q,"me");startHuman();return}
+ addMsg(q,"me");
+ var row=document.createElement("div");row.className="ab-row bot";
+ row.innerHTML='<div class="ab-bubble ab-typing" aria-label="Aura Academy Admin Bot লিখছে"><i></i><i></i><i></i></div>';
+ msgs.appendChild(row);scrollDown();
+ setTimeout(function(){
+  row.remove();
+  var r=reply(q);addMsg(r.t,"bot",r.a);
+ },550);
+}
+renderChips();
+function setOpen(open){
+ panel.classList.toggle("ab-open",open);
+ btn.classList.toggle("ab-open",open);
+ btn.setAttribute("aria-expanded",open?"true":"false");
+ if(open&&!started){
+  started=true;
+  addMsg("আসসালামু আলাইকুম স্যার! আমি Aura Academy Admin Bot 🤖\nস্যার, এমনিতেই সাধারণ কথা বলুন — আমি উত্তর দেব। ভর্তি, ফি, নোটিশ, বই বা লগইন সম্পর্কে জানতে নিচের বাটনে চাপ দিন, অথবা মেসেজ লিখুন স্যার।\nমানুষের (Admin) সাথে সরাসরি চ্যাট করতে ‘Human chat’ লিখুন, অথবা নিচের সবুজ Human chat বাটনে চাপ দিন — এখানেই Admin-এর সাথে মেসেজ আদান-প্রদান হবে।"+
+   (session?"\n💬 আপনার আগের Human chat চালু আছে — Human chat বাটনে চাপ দিলে আগের কথাবার্তা ও Admin-এর উত্তর দেখতে পাবেন।":""),"bot");
+ }
+ if(open&&mode==="human"){checkReplies(true);startPoll()}
+ if(!open)stopPoll();
+ if(open&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches)input.focus();
+ if(!open)btn.focus();
+}
+btn.addEventListener("click",function(){setOpen(true)});
+closeBtn.addEventListener("click",function(){setOpen(false)});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&panel.classList.contains("ab-open"))setOpen(false);
+});
+form.addEventListener("submit",function(e){
+ e.preventDefault();
+ var q=input.value.trim();input.value="";
+ ask(q);
+});
+/* Ager Human chat thakle Admin-er notun uttor badge-e dekhabe */
+if(session)setTimeout(function(){checkReplies(true)},2500);
 })();
 </script>
 </body>

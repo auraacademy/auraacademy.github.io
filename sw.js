@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v28";
+var CACHE = "aura-shell-v29";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
@@ -55,4 +55,44 @@ self.addEventListener("fetch", function (e) {
       return r;
     });
   }));
+});
+
+/* Admin notification: shudhu Admin Dashboard theke
+   notification chalu korlei ei worker register hoy,
+   sadharon visitor-er browser-e noy. Click korle app
+   samne asbe ar thik Admin tab-e jabe; app bondho
+   thakle Admin page khulbe. */
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var d = e.notification.data || {};
+  var url = d.url || (BASE + "index.html#admin");
+  e.waitUntil(clients.matchAll({
+      type: "window", includeUncontrolled: true })
+    .then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.url && c.url.indexOf(BASE) === 0) {
+          if (c.postMessage) c.postMessage({
+            type: "aura-admin-notif",
+            tab: d.tab || "dashboard" });
+          return c.focus();
+        }
+      }
+      return clients.openWindow(url);
+    }));
+});
+/* Push server bosle ekhan thekei notification dekhabe. */
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) {}
+  var icon = (IN_ASSETS ? BASE + "assets/" : BASE) +
+    "icon-192.png?v=20270101logoT";
+  e.waitUntil(self.registration.showNotification(
+    d.title || "🔔 Aura Academy", {
+      body: d.body || "নতুন রিকোয়েস্ট এসেছে",
+      icon: icon, badge: icon,
+      vibrate: [180, 80, 180],
+      data: { tab: d.tab || "dashboard",
+        url: BASE + "index.html#admin" }
+    }));
 });
