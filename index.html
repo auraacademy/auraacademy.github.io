@@ -2307,7 +2307,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.51",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.52",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3735,10 +3735,15 @@ function applyInboxData(kind,data){
    asbe (sound/vibration shoho), install kora app-er icon-e
    badge count-o uthbe. Notification pete Admin Dashboard
    theke ekbar "Notification chalu korun" chap diye
-   permission dite hobe. App puropuri bondho thakle browser
-   notification pathate pare na — app khola ba background-e
-   thaklei asbe (20 second por por nije check kore). */
+   permission dite hobe. App khola/background-e thakle
+   15 second por por nije check kore notification asbe;
+   app puropuri bondho thakleo asbe Supabase push server
+   (Edge Function "aura-push") diye — notun submission
+   ele server nijei phone-e push pathiye dey. */
 var adminNotifPrimed=false,adminSwReg=null,adminSwPromise=null;
+/* Push state: ""=jana nai, "on"=app bondho thakleo asbe,
+   "pending"=push server setup baki, "off"=support nai */
+var adminPushState="",adminPushSyncAt=0,adminPushPingAt=0;
 function adminNotifSupported(){return "Notification" in window}
 function adminNotifGranted(){
  return adminNotifSupported()&&Notification.permission==="granted"}
@@ -3769,7 +3774,10 @@ if("serviceWorker" in navigator&&
    navigator.serviceWorker.addEventListener)
  navigator.serviceWorker.addEventListener("message",function(e){
   var d=e.data||{};
-  if(d.type==="aura-admin-notif")openAdminNotifTab(d.tab)});
+  if(d.type==="aura-admin-notif")openAdminNotifTab(d.tab);
+  if(d.type==="aura-push"&&
+     typeof adminBackgroundCheck==="function")
+   adminBackgroundCheck()});
 /* Facebook/Messenger sms-er moto sound: notun sms/payment/
    vorti request ele ding-ding bajbe. Browser niyom: prothom
    ekbar screen-e tap/click korlei sound chalu hoye jay,
@@ -3820,6 +3828,117 @@ function showAdminNotification(title,body,tab,tag){
    n.onclick=function(){try{window.focus()}catch(e){}
     openAdminNotifTab(tab);n.close()}}
   catch(e){}})}
+/* ===== Push server (app bondho thakleo notification) =====
+   Supabase Edge Function "aura-push" VAPID key nije baniye
+   server-ei rekhe dey (private key karo haate jay na).
+   Admin notification chalu korle ei device-er push
+   subscription aura_push_subs table-e save hoy. Keu
+   payment/vorti/chat submission pathalei browser server-ke
+   ping kore; server aura_inbox-e notun item ache kina
+   jachai kore tobei Admin-er sob device-e push pathay —
+   tai banano ping-e spam notification jabe na. Server
+   setup na thakle (function/table nai) state "pending"
+   thakbe ar app khola/background-e ager motoi asbe. */
+function pushB64ToBytes(b64){
+ var pad="=".repeat((4-b64.length%4)%4);
+ var raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));
+ var out=new Uint8Array(raw.length);
+ for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+ return out}
+function pushServerFetch(action,useAuth){
+ if(typeof SUPA_URL==="undefined"||typeof SUPA_KEY==="undefined")
+  return Promise.reject(new Error("no-supa"));
+ var headers=(typeof supaHeaders==="function")
+  ?supaHeaders({"Content-Type":"application/json"},!!useAuth)
+  :{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY,
+    "Content-Type":"application/json"};
+ return fetch(SUPA_URL+"/functions/v1/aura-push",{
+  method:"POST",headers:headers,
+  body:JSON.stringify({action:action})})}
+function setAdminPushState(state){
+ if(adminPushState===state)return;
+ adminPushState=state;
+ if(typeof isAdmin!=="undefined"&&isAdmin&&
+    typeof view!=="undefined"&&view==="admin"&&
+    typeof render==="function")render()}
+function syncAdminPush(){
+ adminPushSyncAt=Date.now();
+ if(typeof isAdmin==="undefined"||!isAdmin||
+    !adminNotifGranted())return Promise.resolve(false);
+ if(!("serviceWorker" in navigator)||
+    !("PushManager" in window)){
+  setAdminPushState("off");return Promise.resolve(false)}
+ return ensureAdminSw().then(function(reg){
+  if(!reg||!reg.pushManager){
+   setAdminPushState("off");return false}
+  return pushServerFetch("pubkey",false)
+   .then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json()})
+   .then(function(d){
+    if(!d||!d.publicKey)throw new Error("no-key");
+    return reg.pushManager.getSubscription()
+     .then(function(sub){
+      if(sub)return sub;
+      return reg.pushManager.subscribe({
+       userVisibleOnly:true,
+       applicationServerKey:pushB64ToBytes(d.publicKey)})})})
+   .then(function(sub){
+    var json=sub.toJSON?sub.toJSON():sub;
+    var saveSub=function(){
+     return fetch(SUPA_URL+"/rest/v1/aura_push_subs",{
+      method:"POST",
+      headers:supaHeaders({"Content-Type":"application/json",
+       Prefer:"resolution=merge-duplicates,return=minimal"},true),
+      body:JSON.stringify({endpoint:json.endpoint,sub:json,
+       updated_at:new Date().toISOString()})})
+      .then(function(r){
+       if(!r.ok)throw new Error("HTTP "+r.status);
+       return true})};
+    if(typeof authEnsure==="function")
+     return authEnsure().then(saveSub);
+    return saveSub()})
+   .then(function(){
+    setAdminPushState("on");return true})
+   .catch(function(){
+    setAdminPushState("pending");return false})})}
+function removeAdminPush(){
+ /* Logout-e ei device-e push bondho: subscription server
+    theke muche browser-eo unsubscribe. Auth header ekhoni
+    dhore rakha hoy, sign-out-er poreo delete jabe. */
+ adminPushState="";
+ try{
+  if(!("serviceWorker" in navigator))return;
+  var headers=(typeof supaHeaders==="function")
+   ?supaHeaders(null,true):null;
+  ensureAdminSw().then(function(reg){
+   if(!reg||!reg.pushManager)return;
+   return reg.pushManager.getSubscription()
+    .then(function(sub){
+     if(!sub)return;
+     var ep=sub.endpoint;
+     var del=(headers&&typeof SUPA_URL!=="undefined")
+      ?fetch(SUPA_URL+"/rest/v1/aura_push_subs?endpoint=eq."+
+        encodeURIComponent(ep),
+        {method:"DELETE",headers:headers}).catch(function(){})
+      :Promise.resolve();
+     return del.then(function(){
+      return sub.unsubscribe().catch(function(){})})})})
+   .catch(function(){});
+ }catch(e){}}
+function pingPushNotify(){
+ /* Notun submission server-e pouchelei push server-ke
+    jananu hoy; server inbox jachai kore notification
+    pathay. 10 second-e ekbar-er beshi ping jabe na. */
+ var now=Date.now();
+ if(now-adminPushPingAt<10000)return;
+ adminPushPingAt=now;
+ try{
+  pushServerFetch("notify",false)
+   .then(function(r){if(r&&r.body&&r.body.cancel)
+     r.body.cancel().catch(function(){})})
+   .catch(function(){});
+ }catch(e){}}
 function adminNotifEvent(kind,data){
  if(!data)return null;
  function stuName(id){
@@ -3894,10 +4013,13 @@ function adminNotifyEvents(events){
  events=events.filter(function(ev){
   return !(ev.chatId&&isOpenHumanChat(ev.chatId))});
  if(!events.length)return;
- /* Sound + vibration: app samne thakuk ba background-e,
-    sms/payment/vorti request elei bajbe. */
- playAdminSound();
- if(first||events.length>3){
+ /* App lukano thakle push server-er notification-i bajbe;
+    ekhane abar bajale double notification hobe. App samne
+    thakle sound + toast ekhan thekei asbe. */
+ var pushCovers=document.hidden&&adminPushState==="on";
+ if(!pushCovers)playAdminSound();
+ if(pushCovers){}
+ else if(first||events.length>3){
   /* Login-er somoy joma thaka request: ekta summary
      notification-i jabe, alada alada kore birokto korbe na. */
   var counts={};
@@ -3921,16 +4043,24 @@ function adminNotifCardHtml(){
   inner='<div class="grow"><b class="t">🔔 Notification</b>'+
    '<small>এই অ্যাপে notification আসবে না — Chrome দিয়ে সাইট খুলে Install app করে Admin Login থাকলে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্টের notification আসবে।</small></div>'+
    '<div class="actions"><button class="btn small" data-act="installApp">📲 অ্যাপ ইনস্টল করুন</button></div>';
- else if(Notification.permission==="granted")
+ else if(Notification.permission==="granted"){
+  var pushTxt=adminPushState==="on"
+   ?'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপ পুরোপুরি বন্ধ থাকলেও আসবে, অ্যাপে ঢুকতে হবে না।'
+   :adminPushState==="pending"
+   ?'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ notification আসবে অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে। অ্যাপ পুরোপুরি বন্ধ থাকলেও আসার push server setup এখনো বাকি আছে।'
+   :'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে।';
   inner='<div class="grow"><b class="t">🔔 Notification চালু আছে</b>'+
-   '<small>পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপ ব্যাকগ্রাউন্ডে থাকলেও চলবে, শুধু পুরোপুরি বন্ধ (Recent থেকে সরিয়ে) করলে আসবে না।</small></div>'+
-   '<div class="actions"><button class="btn ghost small" data-act="adminNotifTest">Test notification</button></div>';
+   '<small>'+pushTxt+'</small></div>'+
+   '<div class="actions">'+
+   (adminPushState==="pending"
+    ?'<button class="btn small" data-act="adminNotifOn">আবার চেষ্টা করুন</button>':'')+
+   '<button class="btn ghost small" data-act="adminNotifTest">Test notification</button></div>'}
  else if(Notification.permission==="denied")
   inner='<div class="grow"><b class="t">🔔 Notification বন্ধ আছে</b>'+
    '<small>ব্রাউজারের Site settings থেকে Notification Allow করুন, তারপর এই পেজ আবার খুলুন।</small></div>';
  else
   inner='<div class="grow"><b class="t">🔔 Notification চালু করুন</b>'+
-   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে, অ্যাপ ব্যাকগ্রাউন্ডে থাকলেও।</small></div>'+
+   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপে না ঢুকলেও, অ্যাপ পুরোপুরি বন্ধ থাকলেও।</small></div>'+
    '<div class="actions"><button class="btn small" data-act="adminNotifOn">🔔 চালু করুন</button></div>';
  return '<section class="block"><div class="itemrow">'+
   inner+"</div></section>"}
@@ -3941,11 +4071,16 @@ function enableAdminNotifications(){
  Notification.requestPermission().then(function(p){
   if(p==="granted")
    ensureAdminSw().then(function(){
+    return syncAdminPush()}).then(function(pushOn){
     showAdminNotification("🔔 Aura Academy Notification চালু হয়েছে",
-     "এখন থেকে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্ট এলে এখানে notification আসবে।",
+     pushOn
+      ?"এখন থেকে অ্যাপ বন্ধ থাকলেও পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্টের notification আসবে।"
+      :"এখন থেকে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্ট এলে এখানে notification আসবে।",
      "dashboard","aura-admin-test");
     playAdminSound();
-    toast("🔔 Notification চালু হয়েছে ✅");
+    toast(pushOn
+     ?"🔔 Notification চালু হয়েছে ✅ অ্যাপ বন্ধ থাকলেও আসবে"
+     :"🔔 Notification চালু হয়েছে — অ্যাপ বন্ধ থাকলে আসার push server setup বাকি আছে");
     updateAdminBadge();render()});
   else{
    toast("Notification permission দেওয়া হয়নি — ব্রাউজারের Site settings থেকে Allow করুন।");
@@ -3954,11 +4089,30 @@ function enableAdminNotifications(){
   toast("Notification চালু করা যায়নি — আবার চেষ্টা করুন।")})}
 function testAdminNotification(){
  if(!adminNotifGranted()){enableAdminNotifications();return}
+ if(adminPushState==="on"){
+  /* Server theke asol push test — app bondho thakle
+     jemon asbe, thik temoni asbe. */
+  var authReady=(typeof authEnsure==="function")
+   ?authEnsure():Promise.resolve(true);
+  authReady.then(function(){
+   return pushServerFetch("test",true)})
+   .then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    toast("Push test পাঠানো হয়েছে 🔔 অ্যাপ বন্ধ থাকলেও এভাবেই আসবে")})
+   .catch(function(){
+    showAdminNotification("🔔 Test Notification — Aura Academy",
+     "Notification ঠিকমতো কাজ করছে ✅ নতুন রিকোয়েস্ট এলে এভাবেই আসবে।",
+     "dashboard","aura-admin-test");
+    playAdminSound();
+    toast("Test notification পাঠানো হয়েছে 🔔")});
+  return}
  showAdminNotification("🔔 Test Notification — Aura Academy",
   "Notification ঠিকমতো কাজ করছে ✅ নতুন রিকোয়েস্ট এলে এভাবেই আসবে।",
   "dashboard","aura-admin-test");
  playAdminSound();
- toast("Test notification পাঠানো হয়েছে 🔔")}
+ toast(adminPushState==="pending"
+  ?"Test notification পাঠানো হয়েছে 🔔 অ্যাপ বন্ধ থাকলে আসার push server setup বাকি আছে"
+  :"Test notification পাঠানো হয়েছে 🔔")}
 /* Notification chalu thakle Admin login obosthay proti
    20 second-e notun request check hobe — app background-e
    thakleo (onno app use korleo) notification pouche jabe.
@@ -3979,6 +4133,11 @@ function isOpenHumanChat(chatId){
   typeof adminTab!=="undefined"&&adminTab==="humanchat"}
 function adminBackgroundCheck(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
+ /* Notification chalu thakle push subscription nije nije
+    sync hobe — app bondho thakleo notification ashar
+    jonno alada kore kichu chapte hobe na. */
+ if(adminNotifGranted()&&adminPushState!=="on"&&
+    Date.now()-adminPushSyncAt>60000)syncAdminPush();
  if(typeof vaultKeyRaw==="undefined"||!vaultKeyRaw)return;
  if(typeof isOnline==="function"&&!isOnline())return;
  if(typeof localDirty!=="undefined"&&localDirty)return;
@@ -4009,7 +4168,7 @@ window.addEventListener("pageshow",adminBackgroundCheck);
 setTimeout(function(){
  if(typeof isAdmin!=="undefined"&&isAdmin&&
     adminNotifGranted()){
-  ensureAdminSw();updateAdminBadge()}},3000);
+  ensureAdminSw();updateAdminBadge();syncAdminPush()}},3000);
 function mergeInboxItems(items){
  items=(items||[]).filter(function(it){
   return it&&!mergedInboxIds[it.id]});
@@ -5159,7 +5318,12 @@ function insertInboxItems(items){
     body:JSON.stringify({id:it.id,data:it})})
    .then(function(r){
     if(r.ok||r.status===409){
-     deliveredInboxIds[it.id]=1;return}
+     deliveredInboxIds[it.id]=1;
+     /* Notun submission: Admin app bondho thakleo jeno
+        sathe sathe push notification pay. */
+     if(r.ok&&typeof pingPushNotify==="function")
+      pingPushNotify();
+     return}
     throw new Error("HTTP "+r.status)})})},
   Promise.resolve()).then(function(){return true})}
 function deleteInboxItems(ids){
@@ -5620,7 +5784,7 @@ function loadRemote(){
      adminSessionEmail&&DB.settings&&
      DB.settings.adminEmail&&
      !adminEmailMatches(adminSessionEmail)){
-   isAdmin=false;clearAdminDeviceSession();authSignOut();
+   isAdmin=false;clearAdminDeviceSession();removeAdminPush();authSignOut();
    if(view==="admin")view="login"}
   lastPushed=raw;clearDirty();cacheLocal();
   if(JSON.stringify(DB)!==displayed){
@@ -14410,10 +14574,10 @@ document.addEventListener("click",function(e){
  else if(act2==="adminForget"){adminForget=true;render();window.scrollTo(0,0)}
  else if(act2==="adminForgetBack"){adminForget=false;authMode="login";forgotPrefill="";render();window.scrollTo(0,0)}
  else if(act2==="navLogout"){
-  if(isAdmin){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+  if(isAdmin){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();removeAdminPush();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
   else if(meTeacher()){currentTeacherId=null;marksScopeTeacherId=null;teacherAssignFilter=null;lockVaultToPublic();teacherAttClassId=null;teacherAttDate=null;try{localStorage.removeItem("auraTeacherSession")}catch(err){}loginTab="teacher";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}
   else if(me()){currentStudentId=null;authMode="login";lockVaultToPublic();try{localStorage.removeItem("auraStudentSession")}catch(err){}loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}}
- else if(act2==="logout"){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
+ else if(act2==="logout"){isAdmin=false;clearAdminBadge();adminForget=false;adminRecoveryKeyShown="";clearAdminDeviceSession();removeAdminPush();authSignOut();lockVaultToPublic();view="home";render();toast("লগআউট হয়েছে")}
  else if(act2==="stuLogout"){currentStudentId=null;authMode="login";lockVaultToPublic();
   try{localStorage.removeItem("auraStudentSession")}catch(err){}
   loginTab="student";view="login";render();window.scrollTo(0,0);toast("লগআউট হয়েছে")}

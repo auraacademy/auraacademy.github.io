@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v30";
+var CACHE = "aura-shell-v31";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
@@ -81,19 +81,43 @@ self.addEventListener("notificationclick", function (e) {
       return clients.openWindow(url);
     }));
 });
-/* Push server bosle ekhan thekei notification dekhabe. */
+/* Push server (Supabase Edge Function "aura-push") theke
+   notification: app puropuri bondho thakleo phone-e
+   sound shoho asbe, app-e dhukte hobe na. App samne
+   khola thakle alada notification na dekhiye page-ke
+   sathe sathe check korte bola hoy (toast + sound page
+   thekei asbe, double hobe na); test push (force)
+   samne thakleo dekhabe. */
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) {}
   var icon = (IN_ASSETS ? BASE + "assets/" : BASE) +
     "icon-192.png?v=20270101logoT";
-  e.waitUntil(self.registration.showNotification(
-    d.title || "🔔 Aura Academy", {
-      body: d.body || "নতুন রিকোয়েস্ট এসেছে",
-      icon: icon, badge: icon,
-      silent: false, renotify: true,
-      vibrate: [180, 80, 180],
-      data: { tab: d.tab || "dashboard",
-        url: BASE + "index.html#admin" }
-    }));
+  var show = function () {
+    return self.registration.showNotification(
+      d.title || "🔔 Aura Academy", {
+        body: d.body || "নতুন রিকোয়েস্ট এসেছে",
+        icon: icon, badge: icon,
+        tag: d.tag || "aura-push",
+        silent: false, renotify: true,
+        vibrate: [180, 80, 180],
+        data: { tab: d.tab || "dashboard",
+          url: BASE + "index.html#admin" }
+      });
+  };
+  if (d.force) { e.waitUntil(show()); return; }
+  e.waitUntil(clients.matchAll({
+      type: "window", includeUncontrolled: true })
+    .then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.visibilityState === "visible" &&
+            c.url && c.url.indexOf(BASE) === 0) {
+          if (c.postMessage) c.postMessage({
+            type: "aura-push", tab: d.tab || "dashboard" });
+          return null;
+        }
+      }
+      return show();
+    }).catch(function () { return show(); }));
 });
