@@ -2307,7 +2307,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.52",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.53",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -4044,13 +4044,8 @@ function adminNotifCardHtml(){
    '<small>এই অ্যাপে notification আসবে না — Chrome দিয়ে সাইট খুলে Install app করে Admin Login থাকলে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্টের notification আসবে।</small></div>'+
    '<div class="actions"><button class="btn small" data-act="installApp">📲 অ্যাপ ইনস্টল করুন</button></div>';
  else if(Notification.permission==="granted"){
-  var pushTxt=adminPushState==="on"
-   ?'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপ পুরোপুরি বন্ধ থাকলেও আসবে, অ্যাপে ঢুকতে হবে না।'
-   :adminPushState==="pending"
-   ?'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ notification আসবে অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে। অ্যাপ পুরোপুরি বন্ধ থাকলেও আসার push server setup এখনো বাকি আছে।'
-   :'পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে।';
   inner='<div class="grow"><b class="t">🔔 Notification চালু আছে</b>'+
-   '<small>'+pushTxt+'</small></div>'+
+   '</div>'+
    '<div class="actions">'+
    (adminPushState==="pending"
     ?'<button class="btn small" data-act="adminNotifOn">আবার চেষ্টা করুন</button>':'')+
@@ -4060,7 +4055,7 @@ function adminNotifCardHtml(){
    '<small>ব্রাউজারের Site settings থেকে Notification Allow করুন, তারপর এই পেজ আবার খুলুন।</small></div>';
  else
   inner='<div class="grow"><b class="t">🔔 Notification চালু করুন</b>'+
-   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপে না ঢুকলেও, অ্যাপ পুরোপুরি বন্ধ থাকলেও।</small></div>'+
+   '</div>'+
    '<div class="actions"><button class="btn small" data-act="adminNotifOn">🔔 চালু করুন</button></div>';
  return '<section class="block"><div class="itemrow">'+
   inner+"</div></section>"}

@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v31";
+var CACHE = "aura-shell-v32";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
