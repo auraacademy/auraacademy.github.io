@@ -5,7 +5,7 @@
    Home click version-check logic ager motoi kaj korbe.
    Note: Space test-e eta register hoy na (offline shudhu APK);
    real site-e publish-er permission pele index-er pashe bosbe. */
-var CACHE = "aura-shell-v29";
+var CACHE = "aura-shell-v30";
 /* BASE: sw.js root-e thakleo, assets/-e thakleo site root bujhbe.
    Real site-e register korte hole file-ta index-er pashe (root-e)
    rakhte hobe, na hole scope assets/ hoye index control pabe na. */
@@ -91,6 +91,7 @@ self.addEventListener("push", function (e) {
     d.title || "🔔 Aura Academy", {
       body: d.body || "নতুন রিকোয়েস্ট এসেছে",
       icon: icon, badge: icon,
+      silent: false, renotify: true,
       vibrate: [180, 80, 180],
       data: { tab: d.tab || "dashboard",
         url: BASE + "index.html#admin" }

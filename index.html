@@ -2307,7 +2307,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.50",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.51",APP_VERSION_DATE="2027-01-02"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -3767,6 +3767,38 @@ if("serviceWorker" in navigator&&
  navigator.serviceWorker.addEventListener("message",function(e){
   var d=e.data||{};
   if(d.type==="aura-admin-notif")openAdminNotifTab(d.tab)});
+/* Facebook/Messenger sms-er moto sound: notun sms/payment/
+   vorti request ele ding-ding bajbe. Browser niyom: prothom
+   ekbar screen-e tap/click korlei sound chalu hoye jay,
+   tarpor app background-e thakleo bajbe. */
+var adminAudioCtx=null;
+function unlockAdminSound(){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!adminAudioCtx)adminAudioCtx=new AC();
+  if(adminAudioCtx.state==="suspended")
+   adminAudioCtx.resume().catch(function(){});
+ }catch(e){}}
+document.addEventListener("pointerdown",unlockAdminSound,true);
+document.addEventListener("keydown",unlockAdminSound,true);
+function playAdminSound(){
+ try{
+  unlockAdminSound();
+  if(!adminAudioCtx)return;
+  var ctx=adminAudioCtx,t0=ctx.currentTime+0.02;
+  /* Messenger-er moto dui-ta norom ding (E6 -> A6) */
+  [[1318.5,0],[1760,0.14]].forEach(function(n){
+   var o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="sine";o.frequency.value=n[0];
+   g.gain.setValueAtTime(0.0001,t0+n[1]);
+   g.gain.exponentialRampToValueAtTime(0.35,t0+n[1]+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+0.45);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(t0+n[1]);o.stop(t0+n[1]+0.5)});
+ }catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate([180,80,180])}
+ catch(e){}}
 function showAdminNotification(title,body,tab,tag){
  if(!adminNotifGranted())return;
  var mf=document.getElementById("pwaManifest");
@@ -3774,7 +3806,7 @@ function showAdminNotification(title,body,tab,tag){
  var url=(inAssets?"../":"")+"index.html#admin";
  var opts={body:body||"",icon:adminNotifIcon(),
   badge:adminNotifIcon(),tag:tag||"aura-admin",
-  renotify:true,vibrate:[180,80,180],
+  renotify:true,silent:false,vibrate:[180,80,180],
   data:{tab:tab||"dashboard",url:url}};
  ensureAdminSw().then(function(reg){
   if(reg&&reg.showNotification){
@@ -3853,6 +3885,9 @@ function adminNotifyEvents(events){
  updateAdminBadge();
  if(!events||!events.length)return;
  if(typeof isAdmin==="undefined"||!isAdmin)return;
+ /* Sound + vibration: app samne thakuk ba background-e,
+    sms/payment/vorti request elei bajbe. */
+ playAdminSound();
  if(first||events.length>3){
   /* Login-er somoy joma thaka request: ekta summary
      notification-i jabe, alada alada kore birokto korbe na. */
@@ -3870,8 +3905,7 @@ function adminNotifyEvents(events){
   toast(events.length===1
    ?events[0].title+" — "+events[0].body
    :"🔔 "+bnNum(events.length)+"টি নতুন রিকোয়েস্ট এসেছে");
-  try{if(navigator.vibrate)navigator.vibrate([180,80,180])}
-  catch(e){}}}
+  }}
 function adminNotifCardHtml(){
  var inner;
  if(!adminNotifSupported())
@@ -3880,14 +3914,14 @@ function adminNotifCardHtml(){
    '<div class="actions"><button class="btn small" data-act="installApp">📲 অ্যাপ ইনস্টল করুন</button></div>';
  else if(Notification.permission==="granted")
   inner='<div class="grow"><b class="t">🔔 Notification চালু আছে</b>'+
-   '<small>পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে এই ডিভাইসে notification আসবে (অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে)।</small></div>'+
+   '<small>পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলে সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে — অ্যাপ ব্যাকগ্রাউন্ডে থাকলেও চলবে, শুধু পুরোপুরি বন্ধ (Recent থেকে সরিয়ে) করলে আসবে না।</small></div>'+
    '<div class="actions"><button class="btn ghost small" data-act="adminNotifTest">Test notification</button></div>';
  else if(Notification.permission==="denied")
   inner='<div class="grow"><b class="t">🔔 Notification বন্ধ আছে</b>'+
    '<small>ব্রাউজারের Site settings থেকে Notification Allow করুন, তারপর এই পেজ আবার খুলুন।</small></div>';
  else
   inner='<div class="grow"><b class="t">🔔 Notification চালু করুন</b>'+
-   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই এই ডিভাইসে app-এর মতো notification আসবে।</small></div>'+
+   '<small>চালু করলে পেমেন্ট, ভর্তি আবেদন, Human Chat মেসেজ, পাসওয়ার্ড রিসেট ও প্রশ্ন এলেই সাউন্ডসহ Facebook/Messenger-এর মতো বাইরে notification আসবে, অ্যাপ ব্যাকগ্রাউন্ডে থাকলেও।</small></div>'+
    '<div class="actions"><button class="btn small" data-act="adminNotifOn">🔔 চালু করুন</button></div>';
  return '<section class="block"><div class="itemrow">'+
   inner+"</div></section>"}
@@ -3901,6 +3935,7 @@ function enableAdminNotifications(){
     showAdminNotification("🔔 Aura Academy Notification চালু হয়েছে",
      "এখন থেকে পেমেন্ট, ভর্তি, Human Chat-সহ সব রিকোয়েস্ট এলে এখানে notification আসবে।",
      "dashboard","aura-admin-test");
+    playAdminSound();
     toast("🔔 Notification চালু হয়েছে ✅");
     updateAdminBadge();render()});
   else{
@@ -3913,15 +3948,15 @@ function testAdminNotification(){
  showAdminNotification("🔔 Test Notification — Aura Academy",
   "Notification ঠিকমতো কাজ করছে ✅ নতুন রিকোয়েস্ট এলে এভাবেই আসবে।",
   "dashboard","aura-admin-test");
+ playAdminSound();
  toast("Test notification পাঠানো হয়েছে 🔔")}
 /* Notification chalu thakle Admin login obosthay proti
    20 second-e notun request check hobe — app background-e
    thakleo (onno app use korleo) notification pouche jabe.
    Form-e lekha ba modal khola thakle screen-e thaka obosthay
    pull hobe na, lekha hariye jabe na. */
-setInterval(function(){
+function adminBackgroundCheck(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
- if(!adminNotifGranted())return;
  if(typeof vaultKeyRaw==="undefined"||!vaultKeyRaw)return;
  if(typeof isOnline==="function"&&!isOnline())return;
  if(typeof localDirty!=="undefined"&&localDirty)return;
@@ -3931,7 +3966,18 @@ setInterval(function(){
   var modal=document.getElementById("modal");
   if(modal&&modal.classList.contains("open"))return}
  if(typeof loadRemote==="function")loadRemote();
-},20000);
+}
+/* App background-e (onno app use korleo) cholte thakbe:
+   proti 15 second-e notun sms/request check hobe, ele
+   sound shoho bahire notification jabe. App-e fire ele,
+   net fire ele ba screen unlock hole sathe sathe check. */
+setInterval(adminBackgroundCheck,15000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden){unlockAdminSound();
+  adminBackgroundCheck()}});
+window.addEventListener("online",adminBackgroundCheck);
+window.addEventListener("focus",adminBackgroundCheck);
+window.addEventListener("pageshow",adminBackgroundCheck);
 setTimeout(function(){
  if(typeof isAdmin!=="undefined"&&isAdmin&&
     adminNotifGranted()){
