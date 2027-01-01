@@ -803,7 +803,7 @@ details.faq p{color:var(--dim);margin:0 0 11px}
 .socialbtn svg{width:18px;height:18px;display:block}
 footer.site .socialhead{color:#fff}
 .whygrid{display:grid;gap:12px;align-items:start}
-@media(min-width:820px){.whygrid{grid-template-columns:1.05fr .95fr}}
+@media(min-width:760px){.whygrid{grid-template-columns:1.05fr .95fr}}
 .sloganbox{border-radius:var(--radius);color:#fff;padding:16px 18px;box-shadow:var(--shadow);
  background:linear-gradient(115deg,var(--navydeep),var(--navy) 55%,var(--accent2))}
 .sloganbox b{font-family:"Noto Sans Bengali",sans-serif;font-size:22px;font-weight:800;color:#ffd93b;line-height:1.3;display:block;margin-bottom:4px}
@@ -813,6 +813,57 @@ footer.site .socialhead{color:#fff}
 .featurelist li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:16.5px}
 .featurelist .check{width:27px;height:27px;border-radius:50%;flex:none;display:grid;place-items:center;
  background:linear-gradient(140deg,var(--accent),var(--accent2));color:var(--onacc);font-weight:800;font-size:15px;margin-top:1px}
+
+/* Home responsive: slogan-er niche আমাদের সেবা, pashe/niche blog
+   10 second por por ekta kore; সর্বশেষ নোটিশ (up-down running,
+   click-e notice page) + ভর্তি আবেদন ট্র্যাকিং.
+   PC/tablet (760px+) 2 column, mobile 1 column, side scroll nei.
+   Blog rotation ar notice running sob device-ei chole. */
+.whyleft{display:grid;gap:12px;align-content:start}
+.whygrid>*,.noticetrack>*{min-width:0}
+.blogrot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.blogrot-head h3{margin:0}
+.blogrot-count{color:var(--dim);font-size:13.5px;font-weight:700}
+.blogrot .blogmedia img{aspect-ratio:2.2/1}
+.blogrot-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blogrot-ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.blogfade{animation:blogfade .45s ease}
+@keyframes blogfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.blogfade{animation:none}}
+.blogrot-dots{display:flex;gap:7px;justify-content:center;margin-top:13px}
+.blogdot{width:9px;height:9px;min-height:0;border-radius:99px;border:0;padding:0;background:var(--border);cursor:pointer;transition:width .25s ease,background .25s ease}
+.blogdot.on{width:26px;background:linear-gradient(90deg,var(--gold),var(--accent))}
+.noticetrack{display:grid;gap:16px;align-items:start}
+.trackcard{max-width:640px;margin:0 auto;width:100%}
+.noticerun{height:264px;overflow:hidden;position:relative;background:var(--surface);
+ border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
+ mask-image:linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.noticerun-track{will-change:transform}
+.noticerun-item{display:block;width:100%;text-align:left;background:none;border:0;
+ border-bottom:1px dashed var(--border);padding:13px 16px;cursor:pointer;
+ font:inherit;color:var(--text)}
+.noticerun-item:hover{background:var(--alt)}
+.noticerun-title{display:block;font-weight:700;font-size:17px;line-height:1.35;margin:6px 0 3px}
+.noticerun-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:14.5px;line-height:1.5}
+.noticerun-more{display:inline-block;margin-top:6px;color:var(--accent);font-weight:700;font-size:13.5px}
+.noticerun-all{margin-top:10px}
+@media(min-width:760px){
+ .noticetrack{grid-template-columns:1fr 1fr}
+ .trackcard{max-width:none;margin:0}
+ .noticerun{height:300px}}
+/* Shudhu mobile (<=639px): আমাদের শপ ব্লগ-er upore bosbe.
+   Tablet/PC (>=640px) ager sajanoi thakbe — kono change nei.
+   DOM order ek-i, shudhu mobile-e flex order-e sajano hoy. */
+@media(max-width:639px){
+ .homewrap{display:flex;flex-direction:column}
+ .homewrap>.whysec,.homewrap .whygrid{display:contents}
+ .homewrap .whyleft{order:1;padding-top:20px}
+ .homewrap>.homeshopsec{order:2}
+ .homewrap .blogcol{order:3;margin-top:20px;min-width:0}
+ .homewrap>.selfhome{order:4}
+ .homewrap>.noticesec{order:5}
+ .homewrap>.teachsec{order:6}}
 
 /* footer */
 footer.site{position:relative;color:#dbe7f3;margin-top:34px;overflow:hidden;
@@ -1781,6 +1832,21 @@ details.faq summary{display:flex;align-items:center;gap:8px}
  nav.main{order:0;flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}}
 @media(min-width:1024px) and (max-width:1199px){
  nav.main .navpill{padding:8px 9px;font-size:14.5px}}
+/* mobile (<=639px) bottom menu 5-ta: হোম, ভর্তি, Login/ড্যাশবোর্ড,
+   নোটিশ, ব্লগ — hamburger button + mobile drawer off.
+   Tablet/desktop ager motoi: tablet-e bottom menu ager 4-ta
+   (ব্লগ lukano) + hamburger, desktop-e top menu. */
+.bottomnav button[data-go="blog"]{display:none}
+@media(max-width:639px){
+ .bottomnav{grid-template-columns:repeat(5,1fr)}
+ .bottomnav button{font-size:11px;padding:6px 1px}
+ .bottomnav button[data-go="home"]{order:1}
+ .bottomnav button[data-go="admission"]{order:2}
+ .bottomnav button[data-go="login"]{order:3}
+ .bottomnav button[data-go="notices"]{order:4}
+ .bottomnav button[data-go="blog"]{order:5;display:flex}
+ .burger{display:none!important}
+ .mobilemenu{display:none!important}}
 @media print{header.site,footer.site,.topbar,.bottomnav,.offlinebar,.floatinstall,.no-print{display:none!important}
  body{padding-bottom:0}}
 </style>
@@ -1853,7 +1919,7 @@ section.block.teachsec{content-visibility:visible}
 "use strict";
 /* Aura Academy */
 var LS_KEY="auraAcademyGithubV1";
-var APP_VERSION="v124.46",APP_VERSION_DATE="2027-01-01"; /* backup file-er naam-e ei version thakbe */
+var APP_VERSION="v124.47",APP_VERSION_DATE="2027-01-01"; /* backup file-er naam-e ei version thakbe */
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 /* ===== Password security (SHA-256, salted + iterated) =====
    Admin / Teacher / Student password ar Recovery Code kokhonoi
@@ -7215,7 +7281,9 @@ function renderChrome(){
   installBtn("btn gold installmenu")+'<div class="menugrid">'+navPills([["home","হোম"],["admission","ভর্তি"],["notices","নোটিশ"],["blog","ব্লগ"],["login","Login"]])+"</div>";
  var bnState=loginNavState();
  var bn=[["home","🏠","হোম"],["admission","📝","ভর্তি"],["notices","📢","নোটিশ"],
-  ["login",bnState.icon,bnState.label]];
+  ["login",bnState.icon,bnState.label],["blog","📰","ব্লগ"]];
+ /* mobile-e CSS order-e sajano: হোম, ভর্তি, Login/ড্যাশবোর্ড, নোটিশ, ব্লগ;
+    tablet-e ব্লগ lukano thake, ager 4-ta ager order-ei dekhay */
  $("bottomNav").innerHTML=bn.map(function(n){
   var bnOn=(view===n[0])||(n[0]==="login"&&["student","teacher","admin"].indexOf(view)>-1);
   return '<button data-go="'+n[0]+'" class="'+(bnOn?"on":"")+'"><span class="bic">'+n[1]+'</span>'+n[2]+"</button>"}).join("");
@@ -7324,18 +7392,109 @@ function vTeachers(){
     return teacherPubCard(t,"",true)}).join("")+'</div>'
    :'<div class="empty">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>')+
   '</section></div>'}
+/* Home blog: আমাদের সেবা-r ager jaygay blog ekta kore,
+   10 second por por bodlay sob device-e (hover/focus/touch-e theme). */
+var homeBlogIdx=0,homeBlogTimer=0,homeBlogHover=false,homeBlogHold=false,homeBlogResume=0;
+function homeBlogPostHtml(b){
+ return (blogImageSrc(b)?blogImgHtml(b):blogYtHtml(b))+
+ '<span class="date">'+esc(b.date)+'</span><h3 class="blogrot-title">'+esc(b.title)+'</h3>'+
+ '<p class="blogrot-ex">'+esc(String(b.body||"").slice(0,180))+'…</p>'+
+ '<button class="btn ghost small" data-blog="'+esc(b.id)+'" style="margin-top:10px">পুরোটা পড়ুন</button>'}
+function homeBlogHtml(){
+ var list=DB.blog||[];
+ if(!list.length)return '<div class="card blogrot"><h3>📰 ব্লগ</h3><div class="empty" style="margin-top:10px">কোনো লেখা নেই।</div></div>';
+ homeBlogIdx=((homeBlogIdx%list.length)+list.length)%list.length;
+ return '<div class="card blogrot"><div class="blogrot-head"><h3>📰 ব্লগ</h3>'+
+ (list.length>1?'<span class="blogrot-count">'+bnNum(homeBlogIdx+1)+' / '+bnNum(list.length)+'</span>':"")+'</div>'+
+ '<div class="blogrot-body" id="homeBlogBody">'+homeBlogPostHtml(list[homeBlogIdx])+'</div>'+
+ (list.length>1?'<div class="blogrot-dots" id="homeBlogDots">'+list.map(function(b,i){
+  return '<button type="button" class="blogdot'+(i===homeBlogIdx?" on":"")+'" data-homeblogdot="'+i+'" aria-label="ব্লগ লেখা '+(i+1)+'"></button>'}).join("")+"</div>":"")+
+ '</div>'}
+function paintHomeBlog(){
+ var body=document.getElementById("homeBlogBody");if(!body)return;
+ var list=DB.blog||[];if(!list.length)return;
+ homeBlogIdx=((homeBlogIdx%list.length)+list.length)%list.length;
+ body.classList.remove("blogfade");void body.offsetWidth;body.classList.add("blogfade");
+ body.innerHTML=homeBlogPostHtml(list[homeBlogIdx]);
+ var dots=document.querySelectorAll("#homeBlogDots .blogdot");
+ for(var i=0;i<dots.length;i++)dots[i].classList.toggle("on",i===homeBlogIdx);
+ var c=document.querySelector(".blogrot-count");
+ if(c)c.textContent=bnNum(homeBlogIdx+1)+" / "+bnNum(list.length)}
+function startHomeBlog(){
+ if(homeBlogTimer){clearInterval(homeBlogTimer);homeBlogTimer=0}
+ var card=document.querySelector(".blogrot");if(!card)return;
+ if(!card.dataset.hoverBound){card.dataset.hoverBound="1";
+  card.addEventListener("mouseenter",function(){homeBlogHover=true});
+  card.addEventListener("mouseleave",function(){homeBlogHover=false});
+  card.addEventListener("focusin",function(){homeBlogHover=true});
+  card.addEventListener("focusout",function(){homeBlogHover=false});
+  card.addEventListener("pointerdown",function(){homeBlogHold=true;clearTimeout(homeBlogResume)});
+  var blogRelease=function(){clearTimeout(homeBlogResume);
+   homeBlogResume=setTimeout(function(){homeBlogHold=false},3000)};
+  card.addEventListener("pointerup",blogRelease);
+  card.addEventListener("pointercancel",blogRelease)}
+ if((DB.blog||[]).length<2)return;
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ homeBlogTimer=setInterval(function(){
+  var body=document.getElementById("homeBlogBody");
+  if(!body){clearInterval(homeBlogTimer);homeBlogTimer=0;return}
+  if(homeBlogHover||homeBlogHold||document.hidden||!body.offsetParent)return;
+  homeBlogIdx++;paintHomeBlog()},10000)}
+/* Home notice: up-down running list sob device-e (teacher line-er motoi
+   requestAnimationFrame), hover-e theme, click-e notice page. */
+function homeNoticeRunHtml(list){
+ if(!list.length)return '<div class="empty">কোনো নোটিশ নেই।</div>';
+ function item(n){return '<div class="noticerun-item" data-go="notices" title="নোটিশ পেজে পড়ুন">'+
+  '<span class="date">'+esc(n.date)+'</span><span class="noticerun-title">'+esc(n.title)+'</span>'+
+  '<span class="noticerun-body">'+esc(n.body)+'</span>'+
+  '<span class="noticerun-more">পুরোটা পড়ুন ›</span></div>'}
+ var reps=Math.max(1,Math.ceil(5/list.length)),group="";
+ for(var i=0;i<reps;i++)group+=list.map(item).join("");
+ return '<div class="noticerun" aria-label="সর্বশেষ নোটিশের চলমান তালিকা"><div class="noticerun-track">'+
+ '<div class="noticerun-group">'+group+'</div>'+
+ '<div class="noticerun-group" aria-hidden="true">'+group+'</div></div></div>'+
+ '<button class="btn ghost small noticerun-all" data-go="notices">সব নোটিশ দেখুন</button>'}
+var noticeRunY=0,noticeRunRaf=0,noticeRunLast=0,noticeRunHover=false,noticeRunHold=false,noticeRunResume=0;
+function noticeRunTick(ts){
+ var track=document.querySelector(".noticerun-track");
+ if(!track){noticeRunRaf=0;noticeRunLast=0;return}
+ var dt=noticeRunLast?Math.min(100,ts-noticeRunLast):16;
+ noticeRunLast=ts;
+ var wrap=track.parentElement,group=track.firstElementChild;
+ var h=group?group.offsetHeight:0;
+ if(h>0&&wrap&&wrap.clientHeight>0&&!noticeRunHover&&!noticeRunHold&&!document.hidden){
+  noticeRunY-=30*dt/1000;
+  while(noticeRunY<=-h)noticeRunY+=h;
+  track.style.transform="translate3d(0,"+noticeRunY+"px,0)"}
+ noticeRunRaf=requestAnimationFrame(noticeRunTick)}
+function startNoticeRun(){
+ var wrap=document.querySelector(".noticerun");if(!wrap)return;
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
+  wrap.style.overflowY="auto";return}
+ if(!wrap.dataset.hoverBound){wrap.dataset.hoverBound="1";
+  wrap.addEventListener("mouseenter",function(){noticeRunHover=true});
+  wrap.addEventListener("mouseleave",function(){noticeRunHover=false});
+  wrap.addEventListener("focusin",function(){noticeRunHover=true});
+  wrap.addEventListener("focusout",function(){noticeRunHover=false});
+  wrap.addEventListener("pointerdown",function(){noticeRunHold=true;clearTimeout(noticeRunResume)});
+  var noticeRelease=function(){clearTimeout(noticeRunResume);
+   noticeRunResume=setTimeout(function(){noticeRunHold=false},3000)};
+  wrap.addEventListener("pointerup",noticeRelease);
+  wrap.addEventListener("pointercancel",noticeRelease)}
+ if(!noticeRunRaf){noticeRunLast=0;noticeRunRaf=requestAnimationFrame(noticeRunTick)}}
 function vHome(){var s=DB.settings;
  var feats=String(s.features||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
+ var svcList=feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("");
+ var svcCard='<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+svcList+'</ul></div>';
+ var homeNotices=publicNotices().filter(function(n){return !/রেজাল্ট দেখ/.test(String(n.title||""))});
  return '<div class="hero"><img src="assets/hero.webp" alt="স্কুলের শিক্ষার্থীরা" fetchpriority="high" decoding="async" onerror="var f=+this.dataset.fbk||0;this.dataset.fbk=f+1;if(f===0)this.src=&#39;hero.webp&#39;;else if(f===1)this.src=&#39;hero.svg&#39;;else this.remove()"><div class="wrap"><div class="inner">'+
  '<h1 class="heroslogan">✨ <span class="sloganpop">'+esc(sloganFull(s)||taglineFull(s)).replace(" — ",' —<br class="mobbr">')+'</span></h1>'+
  '<p>📚 '+esc(s.about)+'</p>'+
  '<div class="cta"><button class="btn gold" data-go="admission">অনলাইনে ভর্তি আবেদন</button><button class="btn" data-go="login">'+loginNavState().icon+" "+loginNavState().label+'</button></div>'+
- '</div></div></div><div class="wrap">'+
- '<section class="block"><div class="whygrid"><div>'+
-  '<div class="sloganbox"><span>✨ '+esc(s.ctaLine)+'</span></div></div>'+
-  '<div class="card featurecard"><h3>আমাদের সেবা</h3><ul class="featurelist">'+
-  feats.map(function(f){return '<li><span class="check">✓</span>'+esc(f)+'</li>'}).join("")+
-  '</ul></div></div></section>'+
+ '</div></div></div><div class="wrap homewrap">'+
+ '<section class="block whysec"><div class="whygrid"><div class="whyleft">'+
+  '<div class="sloganbox"><span>✨ '+esc(s.ctaLine)+'</span></div>'+svcCard+'</div>'+
+  '<div class="blogcol">'+homeBlogHtml()+'</div></div></section>'+
  homeShopHtml()+
  /* Self Test: link thaklei dekhabe, khali thakle kothao na */
  (selfTestUrl()?'<section class="selfhome" aria-label="Self Test">'+logoImg("selfhome-logo")+
@@ -7343,11 +7502,13 @@ function vHome(){var s=DB.settings;
   '<h2>📝 Self Test</h2></div><p>পরীক্ষার আগে নিজে নিজে যাচাই করে নাও।'+(selfTestUrl()?' বাটনে ক্লিক করলেই Self Test খুলে যাবে।':'')+'</p>'+
   '<div class="selfhome-points"><span>✓ নিজে নিজে যাচাই</span><span>✓ পরীক্ষার আগে প্রস্তুতি</span><span>✓ CQ</span><span>✓ MCQ</span><span>✓ SQ</span><span>✓ Chapter wise</span><span>✓ Subject wise</span></div></div>'+
   selfTestBtn("btn selfhome-btn",'📝 Self Test শুরু করুন <span aria-hidden="true">›</span>')+'</section>':"")+
- '<section class="block"><h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+noticeCards(publicNotices().filter(function(n){return !/রেজাল্ট দেখ/.test(String(n.title||""))}).slice(0,4))+'</section>'+
- '<section class="block"><div class="card" style="max-width:640px;margin:0 auto"><h3>📝 ভর্তি আবেদন ট্র্যাকিং</h3><p style="margin-bottom:12px">Application ID ও মোবাইল নম্বর দিয়ে আবেদনের অবস্থা জানুন।</p>'+
+ '<section class="block noticesec"><div class="noticetrack"><div>'+
+  '<h2 class="sec">সর্বশেষ নোটিশ</h2><p class="sub">স্কুলের হালনাগাদ ঘোষণা।</p>'+
+  homeNoticeRunHtml(homeNotices)+'</div>'+
+  '<div><div class="card trackcard"><h3>📝 ভর্তি আবেদন ট্র্যাকিং</h3><p style="margin-bottom:12px">Application ID ও মোবাইল নম্বর দিয়ে আবেদনের অবস্থা জানুন।</p>'+
  '<form id="trackForm"><label class="f">Application ID<input name="tid" required placeholder="Aura-Academy-1"></label>'+
  '<label class="f">মোবাইল নম্বর *<input name="tmobile" required inputmode="tel" placeholder="01XXXXXXXXX"></label>'+
- '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div></section>'+
+ '<button class="btn navy" type="submit" style="width:100%">অবস্থা দেখুন</button></form><div id="trackOut" style="margin-top:12px"></div></div></div></div></section>'+
  '<section class="block teachsec"><h2 class="sec"><button type="button" class="teachhead" data-go="teachers" aria-label="আমাদের শিক্ষক — সব শিক্ষক দেখুন">আমাদের শিক্ষক'+
    '<span class="teachall">সব শিক্ষক দেখুন<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button></h2>'+
    '<p class="sub">অভিজ্ঞ শিক্ষকমণ্ডলী।</p>'+homeTeachersHtml()+'</section>'+
@@ -7588,7 +7749,7 @@ function homeShopProducts(){
 function homeShopHtml(){
  var list=homeShopProducts();
  var hasBest=list.some(function(p){return productSold(p)>0});
- return '<section class="block"><h2 class="sec">🛍️ আমাদের শপ</h2>'+
+ return '<section class="block homeshopsec"><h2 class="sec">🛍️ আমাদের শপ</h2>'+
   '<p class="sub">'+(hasBest
    ?"🔥 সবচেয়ে বেশি বিক্রিত পণ্য — WhatsApp-এ সহজে অর্ডার করুন।"
    :"বই, নোট, সাজেশন ও স্টেশনারি — WhatsApp-এ সহজে অর্ডার করুন।")+'</p>'+
@@ -11690,7 +11851,7 @@ function render(){
   view==="contact"?vContact():view==="app"?vApp():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="login"?vLogin():view==="student"?vStudent():view==="teacher"?vTeacher():view==="teachers"?vTeachers():vAdmin();
  $("app").innerHTML=html;
  bindForms();
- startTeacherRun();
+ startTeacherRun();startHomeBlog();startNoticeRun();
  if(window.updateInstallBtns)updateInstallBtns();
 }
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=v});return o}
@@ -12789,7 +12950,7 @@ function bindForms(){
 function renderKeepModal(){var sheet=$("sheet").innerHTML,open=$("modal").classList.contains("open");
  render();if(open){openModal(sheet);bindForms()}}
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-paypanel],[data-duenotice],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
+ var t=e.target.closest("[data-go],[data-tab],[data-act],[data-copy],[data-blog],[data-homeblogdot],[data-add],[data-edit],[data-del],[data-app],[data-appfilter],[data-marks],[data-publish],[data-editexam],[data-delexam],[data-delresult],[data-stutab],[data-doc],[data-docview],[data-tdoc],[data-teachercard],[data-studentcard],[data-resultcard],[data-resetpw],[data-order],[data-shopcat],[data-bookclass],[data-adminbookclass],[data-subjectgroup],[data-subjectclass],[data-publicsubjectclass],[data-subremove],[data-publishmarks],[data-selftest],[data-payapply],[data-payact],[data-paypanel],[data-duenotice],[data-receipt],[data-teachtab],[data-tassign],[data-tmarks],[data-tnoticedel],[data-attall],[data-attdaydel],[data-tattdate],[data-faqanswer],[data-faqdelq],[data-pwreq]");
  if(e.target.id==="modal"){closeModal();return}
  if(!t)return;
  if(t.dataset.selftest){var su3=selfTestUrl();
@@ -12820,7 +12981,8 @@ document.addEventListener("click",function(e){
  if(t.dataset.copy){var n=t.dataset.copy;
   if(navigator.clipboard)navigator.clipboard.writeText(n).then(function(){toast("নম্বর কপি হয়েছে: "+n)},function(){toast(n)});
   else toast(n);return}
- if(t.dataset.blog){blogOpen=t.dataset.blog;syncHash(true);render();window.scrollTo(0,0);return}
+ if(t.dataset.homeblogdot!=null){homeBlogIdx=Number(t.dataset.homeblogdot)||0;paintHomeBlog();startHomeBlog();return}
+ if(t.dataset.blog){view="blog";blogOpen=t.dataset.blog;syncHash(true);render();window.scrollTo(0,0);return}
  if(t.dataset.stutab){studentTab=t.dataset.stutab;closeModal();render();window.scrollTo(0,0);return}
  if(t.dataset.teachtab){if(!meTeacher())return;teacherTab=t.dataset.teachtab;render();window.scrollTo(0,0);return}
  if(t.dataset.tassign!=null){var ttA=meTeacher();if(!ttA)return;
