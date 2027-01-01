@@ -3688,7 +3688,10 @@ function applyInboxData(kind,data){
    hc.msgs.push({id:hcMsgId,from:"visitor",
     text:hcText,ts:hcTs});
    if(hc.msgs.length>120)hc.msgs=hc.msgs.slice(-120);
-   hc.unread=(Number(hc.unread)||0)+1}
+   /* Chat khola rekhe Admin dekhte thakle notun sms
+      sorasori thread-ei asbe — unread barbe na. */
+   if(isOpenHumanChat(hcId))hc.unread=0;
+   else hc.unread=(Number(hc.unread)||0)+1}
   hc.updatedAt=Date.now();
   return true}
  if(kind==="passwordResetRequest"&&data&&data.studentLoginId){
@@ -3835,7 +3838,8 @@ function adminNotifEvent(kind,data){
   body:(data.name||"")+" • "+className(data.classId)+
    (data.phone?" • 📞 "+data.phone:"")};
  if(kind==="humanChat")return{label:"Human Chat",
-  tab:"humanchat",tag:"aura-chat-"+(data.chatId||""),
+  tab:"humanchat",chatId:data.chatId||"",
+  tag:"aura-chat-"+(data.chatId||""),
   title:"💬 Human Chat মেসেজ",
   body:(data.name||"অতিথি")+": "+
    String(data.text||"").slice(0,90)};
@@ -3885,6 +3889,11 @@ function adminNotifyEvents(events){
  updateAdminBadge();
  if(!events||!events.length)return;
  if(typeof isAdmin==="undefined"||!isAdmin)return;
+ /* Je chat khola rekhe Admin dekhchen, sei chat-er notun
+    sms sorasori thread-e asbe — alada toast/sound lagbe na. */
+ events=events.filter(function(ev){
+  return !(ev.chatId&&isOpenHumanChat(ev.chatId))});
+ if(!events.length)return;
  /* Sound + vibration: app samne thakuk ba background-e,
     sms/payment/vorti request elei bajbe. */
  playAdminSound();
@@ -3955,6 +3964,19 @@ function testAdminNotification(){
    thakleo (onno app use korleo) notification pouche jabe.
    Form-e lekha ba modal khola thakle screen-e thaka obosthay
    pull hobe na, lekha hariye jabe na. */
+/* Human Chat khola thakle notun sms nije nije thread-e
+   asbe — "চ্যাট বন্ধ করুন" chepe abar khulte hobe na.
+   Reply box-e focus/lekha thakleo background check cholbe;
+   render()-e lekha, focus ar scroll thik thakbe. */
+function isChatReplyEl(el){
+ return !!(el&&el.closest&&el.closest("#humanChatReplyForm"))}
+function isOpenHumanChat(chatId){
+ return !document.hidden&&
+  typeof isAdmin!=="undefined"&&isAdmin&&
+  typeof adminChatOpenId!=="undefined"&&
+  !!adminChatOpenId&&(!chatId||adminChatOpenId===chatId)&&
+  typeof view!=="undefined"&&view==="admin"&&
+  typeof adminTab!=="undefined"&&adminTab==="humanchat"}
 function adminBackgroundCheck(){
  if(typeof isAdmin==="undefined"||!isAdmin)return;
  if(typeof vaultKeyRaw==="undefined"||!vaultKeyRaw)return;
@@ -3962,7 +3984,8 @@ function adminBackgroundCheck(){
  if(typeof localDirty!=="undefined"&&localDirty)return;
  if(!document.hidden){
   var ae=document.activeElement;
-  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+  if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&
+     !isChatReplyEl(ae))return;
   var modal=document.getElementById("modal");
   if(modal&&modal.classList.contains("open"))return}
  if(typeof loadRemote==="function")loadRemote();
@@ -3972,6 +3995,11 @@ function adminBackgroundCheck(){
    sound shoho bahire notification jabe. App-e fire ele,
    net fire ele ba screen unlock hole sathe sathe check. */
 setInterval(adminBackgroundCheck,15000);
+/* Chat khola thakle ("চ্যাট বন্ধ করুন" na chapa porjonto)
+   proti 5 second-e notun sms check hobe — bondho kore
+   abar khulte hobe na, sms nije nije thread-e asbe. */
+setInterval(function(){
+ if(isOpenHumanChat())adminBackgroundCheck()},5000);
 document.addEventListener("visibilitychange",function(){
  if(!document.hidden){unlockAdminSound();
   adminBackgroundCheck()}});
@@ -5036,7 +5064,8 @@ function scheduleRetry(){clearTimeout(syncTimer);
   /* pending na thakle notun data namiye ano; form/modal khola thakle
      lekha na hariye ektu pore abar chesta koro */
   var ae=document.activeElement,modal=document.getElementById("modal");
-  if((ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||
+  if((ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&
+      !isChatReplyEl(ae))||
      (modal&&modal.classList.contains("open"))){scheduleRetry();return}
   loadRemote()},retryDelay);
  retryDelay=Math.min(retryDelay*2,30000)}
@@ -5477,9 +5506,11 @@ function adoptEncryptedPayload(remote){
  var modal=document.getElementById("modal");
  var ae=document.activeElement;
  if(vaultPayload&&((ae&&/^(INPUT|TEXTAREA|SELECT)$/
-     .test(ae.tagName))||
+     .test(ae.tagName)&&!isChatReplyEl(ae))||
     (modal&&modal.classList.contains("open")))){
-  scheduleRetry();return} /* lekha hariye jabe na, pore nibe */
+  scheduleRetry();return} /* lekha hariye jabe na, pore nibe;
+   chat reply box-er lekha render()-e theke jay bole
+   chat khola thakle notun sms ekhoni neoa hobe */
  var localTeacherBlob=(teacherKeyRaw&&teacherSliceEmailHash&&
   vaultPayload&&vaultPayload.teacherSlices)
   ?vaultPayload.teacherSlices[teacherSliceEmailHash]:null;
@@ -5646,7 +5677,8 @@ setInterval(function(){
  /* Form-e lekha cholle ba modal khola thakle pull kore render korbo na,
     jate lekha hariye na jay — porer bare niye nibe. */
  var ae=document.activeElement;
- if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+ if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&
+    !isChatReplyEl(ae))return;
  var modal=document.getElementById("modal");
  if(modal&&modal.classList.contains("open"))return;
  if(supaReady)loadRemote();
@@ -12880,8 +12912,44 @@ function render(){
  var html=view==="home"?vHome():view==="admission"?vAdmission():view==="notices"?vNotices():
   view==="blog"?vBlog():view==="result"?vResult():view==="faq"?vFaq():
   view==="contact"?vContact():view==="app"?vApp():view==="payfee"?vPayFee():view==="shop"?vShop():view==="textbooks"?vTextbooks():view==="login"?vLogin():view==="student"?vStudent():view==="teacher"?vTeacher():view==="teachers"?vTeachers():vAdmin();
+ /* Human Chat khola thakle notun sms ele render hobe —
+    reply box-er lekha, focus, thread scroll ar page-er
+    jayga jeno hariye na jay, age dhore rakhi. */
+ var hcState=null,hcOldForm=$("humanChatReplyForm");
+ if(hcOldForm){
+  var hcOldInp=hcOldForm.querySelector("input");
+  var hcOldTh=document.querySelector(".hchat-thread");
+  hcState={id:hcOldForm.dataset.id,
+   text:hcOldInp?hcOldInp.value:"",
+   focused:!!(hcOldInp&&document.activeElement===hcOldInp),
+   selStart:hcOldInp?hcOldInp.selectionStart:null,
+   selEnd:hcOldInp?hcOldInp.selectionEnd:null,
+   count:hcOldTh?hcOldTh.childElementCount:0,
+   scrollTop:hcOldTh?hcOldTh.scrollTop:0,
+   atBottom:hcOldTh?(hcOldTh.scrollHeight-hcOldTh.scrollTop-
+    hcOldTh.clientHeight<80):true,
+   pageY:window.scrollY||0}}
  $("app").innerHTML=html;
  bindForms();
+ if(hcState){
+  var hcNewForm=$("humanChatReplyForm");
+  if(hcNewForm&&hcNewForm.dataset.id===hcState.id){
+   var hcNewInp=hcNewForm.querySelector("input");
+   var hcNewTh=document.querySelector(".hchat-thread");
+   if(hcNewInp&&hcState.text)hcNewInp.value=hcState.text;
+   if(hcNewTh){
+    /* Notun sms ele ba niche thakle shesh sms-e jabe */
+    if(hcState.atBottom||
+       hcNewTh.childElementCount>hcState.count)
+     hcNewTh.scrollTop=hcNewTh.scrollHeight;
+    else hcNewTh.scrollTop=hcState.scrollTop}
+   if(hcNewInp&&hcState.focused){
+    try{hcNewInp.focus({preventScroll:true})}catch(e){
+     hcNewInp.focus()}
+    try{hcNewInp.setSelectionRange(hcState.selStart,
+     hcState.selEnd)}catch(e){}}
+   if((window.scrollY||0)!==hcState.pageY)
+    window.scrollTo(0,hcState.pageY)}}
  startTeacherRun();startHomeBlog();startNoticeRun();
  if(window.updateInstallBtns)updateInstallBtns();
  if(typeof updateAdminBadge==="function")updateAdminBadge();
@@ -13877,6 +13945,9 @@ function bindForms(){
   var hcChat=(DB.humanChats||[]).find(function(x){
    return x.id===e.target.dataset.id});
   if(!hcChat)return;
+  /* Pathano lekha render()-er preserve-e abar fire asbe na */
+  var hcSentInp=e.target.querySelector("input");
+  if(hcSentInp)hcSentInp.value="";
   hcChat.msgs=hcChat.msgs||[];
   hcChat.msgs.push({id:uid("hcmsg"),from:"admin",
    text:hcText,ts:Date.now()});
@@ -14258,10 +14329,17 @@ document.addEventListener("click",function(e){
   var hcInput=document.querySelector("#humanChatReplyForm input");
   if(hcInput&&window.matchMedia&&
      window.matchMedia("(pointer:fine)").matches)hcInput.focus();
+  /* Chat khullei shesh shob sms ekhoni ene dekhao */
+  if(typeof adminBackgroundCheck==="function")
+   adminBackgroundCheck();
   return}
  if(t.dataset.tab){if(!isAdmin)return;adminTab=t.dataset.tab;
   if(t.dataset.appfilter)appFilter=t.dataset.appfilter;
-  render();return}
+  render();
+  if(adminTab==="humanchat"&&
+     typeof adminBackgroundCheck==="function")
+   adminBackgroundCheck();
+  return}
  if(t.dataset.appfilter){appFilter=t.dataset.appfilter;render();return}
  if(t.dataset.add){if(!isAdmin)return;openItemForm(t.dataset.add);bindForms();return}
  if(t.dataset.edit){if(!isAdmin)return;openItemForm(t.dataset.edit,t.dataset.id);bindForms();return}
